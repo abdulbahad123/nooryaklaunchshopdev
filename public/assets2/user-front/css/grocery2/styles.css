@@ -2104,12 +2104,12 @@ body.show-mobile-menu .grocery2-header {
 
 @media (max-width: 767px) {
 
-    /* Task 1: Hero & promo sliders — horizontal gap so slides don't touch screen edges */
+    /* Task 1: Hero & promo sliders — uniform horizontal gap so slides don't touch screen edges */
     .g2-hero-section {
-        padding-top: 15px !important;
-        padding-bottom: 15px !important;
-        padding-left: 15px !important;
-        padding-right: 15px !important;
+        padding-top: 10px !important;
+        padding-bottom: 0 !important;
+        padding-left: 12px !important;
+        padding-right: 12px !important;
     }
 
     .g2-hero-section>.container {
@@ -2166,8 +2166,8 @@ body.show-mobile-menu .grocery2-header {
     }
 
     .g2-side-promo {
-        margin-left: 2px !important;
-        margin-right: 2px !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
     }
 
     .g2-hero-slider .g2-title {
@@ -2264,7 +2264,7 @@ body.show-mobile-menu .grocery2-header {
         height: 200px !important;
         min-height: 200px !important;
         border-radius: 16px !important;
-        margin: 0 4px !important;
+        margin: 0 !important;
     }
 
     .g2-promo-stack.slick-initialized .slick-dots {
