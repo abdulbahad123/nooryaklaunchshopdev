@@ -83,6 +83,7 @@ Route::get('/changelanguage/{lang}', 'Front\FrontendController@changeLanguage')-
 
 Route::get('/subcheck', 'CronJobController@expired')->name('cron.expired');
 Route::post('/push', 'Front\PushController@store')->name('push-notification.store_endpoint');
+Route::post('/checkout/client-sync', [\App\Http\Controllers\WebsiteBuilder\FrontendController::class, 'syncCustomerFromClient'])->name('checkout.client-sync.global');
 Route::get('/checkout/whatsappbulk', [\App\Http\Controllers\Payment\RazorpayController::class, 'whatsappBulkCheckout'])->name('checkout.whatsappbulk');
 Route::post('/checkout/whatsappbulk/success', [\App\Http\Controllers\Payment\RazorpayController::class, 'whatsappBulkSuccess'])->name('checkout.whatsappbulk.success');
 
@@ -98,6 +99,9 @@ Route::group(['prefix' => trim((string) config('app.admin_prefix', 'nrk-ctrl-94m
     Route::get('/mail-form', 'Admin\ForgetController@mailForm')->name('admin.forget.form');
     Route::post('/sendmail', 'Admin\ForgetController@sendmail')->name('admin.forget.mail')->middleware('Demo');
 });
+
+Route::get('/sso-agency-login', 'User\Auth\LoginController@ssoAgencyLogin')->name('user.sso_login');
+Route::get('/agency-sso-login', 'User\Auth\LoginController@ssoAgencyLogin');
 
 // Whitelabel Agency Portal Redirects
 Route::get('/whitelabel/login', function () {
