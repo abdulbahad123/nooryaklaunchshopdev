@@ -1498,14 +1498,6 @@ if (!function_exists('getUser')) {
 
     function getUser()
     {
-        // ── Container bound user instance ────────────────────────────────────
-        if (function_exists('app') && app()->bound('user')) {
-            $boundUser = app('user');
-            if (!empty($boundUser) && is_object($boundUser) && isset($boundUser->id)) {
-                return $boundUser;
-            }
-        }
-
         // ── Resolve the real request host ────────────────────────────────────
         $requestHost = isset($_SERVER['HTTP_HOST'])
             ? strtolower(str_replace('www.', '', $_SERVER['HTTP_HOST']))
