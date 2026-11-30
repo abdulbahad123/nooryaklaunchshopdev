@@ -47,22 +47,6 @@
                 <div class="card-header">
                     <div class="card-title d-inline-block">{{ __('Add Item') }}</div>
 
-                    @php
-                        $aiUsage = \App\Http\Helpers\AiEngineHelper::getAiLimits();
-                        $engineInfo = $aiUsage['engine'];
-                    @endphp
-                    <div class="d-inline-flex align-items-center ml-2" style="gap: 6px; vertical-align: middle;">
-                        <span class="badge {{ $engineInfo['badge_class'] }}" style="{{ $engineInfo['badge_style'] }}">
-                            <i class="fas fa-robot mr-1"></i> {{ __('Mode') }}: {{ $engineInfo['display'] }}
-                        </span>
-                        <span class="badge badge-light border text-dark" style="font-size: 11px; padding: 4px 10px; border-radius: 12px;" title="{{ __('AI Tokens Used / Total Limit') }}">
-                            <i class="fas fa-font mr-1 text-primary"></i> {{ __('Tokens') }}: {{ $aiUsage['used_tokens'] }} / {{ $aiUsage['token_label'] }}
-                        </span>
-                        <span class="badge badge-light border text-dark" style="font-size: 11px; padding: 4px 10px; border-radius: 12px;" title="{{ __('AI Images Used / Total Limit') }}">
-                            <i class="fas fa-image mr-1 text-success"></i> {{ __('Images') }}: {{ $aiUsage['used_images'] }} / {{ $aiUsage['image_label'] }}
-                        </span>
-                    </div>
-
                     <button type="button" class="btn btn-primary btn-sm float-right ml-2 ai-field-btn"
                         id="aiGenerateItemSeoBtn">
                         <i class="fas fa-magic mr-1"></i> {{ __('Generate All Content') }}
@@ -84,7 +68,7 @@
                             <div class="px-2">
                                 <label for="" class="mb-2"><strong>{{ __('Slider Images') }} <span
                                             class="text-danger">**</span></strong></label>
-                                <form action="{{ route('user.item.slider') }}" id="my-dropzone"
+                                <form action="{{ parse_url(route('user.item.slider'), PHP_URL_PATH) }}" id="my-dropzone"
                                     enctype="multipart/form-data" class="dropzone create">
                                     <div class="dz-message">
                                         {{ __('Drag and drop files here to upload') }}
@@ -95,20 +79,20 @@
                                 </form>
                                 <div class="mt-2 d-flex" style="gap:10px;">
                                     <button type="button" class="btn btn-info btn-sm" data-ai-slider-open
-                                        data-endpoint="{{ route('user.ai.generate.slider.images') }}"
+                                        data-endpoint="{{ parse_url(route('user.ai.generate.slider.images'), PHP_URL_PATH) }}"
                                         data-count-default="3" data-max-count="10" data-dropzone="#my-dropzone"
-                                        data-hidden-wrap="#sliders" data-upload-endpoint="{{ route('user.item.slider') }}"
-                                        data-remove-endpoint="{{ route('user.item.slider-remove') }}">
+                                        data-hidden-wrap="#sliders" data-upload-endpoint="{{ parse_url(route('user.item.slider'), PHP_URL_PATH) }}"
+                                        data-remove-endpoint="{{ parse_url(route('user.item.slider-remove'), PHP_URL_PATH) }}">
                                         <i class="fas fa-magic mr-1"></i> {{ __('Generate Slider Images') }}
                                     </button>
                                 </div>
 
                                 <p class="text-warning">
-                                    <strong>{{ __('Recommended Image size : 800x800') }}</strong>
+                                    <strong>{{ __('Recommended Image Size : 600 x 600') }}</strong>
                                 </p>
                                 <p class="em text-danger mb-0" id="err_slider_images"></p>
                             </div>
-                            <form id="itemForm" class="" action="{{ route('user.item.store') }}" method="post"
+                            <form id="itemForm" class="" action="{{ parse_url(route('user.item.store'), PHP_URL_PATH) }}" method="post"
                                 enctype="multipart/form-data">
                                 @csrf
 
@@ -131,6 +115,10 @@
                                                 <img src="{{ asset('assets/admin/img/noimage.jpg') }}" alt="..."
                                                     class="cropped-thumbnail-image">
                                             </div>
+                                            <p class="text-warning mt-2 mb-1" style="font-size: 13px; font-weight: 600;">
+                                                <i class="fas fa-info-circle mr-1"></i> {{ __('Recommended Image Size : 600 x 600') }}
+                                            </p>
+                                            <p id="errthumbnail" class="mb-0 text-danger em" style="font-weight: 600;"></p>
                                             <br>
 
                                             <div class="d-flex align-items-center" style="gap:10px;">
@@ -279,6 +267,9 @@
                                 </div>
 
                                 <div id="accordion" class="mt-3">
+                                    @php
+                                        $languages = $languages->where('code', '!=', 'ar')->where('rtl', '!=', 1);
+                                    @endphp
                                     @foreach ($languages as $language)
                                         <div class="version">
                                             <div class="version-header" id="heading{{ $language->id }}">
@@ -521,21 +512,9 @@
     <div class="modal modal-v2 fade" id="aiSliderModal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
             <div class="modal-content">
-                <div class="modal-header d-flex align-items-center justify-content-between">
-                    <h5 class="modal-title m-0">{{ __('Generate Slider Images') }}</h5>
-                    @php
-                        $aiUsage = \App\Http\Helpers\AiEngineHelper::getAiLimits();
-                        $engineInfo = $aiUsage['engine'];
-                    @endphp
-                    <div class="d-inline-flex align-items-center ml-auto mr-3" style="gap: 8px;">
-                        <span class="badge {{ $engineInfo['badge_class'] }} font-weight-bold" style="{{ $engineInfo['badge_style'] }}">
-                            <i class="fas fa-robot mr-1"></i> {{ __('Mode') }}: {{ $engineInfo['display'] }}
-                        </span>
-                        <span class="badge badge-light border text-dark" style="font-size: 11px; padding: 4px 10px; border-radius: 12px;" title="{{ __('AI Images Used / Total Limit') }}">
-                            <i class="fas fa-image mr-1 text-success"></i> {{ __('Images') }}: {{ $aiUsage['used_images'] }} / {{ $aiUsage['image_label'] }}
-                        </span>
-                    </div>
-                    <button type="button" class="close ml-0" data-dismiss="modal" aria-label="Close">
+                <div class="modal-header">
+                    <h5 class="modal-title">{{ __('Generate Slider Images') }}</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -543,27 +522,8 @@
                 <div class="modal-body">
                     <div class="form-group">
                         <label class="mb-1">{{ __('Prompt') }} <span class="text-danger">*</span></label>
-                        <textarea id="ai_slider_prompt" class="form-control" rows="4"
-                            placeholder="{{ __('Example') . ': ' . __('800x800 product photo, premium studio lighting, clean background, ecommerce style...') }}"></textarea>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="mb-1">
-                            {{ __('Reference Product Image') }} <span class="text-muted">({{ __('Optional') }})</span>
-                        </label>
-                        <div class="custom-file">
-                            <input type="file" class="custom-file-input" id="ai_slider_ref_image" accept="image/jpeg,image/png,image/jpg,image/webp">
-                            <label class="custom-file-label" for="ai_slider_ref_image">{{ __('Choose product photo (e.g. Chair)...') }}</label>
-                        </div>
-                        <small class="text-muted d-block mt-1">
-                            {{ __('Upload a photo of your product (like a chair) to generate visual variants in different colors, angles, or styles.') }}
-                        </small>
-                        <div id="ai_slider_ref_preview_wrap" class="mt-2 d-none align-items-center" style="gap: 10px;">
-                            <img id="ai_slider_ref_preview" src="#" alt="Reference Preview" style="max-height: 80px; width: auto; border-radius: 8px; border: 1px solid #ddd; object-fit: contain;">
-                            <button type="button" class="btn btn-danger btn-xs" id="ai_slider_ref_remove">
-                                <i class="fas fa-times"></i> {{ __('Remove Image') }}
-                            </button>
-                        </div>
+                        <textarea id="ai_slider_prompt" class="form-control" rows="5"
+                            placeholder="{{ __('Example') . ': ' . __('600x600 product photo, premium studio lighting, clean background, ecommerce style...') }}"></textarea>
                     </div>
 
                     <div class="form-group mb-0">
@@ -594,9 +554,9 @@
         "use strict";
         const currUrl = "{{ url()->current() }}";
         const fullUrl = "{!! url()->full() !!}";
-        const uploadSliderImage = "{{ route('user.item.slider') }}";
-        const rmvSliderImage = "{{ route('user.item.slider-remove') }}";
-        const rmvDbSliderImage = "{{ route('user.item.db-slider-remove') }}";
+        const uploadSliderImage = "{{ parse_url(route('user.item.slider'), PHP_URL_PATH) }}";
+        const rmvSliderImage = "{{ parse_url(route('user.item.slider-remove'), PHP_URL_PATH) }}";
+        const rmvDbSliderImage = "{{ parse_url(route('user.item.db-slider-remove'), PHP_URL_PATH) }}";
 
         // generate content 
         AiFormGenerator.init({
@@ -605,7 +565,7 @@
             modalTitleEl: '#aiItemSeoModalTitle',
 
             confirmBtn: '#aiItemSeoConfirmBtn',
-            endpoint: "{{ route('user.ai.generate.content') }}",
+            endpoint: "{{ parse_url(route('user.ai.generate.content'), PHP_URL_PATH) }}",
 
             prompt: {
                 from: '#ai_item_prompt'
@@ -627,7 +587,7 @@
         $test = $languages->pluck('code')->toArray();
     @endphp
 
-    <script src="{{ asset('assets/user/js/dropzone-slider.js') }}"></script>
+    <script src="{{ asset('assets/user/js/dropzone-slider.js?v=' . @filemtime(public_path('assets/user/js/dropzone-slider.js'))) }}"></script>
     <script src="{{ asset('assets/admin/js/plugin/cropper.js') }}"></script>
     <script src="{{ asset('assets/user/js/cropper-init.js') }}"></script>
     <script src="{{ asset('assets/user/js/ai-slider-dropzone.js') }}"></script>

@@ -1,10 +1,26 @@
 // ====== preloader =====
-$(window).on("load", function () {
-    const preloader = document.querySelector('.preloader');
-    if (preloader) {
-        preloader.classList.add('hidden');
+(function () {
+    function hidePreloader() {
+        var preloader = document.querySelector('.preloader');
+        if (preloader && !preloader.classList.contains('hidden')) {
+            setTimeout(function () {
+                preloader.classList.add('hidden');
+                setTimeout(function () {
+                    if (preloader && preloader.parentNode) {
+                        preloader.style.display = 'none';
+                    }
+                }, 400);
+            }, 250);
+        }
     }
-});
+
+    if (document.readyState === 'complete') {
+        hidePreloader();
+    } else {
+        window.addEventListener('load', hidePreloader);
+        setTimeout(hidePreloader, 3500);
+    }
+})();
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -41,38 +57,12 @@ document.addEventListener("DOMContentLoaded", () => {
                         actualContent.classList.add('visible'); // Apply fade-in effect
                     }, 50);
 
-                    // Handle Slick slider position reset
-                    if (productSlider4 && productSlider4.classList.contains('slick-initialized')) {
-                        $(productSlider4).slick('setPosition');
-                    }
-
-                    if (productSlider && productSlider.classList.contains('slick-initialized')) {
-                        $(productSlider).slick('setPosition');
-                    }
-                    if (productSlider2 && productSlider2.classList.contains('slick-initialized')) {
-                        $(productSlider2).slick('setPosition');
-                    }
-                    if (productSlider3 && productSlider3.classList.contains('slick-initialized')) {
-                        $(productSlider3).slick('setPosition');
-                    }
-                    if (productSlider4 && productSlider4.classList.contains('slick-initialized')) {
-                        $(productSlider4).slick('setPosition');
-                    }
-                    if (productSlider4 && productSlider4.classList.contains('slick-initialized')) {
-                        $(productSlider4).slick('setPosition');
-                    }
-                    if (productSlider4 && productSlider4.classList.contains('slick-initialized')) {
-                        $(productSlider4).slick('setPosition');
-                    }
-                    if (productSlider5 && productSlider5.classList.contains('slick-initialized')) {
-                        $(productSlider5).slick('setPosition');
-                    }
-                    if (productSlider6 && productSlider6.classList.contains('slick-initialized')) {
-                        $(productSlider6).slick('setPosition');
-                    }
-                    if (productSlider7 && productSlider7.classList.contains('slick-initialized')) {
-                        $(productSlider7).slick('setPosition');
-                    }
+                    // Handle Slick slider position reset for any slider in revealed content
+                    $(actualContent).find('.slick-initialized').each(function () {
+                        try {
+                            $(this).slick('setPosition');
+                        } catch (e) {}
+                    });
 
                     // Hide skeleton after content is fully visible
                     setTimeout(() => {
@@ -163,7 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
             var header = $(".header-mt-fix");
             if (header.length > 0) {
-                var headerHeight = header.outerHeight();
+                var headerHeight = header.outerHeight() || header.height();
                 if (headerHeight > 0) {
                     headerNext.css({
                         "margin-top": headerHeight + "px"
@@ -196,7 +186,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Adding main nav into mobile nav
     var mobileMenu = $(".mobile-menu .mobile-menu-wrapper");
-    $(".header").find(".mobile-search, .mobile-nav").clone(!0).appendTo(mobileMenu);
+    if (mobileMenu.length) {
+        if (mobileMenu.find(".mobile-search").length === 0) {
+            $(".header, .grocery2-header").find(".mobile-search").clone(!0).appendTo(mobileMenu);
+        }
+        if (mobileMenu.find(".mobile-nav").length === 0) {
+            $(".header, .grocery2-header").find(".mobile-nav").clone(!0).appendTo(mobileMenu);
+        }
+    }
 
     $(".mobile-nav li, .category-toggle").on("click", function (t) {
         var i = $(this).closest("li"),
@@ -224,13 +221,22 @@ document.addEventListener("DOMContentLoaded", () => {
         $(sliderId).slick({
             rtl: $('html').attr('dir') === 'rtl',
             autoplay: true,
-            speed: 300,
-            autoplaySpeed: 3000,
+            speed: 850,
+            autoplaySpeed: 5000,
             slidesToShow: 1,
             slidesToScroll: 1,
-            fade: true,
-            dots: false,
+            fade: false,
+            dots: true,
             arrows: false,
+            swipe: true,
+            draggable: true,
+            swipeToSlide: false,
+            touchThreshold: 10,
+            touchMove: true,
+            waitForAnimate: true,
+            useTransform: true,
+            useCSS: true,
+            cssEase: 'cubic-bezier(0.25, 1, 0.5, 1)'
         })
 
         $(sliderId).on('init', function (e, slick) {
@@ -272,52 +278,88 @@ document.addEventListener("DOMContentLoaded", () => {
     // Category Slider
     if ($('.category-slider').length > 0) {
         $(".category-slider").each(function () {
+            if ($(this).hasClass('slick-initialized')) return;
             var id = $(this).attr("id");
-            var sliderId = "#" + id;
-            var appendArrowsClassName = "#" + id + "-arrows";
+            var sliderId = id ? "#" + id : this;
+            var appendArrowsClassName = id ? "#" + id + "-arrows" : "";
+            var hasCustomArrows = appendArrowsClassName && $(appendArrowsClassName).length > 0;
 
-            $(sliderId).slick({
-                speed: 600,
+            var childCount = $(this).children().length;
+            var config = {
+                speed: 550,
+                waitForAnimate: false,
+                touchThreshold: 20,
+                swipeToSlide: true,
+                touchMove: true,
+                draggable: true,
+                useTransform: true,
+                useCSS: true,
+                cssEase: 'cubic-bezier(0.25, 1, 0.5, 1)',
                 arrows: true,
                 dots: false,
                 autoplay: false,
-                slidesToShow: 5,
-                loop: true,
-                infinite: false,
+                slidesToShow: 6,
+                slidesToScroll: 1,
+                loop: false,
+                infinite: childCount > 6,
                 rtl: $('html').attr('dir') === 'rtl',
                 responsive: [{
+                    breakpoint: 1400,
+                    settings: {
+                        slidesToShow: 6,
+                        slidesToScroll: 1,
+                        swipeToSlide: true,
+                        infinite: childCount > 6
+                    }
+                },
+                {
                     breakpoint: 1200,
                     settings: {
-                        slidesToShow: 4,
-                        slidesToScroll: 1
+                        slidesToShow: 5,
+                        slidesToScroll: 1,
+                        swipeToSlide: true,
+                        infinite: childCount > 5
                     }
                 },
                 {
                     breakpoint: 992,
                     settings: {
+                        slidesToShow: 4,
+                        slidesToScroll: 1,
+                        swipeToSlide: true,
+                        infinite: childCount > 4
+                    }
+                },
+                {
+                    breakpoint: 768,
+                    settings: {
                         slidesToShow: 3,
-                        slidesToScroll: 1
+                        slidesToScroll: 1,
+                        swipeToSlide: true,
+                        infinite: childCount > 3,
+                        arrows: false
                     }
                 },
                 {
-                    breakpoint: 767,
+                    breakpoint: 480,
                     settings: {
                         slidesToShow: 2,
-                        slidesToScroll: 1
-                    }
-                },
-                {
-                    breakpoint: 575,
-                    settings: {
-                        slidesToShow: 2,
-                        slidesToScroll: 1
+                        slidesToScroll: 1,
+                        swipeToSlide: true,
+                        infinite: childCount > 2,
+                        arrows: false
                     }
                 }
                 ],
                 prevArrow: '<button type="button" class="btn-icon slider-btn slider-prev"><i class="fal fa-angle-left"></i></button>',
-                nextArrow: '<button type="button" class="btn-icon slider-btn slider-next"><i class="fal fa-angle-right"></i></button>',
-                appendArrows: appendArrowsClassName
-            });
+                nextArrow: '<button type="button" class="btn-icon slider-btn slider-next"><i class="fal fa-angle-right"></i></button>'
+            };
+
+            if (hasCustomArrows) {
+                config.appendArrows = appendArrowsClassName;
+            }
+
+            $(this).slick(config);
         });
     }
 
@@ -325,42 +367,59 @@ document.addEventListener("DOMContentLoaded", () => {
         $(".cat-slider-skinflow").each(function () {
             var id = $(this).attr("id");
             var sliderId = "#" + id;
+            var childCount = $(this).children().length;
 
             $(sliderId).slick({
-                speed: 600,
+                speed: 550,
                 arrows: true,
                 dots: false,
                 autoplay: false,
                 slidesToShow: 5,
-                loop: true,
-                infinite: false,
+                loop: false,
+                infinite: childCount > 5,
+                swipeToSlide: true,
+                touchThreshold: 20,
+                touchMove: true,
+                draggable: true,
+                waitForAnimate: false,
+                useTransform: true,
+                useCSS: true,
+                cssEase: 'cubic-bezier(0.25, 1, 0.5, 1)',
                 rtl: $('html').attr('dir') === 'rtl',
                 responsive: [{
                     breakpoint: 1200,
                     settings: {
                         slidesToShow: 4,
-                        slidesToScroll: 1
+                        slidesToScroll: 1,
+                        swipeToSlide: true,
+                        infinite: childCount > 4
                     }
                 },
                 {
                     breakpoint: 992,
                     settings: {
                         slidesToShow: 3,
-                        slidesToScroll: 1
+                        slidesToScroll: 1,
+                        swipeToSlide: true,
+                        infinite: childCount > 3
                     }
                 },
                 {
                     breakpoint: 767,
                     settings: {
                         slidesToShow: 2,
-                        slidesToScroll: 1
+                        slidesToScroll: 1,
+                        swipeToSlide: true,
+                        infinite: childCount > 2
                     }
                 },
                 {
                     breakpoint: 575,
                     settings: {
                         slidesToShow: 2,
-                        slidesToScroll: 1
+                        slidesToScroll: 1,
+                        swipeToSlide: true,
+                        infinite: childCount > 2
                     }
                 }
                 ]
@@ -372,40 +431,58 @@ document.addEventListener("DOMContentLoaded", () => {
         $(".cat-slider-clothing").each(function () {
             var id = $(this).attr("id");
             var sliderId = "#" + id;
+            var childCount = $(this).children().length;
             $(sliderId).slick({
                 dots: true,
                 slidesToShow: 5,
                 slidesToScroll: 1,
                 arrows: false,
                 autoplay: false,
-                infinite: false,
+                infinite: childCount > 5,
+                swipeToSlide: true,
+                touchThreshold: 20,
+                touchMove: true,
+                draggable: true,
+                waitForAnimate: false,
+                useTransform: true,
+                useCSS: true,
+                speed: 550,
+                cssEase: 'cubic-bezier(0.25, 1, 0.5, 1)',
                 rtl: $('html').attr('dir') === 'rtl',
                 responsive: [{
                     breakpoint: 1200,
                     settings: {
                         slidesToShow: 4,
-                        slidesToScroll: 1
+                        slidesToScroll: 1,
+                        swipeToSlide: true,
+                        infinite: childCount > 4
                     }
                 },
                 {
                     breakpoint: 992,
                     settings: {
                         slidesToShow: 3,
-                        slidesToScroll: 1
+                        slidesToScroll: 1,
+                        swipeToSlide: true,
+                        infinite: childCount > 3
                     }
                 },
                 {
                     breakpoint: 768,
                     settings: {
                         slidesToShow: 2,
-                        slidesToScroll: 1
+                        slidesToScroll: 1,
+                        swipeToSlide: true,
+                        infinite: childCount > 2
                     }
                 },
                 {
                     breakpoint: 480,
                     settings: {
-                        slidesToShow: 1,
-                        slidesToScroll: 1
+                        slidesToShow: 2,
+                        slidesToScroll: 1,
+                        swipeToSlide: true,
+                        infinite: childCount > 2
                     }
                 }]
             });
@@ -423,7 +500,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 arrows: false,
                 autoplay: true,
                 autoplaySpeed: 4000,
-                infinite: false,
+                infinite: true,
+                swipeToSlide: true,
+                touchThreshold: 25,
+                touchMove: true,
+                cssEase: 'cubic-bezier(0.25, 1, 0.5, 1)',
                 rtl: $('html').attr('dir') === 'rtl',
                 responsive: [{
                     breakpoint: 1200,
@@ -464,6 +545,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 autoplay: true,
                 loop: true,
                 speed: 600,
+                swipeToSlide: true,
+                touchThreshold: 25,
+                touchMove: true,
+                cssEase: 'cubic-bezier(0.25, 1, 0.5, 1)',
                 rtl: $('html').attr('dir') === 'rtl',
                 prevArrow: '<span class="btn-icon slider-btn slider-prev"><i class="fal fa-angle-left"></i></span>',
                 nextArrow: '<span class="btn-icon slider-btn slider-next"><i class="fal fa-angle-right"></i></span>',
@@ -595,6 +680,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.addEventListener("DOMContentLoaded", function () {
         document.querySelectorAll(".bg-img").forEach(function (el) {
+            // Guard: Never apply background replacement or hide logo images
+            if (el.closest('.navbar-brand') || el.closest('.brand-logo') || el.closest('.footer-logo') || el.closest('.site-logo') || el.closest('.footer-widget .navbar-brand')) {
+                return;
+            }
             var parent = el.parentElement;
 
             // Add classes for blur effect and lazy loading
@@ -672,15 +761,17 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 0);
     });
 
-    $('body').on('submit', '.newsletter-form', function (e) {
-        $('.request-loader').addClass('show');
+    $('body').on('submit', '.newsletter-form, .g2-news-form', function (e) {
         e.preventDefault();
-        let formURL = $(this).attr('action');
-        var formMethod = $(this).attr('method');
-        let formData = new FormData($(this)[0]);
-        if (typeof formMethod == 'undefined') {
-            var formMethod = 'POST';
-        }
+        var $form = $(this);
+        var $submitBtn = $form.find('button[type="submit"], input[type="submit"]');
+        var formURL = $form.attr('action');
+        var formMethod = $form.attr('method') || 'POST';
+        var formData = new FormData($form[0]);
+        var csrfToken = $('meta[name="csrf-token"]').attr('content') || $form.find('input[name="_token"]').val() || '';
+
+        $('.request-loader').addClass('show');
+        $submitBtn.prop('disabled', true);
 
         $.ajax({
             url: formURL,
@@ -689,17 +780,40 @@ document.addEventListener("DOMContentLoaded", () => {
             processData: false,
             contentType: false,
             dataType: 'json',
+            headers: csrfToken ? { 'X-CSRF-TOKEN': csrfToken, 'X-Requested-With': 'XMLHttpRequest' } : { 'X-Requested-With': 'XMLHttpRequest' },
             success: function (response) {
-                $('.request-loader').removeClass('show');
-                $('input[name="email"]').val('');
-                toastr['success'](response.success);
+                $form.find('input[name="email"]').val('');
+                var msg = (response && response.success) ? response.success : 'You have successfully subscribed to our newsletter';
+                if (typeof toastr !== 'undefined') {
+                    toastr['success'](msg);
+                } else {
+                    alert(msg);
+                }
             },
             error: function (errorData) {
+                var errMsg = 'Something went wrong. Please try again.';
+                if (errorData && errorData.responseJSON) {
+                    var res = errorData.responseJSON;
+                    if (res.error && res.error.email && res.error.email.length) {
+                        errMsg = res.error.email[0];
+                    } else if (res.errors && res.errors.email && res.errors.email.length) {
+                        errMsg = res.errors.email[0];
+                    } else if (res.message) {
+                        errMsg = res.message;
+                    }
+                }
+                if (typeof toastr !== 'undefined') {
+                    toastr['error'](errMsg);
+                } else {
+                    alert(errMsg);
+                }
+            },
+            complete: function () {
                 $('.request-loader').removeClass('show');
-                toastr['error'](errorData.responseJSON.error.email[0]);
+                $submitBtn.prop('disabled', false);
             }
         });
-    })
+    });
 
     // product Slider
     if ($('.product-slider').length > 0) {
@@ -712,12 +826,19 @@ document.addEventListener("DOMContentLoaded", () => {
                     var appendArrowsClassName = "#" + id + "-arrows";
 
                     $(sliderId).slick({
-                        speed: 600,
+                        speed: 800,
+                        waitForAnimate: true,
+                        touchThreshold: 10,
+                        swipeToSlide: false,
+                        touchMove: true,
+                        useTransform: true,
+                        useCSS: true,
+                        cssEase: 'cubic-bezier(0.25, 1, 0.5, 1)',
                         arrows: true,
                         dots: false,
                         autoplay: false,
                         slidesToShow: 5,
-                        infinite: false,
+                        infinite: true,
                         rtl: $('html').attr('dir') === 'rtl',
                         responsive: [{
                             breakpoint: 1200,
@@ -796,13 +917,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
             $(sliderId).slick({
                 rtl: $('html').attr('dir') === 'rtl',
-                speed: 600,
+                speed: 800,
                 arrows: false,
                 dots: false,
                 autoplay: false,
                 draggable: true,
                 slidesToShow: 5,
-                infinite: false,
+                infinite: true,
+                swipeToSlide: false,
+                touchThreshold: 10,
+                touchMove: true,
+                waitForAnimate: true,
+                useTransform: true,
+                useCSS: true,
+                cssEase: 'cubic-bezier(0.25, 1, 0.5, 1)', 
                 responsive: [{
                     breakpoint: 1400,
                     settings: {
@@ -921,6 +1049,11 @@ document.addEventListener("DOMContentLoaded", () => {
         infinite: true,
         slidesToScroll: 1,
         dots: true,
+        speed: 600,
+        swipeToSlide: true,
+        touchThreshold: 25,
+        touchMove: true,
+        cssEase: 'cubic-bezier(0.25, 1, 0.5, 1)',
         rtl: $('html').attr('dir') === 'rtl',
         responsive: [
             {
@@ -1017,7 +1150,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 autoplay: false,
                 draggable: true,
                 slidesToShow: 2,
-                infinite: false,
+                infinite: true,
 
                 responsive: [{
                     breakpoint: 992,
@@ -1212,15 +1345,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
         $(sliderId).slick({
             rtl: $('html').attr('dir') === 'rtl',
-            speed: 800,
+            speed: 850,
             arrows: true,
             dots: false,
             autoplay: true,
-            autoplaySpeed: 3500,
+            autoplaySpeed: 4000,
             infinite: true,
             centerMode: true,
             centerPadding: '25%',
             slidesToShow: 1,
+            swipeToSlide: false,
+            touchThreshold: 10,
+            touchMove: true,
+            draggable: true,
+            waitForAnimate: true,
+            useTransform: true,
+            useCSS: true,
+            cssEase: 'cubic-bezier(0.25, 1, 0.5, 1)',
             prevArrow: '<button type="button" class="btn-icon slider-btn slider-prev"><i class="fal fa-angle-left"></i></button>',
             nextArrow: '<button type="button" class="btn-icon slider-btn slider-next"><i class="fal fa-angle-right"></i></button>',
             appendArrows: appendArrowsClassName,
@@ -1260,6 +1401,10 @@ document.addEventListener("DOMContentLoaded", () => {
             loop: true,
             dots: false,
             speed: 600,
+            swipeToSlide: true,
+            touchThreshold: 25,
+            touchMove: true,
+            cssEase: 'cubic-bezier(0.25, 1, 0.5, 1)',
             prevArrow: '<span class="btn-icon slider-btn slider-prev"><i class="fal fa-angle-left"></i></span>',
             nextArrow: '<span class="btn-icon slider-btn slider-next"><i class="fal fa-angle-right"></i></span>',
             appendArrows: appendArrowsClassName
@@ -1279,6 +1424,10 @@ document.addEventListener("DOMContentLoaded", () => {
             loop: true,
             dots: false,
             speed: 600,
+            swipeToSlide: true,
+            touchThreshold: 25,
+            touchMove: true,
+            cssEase: 'cubic-bezier(0.25, 1, 0.5, 1)',
             prevArrow: '<span class="btn-icon slider-btn slider-prev"><i class="fal fa-angle-left"></i></span>',
             nextArrow: '<span class="btn-icon slider-btn slider-next"><i class="fal fa-angle-right"></i></span>',
             appendArrows: appendArrowsClassName

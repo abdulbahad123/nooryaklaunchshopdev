@@ -38,9 +38,6 @@
                 <div class="alert alert-danger" role="alert">{{ $error }}</div>
               @endforeach
             @endif
-            @php
-              $authCust = Auth::guard('customer')->user();
-            @endphp
             <div class="billing-details">
               <h3 class="mb-20">{{ $keywords['Billing Details'] ?? __('Billing Details') }} </h3>
               <div class="row">
@@ -49,7 +46,7 @@
                     <label for="firstName">{{ $keywords['First_Name'] ?? __('First Name') }} *</label>
                     <input id="firstName" type="text" class="form-control"
                       placeholder="{{ $keywords['First_Name'] ?? __('First Name') }}" name="billing_fname"
-                      value="{{ $authCust ? (convertUtf8($authCust->billing_fname) ?: convertUtf8($authCust->first_name)) : old('billing_fname') }}">
+                      value="{{ Auth::guard('customer')->user() ? convertUtf8(Auth::guard('customer')->user()->billing_fname) : old('billing_fname') }}">
                     @error('billing_fname')
                       <p class="text-danger mt-2">{{ convertUtf8($message) }}</p>
                     @enderror
@@ -60,7 +57,7 @@
                     <label for="lastName">{{ $keywords['Last_Name'] ?? __('Last Name') }} *</label>
                     <input id="lastName" type="text" class="form-control"
                       placeholder="{{ $keywords['Last_Name'] ?? __('Last Name') }}" name="billing_lname"
-                      value="{{ $authCust ? (convertUtf8($authCust->billing_lname) ?: convertUtf8($authCust->last_name)) : old('billing_lname') }}">
+                      value="{{ Auth::guard('customer')->user() ? convertUtf8(Auth::guard('customer')->user()->billing_lname) : old('billing_lname') }}">
                     @error('billing_lname')
                       <p class="text-danger mt-2">{{ convertUtf8($message) }}</p>
                     @enderror
@@ -72,7 +69,7 @@
                     <label for="phone">{{ $keywords['Phone_Number'] ?? __('Phone Number') }} *</label>
                     <input id="phone" type="text" class="form-control"
                       placeholder="{{ $keywords['Phone_Number'] ?? __('Phone Number') }}" name="billing_number"
-                      value="{{ $authCust ? (convertUtf8($authCust->billing_number) ?: convertUtf8($authCust->contact_number)) : old('billing_number') }}">
+                      value="{{ Auth::guard('customer')->user() ? convertUtf8(Auth::guard('customer')->user()->billing_number) : old('billing_number') }}">
                     @error('billing_number')
                       <p class="text-danger mt-2">{{ convertUtf8($message) }}</p>
                     @enderror
@@ -84,7 +81,7 @@
                     <label for="email">{{ $keywords['Email_Address'] ?? __('Email Address') }} *</label>
                     <input class="form-control" id="email" type="email"
                       placeholder="{{ $keywords['Email_Address'] ?? __('Email Address') }}" name="billing_email"
-                      value="{{ $authCust ? (convertUtf8($authCust->billing_email) ?: convertUtf8($authCust->email)) : old('billing_email') }}">
+                      value="{{ Auth::guard('customer')->user() ? convertUtf8(Auth::guard('customer')->user()->billing_email) : old('billing_email') }}">
                     @error('billing_email')
                       <p class="text-danger mt-2">{{ convertUtf8($message) }}</p>
                     @enderror
@@ -96,7 +93,7 @@
                     <label for="city">{{ $keywords['City'] ?? __('City') }} *</label>
                     <input id="city" type="text" class="form-control"
                       placeholder="{{ $keywords['City'] ?? __('City') }}" name="billing_city"
-                      value="{{ $authCust ? (convertUtf8($authCust->billing_city) ?: convertUtf8($authCust->city)) : old('billing_city') }}">
+                      value="{{ Auth::guard('customer')->user() ? convertUtf8(Auth::guard('customer')->user()->billing_city) : old('billing_city') }}">
                     @error('billing_city')
                       <p class="text-danger mt-2">{{ convertUtf8($message) }}</p>
                     @enderror
@@ -108,7 +105,7 @@
                     <label for="district">{{ $keywords['State'] ?? __('State') }} </label>
                     <input id="district" type="text" class="form-control"
                       placeholder="{{ $keywords['State'] ?? __('State') }}" name="billing_state"
-                      value="{{ $authCust ? (convertUtf8($authCust->billing_state) ?: convertUtf8($authCust->state)) : old('billing_state') }}">
+                      value="{{ Auth::guard('customer')->user() ? convertUtf8(Auth::guard('customer')->user()->billing_state) : old('billing_state') }}">
                   </div>
                 </div>
                 <div class="col-lg-6">
@@ -116,7 +113,7 @@
                     <label for="country">{{ $keywords['Country'] ?? __('Country') }} *</label>
                     <input type="text" class="form-control" placeholder="{{ $keywords['Country'] ?? __('Country') }}"
                       name="billing_country"
-                      value="{{ $authCust ? (convertUtf8($authCust->billing_country) ?: convertUtf8($authCust->country)) : old('billing_country') }}">
+                      value="{{ Auth::guard('customer')->user() ? convertUtf8(Auth::guard('customer')->user()->billing_country) : old('billing_country') }}">
                     @error('billing_country')
                       <p class="text-danger mt-2">{{ convertUtf8($message) }}</p>
                     @enderror
@@ -126,7 +123,7 @@
                   <div class="form-group mb-3">
                     <label for="country">{{ $keywords['Address'] ?? __('Address') }} *</label>
                     <textarea name="billing_address" class="form-control max_height_100"
-                      placeholder="{{ $keywords['Address'] ?? __('Address') }}">{{ $authCust ? (convertUtf8($authCust->billing_address) ?: convertUtf8($authCust->address)) : old('billing_address') }}</textarea>
+                      placeholder="{{ $keywords['Address'] ?? __('Street address, landmark, and 6-digit pincode (e.g. 622001)') }}">{{ Auth::guard('customer')->user() ? convertUtf8(Auth::guard('customer')->user()->billing_address) : old('billing_address') }}</textarea>
                     @error('billing_address')
                       <p class="text-danger mt-2">{{ convertUtf8($message) }}</p>
                     @enderror
@@ -153,7 +150,7 @@
                       <label for="firstName">{{ $keywords['First_Name'] ?? __('First Name') }} *</label>
                       <input id="firstName" type="text" class="form-control" name="shipping_fname"
                         placeholder="{{ $keywords['First_Name'] ?? __('First Name') }}"
-                        value="{{ $authCust ? (convertUtf8($authCust->shipping_fname) ?: convertUtf8($authCust->first_name)) : old('shipping_fname') }}">
+                        value="{{ Auth::guard('customer')->user() ? convertUtf8(Auth::guard('customer')->user()->shipping_fname) : old('shipping_fname') }}">
                       @error('shipping_fname')
                         <p class="text-danger mb-2">{{ convertUtf8($message) }}</p>
                       @enderror
@@ -164,7 +161,7 @@
                       <label for="lastName">{{ $keywords['Last_Name'] ?? __('Last Name') }} *</label>
                       <input id="lastName" type="text" class="form-control" name="shipping_lname"
                         placeholder="{{ $keywords['Last_Name'] ?? __('Last Name') }}"
-                        value="{{ $authCust ? (convertUtf8($authCust->shipping_lname) ?: convertUtf8($authCust->last_name)) : old('shipping_lname') }}">
+                        value="{{ Auth::guard('customer')->user() ? convertUtf8(Auth::guard('customer')->user()->shipping_lname) : old('shipping_lname') }}">
                       @error('shipping_lname')
                         <p class="text-danger mb-2">{{ convertUtf8($message) }}</p>
                       @enderror
@@ -175,7 +172,7 @@
                       <label for="phone">{{ $keywords['Phone_Number'] ?? __('Phone Number') }} *</label>
                       <input id="phone" type="text" class="form-control" name="shipping_number"
                         placeholder="{{ $keywords['Phone_Number'] ?? __('Phone Number') }}"
-                        value="{{ $authCust ? (convertUtf8($authCust->shipping_number) ?: convertUtf8($authCust->contact_number)) : old('shipping_number') }}">
+                        value="{{ Auth::guard('customer')->user() ? convertUtf8(Auth::guard('customer')->user()->shipping_number) : old('shipping_number') }}">
                       @error('shipping_number')
                         <p class="text-danger mb-2">{{ convertUtf8($message) }}</p>
                       @enderror
@@ -186,7 +183,7 @@
                       <label for="email">{{ $keywords['Email_Address'] ?? __('Email Address') }} *</label>
                       <input id="email" type="email" class="form-control" name="shipping_email"
                         placeholder="{{ $keywords['Email_Address'] ?? __('Email Address') }}"
-                        value="{{ $authCust ? (convertUtf8($authCust->shipping_email) ?: convertUtf8($authCust->email)) : old('shipping_email') }}">
+                        value="{{ Auth::guard('customer')->user() ? convertUtf8(Auth::guard('customer')->user()->shipping_email) : old('shipping_email') }}">
                       @error('shipping_email')
                         <p class="text-danger mb-2">{{ convertUtf8($message) }}</p>
                       @enderror
@@ -197,7 +194,7 @@
                       <label for="shipping_city">{{ $keywords['City'] ?? __('City') }}* </label>
                       <input id="shipping_city" type="text" class="form-control" name="shipping_city"
                         placeholder="{{ $keywords['City'] ?? __('City') }}"
-                        value="{{ $authCust ? (convertUtf8($authCust->shipping_city) ?: convertUtf8($authCust->city)) : old('shipping_city') }}">
+                        value="{{ Auth::guard('customer')->user() ? convertUtf8(Auth::guard('customer')->user()->shipping_city) : old('shipping_city') }}">
                       @error('shipping_city')
                         <p class="text-danger mb-2">{{ convertUtf8($message) }}</p>
                       @enderror
@@ -209,7 +206,7 @@
                       <label for="shipping_state">{{ $keywords['State'] ?? __('State') }}* </label>
                       <input id="shipping_state" type="text" class="form-control" name="shipping_state"
                         placeholder="{{ $keywords['State'] ?? __('State') }}"
-                        value="{{ $authCust ? (convertUtf8($authCust->shipping_state) ?: convertUtf8($authCust->state)) : old('shipping_state') }}">
+                        value="{{ Auth::guard('customer')->user() ? convertUtf8(Auth::guard('customer')->user()->shipping_state) : old('shipping_state') }}">
                       @error('shipping_state')
                         <p class="text-danger mb-2">{{ convertUtf8($message) }}</p>
                       @enderror
@@ -221,7 +218,7 @@
                       <label for="country">{{ $keywords['Country'] ?? __('Country') }} </label>
                       <input id="shipping_country" type="text" class="form-control" name="shipping_country"
                         placeholder="{{ $keywords['Country'] ?? __('Country') }}"
-                        value="{{ $authCust ? (convertUtf8($authCust->shipping_country) ?: convertUtf8($authCust->country)) : old('shipping_country') }}">
+                        value="{{ Auth::guard('customer')->user() ? convertUtf8(Auth::guard('customer')->user()->shipping_country) : old('shipping_country') }}">
                       @error('shipping_country')
                         <p class="text-danger mb-2">{{ convertUtf8($message) }}</p>
                       @enderror
@@ -232,7 +229,7 @@
                     <div class="form-group mb-3">
                       <label for="shipping_address">{{ $keywords['Address'] ?? __('Address') }} *</label>
                       <textarea name="shipping_address" class="form-control max_height_100"
-                        placeholder="{{ $keywords['Address'] ?? __('Address') }}">{{ $authCust ? (convertUtf8($authCust->shipping_address) ?: convertUtf8($authCust->address)) : old('shipping_address') }}</textarea>
+                        placeholder="{{ $keywords['Address'] ?? __('Street address, landmark, and 6-digit pincode (e.g. 622001)') }}">{{ Auth::guard('customer')->user() ? convertUtf8(Auth::guard('customer')->user()->shipping_address) : old('shipping_address') }}</textarea>
                       @error('shipping_address')
                         <p class="text-danger mt-2">{{ convertUtf8($message) }}</p>
                       @enderror
@@ -243,7 +240,7 @@
               </div>
             </div>
           </div>
-          <div class="col-lg-4">
+          <div class="col-lg-4" style="align-self: flex-start; position: sticky; top: 20px;">
             <div class="order-summery radius-md border mb-30">
               <h3 class="p-20 title mb-0">{{ $keywords['Cart Items'] ?? __('Cart Items') }}</h3>
               @php
@@ -295,16 +292,10 @@
                             @endif
                           </h5>
 
-                          <div class="product-price">
-                            <span class="text-dark fw-medium">{{ $keywords['Item Price'] ?? __('Item Price') }} :</span>
-                            <span>{{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, $item['product_price']) }}</span>
-                          </div>
-
-                          @if ($item['variations'])
-                            <div class="variation-area">
-                              <h5 class="text-dark fw-bold mb-0">{{ $keywords['Variations'] ?? __('Variations') }}:</h5>
-                              @foreach ($item['variations'] as $key => $variation)
-                                @php
+                          @if (!empty($item['variations']))
+                            @php
+                              $variationParts = [];
+                              foreach ($item['variations'] as $key => $variation) {
                                   //show variations name
                                   $vNameId = App\Models\User\ProductVariationContent::where(
                                       'product_variation_id',
@@ -336,20 +327,36 @@
                                   ])
                                       ->pluck('option_name')
                                       ->first();
-                                @endphp
 
-                                <div class="variation-item">
-                                  <span class="text-dark fw-medium">{{ $variation_name }} :</span>
-                                  <span class="cart_variants_price"> {{ $vOptionName }}
-                                    (<i
-                                      class="fas fa-plus"></i>{{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, $variation['price']) }})
-                                  </span>
-                                </div>
-                              @endforeach
-                            </div>
-                            <span
-                              class="show-variation">{{ $keywords['View Variations'] ?? __('View Variations') }}</span>
+                                  if ($variation_name && $vOptionName) {
+                                      $variationParts[] = '<span class="text-secondary fw-semibold">' . e($variation_name) . ':</span> <span class="text-dark fw-bold">' . e($vOptionName) . '</span>';
+                                  } elseif ($vOptionName) {
+                                      $variationParts[] = '<span class="text-dark fw-bold">' . e($vOptionName) . '</span>';
+                                  }
+                              }
+                            @endphp
+
+                            @if (!empty($variationParts))
+                              <div class="variation-summary mt-1 mb-1" style="font-size: 13px; line-height: 1.4;">
+                                {!! implode(' <span class="mx-1 text-muted">|</span> ', $variationParts) !!}
+                              </div>
+                            @endif
                           @endif
+
+                          <div class="product-price mt-1">
+                            @php
+                              // If item has variations, show the total variant price instead of base price
+                              $displayItemPrice = $item['product_price'];
+                              if (!empty($item['variations'])) {
+                                  $varTotal = collect($item['variations'])->sum('price');
+                                  if ($varTotal > 0) {
+                                      $displayItemPrice = $varTotal;
+                                  }
+                              }
+                            @endphp
+                            <span class="text-dark fw-medium">{{ $keywords['Price'] ?? __('Price') }} :</span>
+                            <span class="fw-bold text-dark">{{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, $displayItemPrice) }}</span>
+                          </div>
 
                         </div>
                       </div>
@@ -510,21 +517,32 @@
               </div>
             </div>
 
-            @if (!session()->has('coupon'))
-              <div class="form-inline mb-30">
-                <div class="input-group radius-sm border">
-                  <input class="form-control"
-                    placeholder="{{ $keywords['Enter Coupon Code'] ?? __('Enter Coupon Code') }}" type="text"
-                    name="coupon" autocomplete="off">
-                  <button
-                    class="btn btn-lg btn-primary radius-sm couponBtn">{{ $keywords['Apply'] ?? __('Apply') }}</button>
+            <div id="couponSection" class="mb-30">
+              @if (!session()->has('user_coupon_' . $user->username))
+                <div class="form-inline">
+                  <div class="input-group radius-sm border">
+                    <input class="form-control"
+                      placeholder="{{ $keywords['Enter Coupon Code'] ?? __('Enter Coupon Code') }}" type="text"
+                      name="coupon" autocomplete="off">
+                    <button
+                      class="btn btn-lg btn-primary radius-sm couponBtn">{{ $keywords['Apply'] ?? __('Apply') }}</button>
+                  </div>
                 </div>
-              </div>
-            @else
-              <div class="alert alert-success">
-                {{ $keywords['Coupon_already_applied'] ?? __('Coupon already applied') }}
-              </div>
-            @endif
+              @else
+                <div class="alert alert-success d-flex align-items-center justify-content-between p-3 m-0" style="border-radius: 8px; border: 1px solid #c3e6cb;">
+                  <div class="d-flex align-items-center gap-2">
+                    <i class="fas fa-check-circle text-success fs-5"></i>
+                    <div>
+                      <strong>{{ session()->get('user_coupon_code_' . $user->username) ?? __('COUPON APPLIED') }}</strong>
+                      <span class="text-success ms-2 font-weight-bold">({{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, session()->get('user_coupon_' . $user->username)) }} {{ __('Off') }})</span>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-outline-danger removeCouponBtn" style="border-radius: 20px; font-weight: 600; padding: 4px 14px;">
+                    <i class="fas fa-times me-1"></i> {{ $keywords['Remove'] ?? __('Remove') }}
+                  </button>
+                </div>
+              @endif
+            </div>
 
 
             <div class="order-payment form-block border radius-md mb-30">
@@ -559,6 +577,7 @@
     var instruction_url = "{{ route('product.payment.paymentInstruction', getParam()) }}";
     var offline_gateways = @php echo json_encode($offlines) @endphp;
     var coupon_url = "{{ route('front.coupon', getParam()) }}";
+    var remove_coupon_url = "{{ route('front.coupon.remove', getParam()) }}";
     var anet_public_key = "{{ @$anerInfo['public_key'] }}";
     var anet_login_id = "{{ @$anerInfo['login_id'] }}";
     var stripe_key = "{{ @$stripeInfo['key'] }}";
@@ -579,5 +598,5 @@
     <script type="text/javascript" src="{{ $anetSrc }}" charset="utf-8"></script>
   @endif
 
-  <script src="{{ asset('assets/user-front/js/user-checkout.js') }}?v={{ file_exists(public_path('assets/user-front/js/user-checkout.js')) ? filemtime(public_path('assets/user-front/js/user-checkout.js')) : time() }}"></script>
+  <script src="{{ asset('assets/user-front/js/user-checkout.js') }}"></script>
 @endsection

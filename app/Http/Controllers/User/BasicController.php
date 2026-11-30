@@ -145,10 +145,12 @@ class BasicController extends Controller
     public function updateInfo(Request $request)
     {
         $logo = $request->file('logo');
+        $dark_logo = $request->file('dark_logo');
+        $mobile_logo = $request->file('mobile_logo');
         $favicon = $request->file('favicon');
         $preloader = $request->file('preloader');
         $webAppImage = $request->file('web_app_image');
-        $allowedExts = array('jpg', 'png', 'jpeg', 'gif', 'webp');
+        $allowedExts = array('jpg', 'png', 'jpeg', 'gif', 'webp', 'svg');
 
         $rules = [
             'base_currency_symbol_position' => 'required',
@@ -156,8 +158,28 @@ class BasicController extends Controller
                 function ($attribute, $value, $fail) use ($logo, $allowedExts) {
                     if (!empty($logo)) {
                         $ext = strtolower($logo->getClientOriginalExtension());
-                        if (!in_array($ext, $allowedExts)) {
-                            return $fail(__("Only png, jpg, jpeg, webp image is allowed"));
+                        if (!in_array($ext, array('jpg', 'png', 'jpeg', 'webp', 'svg'))) {
+                            return $fail(__("Only png, jpg, jpeg, webp, svg image is allowed"));
+                        }
+                    }
+                },
+            ],
+            'dark_logo' => [
+                function ($attribute, $value, $fail) use ($dark_logo, $allowedExts) {
+                    if (!empty($dark_logo)) {
+                        $ext = strtolower($dark_logo->getClientOriginalExtension());
+                        if (!in_array($ext, array('jpg', 'png', 'jpeg', 'webp', 'svg'))) {
+                            return $fail(__("Only png, jpg, jpeg, webp, svg image is allowed"));
+                        }
+                    }
+                },
+            ],
+            'mobile_logo' => [
+                function ($attribute, $value, $fail) use ($mobile_logo, $allowedExts) {
+                    if (!empty($mobile_logo)) {
+                        $ext = strtolower($mobile_logo->getClientOriginalExtension());
+                        if (!in_array($ext, array('jpg', 'png', 'jpeg', 'webp', 'svg'))) {
+                            return $fail(__("Only png, jpg, jpeg, webp, svg image is allowed"));
                         }
                     }
                 },
@@ -166,8 +188,8 @@ class BasicController extends Controller
                 function ($attribute, $value, $fail) use ($favicon, $allowedExts) {
                     if (!empty($favicon)) {
                         $ext = strtolower($favicon->getClientOriginalExtension());
-                        if (!in_array($ext, $allowedExts)) {
-                            return $fail(__("Only png, jpg, jpeg, webp image is allowed"));
+                        if (!in_array($ext, array('jpg', 'png', 'jpeg', 'webp', 'ico', 'svg'))) {
+                            return $fail(__("Only png, jpg, jpeg, webp, ico, svg image is allowed"));
                         }
                     }
                 },
@@ -176,8 +198,8 @@ class BasicController extends Controller
                 function ($attribute, $value, $fail) use ($preloader, $allowedExts) {
                     if (!empty($preloader)) {
                         $ext = strtolower($preloader->getClientOriginalExtension());
-                        if (!in_array($ext, $allowedExts)) {
-                            return $fail(__("Only png, jpg, jpeg, gif, webp image is allowed"));
+                        if (!in_array($ext, array('jpg', 'png', 'jpeg', 'gif', 'webp', 'svg'))) {
+                            return $fail(__("Only png, jpg, jpeg, gif, webp, svg image is allowed"));
                         }
                     }
                 },
@@ -202,7 +224,10 @@ class BasicController extends Controller
 
         if ($validator->fails()) {
             $validator->getMessageBag()->add('error', 'true');
-            return response()->json($validator->errors());
+            if ($request->ajax()) {
+                return response()->json($validator->errors());
+            }
+            return back()->withErrors($validator)->withInput();
         }
 
         $bss = BasicSetting::where('user_id', Auth::guard('web')->user()->id)->first();
@@ -212,6 +237,18 @@ class BasicController extends Controller
             $filename = Uploader::upload_picture($dir, $logo);
         } else {
             $filename = $bss->logo;
+        }
+        if ($request->hasFile('dark_logo')) {
+            @unlink($dir . $bss->dark_logo);
+            $dark_logo_filename = Uploader::upload_picture($dir, $dark_logo);
+        } else {
+            $dark_logo_filename = $bss->dark_logo ?? null;
+        }
+        if ($request->hasFile('mobile_logo')) {
+            @unlink($dir . ($bss->mobile_logo ?? ''));
+            $mobile_logo_filename = Uploader::upload_picture($dir, $mobile_logo);
+        } else {
+            $mobile_logo_filename = $bss->mobile_logo ?? null;
         }
         if ($request->hasFile('favicon')) {
             @unlink($dir . $bss->favicon);
@@ -234,21 +271,43 @@ class BasicController extends Controller
             $web_app_image_filename = $bss->web_app_image;
         }
 
-        BasicSetting::where('user_id', Auth::guard('web')->user()->id)->update([
+        $updateData = [
             'base_currency_symbol_position' => $request->base_currency_symbol_position,
             'logo' => $filename,
+            'dark_logo' => $dark_logo_filename,
             'web_app_image' => $web_app_image_filename,
             'favicon' => $favicon_name,
             'preloader' => $preloader_filename,
             'preloader_status' => $request->preloader_status,
             'base_color' => $request->base_color,
             'timezone' => $request->timezone
-        ]);
-        Auth::guard('web')->user()->update([
-            'photo' => $filename
-        ]);
+        ];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('user_basic_settings', 'mobile_logo')) {
+            $updateData['mobile_logo'] = $mobile_logo_filename;
+        }
+
+        // Shipped From (Sender / Warehouse) Information
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasColumn('user_basic_settings', 'sender_name')) {
+                $updateData['sender_name'] = $request->sender_name;
+                $updateData['sender_email'] = $request->sender_email;
+                $updateData['sender_phone'] = $request->sender_phone;
+                $updateData['sender_address'] = $request->sender_address;
+                $updateData['sender_city'] = $request->sender_city;
+                $updateData['sender_state'] = $request->sender_state;
+                $updateData['sender_zipcode'] = $request->sender_zipcode;
+                $updateData['sender_country'] = $request->sender_country;
+            }
+        } catch (\Throwable $e) {
+            // column check fallback
+        }
+
+        BasicSetting::where('user_id', Auth::guard('web')->user()->id)->update($updateData);
         Session::flash('success', __('Updated Successfully'));
-        return 'success';
+        if ($request->ajax()) {
+            return 'success';
+        }
+        return back();
     }
 
     public function removeImage(Request $request)
@@ -266,13 +325,22 @@ class BasicController extends Controller
                 @unlink(public_path("assets/front/img/user/") . $data->logo);
                 @unlink(public_path("assets/front/img/footer/") . $data->logo);
                 $data->logo = null;
-                Auth::guard('web')->user()->update([
-                    'photo' => null
-                ]);
+                break;
+
+            case 'dark_logo':
+                @unlink(public_path("assets/front/img/user/") . $data->dark_logo);
+                $data->dark_logo = null;
+                break;
+
+            case 'mobile_logo':
+                @unlink(public_path("assets/front/img/user/") . ($data->mobile_logo ?? ''));
+                if (\Illuminate\Support\Facades\Schema::hasColumn('user_basic_settings', 'mobile_logo')) {
+                    $data->mobile_logo = null;
+                }
                 break;
 
             case 'preloader':
-                @unlink(public_path("assets/front/img/footer/") . $data->preloader);
+                @unlink(public_path("assets/front/img/user/") . $data->preloader);
                 $data->preloader = null;
                 break;
 
@@ -389,7 +457,10 @@ class BasicController extends Controller
         $validator = Validator::make($request->all(), $rules);
         if ($validator->fails()) {
             $validator->getMessageBag()->add('error', 'true');
-            return response()->json($validator->errors());
+            if ($request->ajax()) {
+                return response()->json($validator->errors());
+            }
+            return back()->withErrors($validator)->withInput();
         }
 
         $faq = Faq::findOrFail($request->faq_id);

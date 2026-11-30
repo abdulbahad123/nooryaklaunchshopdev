@@ -89,6 +89,8 @@
                   <span class="badge-status-pill order-pending" style="background: #f59e0b !important; color: #ffffff !important; border: none !important; border-radius: 30px !important; padding: 4px 12px !important; font-size: 12px !important; font-weight: 600 !important; display: inline-flex !important; align-items: center; gap: 4px;"><i class="fas fa-clock"></i> {{ ucfirst($order->order_status) }} </span>
                 @elseif ($order->order_status == 'processing')
                   <span class="badge-status-pill order-processing" style="background: #3b82f6 !important; color: #ffffff !important; border: none !important; border-radius: 30px !important; padding: 4px 12px !important; font-size: 12px !important; font-weight: 600 !important; display: inline-flex !important; align-items: center; gap: 4px;"><i class="fas fa-sync-alt"></i> {{ ucfirst($order->order_status) }} </span>
+                @elseif ($order->order_status == 'out for delivery')
+                  <span class="badge-status-pill order-outfordelivery" style="background: #8b5cf6 !important; color: #ffffff !important; border: none !important; border-radius: 30px !important; padding: 4px 12px !important; font-size: 12px !important; font-weight: 600 !important; display: inline-flex !important; align-items: center; gap: 4px;"><i class="fas fa-shipping-fast"></i> {{ __('Out for Delivery') }} </span>
                 @elseif ($order->order_status == 'completed')
                   <span class="badge-status-pill order-completed" style="background: #22c55e !important; color: #ffffff !important; border: none !important; border-radius: 30px !important; padding: 4px 12px !important; font-size: 12px !important; font-weight: 600 !important; display: inline-flex !important; align-items: center; gap: 4px;"><i class="fas fa-check-circle"></i> {{ ucfirst($order->order_status) }} </span>
                 @elseif ($order->order_status == 'rejected')
@@ -220,13 +222,16 @@
     <!-- Shipping Details Card -->
     <div class="col-md-4">
       <div class="card card-premium">
-        <div class="card-header">
+        <div class="card-header d-flex align-items-center justify-content-between">
           <div class="d-flex align-items-center">
             <div class="card-icon-wrap" style="background: #eff6ff; color: #2563eb;">
               <i class="fas fa-map-marker-alt"></i>
             </div>
             <div class="card-title mb-0" style="font-size: 16px; font-weight: 600; color: #1e293b;">{{ __('Shipping Details') }}</div>
           </div>
+          <button type="button" class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#editAddressModal" style="border-radius: 6px; font-size: 12px; padding: 4px 10px; font-weight: 600;">
+            <i class="fas fa-edit mr-1"></i> {{ __('Edit Address') }}
+          </button>
         </div>
         <div class="card-body">
           <div class="payment-information">
@@ -365,53 +370,8 @@
     @endphp
 
     @if (is_array($permissions) && in_array('Order Tracking Feature', $permissions))
-    <!-- Shipment Tracking (col-md-5) -->
-    <div class="col-md-5">
-      <div class="card card-premium">
-        <div class="card-header d-flex align-items-center justify-content-between">
-          <div class="d-flex align-items-center">
-            <div class="card-icon-wrap" style="background: #eff6ff; color: #2563eb;">
-              <i class="fas fa-truck"></i>
-            </div>
-            <div class="card-title mb-0" style="font-size: 16px; font-weight: 600; color: #1e293b;">{{ __('Shipment Tracking') }}</div>
-          </div>
-        </div>
-        <form action="{{ route('user.item.order.tracking_update') }}" method="POST">
-          @csrf
-          <input type="hidden" name="order_id" value="{{ $order->id }}">
-          <div class="card-body">
-            <div class="form-group pt-0">
-              <label style="font-weight: 600; color: #475569; font-size: 13px; margin-bottom: 8px;">{{ __('Shipping Gateway / Method') }}</label>
-              <select name="shipping_gateway_keyword" class="form-control">
-                <option value="">{{ __('Manual (No API)') }}</option>
-                @foreach($shipping_gateways as $gateway)
-                  <option value="{{ $gateway->keyword }}" @selected($order->shipping_gateway_keyword == $gateway->keyword)>{{ $gateway->name }}</option>
-                @endforeach
-              </select>
-            </div>
-            <div class="form-group pt-0">
-              <label style="font-weight: 600; color: #475569; font-size: 13px; margin-bottom: 8px;">{{ __('Courier Partner') }}</label>
-              <input type="text" name="courier_name" class="form-control" value="{{ $order->courier_name }}" placeholder="e.g. DHL, FedEx, Delhivery">
-            </div>
-            <div class="form-group pt-0">
-              <label style="font-weight: 600; color: #475569; font-size: 13px; margin-bottom: 8px;">{{ __('Tracking Number') }}</label>
-              <input type="text" name="tracking_number" class="form-control" value="{{ $order->tracking_number }}" placeholder="Tracking Number">
-            </div>
-            @if($order->tracking_url)
-            <div class="form-group pt-0 pb-0">
-              <a href="{{ $order->tracking_url }}" target="_blank" class="btn btn-sm btn-link text-primary p-0">{{ __('View Tracking on Carrier Site') }}</a>
-            </div>
-            @endif
-          </div>
-          <div class="card-footer text-right" style="background: transparent; border-top: none; padding-top: 0;">
-            <button type="submit" class="btn btn-premium-primary">{{ __('Save Tracking') }}</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- Tracking Progress (col-md-7) -->
-    <div class="col-md-7">
+    <!-- Tracking Progress (col-md-12) -->
+    <div class="col-md-12">
       <div class="card card-premium">
         <div class="card-header d-flex align-items-center justify-content-between">
           <div class="d-flex align-items-center">
@@ -423,7 +383,7 @@
         </div>
         <div class="card-body">
           <div class="row">
-            <div class="col-lg-6">
+            <div class="col-lg-12">
               <div class="timeline-container">
                 <div class="timeline-item">
                   <div class="timeline-marker completed">
@@ -437,66 +397,43 @@
                 </div>
                 
                 <div class="timeline-item">
-                  <div class="timeline-marker {{ $order->order_status != 'pending' ? 'completed' : 'active' }}">
-                    @if($order->order_status != 'pending')
+                  <div class="timeline-marker {{ in_array($order->order_status, ['processing', 'out for delivery', 'completed']) ? 'completed' : 'active' }}">
+                    @if(in_array($order->order_status, ['processing', 'out for delivery', 'completed']))
                       <i class="fas fa-check"></i>
                     @endif
                   </div>
                   <div class="timeline-content">
                     <div class="timeline-title">{{ __('Processing') }}</div>
-                    <div class="timeline-time">{{ $order->order_status != 'pending' ? $order->updated_at->format('d M Y, h:i A') : '-' }}</div>
+                    <div class="timeline-time">{{ in_array($order->order_status, ['processing', 'out for delivery', 'completed']) ? $order->updated_at->format('d M Y, h:i A') : '-' }}</div>
                     <div class="timeline-desc">{{ __('Your order is being prepared.') }}</div>
                   </div>
                 </div>
                 
                 <div class="timeline-item">
-                  <div class="timeline-marker {{ $order->order_status == 'completed' ? 'completed' : ($order->order_status == 'processing' ? 'active' : '') }}">
+                  <div class="timeline-marker {{ in_array($order->order_status, ['out for delivery', 'completed']) ? 'completed' : ($order->order_status == 'out for delivery' ? 'active' : '') }}">
+                    @if(in_array($order->order_status, ['out for delivery', 'completed']))
+                      <i class="fas fa-check"></i>
+                    @endif
+                  </div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">{{ __('Out for Delivery') }}</div>
+                    <div class="timeline-time">{{ in_array($order->order_status, ['out for delivery', 'completed']) ? $order->updated_at->format('d M Y, h:i A') : '-' }}</div>
+                    <div class="timeline-desc">{{ $order->order_status == 'out for delivery' ? __('Your package is out for delivery.') : ($order->order_status == 'completed' ? __('Package was out for delivery.') : __('Awaiting dispatch.')) }}</div>
+                  </div>
+                </div>
+                
+                <div class="timeline-item">
+                  <div class="timeline-marker {{ $order->order_status == 'completed' ? 'completed' : '' }}">
                     @if($order->order_status == 'completed')
                       <i class="fas fa-check"></i>
                     @endif
                   </div>
                   <div class="timeline-content">
-                    <div class="timeline-title">{{ __('In Transit') }}</div>
-                    <div class="timeline-time">{{ $order->order_status == 'completed' ? $order->updated_at->format('d M Y, h:i A') : ($order->order_status == 'processing' ? __('On the way') : '-') }}</div>
-                    <div class="timeline-desc">{{ __('Your order is on the way.') }}</div>
-                  </div>
-                </div>
-                
-                <div class="timeline-item">
-                  <div class="timeline-marker"></div>
-                  <div class="timeline-content">
-                    <div class="timeline-title">{{ __('Out for Delivery') }}</div>
-                    <div class="timeline-desc">{{ __('Out for delivery soon.') }}</div>
-                  </div>
-                </div>
-                
-                <div class="timeline-item">
-                  <div class="timeline-marker"></div>
-                  <div class="timeline-content">
                     <div class="timeline-title">{{ __('Delivered') }}</div>
-                    <div class="timeline-desc">{{ __('Package delivered to destination.') }}</div>
+                    <div class="timeline-time">{{ $order->order_status == 'completed' ? $order->updated_at->format('d M Y, h:i A') : '-' }}</div>
+                    <div class="timeline-desc">{{ $order->order_status == 'completed' ? __('Package delivered to destination.') : __('Pending delivery.') }}</div>
                   </div>
                 </div>
-              </div>
-            </div>
-            
-            <div class="col-lg-6 d-flex align-items-center justify-content-center">
-              <div class="map-mockup-wrapper">
-                <div class="expected-delivery-badge">
-                  {{ __('Expected Delivery:') }} {{ $order->created_at->addDays(3)->format('d M Y') }}
-                </div>
-                <svg class="map-svg" viewBox="0 0 200 150">
-                  <path d="M 0,20 Q 80,40 120,20 T 200,40" fill="none" stroke="#e2e8f0" stroke-width="4"/>
-                  <path d="M 30,0 Q 40,80 20,150" fill="none" stroke="#e2e8f0" stroke-width="4"/>
-                  <path d="M 150,0 Q 140,80 170,150" fill="none" stroke="#e2e8f0" stroke-width="4"/>
-                  <path d="M 40,90 Q 95,50 140,110" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="3 3"/>
-                  <circle cx="40" cy="90" r="5" fill="#10b981"/>
-                  <circle cx="40" cy="90" r="9" fill="none" stroke="#10b981" stroke-width="1.5" opacity="0.4"/>
-                  <g transform="translate(140, 110)">
-                    <circle cx="0" cy="0" r="8" fill="#2563eb"/>
-                    <path d="M -4,-2 L -1,-2 L 1,-4 L 4,-4 L 4,-1 L 3,1 L -4,1 Z" fill="#fff"/>
-                  </g>
-                </svg>
               </div>
             </div>
           </div>
@@ -588,6 +525,53 @@
             </table>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Address Modal -->
+  <div class="modal fade" id="editAddressModal" tabindex="-1" role="dialog" aria-labelledby="editAddressModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content" style="border-radius: 12px; overflow: hidden; border: none; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
+        <div class="modal-header" style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 16px 20px;">
+          <h5 class="modal-title" id="editAddressModalLabel" style="font-weight: 600; color: #1e293b; font-size: 16px;">
+            <i class="fas fa-map-marker-alt text-primary mr-2"></i>{{ __('Edit Order Address & Pincode') }}
+          </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <form action="{{ route('user.item.order.address_update') }}" method="POST">
+          @csrf
+          <input type="hidden" name="order_id" value="{{ $order->id }}">
+          <div class="modal-body" style="padding: 20px;">
+            <div class="alert alert-info py-2 px-3 mb-3" style="font-size: 12px; border-radius: 6px; background-color: #eff6ff; border-color: #bfdbfe; color: #1d4ed8;">
+              <i class="fas fa-info-circle mr-1"></i> {{ __('Make sure to include a valid 6-digit Pincode (e.g. 622001) in the address. Shiprocket strictly requires a pincode to create shipments.') }}
+            </div>
+            <div class="form-group pt-0 px-0">
+              <label style="font-weight: 600; font-size: 13px; color: #475569;">{{ __('Shipping Address') }} <span class="text-danger">*</span></label>
+              <textarea name="shipping_address" class="form-control" rows="3" required placeholder="Street address, house no, landmark, and 6-digit pincode">{{ $order->shipping_address }}</textarea>
+            </div>
+            <div class="row">
+              <div class="col-md-6 form-group px-0 pr-md-2">
+                <label style="font-weight: 600; font-size: 13px; color: #475569;">{{ __('City') }}</label>
+                <input type="text" name="shipping_city" class="form-control" value="{{ $order->shipping_city }}">
+              </div>
+              <div class="col-md-6 form-group px-0 pl-md-2">
+                <label style="font-weight: 600; font-size: 13px; color: #475569;">{{ __('State') }}</label>
+                <input type="text" name="shipping_state" class="form-control" value="{{ $order->shipping_state }}">
+              </div>
+            </div>
+            <div class="form-group pt-0 px-0 mb-0">
+              <label style="font-weight: 600; font-size: 13px; color: #475569;">{{ __('Billing Address (Optional)') }}</label>
+              <textarea name="billing_address" class="form-control" rows="2" placeholder="Billing address if different">{{ $order->billing_address }}</textarea>
+            </div>
+          </div>
+          <div class="modal-footer" style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 12px 20px;">
+            <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">{{ __('Cancel') }}</button>
+            <button type="submit" class="btn btn-primary btn-sm px-3" style="font-weight: 600;">{{ __('Save Address') }}</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>

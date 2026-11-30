@@ -18,17 +18,19 @@
     }
 
     // Auto-resolve multi-image gallery from master SQL / thumbnail matching if DB only has <= 1 image
-    if (count($slides) <= 1) {
-        $resolvedImgs = \App\Http\Helpers\ItemImageSqlHelper::resolveSliderImagesForItem($product->item ?? null);
-        if (!empty($resolvedImgs) && count($resolvedImgs) > 1) {
-            $slides = [];
-            foreach ($resolvedImgs as $imgName) {
-                $sSrc = user_item_image_url($imgName, 'slider');
-                if (!empty($sSrc) && !in_array($sSrc, $slides) && $sSrc !== $placeholderImg) {
-                    $slides[] = $sSrc;
+    if (count($slides) <= 1 && class_exists(\App\Http\Helpers\ItemImageSqlHelper::class)) {
+        try {
+            $resolvedImgs = \App\Http\Helpers\ItemImageSqlHelper::resolveSliderImagesForItem($product->item ?? null);
+            if (!empty($resolvedImgs) && count($resolvedImgs) > 1) {
+                $slides = [];
+                foreach ($resolvedImgs as $imgName) {
+                    $sSrc = user_item_image_url($imgName, 'slider');
+                    if (!empty($sSrc) && !in_array($sSrc, $slides) && $sSrc !== $placeholderImg) {
+                        $slides[] = $sSrc;
+                    }
                 }
             }
-        }
+        } catch (\Throwable $e) {}
     }
 
     if (empty($slides)) {
@@ -65,7 +67,7 @@
       </div>
     </div>
   </div>
-  <div class="col-lg-6 product-single-default">
+  <div class="col-lg-6">
     <div class="product-single-details">
       @php
         $item_label = DB::table('labels')->where('id', $product->label_id)->first();
@@ -176,51 +178,53 @@
       <p class="product-text mb-3 lc-3">{{ $product->summary }}
       </p>
 
-      <div class="sku-code mb-10">
-        <span class="text-dark fw-semibold">{{ $keywords['SKU'] ?? __('SKU') }}:</span>
-        <span class="text-dark">{{ $product->item->sku }}</span>
-      </div>
+      <div class="qv-sku-timer-row{{ $flash_status == true ? ' has-timer' : '' }}">
+        <div class="sku-code mb-10">
+          <span class="text-dark fw-semibold">{{ $keywords['SKU'] ?? __('SKU') }}:</span>
+          <span class="text-dark">{{ $product->item->sku }}</span>
+        </div>
 
-      @if ($flash_status == true)
-        <div class="product-countdown mt-3" data-start_date="{{ $product->item->start_date }}"
-          data-end_time="{{ $product->item->end_time }}" data-end_date="{{ $product->item->end_date }}"
-          data-is_demo="{{ (!empty($user->preview_template) && $user->preview_template == 1) || (@$user->email == 'sathikaqiq121@gmail.com') ? 1 : 0 }}"
-          data-item_id="{{ $item_id }}">
-          <div class="count radius-sm days">
-            <span class="count-value_{{ $item_id }}"></span>
-            <span class="count-period">{{ $keywords['Days'] ?? __('Days') }} </span>
-          </div>
-          <div class="count radius-sm hours">
-            <span class="count-value_{{ $item_id }}"></span>
-            <span class="count-period">{{ $keywords['Hours'] ?? __('Hours') }}</span>
-          </div>
-          <div class="count radius-sm minutes">
-            <span class="count-value_{{ $item_id }}"></span>
-            <span class="count-period">{{ $keywords['Mins'] ?? __('Mins') }}</span>
-          </div>
-          <div class="count radius-sm seconds">
-            <span class="count-value_{{ $item_id }}"></span>
-            <span class="count-period">{{ $keywords['Sec'] ?? __('Sec') }}</span>
-          </div>
+        @if ($flash_status == true)
+          <div class="product-countdown mt-3" data-start_date="{{ $product->item->start_date }}"
+            data-end_time="{{ $product->item->end_time }}" data-end_date="{{ $product->item->end_date }}"
+            data-is_demo="{{ (!empty($user->preview_template) && $user->preview_template == 1) || (@$user->email == 'sathikaqiq121@gmail.com') ? 1 : 0 }}"
+            data-item_id="{{ $item_id }}">
+            <div class="count radius-sm days">
+              <span class="count-value_{{ $item_id }}"></span>
+              <span class="count-period">{{ $keywords['Days'] ?? __('Days') }} </span>
+            </div>
+            <div class="count radius-sm hours">
+              <span class="count-value_{{ $item_id }}"></span>
+              <span class="count-period">{{ $keywords['Hours'] ?? __('Hours') }}</span>
+            </div>
+            <div class="count radius-sm minutes">
+              <span class="count-value_{{ $item_id }}"></span>
+              <span class="count-period">{{ $keywords['Mins'] ?? __('Mins') }}</span>
+            </div>
+            <div class="count radius-sm seconds">
+              <span class="count-value_{{ $item_id }}"></span>
+              <span class="count-period">{{ $keywords['Sec'] ?? __('Sec') }}</span>
+            </div>
 
-          <div data-bs-toggle="tooltip" data-bs-placement="top"
-            title="{{ $keywords['flash_sale'] ?? __('Flash sale') }}">
-            <div class="details-label-discount-percentage">
-              <div class="percentage-text">
-                <x-flash-icon></x-flash-icon> <span>{{ $product->item->flash_amount }}%</span>
+            <div data-bs-toggle="tooltip" data-bs-placement="top"
+              title="{{ $keywords['flash_sale'] ?? __('Flash sale') }}">
+              <div class="details-label-discount-percentage">
+                <div class="percentage-text">
+                  <x-flash-icon></x-flash-icon> <span>{{ $product->item->flash_amount }}%</span>
+                </div>
               </div>
             </div>
-          </div>
 
-        </div>
-      @endif
+          </div>
+        @endif
+      </div>
 
       <div class="product-action">
         @if (count($product_variations) > 0)
           @php
             $seen_qv_variations = [];
           @endphp
-          <ul class="product-list-group mb-20" id="variantListUL" style="display: flex; flex-direction: column; gap: 14px; list-style: none; padding: 0; margin: 0;">
+          <div class="product-list-group mb-20 variant-groups-container" id="variantListUL" style="display: flex !important; flex-direction: column !important; gap: 18px !important; width: 100% !important;">
             @foreach ($product_variations as $product_variation)
               @php
                 $product_variation_content = App\Models\User\ProductVariationContent::where([
@@ -232,24 +236,44 @@
                     $product_variation_content = App\Models\User\ProductVariationContent::where('product_variation_id', $product_variation->id)->first();
                 }
 
-                $vTitle = function_exists('resolveProductVariationTitle')
-                    ? resolveProductVariationTitle($product_variation, $product_variation_content, $uLang, $loop->iteration)
-                    : ($product_variation_content?->variation_name ?? ('Option ' . $loop->iteration));
+                $variant_content = null;
+                if ($product_variation_content) {
+                    $variant_content = App\Models\VariantContent::where('id', $product_variation_content->variation_name)->first();
+                }
 
-                if (isset($seen_qv_variations[$vTitle])) {
+                $variantLabel = $variant_content ? trim((string) $variant_content->name) : '';
+                if ($variantLabel === '' && $product_variation_content && !empty($product_variation_content->variation_name) && !is_numeric($product_variation_content->variation_name)) {
+                    $variantLabel = trim((string) $product_variation_content->variation_name);
+                }
+
+                $vName = $variantLabel !== '' ? $variantLabel : ('Option ' . $product_variation->id);
+                if (isset($seen_qv_variations[$vName])) {
                     continue;
                 }
-                $seen_qv_variations[$vTitle] = true;
+                $seen_qv_variations[$vName] = true;
 
                 $variant_content_options = App\Models\User\ProductVariantOption::where([
                     ['product_variation_id', $product_variation->id],
                 ])->get();
               @endphp
 
-              @if (count($variant_content_options) > 0)
-                <li class="list-item" data-variant_name="{{ $vTitle }}" style="list-style: none; margin: 0;">
-                  <h4 class="list-item-title color-primary mb-2 fw-semibold" style="font-size: 14px;">{{ $vTitle }}:</h4>
-                  <ul class="custom-radio variantUL" id="variantUL" style="display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin: 0;">
+              @if ($product_variation_content && count($variant_content_options) > 0)
+                @php
+                  $isColor = in_array(strtolower(trim($variantLabel)), ['color', 'colors', 'colour', 'colours']) 
+                          || str_contains(strtolower($variantLabel), 'color') 
+                          || str_contains(strtolower($variantLabel), 'colour');
+                  $displayHeading = ucfirst($variantLabel);
+                  if (!str_starts_with(strtolower($displayHeading), 'select')) {
+                      $displayHeading = __('Select') . ' ' . $displayHeading;
+                  }
+                @endphp
+                <div class="list-item variant-group-row" data-variant_name="{{ $variantLabel }}" style="display: block !important; width: 100% !important;">
+                  @if ($variantLabel !== '')
+                    <h4 class="list-item-title color-primary mb-2" style="font-weight: 700; font-size: 15px; color: #1e293b;">
+                      {{ $displayHeading }}:
+                    </h4>
+                  @endif
+                  <ul class="variantUL d-flex flex-wrap align-items-center gap-2 mb-2" id="variantUL" style="padding-left:0 !important; list-style:none !important; margin:0 !important;">
                     @foreach ($variant_content_options as $variant_content_option)
                       @php
                         $variant_option_contents = App\Models\User\ProductVariantOptionContent::where([
@@ -261,37 +285,60 @@
                             $variant_option_contents = App\Models\User\ProductVariantOptionContent::where('product_variant_option_id', $variant_content_option->id)->first();
                         }
 
-                        $opt_name = function_exists('resolveProductVariantOptionLabel')
-                            ? resolveProductVariantOptionLabel($variant_option_contents, $variant_content_option, $uLang)
-                            : ($variant_option_contents?->option_name ?? ('Option ' . $variant_content_option->id));
+                        $opt_name = '';
+                        $colorHex = null;
+                        if ($variant_option_contents) {
+                            if ($variant_option_contents->option_content) {
+                                $opt_name = $variant_option_contents->option_content->option_name;
+                                if (!empty($variant_option_contents->option_content->color_code)) {
+                                    $colorHex = $variant_option_contents->option_content->color_code;
+                                }
+                            } elseif (!empty($variant_option_contents->option_name)) {
+                                $vContent = App\Models\VariantOptionContent::find($variant_option_contents->option_name);
+                                if ($vContent) {
+                                    $opt_name = $vContent->option_name;
+                                    if (!empty($vContent->color_code)) {
+                                        $colorHex = $vContent->color_code;
+                                    }
+                                } else {
+                                    $opt_name = $variant_option_contents->option_name;
+                                }
+                            }
+                        }
 
                         $sup_option_content = make_input_name($opt_name);
                         $id_name = make_input_name($opt_name);
                         $main_id = $sup_option_content . '_' . $id_name . '_' . $variant_content_option->id;
+                        if (empty($colorHex)) {
+                            $colorHex = ($isColor || !empty(getColorHex($opt_name))) ? getColorHex($opt_name) : null;
+                        }
                       @endphp
-                      <li style="list-style: none; margin: 0;">
+                      <li class="variant-item-wrap">
                         <input id="radio_{{ $main_id }}" type="radio"
-                          name="{{ make_input_name($vTitle) }}[]"
-                          class="{{ $main_id }} product-variant input-radio"
+                          name="{{ make_input_name($variantLabel !== '' ? $variantLabel : ('option_' . $product_variation->id)) }}[]"
+                          class="{{ $main_id }} product-variant custom-variant-radio"
                           value="{{ $opt_name }}:{{ currency_converter($variant_content_option->price) }}:{{ $variant_content_option->stock }}:{{ $variant_content_option->id }}:{{ $product_variation->id }}">
-                        <label class="form-radio-label" for="radio_{{ $main_id }}">
-                          <span class="quick_view_variants_price">
-                            {{ $opt_name }}
-                            @if ((float) $variant_content_option->price > 0)
-                              (<i class="fas fa-plus"></i>{{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($variant_content_option->price)) }})
-                            @endif
-                          </span>
-                        </label>
+                        @if ($isColor && $colorHex)
+                          <label class="variant-color-swatch" for="radio_{{ $main_id }}" title="{{ $opt_name }}" data-bs-toggle="tooltip">
+                            <span class="color-circle" style="background-color: {{ $colorHex }};"></span>
+                          </label>
+                        @else
+                          <label class="variant-pill-btn" for="radio_{{ $main_id }}">
+                            <span class="variant-text">{{ $opt_name }}</span>
+                          </label>
+                        @endif
                       </li>
                     @endforeach
                   </ul>
-                </li>
+                </div>
               @endif
             @endforeach
-          </ul>
+          </div>
         @endif
         @if ($shop_settings->catalog_mode != 1)
-          <div class="d-flex flex-wrap align-items-center gap-10 mb-20">
+          <input type="hidden" name="final-price" id="final-price" class="form-control final-price">
+
+          <div class="qv-cart-action-row d-flex flex-wrap align-items-center gap-10 mb-20">
             <div class="quantity-input d-flex item_quantity">
               <div class="quantity-down quantity-btn minus" data-item_id="{{ $product->id }}">
                 <i class="fal fa-minus"></i>
@@ -303,12 +350,6 @@
             </div>
 
             <div class="btn-icon-group btn-inline">
-              <a class="btn btn-icon radius-sm"
-                onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product->item_id, getParam()]) }}')"
-                data-bs-toggle="tooltip" data-bs-placement="top"
-                title="{{ $keywords['Compare'] ?? __('Compare') }}">
-                <i class="fal fa-random"></i>
-              </a>
               @php
                 $customer_id = Auth::guard('customer')->check() ? Auth::guard('customer')->user()->id : null;
                 $checkWishList = $customer_id ? checkWishList($product->item_id, $customer_id) : false;
@@ -322,15 +363,14 @@
               </a>
             </div>
 
+            <div class="qv-add-to-cart-wrap">
+              <button class="btn btn-md btn-primary radius-md qv-add-to-cart-btn" type="button" aria-label="Add to cart"
+                data-bs-toggle="tooltip" data-bs-placement="top"
+                title="{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}" onclick="addToCartDetails()"> <i
+                  class="fas fa-cart-plus"></i><span>{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }} </span>
+              </button>
+            </div>
           </div>
-
-          <input type="hidden" name="final-price" id="final-price" class="form-control final-price">
-
-          <button class="btn btn-md btn-primary radius-md" type="button" aria-label="Add to cart"
-            data-bs-toggle="tooltip" data-bs-placement="top"
-            title="{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}" onclick="addToCartDetails()"> <i
-              class="fas fa-cart-plus"></i><span>{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }} </span>
-          </button>
 
           <div class="d-flex align-items-center flex-wrap gap-10 mt-20">
             <span class="text-dark fw-semibold">{{ $keywords['Share Now'] ?? __('Share Now') }} :</span>

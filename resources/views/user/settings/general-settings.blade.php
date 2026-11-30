@@ -71,7 +71,7 @@
                   <div class="col-md-3">
                     <div class="form-group">
                       <div class="col-12 mb-2 pl-0">
-                        <label for="image"><strong>{{ __('Logo') }} </strong></label>
+                        <label for="image"><strong>{{ __('Website Logo') }} </strong></label>
                       </div>
                       <div class="col-md-12 showImage showImage-sm-2 mb-3 pl-0 pr-0">
                         <img
@@ -97,6 +97,32 @@
                   <div class="col-md-3">
                     <div class="form-group">
                       <div class="col-12 mb-2 pl-0">
+                        <label for="imageDarkLogo"><strong>{{ __('Dashboard Logo') }} </strong></label>
+                      </div>
+                      <div class="col-md-12 showDarkLogo showImage-sm-2 mb-3 pl-0 pr-0">
+                        <img
+                          src="{{ !empty($data->dark_logo) ? asset('assets/front/img/user/' . $data->dark_logo) : asset('assets/admin/img/noimage.jpg') }}"
+                          alt="..." class="img-thumbnail" style="background: #1e293b;">
+                        @if (!empty($data->dark_logo))
+                          <x-remove-button url="{{ route('user.basic_settings.removeImage') }}" name="dark_logo"
+                            type="logo" />
+                        @endif
+                      </div>
+                      <div role="button" class="btn btn-primary btn-sm upload-btn" id="imageDarkLogo">
+                        {{ __('Choose Image') }}
+                        <input type="file" class="img-input" name="dark_logo">
+                      </div>
+                      <p class="text-warning">
+                        {{ __('Only JPG, JPEG, PNG, WEBP images are allowed') }}
+                      </p>
+                      @if ($errors->has('dark_logo'))
+                        <p id="errdark_logo" class="mb-0 text-danger em">{{ $errors->first('dark_logo') }}</p>
+                      @endif
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-group">
+                      <div class="col-12 mb-2 pl-0">
                         <label for="image"><strong>{{ __('Preloader') }} </strong></label>
                       </div>
                       <div class="col-md-12 showImage3 showImage-sm-3 mb-3 pl-0 pr-0">
@@ -114,7 +140,7 @@
                       </div>
 
                       <p class="text-warning">
-                        {{ __('Only JPG, JPEG, PNG, GIF images are allowed') }}
+                        {{ __('Only JPG, JPEG, PNG, GIF, WEBP, SVG images are allowed') }}
                       </p>
                       @if ($errors->has('preloader'))
                         <p id="errpreloader" class="mb-0 text-danger em">{{ $errors->first('preloader') }}</p>
@@ -142,9 +168,38 @@
               </div>
 
               <div class="col-lg-10 mx-auto">
-                <h3 class="text-warning">{{ __('PWA Mobile App / Install App Logo') }}</h3>
+                <h3 class="text-warning">{{ __('Mobile Sidebar & PWA App Logos') }}</h3>
                 <hr class="divider">
                 <div class="row">
+                  <div class="col-md-5">
+                    <div class="form-group">
+                      <div class="mb-2">
+                        <label for="mobileLogoInput"><strong>{{ __('Mobile Sidebar Logo') }}</strong></label>
+                      </div>
+                      <div class="showMobileLogo showImage-sm mb-3">
+                        <img
+                          src="{{ !empty($data->mobile_logo) ? asset('assets/front/img/user/' . $data->mobile_logo) : (!empty($data->logo) ? asset('assets/front/img/user/' . $data->logo) : asset('assets/admin/img/noimage.jpg')) }}"
+                          alt="..." class="img-thumbnail" style="max-height: 120px; object-fit: contain; background: #f4f6f9; padding: 10px;">
+                        @if (!empty($data->mobile_logo))
+                          <x-remove-button url="{{ route('user.basic_settings.removeImage') }}" name="mobile_logo"
+                            type="logo" />
+                        @endif
+                      </div>
+                      <div role="button" class="btn btn-primary btn-sm upload-btn" id="imageMobileLogo">
+                        {{ __('Choose Mobile Sidebar Logo') }}
+                        <input type="file" class="img-input" name="mobile_logo" id="mobileLogoInput">
+                      </div>
+                      <p class="text-muted mb-1 mt-2" style="font-size:12px;">
+                        {{ __('Displayed at the top of the mobile navigation sidebar.') }}
+                      </p>
+                      <p class="text-info mb-0" style="font-size:12px;">
+                        {{ __('Supports JPG, JPEG, PNG, WEBP. Falls back to your main Logo if left empty.') }}
+                      </p>
+                      @if ($errors->has('mobile_logo'))
+                        <p id="errmobile_logo" class="mb-0 text-danger em">{{ $errors->first('mobile_logo') }}</p>
+                      @endif
+                    </div>
+                  </div>
                   <div class="col-md-5">
                     <div class="form-group">
                       <div class="mb-2">
@@ -224,6 +279,98 @@
                   </div>
                 </div>
               </div>
+
+              @php
+                $authUser = Auth::guard('web')->user();
+                $curSenderName = $data->sender_name ?? ($authUser->shop_name ?? ($authUser->username ?? ''));
+                $curSenderEmail = $data->sender_email ?? ($authUser->email ?? '');
+                $curSenderPhone = $data->sender_phone ?? ($authUser->phone ?? '');
+                $curSenderAddress = $data->sender_address ?? ($authUser->address ?? '');
+                $curSenderCity = $data->sender_city ?? ($authUser->city ?? '');
+                $curSenderState = $data->sender_state ?? ($authUser->state ?? '');
+                $curSenderZip = $data->sender_zipcode ?? '';
+                $curSenderCountry = $data->sender_country ?? ($authUser->country ?? 'India');
+              @endphp
+
+              <div class="col-lg-10 mx-auto">
+                <h3 class="text-warning">{{ __('Shipped From (Sender / Warehouse) Information') }}</h3>
+                <p class="text-muted" style="font-size: 13px;">
+                  {{ __('Configure your store sender details printed on Shipping Parcel Stickers and Package Slips (Order History PDFs).') }}
+                </p>
+                <hr class="divider">
+                <div class="row">
+                  <div class="col-md-4">
+                    <div class="form-group">
+                      <label><strong>{{ __('Sender / Brand Name') }}</strong></label>
+                      <input type="text" class="form-control" name="sender_name"
+                        value="{{ $curSenderName }}" placeholder="{{ __('e.g. My Store Name') }}">
+                      <p id="errsender_name" class="em text-danger mb-0"></p>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="form-group">
+                      <label><strong>{{ __('Shipper / Support Email') }}</strong></label>
+                      <input type="email" class="form-control" name="sender_email"
+                        value="{{ $curSenderEmail }}" placeholder="{{ __('e.g. support@store.com') }}">
+                      <p id="errsender_email" class="em text-danger mb-0"></p>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="form-group">
+                      <label><strong>{{ __('Shipper / Support Phone') }}</strong></label>
+                      <input type="text" class="form-control" name="sender_phone"
+                        value="{{ $curSenderPhone }}" placeholder="{{ __('e.g. +91 9876543210') }}">
+                      <p id="errsender_phone" class="em text-danger mb-0"></p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-12">
+                    <div class="form-group">
+                      <label><strong>{{ __('Warehouse / Dispatch Address') }}</strong></label>
+                      <textarea class="form-control" name="sender_address" rows="2"
+                        placeholder="{{ __('Building / Street / Area / Warehouse address') }}">{{ $curSenderAddress }}</textarea>
+                      <p id="errsender_address" class="em text-danger mb-0"></p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-3">
+                    <div class="form-group">
+                      <label>{{ __('City') }}</label>
+                      <input type="text" class="form-control" name="sender_city"
+                        value="{{ $curSenderCity }}" placeholder="{{ __('City') }}">
+                      <p id="errsender_city" class="em text-danger mb-0"></p>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-group">
+                      <label>{{ __('State') }}</label>
+                      <input type="text" class="form-control" name="sender_state"
+                        value="{{ $curSenderState }}" placeholder="{{ __('State') }}">
+                      <p id="errsender_state" class="em text-danger mb-0"></p>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-group">
+                      <label>{{ __('PIN / Postal Code') }}</label>
+                      <input type="text" class="form-control" name="sender_zipcode"
+                        value="{{ $curSenderZip }}" placeholder="{{ __('e.g. 600001') }}">
+                      <p id="errsender_zipcode" class="em text-danger mb-0"></p>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-group">
+                      <label>{{ __('Country') }}</label>
+                      <input type="text" class="form-control" name="sender_country"
+                        value="{{ $curSenderCountry }}" placeholder="{{ __('Country') }}">
+                      <p id="errsender_country" class="em text-danger mb-0"></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
 
           </div>
@@ -244,4 +391,26 @@
 @endsection
 @section('scripts')
   <script src="{{ asset('assets/user/js/image-text.js') }}"></script>
+  <script>
+    $(document).on('change', '#imageDarkLogo input', function (event) {
+      var file = event.target.files[0];
+      if (file) {
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          $('.showDarkLogo img').attr('src', e.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+    $(document).on('change', '#imageMobileLogo input', function (event) {
+      var file = event.target.files[0];
+      if (file) {
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          $('.showMobileLogo img').attr('src', e.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+  </script>
 @endsection

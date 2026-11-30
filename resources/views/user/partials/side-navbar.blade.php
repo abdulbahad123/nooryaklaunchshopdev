@@ -1,11 +1,11 @@
 @php
   $default = \App\Models\User\Language::where('is_default', 1)
       ->where('user_id', Auth::user()->id)
-      ->first();
+      ->first()
+      ?? \App\Models\User\Language::where('user_id', Auth::user()->id)->first();
   $user = Auth::guard('web')->user();
-  $package = \App\Http\Helpers\UserPermissionHelper::currPackageOrPending($user->id)
-      ?? \App\Http\Helpers\UserPermissionHelper::currentPackagePermission($user->id)
-      ?? \App\Models\Package::first();
+  $package = \App\Http\Helpers\UserPermissionHelper::currPackageOrPending($user->id);
+  $isExpired = is_null($package);
   if (!empty($user)) {
       $permissions = \App\Http\Helpers\UserPermissionHelper::packagePermission($user->id);
       $permissions = is_string($permissions) ? json_decode($permissions, true) : (is_array($permissions) ? $permissions : (is_object($permissions) ? $permissions->toArray() : []));
@@ -15,6 +15,14 @@
       if (!is_array($permissions)) {
           $permissions = [];
       }
+  }
+  if ($isExpired) {
+      $permissions = [
+          'Shop Management', 'Products', 'Categories', 'Subcategories', 'Product Labels', 'Product Variants',
+          'Orders', 'Sales Report', 'Coupons', 'Shipping Charges', 'Shipping Integration', 'Currencies',
+          'Registered Customers', 'Staff Management', 'Push Notification', 'Pages', 'Custom Page',
+          'Subscribers', 'QR Builder', 'Shop Settings', 'Custom Domain', 'Subdomain'
+      ];
   }
 
   if (Session::has('staff_id')) {
@@ -176,7 +184,32 @@
     pointer-events: auto !important;
 }
 </style>
-<div class="sidebar sidebar-style-2" data-background-color="dark2">
+
+@if ($isExpired)
+<style>
+  .sidebar.is-expired .sidebar-lock-badge {
+    color: #f59e0b !important;
+    font-size: 11px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .sidebar.is-expired .nav-primary > .nav-item > a .sidebar-lock-badge {
+    position: absolute;
+    right: 36px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .sidebar.is-expired .nav-primary > .nav-item:not(.has-caret) > a .sidebar-lock-badge {
+    right: 18px;
+  }
+  .sidebar.is-expired .nav-collapse li > a .sidebar-lock-badge {
+    float: right;
+    margin-top: 4px;
+    font-size: 10px;
+  }
+</style>
+@endif
+<div class="sidebar sidebar-style-2 {{ $isExpired ? 'is-expired' : '' }}" data-background-color="dark2">
   <div class="d-flex justify-content-end pt-3 pr-3 pb-0 d-lg-none" style="position: relative; z-index: 10000;">
     <button type="button" class="btn btn-icon btn-sm text-white bg-transparent border-0 mobile-sidebar-close" style="font-size: 22px; cursor: pointer; position: relative; z-index: 10001; padding: 5px 10px;">
       <i class="fas fa-times"></i>
@@ -185,14 +218,14 @@
   <div class="sidebar-wrapper scrollbar scrollbar-inner">
     <div class="sidebar-content">
       <div class="user">
-        <div class="avatar-sm float-left mr-2">
+        <div class="avatar-sm float-left mr-2" style="width: auto; max-width: 48px; height: 40px; display: flex; align-items: center;">
           @if (Session::has('staff_id'))
-            <img src="{{ asset('assets/admin/img/propics/blank_user.jpg') }}" alt="..." class="avatar-img rounded">
+            <img src="{{ asset('assets/admin/img/propics/blank_user.jpg') }}" alt="..." class="avatar-img rounded" style="border-radius: 6px !important; max-height: 40px; width: auto; object-fit: contain;">
           @elseif (!empty(Auth::user()->photo))
             <img src="{{ asset('assets/front/img/user/' . Auth::user()->photo) }}" alt="..."
-              class="avatar-img rounded">
+              class="avatar-img rounded" style="border-radius: 6px !important; max-height: 40px; width: auto; object-fit: contain;">
           @else
-            <img src="{{ asset('assets/admin/img/propics/blank_user.jpg') }}" alt="..." class="avatar-img rounded">
+            <img src="{{ asset('assets/admin/img/propics/blank_user.jpg') }}" alt="..." class="avatar-img rounded" style="border-radius: 6px !important; max-height: 40px; width: auto; object-fit: contain;">
           @endif
         </div>
         <div class="info">
@@ -211,10 +244,13 @@
           <div class="clearfix"></div>
           <div class="collapse in" id="collapseExample">
             <ul class="nav">
-              @if (!is_null($package) && !$lsIsLocked)
+              @if ((!is_null($package) || $isExpired) && empty($lsIsLocked))
                 <li>
-                  <a href="{{ route('user-profile-update', ['language' => $defaultLang]) }}">
+                  <a href="{{ $isExpired ? route('user.plan.extend.index') : route('user-profile-update', ['language' => $defaultLang]) }}">
                     <span class="link-collapse">{{ __('Edit Profile') }}</span>
+                    @if ($isExpired)
+                      <i class="fas fa-lock sidebar-lock-badge float-right"></i>
+                    @endif
                   </a>
                 </li>
               @endif
@@ -239,10 +275,10 @@
       <ul class="nav nav-primary {{ $lsIsLocked ? 'ls-nav-locked-sidebar' : '' }}">
         <div class="row mb-2">
           <div class="col-12">
-            <form action="">
+            <form action="" onsubmit="return false;" id="sidebarSearchForm">
               <div class="form-group py-0">
                 <input name="term" type="text" class="form-control sidebar-search ltr" value=""
-                  placeholder="{{ __('Search Menu Here') . '...' }}" {{ $lsIsLocked ? 'disabled' : '' }}>
+                  placeholder="{{ __('Search Menu Here') . '...' }}" autocomplete="off" {{ !empty($lsIsLocked) ? 'disabled' : '' }}>
               </div>
             </form>
             @if($lsIsLocked)
@@ -256,16 +292,19 @@
           </div>
         </div>
         @if (!Session::has('staff_id'))
-        <li class="nav-item
+        <li class="nav-item dashboard-nav-item
                 @if (request()->path() == 'user/dashboard') active @endif">
-          <a href="{{ route('user-dashboard') }}">
+          <a href="{{ $isExpired ? route('user.plan.extend.index') : route('user-dashboard') }}">
             <i class="fas fa-tachometer-alt"></i>
             <p>{{ __('Dashboard') }}</p>
+            @if ($isExpired)
+              <i class="fas fa-lock sidebar-lock-badge"></i>
+            @endif
           </a>
         </li>
         @endif
 
-        @if (!is_null($package))
+        @if (!is_null($package) || $isExpired)
           {{-- START SHOP MANAGEMENT --}}
           <li
             class="nav-item
@@ -523,7 +562,7 @@
           </li>
           {{-- END SHOP MANAGEMENT --}}
         @endif
-        @if (!is_null($package))
+        @if (!is_null($package) || $isExpired)
           @if (hasStaffPerm('Coupons'))
           <li class=" nav-item @if (request()->routeIs('user.coupon.index')) active @endif">
             <a href="{{ route('user.coupon.index') }}">
@@ -548,7 +587,7 @@
             </a>
           </li>
           @endif
-          @if (hasStaffPerm('Currencies'))
+          @if (false && hasStaffPerm('Currencies'))
           <li class="nav-item @if (request()->routeIs('user-currency-index')) active @endif">
             <a href="{{ route('user-currency-index') }}">
               <i class="fas fa-money-bill-wave"></i>
@@ -566,7 +605,7 @@
           @endif
         @endif
         {{-- Registered Users --}}
-        @if (!is_null($package) && hasStaffPerm('Registered Customers'))
+        @if ((!is_null($package) || $isExpired) && hasStaffPerm('Registered Customers'))
           <li
             class="nav-item
          @if (request()->path() == 'user/register/users') active
@@ -612,7 +651,7 @@
         @endif
 
         {{-- Staff Management --}}
-        @if (!is_null($package) && !empty($permissions) && in_array('Staff Management', $permissions) && hasStaffPerm('Staff Management'))
+        @if ((!is_null($package) || $isExpired) && !empty($permissions) && in_array('Staff Management', $permissions) && hasStaffPerm('Staff Management'))
           <li
             class="nav-item
               @if (request()->routeIs('user.role.*')) active
@@ -643,7 +682,7 @@
           </li>
         @endif
 
-        @if (!is_null($package))
+        @if (!is_null($package) || $isExpired)
           @if (hasStaffPerm('Pages') && (empty($admin->role) || (!empty($permissions) && in_array('Pages', $permissions))))
             {{-- Dynamic Pages --}}
             <li
@@ -846,7 +885,7 @@
                         </li>
 
                         @php
-                          $__allow_hero_section = ['pet', 'jewellery'];
+                          $__allow_hero_section = ['pet'];
                         @endphp
                         @if (in_array($userBs->theme, $__allow_hero_section))
                           <li class="
@@ -862,6 +901,7 @@
                               request()->routeIs('user.home_page.heroSec.product_slider') ||
                               request()->routeIs('user.home_page.hero.slider_version') ||
                               request()->routeIs('user.home_page.herosec.bacground_img') ||
+                              request()->routeIs('user.home_page.static_hero_section') ||
                               request()->routeIs('user.home_page.hero.edit_slider')
                                   ? 'true'
                                   : 'false' }}">
@@ -874,6 +914,7 @@
                                     request()->routeIs('user.home_page.heroSec.product_slider') ||
                                     request()->routeIs('user.home_page.herosec.bacground_img') ||
                                     request()->routeIs('user.home_page.hero.create_slider') ||
+                                    request()->routeIs('user.home_page.static_hero_section') ||
                                     request()->routeIs('user.home_page.hero.edit_slider')) show @endif pl-3">
                               <ul class="nav nav-collapse subnav">
                                 @if ($userBs->theme == 'fashion' || $userBs->theme == 'clothing')
@@ -884,14 +925,14 @@
                               @elseif (request()->routeIs('user.home_page.hero.edit_slider')) active @endif">
                                     <a
                                       href="{{ route('user.home_page.hero.slider_version', ['language' => $defaultLang]) }}">
-                                      <span class="sub-item">{{ __('Sliders') }}</span>
+                                      <span class="sub-item">{{ $userBs->theme == 'jewellery' ? __('Hero Banners / Sliders') : __('Sliders') }}</span>
                                     </a>
                                   </li>
                                 @elseif ($userBs->theme == 'fashion')
                                   <li
                                     class="{{ request()->routeIs('user.home_page.heroSec.product_slider') ? 'active' : '' }}">
                                     <a href="{{ route('user.home_page.heroSec.product_slider') }}">
-                                      <span class="sub-item">{{ __('Sliders') }}</span>
+                                      <span class="sub-item">{{ $userBs->theme == 'jewellery' ? __('Hero Banners / Sliders') : __('Sliders') }}</span>
                                     </a>
                                   </li>
                                 @else
@@ -902,7 +943,15 @@
                               @elseif (request()->routeIs('user.home_page.hero.edit_slider')) active @endif">
                                     <a
                                       href="{{ route('user.home_page.hero.slider_version', ['language' => $defaultLang]) }}">
-                                      <span class="sub-item">{{ __('Sliders') }}</span>
+                                      <span class="sub-item">{{ $userBs->theme == 'jewellery' ? __('Hero Banners / Sliders') : __('Sliders') }}</span>
+                                    </a>
+                                  </li>
+                                @endif
+
+                                @if ($userBs->theme == 'jewellery')
+                                  <li class="@if (request()->routeIs('user.home_page.static_hero_section')) active @endif">
+                                    <a href="{{ route('user.home_page.static_hero_section', ['language' => $defaultLang]) }}">
+                                      <span class="sub-item">{{ __('Static Banner') }}</span>
                                     </a>
                                   </li>
                                 @endif
@@ -966,38 +1015,7 @@
                           </a>
                         </li>
 
-                        <!-- additional sections -->
-                        <li class="submenu">
-                          <a data-toggle="collapse" href="#hoem-addi-section"
-                            aria-expanded="{{ request()->routeIs('user.additional_sections') ||
-                            request()->routeIs('user.additional_section.create') ||
-                            request()->routeIs('user.additional_section.edit')
-                                ? 'true'
-                                : 'false' }}">
-                            <span class="sub-item">{{ __('Additional Sections') }}</span>
-                            <span class="caret"></span>
-                          </a>
-                          <div id="hoem-addi-section"
-                            class="collapse
-                            @if (request()->routeIs('user.additional_sections') ||
-                                    request()->routeIs('user.additional_section.create') ||
-                                    request()->routeIs('user.additional_section.edit')) show @endif pl-3">
-                            <ul class="nav nav-collapse subnav">
-                              <li class="{{ request()->routeIs('user.additional_section.create') ? 'active' : '' }}">
-                                <a href="{{ route('user.additional_section.create') }}">
-                                  <span class="sub-item">{{ __('Add Section') }}</span>
-                                </a>
-                              </li>
-                              <li
-                                class="{{ request()->routeIs('user.additional_sections') || request()->routeIs('user.additional_section.edit') ? 'active' : '' }}">
-                                <a href="{{ route('user.additional_sections', ['language' => $defaultLang]) }}">
-                                  <span class="sub-item">{{ __('Sections') }}
-                                  </span>
-                                </a>
-                              </li>
-                            </ul>
-                          </div>
-                        </li>
+
 
                         <li class="
                           @if (request()->routeIs('user.sections.index')) active @endif">
@@ -1100,41 +1118,7 @@
                           </a>
                         </li>
 
-                        <!-- additional sections -->
-                        <li class="submenu">
-                          <a data-toggle="collapse" href="#about-additional-section"
-                            aria-expanded="{{ request()->routeIs('user.about.additional_sections') ||
-                            request()->routeIs('user.about.additional_section.create') ||
-                            request()->routeIs('user.about.additional_section.edit')
-                                ? 'true'
-                                : 'false' }}">
-                            <span class="sub-item">{{ __('Additional Sections') }}</span>
-                            <span class="caret"></span>
-                          </a>
-                          <div id="about-additional-section"
-                            class="collapse
-                            @if (request()->routeIs('user.about.additional_sections') ||
-                                    request()->routeIs('user.about.additional_section.create') ||
-                                    request()->routeIs('user.about.additional_section.edit')) show @endif pl-3">
-                            <ul class="nav nav-collapse subnav">
 
-                              <li
-                                class="{{ request()->routeIs('user.about.additional_section.create') ? 'active' : '' }}">
-                                <a href="{{ route('user.about.additional_section.create') }}">
-                                  <span class="sub-item">{{ __('Add Section') }}</span>
-                                </a>
-                              </li>
-                              <li
-                                class="{{ request()->routeIs('user.about.additional_sections') || request()->routeIs('user.about.additional_section.edit') ? 'active' : '' }}">
-                                <a
-                                  href="{{ route('user.about.additional_sections', ['language' => $defaultLang]) }}">
-                                  <span class="sub-item">{{ __('Sections') }}
-                                  </span>
-                                </a>
-                              </li>
-                            </ul>
-                          </div>
-                        </li>
 
 
                         <li class="@if (request()->routeIs('user.about.sections.index')) active @endif">
@@ -1208,11 +1192,7 @@
                     </a>
                   </li>
 
-                  <li class="@if (request()->routeIs('user.not_found_page')) active @endif">
-                    <a href="{{ route('user.not_found_page', ['language' => $defaultLang]) }}">
-                      <span class="sub-item">{{ __('404 Page') }}</span>
-                    </a>
-                  </li>
+
 
                   <li class="@if (request()->routeIs('user.header.index')) active @endif">
                     <a href="{{ route('user.header.index') . '?language=' . $defaultLang }}">
@@ -1349,7 +1329,7 @@
           @endif
         @endif
 
-        @if (!is_null($package) && hasStaffPerm('Subscribers'))
+        @if ((!is_null($package) || $isExpired) && hasStaffPerm('Subscribers'))
           {{-- Subscribers --}}
           <li
             class="nav-item
@@ -1386,7 +1366,7 @@
         {{-- membership --}}
         @if (!Session::has('staff_id'))
         <li
-          class="nav-item {{ $lsIsLocked ? '' : 'ls-nav-exempt' }}
+          class="nav-item membership-nav-item {{ !empty($lsIsLocked) ? '' : 'ls-nav-exempt' }}
           @if (request()->routeIs('user.payment-log.index')) active
           @elseif(request()->routeIs('user.plan.extend.index')) active
           @elseif(request()->routeIs('user.plan.extend.checkout')) active @endif">
@@ -1450,7 +1430,7 @@
         @endif
 
 
-        @if (!is_null($package) && hasStaffPerm('Shop Settings'))
+        @if ((!is_null($package) || $isExpired) && hasStaffPerm('Shop Settings'))
           <li
             class="nav-item
                     @if (request()->routeIs('user.theme.version')) active
@@ -1569,17 +1549,9 @@
                   </div>
                 </li>
 
-                <li
-                  class="
-                  @if (request()->routeIs('user.language.index')) active
-                        @elseif(request()->routeIs('user.language.edit')) active
-                        @elseif(request()->routeIs('user.language.editKeyword')) active @endif">
-                  <a href="{{ route('user.language.index') }}">
-                    <span class="sub-item">{{ __('Languages') }}</span>
-                  </a>
-                </li>
 
-                @if (!is_null($package))
+
+                @if (!is_null($package) || $isExpired)
                   {{-- Start Payment getway --}}
                   <li
                     class="submenu @if (request()->routeIs('user.gateway.index')) selected   @elseif(request()->routeIs('user.gateway.offline')) selected @endif">
@@ -1609,7 +1581,7 @@
                 @endif
 
                 {{-- Domain & URL --}}
-                @if (!is_null($package))
+                @if (!is_null($package) || $isExpired)
                   <li
                     class="submenu
               @if (request()->routeIs('user-domains')) selected
@@ -1662,3 +1634,85 @@
     </div>
   </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    @if ($isExpired)
+    var extendUrl = "{{ route('user.plan.extend.index') }}";
+
+    // 1. Point all leaf nav links (except inside Membership) to extendUrl and attach lock badge
+    var allLeafLinks = document.querySelectorAll('.sidebar.is-expired .nav-primary li:not(.membership-nav-item) a:not([data-toggle="collapse"])');
+    allLeafLinks.forEach(function(link) {
+        link.setAttribute('href', extendUrl);
+        if (!link.querySelector('.sidebar-lock-badge')) {
+            var lock = document.createElement('i');
+            lock.className = 'fas fa-lock sidebar-lock-badge';
+            lock.title = "{{ __('Membership Expired - Extend Package to unlock') }}";
+            link.appendChild(lock);
+        }
+    });
+
+    // 2. Add lock icon to accordion parent toggles (Shop Management, Pages, Settings, etc.)
+    var parentToggles = document.querySelectorAll('.sidebar.is-expired .nav-primary > li.nav-item:not(.membership-nav-item) > a[data-toggle="collapse"]');
+    parentToggles.forEach(function(toggle) {
+        toggle.parentElement.classList.add('has-caret');
+        if (!toggle.querySelector('.sidebar-lock-badge')) {
+            var lock = document.createElement('i');
+            lock.className = 'fas fa-lock sidebar-lock-badge';
+            lock.title = "{{ __('Membership Expired - Extend Package to unlock') }}";
+            var caret = toggle.querySelector('.caret');
+            if (caret) {
+                toggle.insertBefore(lock, caret);
+            } else {
+                toggle.appendChild(lock);
+            }
+        }
+    });
+
+    // 3. Add lock icon to nested sub-accordions (e.g. Products, Orders)
+    var submenuToggles = document.querySelectorAll('.sidebar.is-expired .nav-collapse li.submenu > a[data-toggle="collapse"]');
+    submenuToggles.forEach(function(toggle) {
+        if (!toggle.querySelector('.sidebar-lock-badge')) {
+            var lock = document.createElement('i');
+            lock.className = 'fas fa-lock sidebar-lock-badge';
+            lock.style.float = 'right';
+            lock.style.marginRight = '10px';
+            lock.style.marginTop = '4px';
+            lock.title = "{{ __('Membership Expired - Extend Package to unlock') }}";
+            var caret = toggle.querySelector('.caret');
+            if (caret) {
+                toggle.insertBefore(lock, caret);
+            } else {
+                toggle.appendChild(lock);
+            }
+        }
+    });
+    @endif
+
+    var searchForm = document.getElementById('sidebarSearchForm');
+    var searchInput = document.querySelector('.sidebar-search');
+    if (searchForm) {
+        searchForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            return false;
+        });
+    }
+    if (searchInput) {
+        searchInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.keyCode === 13) {
+                e.preventDefault();
+                e.stopPropagation();
+                // Find first visible matched link
+                var visibleLinks = document.querySelectorAll('.sidebar ul li:not(.d-none) a[href]:not([href="#"]):not([data-toggle="collapse"])');
+                for (var i = 0; i < visibleLinks.length; i++) {
+                    var href = visibleLinks[i].getAttribute('href');
+                    if (href && href !== '#' && href !== 'javascript:void(0);') {
+                        window.location.href = href;
+                        return false;
+                    }
+                }
+            }
+        });
+    }
+});
+</script>

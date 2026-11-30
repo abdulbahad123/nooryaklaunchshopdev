@@ -17,14 +17,591 @@
   <meta property="og:image:height" content="1024">
   <meta name="twitter:card" content="summary_large_image">
 @endsection
+
+@section('styles')
+<style>
+/* ============================================================
+   GLOBAL PRODUCT DETAILS: BUY NOW CARD, TICKET COUPONS, STICKY GALLERY & ACTION ROW
+   ============================================================ */
+
+/* 1. STICKY LEFT GALLERY */
+.product-single,
+.product-single-default {
+  overflow: visible !important;
+}
+
+.product-single-default > .row {
+  align-items: flex-start !important;
+}
+
+.product-gallery-sticky-col {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+.product-single-default .product-single-gallery,
+.product-single-default .product-single-details {
+  padding-top: 15px !important;
+  margin-top: 0 !important;
+}
+
+@media (min-width: 992px) {
+  .product-gallery-sticky-col {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: 95px !important;
+    align-self: flex-start !important;
+    z-index: 10 !important;
+  }
+}
+
+/* 2. SINGLE ROW ACTION BUTTONS (Never hide heart icon on mobile) */
+.product-action-single-row {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.product-action-single-row .quantity-input {
+  flex: 0 0 95px !important;
+  width: 95px !important;
+  min-width: 95px !important;
+  height: 42px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.product-action-single-row .quantity-input .quantity_field {
+  width: 35px !important;
+  text-align: center !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.product-action-single-row .quantity-input .quantity-btn {
+  width: 30px !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+}
+
+.product-action-single-row .btn-add-to-cart-single {
+  flex: 1 1 auto !important;
+  max-width: 160px !important;
+  height: 42px !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  border-radius: 8px !important;
+  padding: 0 10px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.product-action-single-row .action-extra-btns {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.product-action-single-row .action-extra-btns .btn-icon {
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 42px !important;
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
+@media (min-width: 768px) {
+  .product-action-single-row {
+    gap: 12px !important;
+  }
+  .product-action-single-row .btn-add-to-cart-single {
+    flex: 0 0 auto !important;
+    max-width: 220px !important;
+    padding: 0 20px !important;
+    font-size: 14px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .product-action-single-row {
+    gap: 5px !important;
+  }
+  .product-action-single-row .quantity-input {
+    flex: 0 0 86px !important;
+    width: 86px !important;
+    min-width: 86px !important;
+  }
+  .product-action-single-row .btn-add-to-cart-single {
+    max-width: 135px !important;
+    font-size: 12px !important;
+    padding: 0 6px !important;
+  }
+  .product-action-single-row .action-extra-btns {
+    gap: 4px !important;
+  }
+  .product-action-single-row .action-extra-btns .btn-icon {
+    width: 34px !important;
+    min-width: 34px !important;
+  }
+}
+
+/* 3. BUY NOW BANNER CARD */
+.product-buy-now-wrapper {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .product-buy-now-wrapper {
+    max-width: 500px !important;
+  }
+}
+
+.product-buy-now-card {
+  background: #144e2b !important;
+  background-image: linear-gradient(135deg, #15552f 0%, #0e3d21 100%) !important;
+  border-radius: 14px !important;
+  padding: 8px 16px 10px 16px !important;
+  box-shadow: 0 4px 16px rgba(14, 61, 33, 0.25) !important;
+  position: relative;
+  color: #ffffff !important;
+  cursor: pointer !important;
+  user-select: none;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.product-buy-now-card:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.05);
+  box-shadow: 0 6px 20px rgba(14, 61, 33, 0.35) !important;
+}
+
+.product-buy-now-card:active {
+  transform: translateY(0);
+  filter: brightness(0.98);
+}
+
+.product-buy-now-card .buy-now-shipping-tag {
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  text-transform: uppercase;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.product-buy-now-card .pulse-dot {
+  width: 8px;
+  height: 8px;
+  background-color: #22c55e;
+  border-radius: 50%;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.4);
+  animation: pulseGreen 1.8s infinite;
+}
+
+@keyframes pulseGreen {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+  70% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+.product-buy-now-card .buy-now-main-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+
+.product-buy-now-card .buy-now-left-col {
+  display: flex;
+  align-items: center;
+}
+
+.product-buy-now-card .buy-now-heading-text {
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffffff !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.product-buy-now-card .buy-now-arrow-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  margin-left: 8px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.product-buy-now-card:hover .buy-now-arrow-btn {
+  transform: translateX(2px);
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.product-buy-now-card .buy-now-payment-capsule {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 30px;
+  padding: 3px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.product-buy-now-card .pay-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.product-buy-now-card .pay-logo-badge.gpay {
+  width: 22px;
+  height: 22px;
+  background: #ffffff;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-buy-now-card .pay-logo-badge.phonepe {
+  background: #5f259f;
+  color: #ffffff;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.product-buy-now-card .pay-logo-badge.paytm {
+  background: #00b9f5;
+  color: #ffffff;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.product-buy-now-card .buy-now-price-col {
+  display: flex;
+  align-items: center;
+}
+
+.product-buy-now-card .buy-now-v-divider {
+  width: 1px;
+  height: 34px;
+  background-color: rgba(255, 255, 255, 0.2);
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.product-buy-now-card .buy-now-old-price {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: line-through;
+  margin-right: 6px;
+  white-space: nowrap;
+}
+
+.product-buy-now-card .buy-now-current-price {
+  font-size: 24px;
+  font-weight: 900;
+  color: #26e36d !important;
+  line-height: 1;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+
+.product-buy-now-card .buy-now-save-tag {
+  background: rgba(0, 0, 0, 0.42);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 5px;
+  display: inline-block;
+  margin-top: 3px;
+  white-space: nowrap;
+}
+
+.buy-now-trust-footer {
+  font-size: 12px;
+  color: #166534;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+@media (max-width: 575px) {
+  .product-buy-now-card {
+    padding: 7px 10px 8px 10px !important;
+    border-radius: 12px !important;
+  }
+  .product-buy-now-card .buy-now-shipping-tag {
+    font-size: 9.5px;
+    letter-spacing: 0.2px;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+  .product-buy-now-card .buy-now-heading-text {
+    font-size: 14px;
+  }
+  .product-buy-now-card .buy-now-arrow-btn {
+    width: 20px;
+    height: 20px;
+    font-size: 9px;
+    margin-left: 4px;
+  }
+  .product-buy-now-card .buy-now-payment-capsule {
+    padding: 2px 6px;
+    gap: 3px;
+    margin-left: 4px !important;
+  }
+  .product-buy-now-card .pay-logo-badge.gpay,
+  .product-buy-now-card .pay-logo-badge.phonepe {
+    width: 17px;
+    height: 17px;
+  }
+  .product-buy-now-card .pay-logo-badge.gpay svg {
+    width: 13px;
+    height: 13px;
+  }
+  .product-buy-now-card .pay-logo-badge.phonepe {
+    font-size: 9px;
+  }
+  .product-buy-now-card .pay-logo-badge.paytm {
+    font-size: 8px;
+    padding: 1px 4px;
+  }
+  .product-buy-now-card .buy-now-v-divider {
+    height: 26px;
+    margin-right: 6px;
+  }
+  .product-buy-now-card .buy-now-old-price {
+    font-size: 10.5px;
+  }
+  .product-buy-now-card .buy-now-current-price {
+    font-size: 17px;
+  }
+  .product-buy-now-card .buy-now-save-tag {
+    font-size: 8.5px;
+    padding: 1px 5px;
+    margin-top: 1px;
+  }
+  .buy-now-trust-footer {
+    font-size: 11px;
+  }
+}
+
+/* 4. TICKET COUPONS HORIZONTAL SCROLL TRACK */
+.product-coupons-wrapper {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.coupons-scroll-track {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 4px 2px 14px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.coupons-scroll-track::-webkit-scrollbar {
+  height: 6px;
+}
+
+.coupons-scroll-track::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 10px;
+}
+
+.coupon-ticket-item {
+  flex: 0 0 auto;
+  min-width: 290px;
+  max-width: 320px;
+  background: #ffffff;
+  border: 1px solid #ede8e1;
+  border-radius: 18px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  padding: 12px 10px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.coupon-ticket-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.09);
+}
+
+.coupon-ticket-item .ticket-info-box {
+  flex: 1 1 auto;
+  padding-right: 6px;
+}
+
+.coupon-ticket-item .ticket-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  border-radius: 20px;
+  padding: 2px 8px 2px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #0f172a;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.coupon-ticket-item .ticket-badge-pill span {
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  color: #ffffff;
+  padding: 1px 8px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.coupon-ticket-item .ticket-title-text {
+  font-size: 16px;
+  font-weight: 800;
+  color: #111827;
+  margin: 0 0 3px;
+  line-height: 1.25;
+}
+
+.coupon-ticket-item .ticket-desc-text {
+  font-size: 11px;
+  color: #64748b;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.coupon-ticket-item .ticket-perforation {
+  width: 1px;
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 10px;
+  min-height: 70px;
+}
+
+.coupon-ticket-item .ticket-perforation .dashed-stitch {
+  width: 1px;
+  height: 100%;
+  border-left: 1.5px dashed #cbd5e1;
+}
+
+.coupon-ticket-item .ticket-perforation .notch {
+  width: 14px;
+  height: 14px;
+  background-color: #faf7f2;
+  border-radius: 50%;
+  position: absolute;
+  left: -7px;
+  z-index: 2;
+  border: 1px solid #ede8e1;
+}
+
+.coupon-ticket-item .ticket-perforation .top-cut {
+  top: -18px;
+}
+
+.coupon-ticket-item .ticket-perforation .bottom-cut {
+  bottom: -18px;
+}
+
+.coupon-ticket-item .ticket-action-box {
+  flex: 0 0 auto;
+  text-align: center;
+  padding-left: 4px;
+  cursor: pointer;
+}
+
+.coupon-ticket-item .tap-copy-hint {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.coupon-ticket-item .coupon-code-pill {
+  border: 1.5px dashed #f97316;
+  background: #fff7ed;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #ea580c;
+  display: inline-flex;
+  align-items: center;
+  transition: all 0.2s ease;
+}
+
+.coupon-ticket-item .coupon-code-pill:hover {
+  background: #ffedd5;
+  border-style: solid;
+}
+
+.coupon-ticket-item .copy-ico {
+  font-size: 11px;
+}
+</style>
+@endsection
 @section('content')
 
   <!-- Shop Start -->
-  <div class="product-single pt-100 pb-70 overflow-hidden">
+  <div class="product-single pt-100 pb-70">
     <div class="container">
       <div class="product-single-default">
-        <div class="row ">
-          <div class="col-lg-6">
+        <div class="row align-items-start">
+          <div class="col-lg-6 product-gallery-sticky-col">
             <input type="hidden" id="details_item_id" value="{{ $product->item->id }}">
             @php
               $placeholderImg = asset('assets/front/images/placeholder.png');
@@ -52,17 +629,19 @@
               }
 
               // Auto-resolve multi-image gallery from master SQL / thumbnail matching if DB only has <= 1 image
-              if (count($slidesList) <= 1) {
-                  $resolvedImgs = \App\Http\Helpers\ItemImageSqlHelper::resolveSliderImagesForItem($product->item ?? null);
-                  if (!empty($resolvedImgs) && count($resolvedImgs) > 1) {
-                      $slidesList = [];
-                      foreach ($resolvedImgs as $imgName) {
-                          $sSrc = user_item_image_url($imgName, 'slider');
-                          if (!empty($sSrc) && !in_array($sSrc, $slidesList) && $sSrc !== $placeholderImg) {
-                              $slidesList[] = $sSrc;
+              if (count($slidesList) <= 1 && class_exists(\App\Http\Helpers\ItemImageSqlHelper::class)) {
+                  try {
+                      $resolvedImgs = \App\Http\Helpers\ItemImageSqlHelper::resolveSliderImagesForItem($product->item ?? null);
+                      if (!empty($resolvedImgs) && count($resolvedImgs) > 1) {
+                          $slidesList = [];
+                          foreach ($resolvedImgs as $imgName) {
+                              $sSrc = user_item_image_url($imgName, 'slider');
+                              if (!empty($sSrc) && !in_array($sSrc, $slidesList) && $sSrc !== $placeholderImg) {
+                                  $slidesList[] = $sSrc;
+                              }
                           }
                       }
-                  }
+                  } catch (\Throwable $e) {}
               }
 
               if (empty($slidesList)) {
@@ -251,7 +830,7 @@
                   @php
                     $seen_detail_variations = [];
                   @endphp
-                  <ul class="product-list-group mb-20" id="variantListULDetails" style="display: flex; flex-direction: column; gap: 14px; list-style: none; padding: 0; margin: 0;">
+                  <div class="product-list-group mb-20 variant-groups-container" id="variantListULDetails" style="display: flex !important; flex-direction: column !important; gap: 18px !important; width: 100% !important;">
                     @foreach ($product_variations as $product_variation)
                       @php
                         $product_variation_content = App\Models\User\ProductVariationContent::where([
@@ -263,24 +842,44 @@
                             $product_variation_content = App\Models\User\ProductVariationContent::where('product_variation_id', $product_variation->id)->first();
                         }
 
-                        $vTitle = function_exists('resolveProductVariationTitle')
-                            ? resolveProductVariationTitle($product_variation, $product_variation_content, $uLang, $loop->iteration)
-                            : ($product_variation_content?->variation_name ?? ('Option ' . $loop->iteration));
+                        $variant_content = null;
+                        if ($product_variation_content) {
+                            $variant_content = App\Models\VariantContent::where('id', $product_variation_content->variation_name)->first();
+                        }
 
-                        if (isset($seen_detail_variations[$vTitle])) {
+                        $variantLabel = $variant_content ? trim((string) $variant_content->name) : '';
+                        if ($variantLabel === '' && $product_variation_content && !empty($product_variation_content->variation_name) && !is_numeric($product_variation_content->variation_name)) {
+                            $variantLabel = trim((string) $product_variation_content->variation_name);
+                        }
+
+                        $vName = $variantLabel !== '' ? $variantLabel : ('Option ' . $product_variation->id);
+                        if (isset($seen_detail_variations[$vName])) {
                             continue;
                         }
-                        $seen_detail_variations[$vTitle] = true;
+                        $seen_detail_variations[$vName] = true;
 
                         $variant_content_options = App\Models\User\ProductVariantOption::where([
                             ['product_variation_id', $product_variation->id],
                         ])->get();
                       @endphp
 
-                      @if (count($variant_content_options) > 0)
-                        <li class="list-item" data-variant_name="{{ $vTitle }}" style="list-style: none; margin: 0;">
-                          <h4 class="list-item-title color-primary mb-2 fw-semibold" style="font-size: 14px;">{{ $vTitle }}:</h4>
-                          <ul class="custom-radio variantUL" id="variantUL" style="display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin: 0;">
+                      @if ($product_variation_content && count($variant_content_options) > 0)
+                        @php
+                          $isColor = in_array(strtolower(trim($variantLabel)), ['color', 'colors', 'colour', 'colours']) 
+                                  || str_contains(strtolower($variantLabel), 'color') 
+                                  || str_contains(strtolower($variantLabel), 'colour');
+                          $displayHeading = ucfirst($variantLabel);
+                          if (!str_starts_with(strtolower($displayHeading), 'select')) {
+                              $displayHeading = __('Select') . ' ' . $displayHeading;
+                          }
+                        @endphp
+                        <div class="list-item variant-group-row" data-variant_name="{{ $vName }}" data-variation_id="{{ $product_variation->id }}" style="display: block !important; width: 100% !important;">
+                          @if ($variantLabel !== '')
+                            <h4 class="list-item-title color-primary mb-2" style="font-weight: 700; font-size: 15px; color: #1e293b;">
+                              {{ $displayHeading }}:
+                            </h4>
+                          @endif
+                          <ul class="variantUL d-flex flex-wrap align-items-center gap-2 mb-2" id="variantUL" style="padding-left:0 !important; list-style:none !important; margin:0 !important;">
                             @foreach ($variant_content_options as $variant_content_option)
                               @php
                                 $variant_option_contents = App\Models\User\ProductVariantOptionContent::where([
@@ -292,35 +891,64 @@
                                     $variant_option_contents = App\Models\User\ProductVariantOptionContent::where('product_variant_option_id', $variant_content_option->id)->first();
                                 }
 
-                                $opt_name = function_exists('resolveProductVariantOptionLabel')
-                                    ? resolveProductVariantOptionLabel($variant_option_contents, $variant_content_option, $uLang)
-                                    : ($variant_option_contents?->option_name ?? ('Option ' . $variant_content_option->id));
+                                $opt_name = '';
+                                $colorHex = null;
+                                if ($variant_option_contents) {
+                                    if ($variant_option_contents->option_content) {
+                                        $opt_name = $variant_option_contents->option_content->option_name;
+                                        if (!empty($variant_option_contents->option_content->color_code)) {
+                                            $colorHex = $variant_option_contents->option_content->color_code;
+                                        }
+                                    } elseif (!empty($variant_option_contents->option_name)) {
+                                        $vContent = App\Models\VariantOptionContent::find($variant_option_contents->option_name);
+                                        if ($vContent) {
+                                            $opt_name = $vContent->option_name;
+                                            if (!empty($vContent->color_code)) {
+                                                $colorHex = $vContent->color_code;
+                                            }
+                                        } else {
+                                            $opt_name = $variant_option_contents->option_name;
+                                        }
+                                    }
+                                }
 
                                 $sup_option_content = make_input_name($opt_name);
                                 $id_name = make_input_name($opt_name);
                                 $main_id = 'detail_' . $sup_option_content . '_' . $id_name . '_' . $variant_content_option->id;
+                                if (empty($colorHex)) {
+                                    $colorHex = ($isColor || !empty(getColorHex($opt_name))) ? getColorHex($opt_name) : null;
+                                }
                               @endphp
-                              <li style="list-style: none; margin: 0;">
+                              <li class="variant-item-wrap">
                                 <input id="radio_{{ $main_id }}" type="radio"
-                                  name="{{ make_input_name($vTitle) }}[]"
-                                  class="{{ $main_id }} product-variant input-radio"
+                                  name="{{ make_input_name($variantLabel !== '' ? $variantLabel : ('option_' . $product_variation->id)) }}[]"
+                                  class="{{ $main_id }} product-variant input-radio custom-variant-radio"
                                   value="{{ $opt_name }}:{{ currency_converter($variant_content_option->price) }}:{{ $variant_content_option->stock }}:{{ $variant_content_option->id }}:{{ $product_variation->id }}">
-                                <label class="form-radio-label" for="radio_{{ $main_id }}"><span
-                                    class="details_view_variants_price">{{ $opt_name }}
-                                    @if ((float) $variant_content_option->price > 0)
-                                      (<i class="fas fa-plus"></i>{{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($variant_content_option->price)) }})
-                                    @endif
-                                  </span></label>
+                                @if ($isColor && $colorHex)
+                                  <label class="variant-color-swatch" for="radio_{{ $main_id }}" title="{{ $opt_name }}" data-bs-toggle="tooltip">
+                                    <span class="color-circle" style="background-color: {{ $colorHex }};"></span>
+                                  </label>
+                                @else
+                                  <label class="variant-pill-btn" for="radio_{{ $main_id }}">
+                                    <span class="variant-text">{{ $opt_name }}</span>
+                                  </label>
+                                @endif
                               </li>
                             @endforeach
                           </ul>
-                        </li>
+                        </div>
                       @endif
                     @endforeach
-                  </ul>
+                  </div>
                 @endif
                 @if ($shop_settings->catalog_mode != 1)
-                  <div class="d-flex flex-wrap align-items-center gap-10 mb-20">
+                  @php
+                    $customer_id = Auth::guard('customer')->check() ? Auth::guard('customer')->user()->id : null;
+                    $checkWishList = $customer_id ? checkWishList($product->item_id, $customer_id) : false;
+                  @endphp
+
+                  {{-- SINGLE ROW ACTION BAR: [- 1 +] + Add to Cart + Compare + Wishlist (Task 3) --}}
+                  <div class="product-action-single-row d-flex align-items-center flex-nowrap gap-2 mb-3">
                     <div class="quantity-input d-flex item_quantity_details">
                       <div class="quantity-down quantity-btn minus" data-item_id="{{ $product->id }}">
                         <i class="fal fa-minus"></i>
@@ -331,19 +959,15 @@
                       </div>
                     </div>
 
-                    <div class="btn-icon-group btn-inline">
-                      <a class="btn btn-icon radius-sm"
-                        onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product->item_id, getParam()]) }}')"
-                        data-bs-toggle="tooltip" data-bs-placement="top"
-                        title="{{ $keywords['Compare'] ?? __('Compare') }}"><i class="fal fa-random"></i>
-                      </a>
+                    <button class="btn btn-primary radius-md px-3 py-2 btn-add-to-cart-single" type="button" aria-label="Add to cart"
+                      data-bs-toggle="tooltip" data-placement="top"
+                      title="{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}" onclick="addToCartDetails2()">
+                      <i class="fas fa-cart-plus me-1"></i><span>{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}</span>
+                    </button>
 
-                      @php
-                        $customer_id = Auth::guard('customer')->check() ? Auth::guard('customer')->user()->id : null;
-                        $checkWishList = $customer_id ? checkWishList($product->item_id, $customer_id) : false;
-                      @endphp
-                      <a href="#"
-                        class="btn btn-icon radius-sm {{ $checkWishList ? 'remove-wish active' : 'add-to-wish' }}"
+                    <div class="action-extra-btns d-flex align-items-center gap-2">
+                      <a href="javascript:void(0)"
+                        class="btn btn-icon radius-sm border {{ $checkWishList ? 'remove-wish active' : 'add-to-wish' }}"
                         data-bs-toggle="tooltip" data-bs-placement="top"
                         data-url="{{ route('front.user.add.wishlist', ['id' => $product->item_id, getParam()]) }}"
                         data-removeUrl="{{ route('front.user.remove.wishlist', ['id' => $product->item_id, getParam()]) }}"
@@ -351,16 +975,241 @@
                           class="fal fa-heart"></i>
                       </a>
                     </div>
-
                   </div>
 
                   <input type="hidden" name="final-price" id="details_final-price" class="form-control final-price">
 
-                  <button class="btn btn-sm btn-primary radius-md" type="button" aria-label="Add to cart"
-                    data-bs-toggle="tooltip" data-placement="top"
-                    title="{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}" onclick="addToCartDetails2()">
-                    <i class="fas fa-cart-plus"></i><span>{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }} </span>
-                  </button>
+                  {{-- HIGH-CONVERSION BUY NOW BANNER (Exact UI/UX of Reference Image 1 & Task 1) --}}
+                  @php
+                    $buyNowCurrentPrice = ($flash_status == true) ? $product_current_price : ($product->item->current_price ?? 0);
+                    $buyNowOldPrice = ($flash_status == true) ? ($product->item->current_price ?? 0) : ($product->item->previous_price ?? 0);
+                    $buyNowSavings = ($buyNowOldPrice > $buyNowCurrentPrice) ? ($buyNowOldPrice - $buyNowCurrentPrice) : 0;
+                  @endphp
+                  <div class="product-buy-now-wrapper mt-3 mb-4">
+                    <div class="product-buy-now-card" onclick="buyNowProductDetails()" role="button" tabindex="0" title="{{ __('Click to Buy Now') }}">
+                      {{-- Extra Fast Shipping Header (Image 1) --}}
+                      <div class="buy-now-shipping-tag text-center">
+                        <span class="pulse-dot"></span>
+                        <i class="fas fa-bolt text-warning me-1"></i>
+                        <span>EXTRA FAST SHIPPING ON PREPAID ORDERS</span>
+                      </div>
+
+                      {{-- Main Action Row (Image 1) --}}
+                      <div class="buy-now-main-row d-flex align-items-center justify-content-between flex-nowrap">
+                        <div class="buy-now-left-col d-flex align-items-center">
+                          <span class="buy-now-heading-text">BUY NOW</span>
+                          <span class="buy-now-arrow-btn"><i class="fal fa-arrow-right"></i></span>
+                          
+                          {{-- Payment Provider Capsule --}}
+                          <div class="buy-now-payment-capsule d-inline-flex align-items-center ms-2">
+                            <span class="pay-logo-badge gpay" title="Google Pay">
+                              <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3h3.88c2.27-2.09 3.66-5.17 3.66-9.09z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.1C3.27 21.43 7.35 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.32c-.25-.72-.38-1.49-.38-2.32s.13-1.6.38-2.32V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.1z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.35 0 3.27 2.57 1.25 6.58l4.03 3.1c.95-2.83 3.6-4.93 6.72-4.93z"/></svg>
+                            </span>
+                            <span class="pay-logo-badge phonepe" title="PhonePe">पे</span>
+                            <span class="pay-logo-badge paytm" title="Paytm">Paytm</span>
+                          </div>
+                        </div>
+
+                        {{-- Price & Savings with vertical divider --}}
+                        <div class="buy-now-price-col d-flex align-items-center"
+                          data-curr-symbol="{{ $userCurrentCurr->symbol }}"
+                          data-curr-pos="{{ $userCurrentCurr->symbol_position }}">
+                          <div class="buy-now-v-divider"></div>
+                          <div class="text-end">
+                            <div class="d-flex align-items-baseline justify-content-end gap-1">
+                              <span id="buy_now_old_price" class="buy-now-old-price text-decoration-line-through {{ $buyNowOldPrice > $buyNowCurrentPrice ? '' : 'd-none' }}">
+                                {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($buyNowOldPrice)) }}
+                              </span>
+                              <span id="buy_now_current_price" class="buy-now-current-price">
+                                {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($buyNowCurrentPrice)) }}
+                              </span>
+                            </div>
+                            <div id="buy_now_save_tag" class="buy-now-save-tag {{ $buyNowSavings > 0 ? '' : 'd-none' }}">
+                              Save {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($buyNowSavings)) }}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {{-- Trust Guarantee Line (Outside card, matching Image 1 & 3) --}}
+                    <div class="buy-now-trust-footer d-flex align-items-center justify-content-center text-center mt-2">
+                      <i class="fas fa-check-circle text-success me-2"></i>
+                      <span>86% of customers choose Pay Online for faster, hassle-free delivery</span>
+                    </div>
+                  </div>
+
+                  {{-- TICKET COUPON HORIZONTAL SCROLL (Reference Image 2 & 3) --}}
+                  @php
+                    $activeCoupons = collect();
+                    try {
+                        $activeCoupons = \App\Models\User\UserCoupon::where('user_id', $user->id)
+                            ->where(function ($q) {
+                                $today = date('Y-m-d');
+                                $q->whereNull('end_date')->orWhere('end_date', '>=', $today);
+                            })
+                            ->where(function ($q) {
+                                $today = date('Y-m-d');
+                                $q->whereNull('start_date')->orWhere('start_date', '<=', $today);
+                            })
+                            ->orderBy('id', 'DESC')
+                            ->get();
+                    } catch (\Exception $e) {}
+
+                    if ($activeCoupons->isEmpty()) {
+                        $activeCoupons = collect([
+                            (object)[
+                                'code' => 'NEW100',
+                                'name' => 'Flat ₹100 OFF',
+                                'badge' => 'WELCOME Offer 🎁',
+                                'description' => 'For New Customers Only',
+                                'type' => 'fixed',
+                                'value' => 100,
+                                'first_order_only' => 1
+                            ],
+                            (object)[
+                                'code' => 'DIWALI200',
+                                'name' => 'Flat 200Rs OFF',
+                                'badge' => 'DIWALI Offer 💥',
+                                'description' => 'For All Prepaid Orders',
+                                'type' => 'fixed',
+                                'value' => 200,
+                                'first_order_only' => 0
+                            ]
+                        ]);
+                    }
+                  @endphp
+
+                  @if ($activeCoupons->isNotEmpty())
+                    <div class="product-coupons-wrapper mb-4">
+                      <div class="coupons-scroll-track">
+                        @foreach ($activeCoupons as $coupon)
+                          @php
+                            $cBadge = !empty($coupon->badge) ? $coupon->badge : (!empty($coupon->first_order_only) ? 'WELCOME Offer 🎁' : 'SPECIAL Offer 🎁');
+                            $cTitle = !empty($coupon->name) ? $coupon->name : ($coupon->type == 'percentage' ? ($coupon->value . '% OFF') : ('Flat ' . $coupon->value . ' OFF'));
+                            $cDesc = !empty($coupon->description) ? $coupon->description : (!empty($coupon->first_order_only) ? 'For New Customers Only' : (!empty($coupon->minimum_spend) ? 'On Orders Above ' . $coupon->minimum_spend : 'For All Prepaid Orders'));
+                          @endphp
+                          <div class="coupon-ticket-item">
+                            {{-- Left side info --}}
+                            <div class="ticket-info-box">
+                              <div class="ticket-badge-pill">
+                                <span>{{ $cBadge }}</span>
+                              </div>
+                              <h4 class="ticket-title-text">{{ $cTitle }}</h4>
+                              <p class="ticket-desc-text">{{ $cDesc }}</p>
+                            </div>
+
+                            {{-- Middle dashed perforation with circular notches --}}
+                            <div class="ticket-perforation">
+                              <span class="notch top-cut"></span>
+                              <span class="dashed-stitch"></span>
+                              <span class="notch bottom-cut"></span>
+                            </div>
+
+                            {{-- Right side tap to copy --}}
+                            <div class="ticket-action-box" onclick="copyCouponCode('{{ $coupon->code }}', this)" title="Click to copy coupon code">
+                              <span class="tap-copy-hint">TAP TO COPY</span>
+                              <div class="coupon-code-pill">
+                                <span class="coupon-code-val">{{ $coupon->code }}</span>
+                                <i class="fal fa-copy copy-ico ms-1"></i>
+                              </div>
+                            </div>
+                          </div>
+                        @endforeach
+                      </div>
+                    </div>
+                  @endif
+
+                  <script>
+                    function copyCouponCode(code, elem) {
+                      if (navigator.clipboard && window.isSecureContext) {
+                        navigator.clipboard.writeText(code);
+                      } else {
+                        let ta = document.createElement("textarea");
+                        ta.value = code;
+                        ta.style.position = "fixed";
+                        ta.style.left = "-9999px";
+                        document.body.appendChild(ta);
+                        ta.focus();
+                        ta.select();
+                        try { document.execCommand('copy'); } catch(e){}
+                        document.body.removeChild(ta);
+                      }
+                      let codePill = elem.querySelector('.coupon-code-pill');
+                      if (codePill) {
+                        let prev = codePill.innerHTML;
+                        codePill.innerHTML = '<span class="text-success fw-bold">COPIED! ✓</span>';
+                        if (typeof toastr !== 'undefined') {
+                          toastr["success"]("Coupon " + code + " copied to clipboard!");
+                        }
+                        setTimeout(function() {
+                          codePill.innerHTML = prev;
+                        }, 2200);
+                      }
+                    }
+
+                    function buyNowProductDetails() {
+                      // Check variant selection before proceeding
+                      var $variantRows = $('#variantListULDetails .variant-group-row, #variantListULDetails .list-item');
+                      if ($variantRows.length > 0) {
+                        var unselected = false;
+                        $variantRows.each(function() {
+                          if ($(this).find('.variantUL li input:checked').length === 0) {
+                            unselected = true;
+                            return false;
+                          }
+                        });
+                        if (unselected) {
+                          var msg = (typeof select_a_variant !== 'undefined' && select_a_variant) ? select_a_variant : "{{ __('Select the variant to buy the product') }}";
+                          if (typeof toastr !== 'undefined') {
+                            toastr["error"](msg);
+                          } else {
+                            alert(msg);
+                          }
+                          var $target = $('#variantListULDetails');
+                          if ($target.length) {
+                            $('html, body').animate({
+                              scrollTop: $target.offset().top - 120
+                            }, 400);
+                          }
+                          return;
+                        }
+                      }
+
+                      if (typeof addToCartDetails2 === 'function') {
+                        $(".request-loader").addClass("show");
+                        let $input = $(".item_quantity_details input");
+                        let qty = parseInt($input.val()) || 1;
+                        let item_id = $('#details_item_id').val();
+                        let cleanBase = (typeof mainurl !== 'undefined' ? mainurl : '').split('?')[0].replace(/\/+$/, '');
+                        let url = cleanBase + "/add-to-cart/" + item_id;
+                        let final_price = typeof totalPriceDetails2 === 'function' ? totalPriceDetails2(qty) : 0;
+
+                        if (typeof stErr !== 'undefined' && stErr > 0) {
+                          if (typeof stErrMsg !== 'undefined') {
+                            stErrMsg.forEach(function(msg) { toastr["error"](msg); });
+                          }
+                          $(".request-loader").removeClass("show");
+                          return;
+                        }
+
+                        let variantData = typeof variant !== 'undefined' ? JSON.stringify(variant) : '{}';
+                        $.get(url + ',,,' + qty + ',,,' + final_price + ',,,' + variantData, function (res) {
+                          $(".request-loader").removeClass("show");
+                          if (res.error) {
+                            toastr["error"](res.error);
+                            return;
+                          }
+                          window.location.href = "{{ route('front.user.checkout', getParam()) }}";
+                        }).fail(function() {
+                          $(".request-loader").removeClass("show");
+                          toastr["error"]("Failed to proceed to checkout. Please try again.");
+                        });
+                      } else {
+                        window.location.href = "{{ route('front.user.checkout', getParam()) }}";
+                      }
+                    }
+                  </script>
 
                   <div class="d-flex align-items-center flex-wrap gap-10 mt-20">
                     <span class="text-dark fw-semibold">{{ $keywords['Share Now'] ?? __('Share Now') }} :</span>
@@ -604,7 +1453,6 @@
                         @endif
                         <a href="javascript:void(0)" class="btn-icon quick-view-link" data-url="{{ route('front.user.productDetails.quickview', ['slug' => $itemContent->slug, getParam()]) }}" data-slug="{{ $itemContent->slug }}" title="Quick View"><i class="fal fa-eye"></i></a>
                         <a href="javascript:void(0)" data-url="{{ route('front.user.add.wishlist', ['id' => $product->id, getParam()]) }}" class="btn-icon btn-wishlist" title="Wishlist"><i class="fal fa-heart"></i></a>
-                        <a href="javascript:void(0)" onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product->id, getParam()]) }}')" class="btn-icon" title="Compare"><i class="fal fa-random"></i></a>
                       </div>
                     </div>
                   @else
@@ -698,11 +1546,6 @@
                           data-bs-placement="top" data-item_id="{{ $item->item_id }}"
                           data-url="{{ route('front.user.productDetails.quickview', ['slug' => $item->slug, getParam()]) }}"
                           title="{{ $keywords['Quick View'] ?? __('Quick View') }}"><i class="fal fa-eye"></i>
-                        </a>
-
-                        <a onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $item->item_id, getParam()]) }}')"
-                          class="btn btn-icon radius-sm" data-bs-toggle="tooltip" data-bs-placement="top"
-                          title="{{ $keywords['Compare'] ?? __('Compare') }}"><i class="fal fa-random"></i>
                         </a>
                       </div>
                     </div>
@@ -940,6 +1783,55 @@
       }
     </style>
   @endif
+
+  @if (!empty($userBs) && isset($userBs->theme) && $userBs->theme == 'manti')
+    <style>
+      /* Manti-only mobile horizontal scroll fix for Related Products */
+      @media only screen and (max-width: 767.98px) {
+        .theme-manti .product-details-related-products #product-details-slider {
+          display: flex !important;
+          flex-direction: row !important;
+          flex-wrap: nowrap !important;
+          align-items: stretch !important;
+          overflow-x: auto !important;
+          overflow-y: hidden !important;
+          -webkit-overflow-scrolling: touch !important;
+          scroll-snap-type: x proximity;
+          gap: 12px !important;
+          width: 100% !important;
+          margin: 0 0 24px 0 !important;
+          padding: 4px 2px 12px 2px !important;
+          touch-action: pan-x pan-y !important;
+          cursor: grab;
+          scrollbar-width: none !important;
+          -ms-overflow-style: none !important;
+        }
+
+        .theme-manti .product-details-related-products #product-details-slider::-webkit-scrollbar {
+          display: none !important;
+          width: 0 !important;
+          height: 0 !important;
+        }
+
+        .theme-manti .product-details-related-products #product-details-slider.is-dragging {
+          cursor: grabbing;
+          scroll-snap-type: none;
+          user-select: none;
+        }
+
+        .theme-manti .product-details-related-products #product-details-slider > .product-default {
+          flex: 0 0 56% !important;
+          width: 56% !important;
+          min-width: 168px !important;
+          max-width: 210px !important;
+          margin: 0 !important;
+          position: relative !important;
+          scroll-snap-align: start;
+          box-sizing: border-box !important;
+        }
+      }
+    </style>
+  @endif
 @endsection
 
 @section('scripts')
@@ -1033,13 +1925,39 @@
 
       // Buy Now functionality
       function buyNowDetails() {
+        var $variantRows = $('#variantListULDetails .variant-group-row, #variantListULDetails .list-item');
+        if ($variantRows.length > 0) {
+          var unselected = false;
+          $variantRows.each(function() {
+            if ($(this).find('.variantUL li input:checked').length === 0) {
+              unselected = true;
+              return false;
+            }
+          });
+          if (unselected) {
+            var msg = (typeof select_a_variant !== 'undefined' && select_a_variant) ? select_a_variant : "{{ __('Select the variant to buy the product') }}";
+            if (typeof toastr !== 'undefined') {
+              toastr["error"](msg);
+            } else {
+              alert(msg);
+            }
+            var $target = $('#variantListULDetails');
+            if ($target.length) {
+              $('html, body').animate({
+                scrollTop: $target.offset().top - 120
+              }, 400);
+            }
+            return;
+          }
+        }
+
         $(".request-loader").addClass("show");
         let $input = $(".item_quantity_details input");
-        let qty = parseInt($input.val());
+        let qty = parseInt($input.val()) || 1;
         let item_id = $('#details_item_id').val();
         let cleanBase = (typeof mainurl !== 'undefined' ? mainurl : '').split('?')[0].replace(/\/+$/, '');
         let url = cleanBase + "/add-to-cart/" + item_id;
-        let final_price = totalPriceDetails2(qty);
+        let final_price = typeof totalPriceDetails2 === 'function' ? totalPriceDetails2(qty) : 0;
 
         if (stErr > 0) {
           stErrMsg.forEach(msg => {
@@ -1050,15 +1968,106 @@
           let cartUrl = url;
 
           $.get(cartUrl + ',,,' + qty + ',,,' + final_price + ',,,' + JSON.stringify(variant), function (res) {
+            $(".request-loader").removeClass("show");
             if (res.message) {
               window.location.href = "{{ route('front.user.checkout', getParam()) }}";
             } else {
-              toastr["error"](res.error);
-              $(".request-loader").removeClass("show");
+              toastr["error"](res.error || "{{ __('Select the variant to buy the product') }}");
             }
+          }).fail(function() {
+            $(".request-loader").removeClass("show");
+            toastr["error"]("Failed to proceed to checkout. Please try again.");
           });
         }
       }
+    </script>
+  @endif
+
+  @if (!empty($userBs) && isset($userBs->theme) && $userBs->theme == 'manti')
+    <script>
+      (function() {
+        var isDragging = false;
+        var startX = 0;
+        var scrollStart = 0;
+        var didDrag = false;
+
+        function syncMantiRelatedSlider() {
+          var $slider = $('#product-details-slider');
+          if (!$slider.length) return;
+
+          if (window.innerWidth <= 767.98) {
+            if ($slider.hasClass('slick-initialized')) {
+              try {
+                $slider.slick('unslick');
+              } catch (e) {}
+            }
+            $slider.find('.lazyload').each(function() {
+              var src = $(this).attr('data-src');
+              if (src && !$(this).hasClass('lazyloaded')) {
+                $(this).attr('src', src).addClass('lazyloaded');
+              }
+            });
+          } else if (!$slider.hasClass('slick-initialized') && typeof $.fn.slick === 'function') {
+            $slider.slick({
+              speed: 600,
+              arrows: true,
+              dots: true,
+              autoplay: false,
+              slidesToShow: 4,
+              slidesToScroll: 1,
+              infinite: false,
+              rtl: $('html').attr('dir') === 'rtl',
+              responsive: [
+                { breakpoint: 1200, settings: { slidesToShow: 3, slidesToScroll: 1 } },
+                { breakpoint: 992, settings: { slidesToShow: 2, slidesToScroll: 1 } }
+              ],
+              prevArrow: '<button type="button" class="btn-icon slider-btn slider-prev"><i class="fal fa-angle-left"></i></button>',
+              nextArrow: '<button type="button" class="btn-icon slider-btn slider-next"><i class="fal fa-angle-right"></i></button>'
+            });
+          }
+        }
+
+        $(document).ready(function() {
+          syncMantiRelatedSlider();
+          setTimeout(syncMantiRelatedSlider, 100);
+          $(window).on('load resize', syncMantiRelatedSlider);
+
+          var el = document.getElementById('product-details-slider');
+          if (el) {
+            el.addEventListener('mousedown', function(e) {
+              if (window.innerWidth > 767.98 || e.button !== 0) return;
+              isDragging = true;
+              didDrag = false;
+              startX = e.pageX;
+              scrollStart = el.scrollLeft;
+              el.classList.add('is-dragging');
+            });
+
+            window.addEventListener('mousemove', function(e) {
+              if (!isDragging) return;
+              var dx = e.pageX - startX;
+              if (Math.abs(dx) > 6) {
+                didDrag = true;
+                el.scrollLeft = scrollStart - dx;
+              }
+            });
+
+            window.addEventListener('mouseup', function() {
+              if (!isDragging) return;
+              isDragging = false;
+              el.classList.remove('is-dragging');
+              setTimeout(function() { didDrag = false; }, 50);
+            });
+
+            el.addEventListener('click', function(e) {
+              if (didDrag) {
+                e.preventDefault();
+                e.stopPropagation();
+              }
+            }, true);
+          }
+        });
+      })();
     </script>
   @endif
 @endsection

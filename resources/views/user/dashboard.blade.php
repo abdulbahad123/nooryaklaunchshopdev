@@ -126,17 +126,15 @@
 .plan-feature-item {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
     font-size: 13px;
     color: #374151;
-    font-weight: 600;
-    margin-bottom: 4px;
+    font-weight: 500;
 }
 .plan-feature-item .chk {
     color: #10B981;
-    font-size: 15px;
+    font-size: 12px;
     flex-shrink: 0;
-    margin-right: 2px;
 }
 .limit-right-img {
     height: 70px;
@@ -542,56 +540,6 @@
     flex-shrink: 0;
 }
 
-/* ===== AI ENGINE CARDS GRID ===== */
-.stat-card-grid-v2 {
-    display: grid !important;
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 1.25rem !important;
-    margin-bottom: 1.5rem !important;
-}
-@media (max-width: 1199px) {
-    .stat-card-grid-v2 {
-        grid-template-columns: repeat(2, 1fr) !important;
-    }
-}
-@media (max-width: 767px) {
-    .stat-card-grid-v2 {
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 0.65rem !important;
-    }
-}
-.ai-card-pixel {
-    border-radius: 18px !important;
-    padding: 1.25rem 1.5rem !important;
-    color: #FFFFFF !important;
-    position: relative !important;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12) !important;
-    border: none !important;
-    transition: transform 0.25s ease, box-shadow 0.25s ease !important;
-}
-.ai-card-pixel:hover {
-    transform: translateY(-3px) !important;
-    box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.2) !important;
-}
-.ai-card-pixel.p-purple {
-    background: linear-gradient(135deg, #7C3AED 0%, #8B5CF6 100%) !important;
-}
-.ai-card-pixel.p-orange {
-    background: linear-gradient(135deg, #EA580C 0%, #F97316 100%) !important;
-}
-.ai-card-pixel.p-indigo {
-    background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%) !important;
-}
-.ai-card-pixel.p-blue {
-    background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%) !important;
-}
-.ai-card-pixel.p-red {
-    background: linear-gradient(135deg, #DC2626 0%, #EF4444 100%) !important;
-}
-.ai-card-pixel.p-cyan {
-    background: linear-gradient(135deg, #0284C7 0%, #06B6D4 100%) !important;
-}
-
 /* ===== RESPONSIVE ===== */
 /* Tablet & Small Desktop: stack plan cards */
 @media (max-width: 1200px) {
@@ -775,88 +723,29 @@ body[data-background-color="dark"] .c-indigo .trend-neutral {
   </div>
 
   @php
-    $isPlanInactive = empty($current_package) || empty($current_membership);
+    $current_package = $current_package ?? $package ?? \App\Http\Helpers\UserPermissionHelper::currPackageOrPending($user->id);
+    if (empty($current_membership)) {
+        $current_membership = \App\Models\Membership::where('user_id', $user->id)
+            ->whereYear('start_date', '<>', '9999')
+            ->orderBy('id', 'DESC')->first();
+    }
   @endphp
 
-  @if ($isPlanInactive)
-    @php
-      $pendingMemb = \App\Models\Membership::query()
-          ->where([['user_id', '=', Auth::id()], ['status', 0]])
-          ->whereYear('start_date', '<>', '9999')
-          ->orderBy('id', 'DESC')->first();
-      $pendingPackage = isset($pendingMemb) ? \App\Models\Package::query()->find($pendingMemb->package_id) : null;
-      $lastExpiredMemb = \App\Models\Membership::query()
-          ->where('user_id', Auth::id())
-          ->orderBy('expire_date', 'DESC')->first();
-    @endphp
-
-    @if ($pendingPackage)
-      <div class="alert shadow-sm mb-4 p-4" style="border-radius:14px; border-left:6px solid #f59e0b; background:#fff; border-top:1px solid #e2e8f0; border-right:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0;">
-        <div class="d-flex align-items-center justify-content-between flex-wrap" style="gap:12px;">
-          <div>
-            <h5 class="font-weight-bold text-warning mb-1">
-              <i class="fas fa-clock mr-1"></i> {{ __('Package Request Under Review') }}
-            </h5>
-            <p class="mb-0 text-muted font-weight-medium">
-              {{ __('You have requested the package:') }} <strong>{{ $pendingPackage->title }}</strong> ({{ $pendingPackage->term }}). {{ __('Our team is reviewing your payment and will activate it shortly.') }}
-            </p>
-          </div>
-          <span class="badge badge-warning px-3 py-2 font-weight-bold" style="border-radius:20px; font-size:12px;">{{ __('Decision Pending') }}</span>
-        </div>
-      </div>
-    @else
-      <div class="card mb-4 shadow-sm border-0" style="border-radius: 16px; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%); color: #ffffff; overflow: hidden; position: relative;">
-        <div style="position: absolute; right: -25px; top: -25px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(239, 68, 68, 0.25) 0%, transparent 70%); border-radius: 50%; pointer-events: none;"></div>
-        <div class="card-body p-4" style="position: relative; z-index: 1;">
-          <div class="d-flex align-items-center justify-content-between flex-wrap" style="gap: 20px;">
-            <div class="d-flex align-items-center" style="gap: 16px; max-width: 750px;">
-              <div style="width: 58px; height: 58px; min-width: 58px; border-radius: 16px; background: rgba(239, 68, 68, 0.15); border: 1.5px solid rgba(239, 68, 68, 0.4); display: flex; align-items: center; justify-content: center; font-size: 26px; color: #f87171;">
-                <i class="fas fa-exclamation-triangle"></i>
-              </div>
-              <div>
-                <div class="d-flex align-items-center flex-wrap" style="gap: 8px; margin-bottom: 6px;">
-                  <span class="badge" style="background: rgba(239, 68, 68, 0.25); border: 1px solid #ef4444; color: #fca5a5; font-size: 11px; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700;">
-                    <i class="fas fa-lock mr-1"></i> {{ __('Plan Expired') }}
-                  </span>
-                  @if($lastExpiredMemb && !empty($lastExpiredMemb->expire_date))
-                    <span style="font-size: 12.5px; color: rgba(255, 255, 255, 0.75);">
-                      {{ __('Expired on') }}: <strong>{{ \Carbon\Carbon::parse($lastExpiredMemb->expire_date)->format('M d, Y h:i A') }}</strong>
-                    </span>
-                  @endif
-                </div>
-                <h4 class="font-weight-bold text-white mb-1" style="font-size: 20px; letter-spacing: -0.3px;">
-                  {{ __('Your plan is expired. Please contact the admin or renew your plan.') }}
-                </h4>
-                <p class="mb-0" style="font-size: 13.5px; color: rgba(255, 255, 255, 0.85); line-height: 1.5;">
-                  {{ __('Your store features and public storefront are temporarily suspended. Renew your subscription now to immediately reactivate your catalog, accept orders, and bring your store back online.') }}
-                </p>
-              </div>
-            </div>
-            <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
-              <a href="{{ route('user.plan.extend.index') }}" class="btn font-weight-bold px-4 py-2" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: #ffffff; border-radius: 12px; box-shadow: 0 4px 14px rgba(239, 68, 68, 0.45); font-size: 14px; text-decoration: none;">
-                <i class="fas fa-sync-alt mr-1"></i> {{ __('Renew Plan Now') }}
-              </a>
-              <a href="{{ url('/contact') }}" class="btn font-weight-bold px-4 py-2" style="background: rgba(255, 255, 255, 0.12); color: #ffffff; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.25); font-size: 14px; text-decoration: none;">
-                <i class="fas fa-headset mr-1"></i> {{ __('Contact Admin') }}
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    @endif
+  @if (is_null($current_package))
+    <div class="alert alert-warning mb-4">{{ __('Your membership is expired. Please purchase a new package / extend the current package.') }}</div>
   @else
     @php
-      $pLimitVal        = $current_package->product_limit ?? 0;
-      $oLimitVal        = $current_package->order_limit ?? 0;
-      $prodLimitLabel   = $pLimitVal == 999999
+      $pLimitVal      = $current_package?->product_limit ?? 999999;
+      $oLimitVal      = $current_package?->order_limit ?? 999999;
+      $prodLimitLabel = $pLimitVal == 999999
           ? __('Unlimited Products')
           : __('Up to :count Products', ['count' => number_format($pLimitVal)]);
-      $orderLimitLabel  = $oLimitVal == 999999
+      $orderLimitLabel = $oLimitVal == 999999
           ? __('Unlimited Orders')
           : __('Up to :count Orders', ['count' => number_format($oLimitVal)]);
-      $packageFeatures  = !empty($current_package->features) ? (json_decode($current_package->features, true) ?? []) : [];
+      $packageFeatures = json_decode($current_package?->features ?? '[]', true) ?? [];
       $isUnlimitedOrders = ($oLimitVal == 999999);
-      $orderPercent     = $isUnlimitedOrders ? 0 : ($oLimitVal > 0 ? min(($total_orders / $oLimitVal) * 100, 100) : 0);
+      $orderPercent = $isUnlimitedOrders ? 0 : min(($total_orders / max(1, $oLimitVal)) * 100, 100);
     @endphp
 
     {{-- ===== PLAN BANNER ===== --}}
@@ -872,24 +761,13 @@ body[data-background-color="dark"] .c-indigo .trend-neutral {
         </div>
         <div class="plan-details">
           <div class="plan-label">{{ __('Current Plan') }}</div>
-          <div class="plan-name-row" style="flex-wrap: wrap; gap: 6px; align-items: center;">
+          <div class="plan-name-row">
             <span class="plan-name">{{ $current_package->title }}</span>
             <span class="plan-term-badge">{{ ucfirst($current_package->term) }}</span>
-            @php
-              $planPriceVal = (float)($current_membership->price ?? $current_package->price ?? 0);
-            @endphp
-            <span class="badge" style="font-size: 13px; font-weight: 800; background: #ecfdf5; color: #047857; border: 1.5px solid #a7f3d0; padding: 4px 10px; border-radius: 20px;">
-              {{ $planPriceVal == 0 ? __('Free') : format_price($planPriceVal) }}
-            </span>
-            @if(!empty($current_membership->ai_engine))
-              <span class="badge font-weight-bold" style="background: #10B981; color: #fff; font-size: 11px; padding: 4px 10px; border-radius: 12px;" title="{{ __('Active AI Engine') }}">
-                <i class="fas fa-robot mr-1"></i> AI: {{ strtoupper($current_membership->ai_engine) }}
-              </span>
-            @endif
           </div>
           <div class="plan-expire">
             {{ __('Expires on') }}
-            {{ $current_package->term === 'lifetime' ? __('Lifetime') : \Carbon\Carbon::parse($current_membership->expire_date)->format('d M, Y') }}
+            {{ $current_package->term === 'lifetime' ? __('Lifetime') : (!empty($current_membership?->expire_date) ? \Carbon\Carbon::parse($current_membership->expire_date)->format('d M, Y') : __('Pending Activation')) }}
           </div>
           <a href="{{ route('user.plan.extend.index') }}" class="plan-manage-btn">{{ __('Manage Plan') }}</a>
         </div>
@@ -919,11 +797,11 @@ body[data-background-color="dark"] .c-indigo .trend-neutral {
           } else {
               foreach ($allFeatures as $feature) {
                   if ($feature->type === 'limit') {
-                      $limitVal = $current_package->{$feature->limit_key} ?? 0;
+                      $limitVal = $current_package?->{$feature->limit_key} ?? 0;
                       if ($limitVal > 0 || $limitVal == 999999) {
                           $formattedVal = ($limitVal == 999999) ? __('Unlimited') : $limitVal;
                           if ($feature->limit_key === 'order_limit' && $limitVal != 999999) {
-                              $formattedVal .= '/' . ($current_package->term == 'monthly' ? 'm' : 'yr');
+                              $formattedVal .= '/' . (($current_package?->term == 'monthly') ? 'm' : 'yr');
                           }
                           $activeFeatureLabels[] = str_replace('{limit}', $formattedVal, $feature->name);
                       }
@@ -931,7 +809,7 @@ body[data-background-color="dark"] .c-indigo .trend-neutral {
                       if (is_array($packageFeatures) && in_array($feature->keyword, $packageFeatures)) {
                           $text = $feature->name;
                           if (!empty($feature->limit_key)) {
-                              $limitVal = $current_package->{$feature->limit_key} ?? 0;
+                              $limitVal = $current_package?->{$feature->limit_key} ?? 0;
                               $formattedVal = ($limitVal == 999999) ? __('Unlimited') : $limitVal;
                               $text = str_replace('{limit}', $formattedVal, $text);
                           }
@@ -978,8 +856,6 @@ body[data-background-color="dark"] .c-indigo .trend-neutral {
 
     </div>{{-- end plan-banner --}}
   @endif
-
-
 
   {{-- ===== STATS ROW 1 (Total Products, Orders, Customers, Revenue) ===== --}}
   <div class="stats-row">
@@ -1402,75 +1278,6 @@ body[data-background-color="dark"] .c-indigo .trend-neutral {
     </div>
 
   </div>{{-- end bottom-row --}}
-
-  {{-- ===== AI ENGINE CARDS GRID (Package-wise AI Usage) - Moved Below Low Stock, Recent Customers, Quick Actions ===== --}}
-  @if (!empty($aiEngineStats))
-    <div class="stat-card-grid-v2 mb-4 mt-4">
-      @foreach ($aiEngineStats as $key => $stat)
-        @php
-          $engineName = strtoupper($stat['engine']);
-          $cardClass = str_contains($engineName, 'OPENAI') ? 'p-orange' : (str_contains($engineName, 'POLLINATIONS') ? 'p-red' : 'p-purple');
-        @endphp
-        <div class="ai-card-pixel {{ $cardClass }}">
-          <div class="ai-head" style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
-            <div class="icon-circle" style="width:36px; height:36px; font-size:0.95rem; border-radius:10px; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center;">
-              <i class="fas fa-coins"></i>
-            </div>
-            <div class="ai-title" style="font-size:0.95rem; font-weight:800; text-transform:uppercase; letter-spacing:0.02em;">
-              {{ __('AI ENGINE') }} : {{ $engineName }}
-            </div>
-          </div>
-          <div class="ai-metric" style="font-size:0.8rem; color:rgba(255,255,255,0.9); margin-bottom:0.2rem;">
-            {{ __('Required AI Tokens') }} : {{ $stat['token_required'] }}
-          </div>
-          <div class="ai-metric" style="font-size:0.8rem; color:rgba(255,255,255,0.9); margin-bottom:0.2rem;">
-            {{ __('Used AI Tokens') }} : {{ $stat['token_used'] }}
-          </div>
-          <div class="ai-metric" style="font-size:0.8rem; color:rgba(255,255,255,0.9); margin-bottom:0.2rem;">
-            {{ __('Remaining AI Tokens') }} : {{ $stat['token_remaining'] }}
-          </div>
-          <div class="ai-progress-row" style="display:flex; align-items:center; gap:0.75rem; margin-top:0.75rem;">
-            <div class="ai-progress-bar-bg" style="flex:1; height:6px; background:rgba(255,255,255,0.3); border-radius:10px; overflow:hidden;">
-              <div class="ai-progress-bar-fill" style="height:100%; background:#FFFFFF; border-radius:10px; width: {{ $stat['token_percent'] }}%;"></div>
-            </div>
-            <span class="ai-progress-percent" style="font-size:0.75rem; font-weight:700; color:#FFFFFF;">{{ $stat['token_percent'] }}%</span>
-          </div>
-        </div>
-      @endforeach
-
-      @foreach ($aiEngineStats as $key => $stat)
-        @php
-          $engineName = strtoupper($stat['engine']);
-          $cardClass = str_contains($engineName, 'OPENAI') ? 'p-blue' : (str_contains($engineName, 'POLLINATIONS') ? 'p-red' : 'p-indigo');
-        @endphp
-        <div class="ai-card-pixel {{ $cardClass }}">
-          <div class="ai-head" style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
-            <div class="icon-circle" style="width:36px; height:36px; font-size:0.95rem; border-radius:10px; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center;">
-              <i class="fas fa-image"></i>
-            </div>
-            <div class="ai-title" style="font-size:0.95rem; font-weight:800; text-transform:uppercase; letter-spacing:0.02em;">
-              {{ __('AI IMAGE ENGINE') }} : {{ $engineName }}
-            </div>
-          </div>
-          <div class="ai-metric" style="font-size:0.8rem; color:rgba(255,255,255,0.9); margin-bottom:0.2rem;">
-            {{ __('Required AI Images') }} : {{ $stat['image_required'] }}
-          </div>
-          <div class="ai-metric" style="font-size:0.8rem; color:rgba(255,255,255,0.9); margin-bottom:0.2rem;">
-            {{ __('Used AI Images') }} : {{ $stat['image_used'] }}
-          </div>
-          <div class="ai-metric" style="font-size:0.8rem; color:rgba(255,255,255,0.9); margin-bottom:0.2rem;">
-            {{ __('Remaining AI Images') }} : {{ $stat['image_remaining'] }}
-          </div>
-          <div class="ai-progress-row" style="display:flex; align-items:center; gap:0.75rem; margin-top:0.75rem;">
-            <div class="ai-progress-bar-bg" style="flex:1; height:6px; background:rgba(255,255,255,0.3); border-radius:10px; overflow:hidden;">
-              <div class="ai-progress-bar-fill" style="height:100%; background:#FFFFFF; border-radius:10px; width: {{ $stat['image_percent'] }}%;"></div>
-            </div>
-            <span class="ai-progress-percent" style="font-size:0.75rem; font-weight:700; color:#FFFFFF;">{{ $stat['image_percent'] }}%</span>
-          </div>
-        </div>
-      @endforeach
-    </div>
-  @endif
 
 </div>{{-- end dash-wrapper --}}
 @endsection

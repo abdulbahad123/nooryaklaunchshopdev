@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Checkout;
 
+use App\Models\Package;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CheckoutRequest extends FormRequest
@@ -30,8 +31,12 @@ class CheckoutRequest extends FormRequest
                 'subdomain'      => 'nullable|max:255',
                 'username'       => 'nullable|max:255',
                 'password'       => 'nullable',
+                'receipt'        => 'nullable|mimes:jpeg,jpg,png,webp,pdf|max:10240',
             ];
         }
+
+        $pkg = Package::find($this->input('package_id'));
+        $serverPrice = $pkg ? (float) $pkg->price : (float) $this->price;
 
         return [
             'first_name' => 'required|max:255',
@@ -44,9 +49,10 @@ class CheckoutRequest extends FormRequest
             'phone' => 'required|regex:/^[0-9]+$/|max:16',
             'city' => 'required|max:255',
             'country' => 'required|max:255',
+            'package_type' => 'nullable|in:regular',
             'price' => 'required',
-            'payment_method' => $this->price != 0 ? 'required' : '',
-            'receipt' => $this->is_receipt == 1 ? 'required|mimes:jpeg,jpg,png,webp,pdf|max:10240' : 'nullable',
+            'payment_method' => $serverPrice > 0 ? 'required' : '',
+            'receipt' => $this->is_receipt == 1 ? 'required|mimes:jpeg,jpg,png,webp,pdf|max:10240' : 'nullable|mimes:jpeg,jpg,png,webp,pdf|max:10240',
             'stripeToken' => $this->payment_method == 'Stripe' ? 'required' : '',
             'opaqueDataDescriptor' => 'sometimes|required',
             'post_code' => $this->payment_method == 'Iyzico' ? 'required' : '',

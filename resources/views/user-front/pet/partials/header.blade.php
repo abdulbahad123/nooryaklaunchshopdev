@@ -30,6 +30,8 @@
         <div class="col-xl-3 col-lg-3 text-end">
           <div class="header-right">
             <ul class="menu sf-js-enabled" style="touch-action: pan-y;">
+              {{-- Language Switcher hidden --}}
+              {{--
               <li class="menu-item">
                 @if (!empty($userCurrentLang) && !empty($userCurrentLang->id))
                   <a href="javascript:void(0)"><i class="fal fa-globe"></i>{{ convertUtf8($userCurrentLang->name) }}</a>
@@ -45,6 +47,7 @@
                   @endforeach
                 </ul>
               </li>
+              --}}
               {{-- Currency Switcher hidden --}}
               {{-- <li class="menu-item">
                 @if (!empty($userCurrentCurr) && $userCurrentCurr->id)

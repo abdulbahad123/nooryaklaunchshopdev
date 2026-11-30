@@ -62,43 +62,27 @@ class ItemController extends Controller
 
     public function addToCart($domain = null, $id = null)
     {
-        if (is_null($id) && !is_null($domain)) {
+        if (is_null($id)) {
             $id = $domain;
         }
-        $user = app()->bound('user') ? app('user') : getUser();
-        if (empty($user) || !is_object($user) || empty($user->id)) {
-            $user = getUser();
-        }
-        if (empty($user)) {
-            return response()->json(['error' => 'Store session expired. Please refresh the page.']);
-        }
+        $user = getUser();
         $keywords = Common::get_keywords();
         $cart = Session::get('cart_' . $user->username);
 
         $user_id = $user->id;
         if (!is_null($cart) && is_array($cart)) {
             $cart = array_filter($cart, function ($item) use ($user_id) {
-                return isset($item['user_id']) && $item['user_id'] == $user_id;
+                return $item['user_id'] == $user_id;
             });
         }
 
         $data = explode(',,,', $id);
         $id = (int)$data[0];
-        $qty = (isset($data[1]) && is_numeric($data[1]) && (int)$data[1] > 0) ? (int)$data[1] : 1;
-        $total = (isset($data[2]) && is_numeric($data[2])) ? (float)$data[2] : 0;
-        if (is_nan($total) || $total < 0) {
-            $total = 0;
-        }
-        $variantRaw = isset($data[3]) ? trim($data[3]) : '';
-        $variant = (!empty($variantRaw) && $variantRaw !== 'null' && $variantRaw !== 'undefined') ? json_decode($variantRaw, true) : [];
-        if (!is_array($variant)) {
-            $variant = [];
-        }
+        $qty = isset($data[1]) ? (int)$data[1] : 1;
+        $variant = (isset($data[3]) && !empty($data[3])) ? json_decode($data[3], true) : [];
 
-        $item = UserItem::find($id);
-        if (!$item) {
-            return response()->json(['error' => 'Product not found.']);
-        }
+
+        $item = UserItem::where('id', $id)->where('user_id', $user_id)->firstOrFail();
         if ($item->type != 'digital') {
             // validations
             if ($qty < 1) {
@@ -107,25 +91,38 @@ class ItemController extends Controller
 
             $totalVari = check_variation($id);
 
-            if ($totalVari != 0 && ($totalVari > count((array) $variant))) {
+            if ($totalVari != 0 && (!is_array($variant) || $totalVari > count($variant))) {
                 return response()->json(['error' => $keywords['You must select a variant'] ?? __('You must select a variant')]);
+            }
+            if (!$item) {
+                abort(404);
             }
         }
         $ckey = uniqid();
-        //check product flash amount
+        // Always calculate authoritative unit price & variant prices from DB (ignore client-supplied $data[2])
         $flash_info = flashAmountStatus($item->id, $item->current_price);
         $product_current_price = $flash_info['amount'];
         $unitPrice = (float) (currency_converter($product_current_price, $item->id));
 
-        if ($total <= 0) {
-            $variantPrice = 0;
-            if (!empty($variant)) {
-                foreach ($variant as $vant) {
-                    $variantPrice += (float) ($vant['price'] ?? 0);
+        $variantPrice = 0;
+        if (!empty($variant) && is_array($variant)) {
+            foreach ($variant as $vKey => $vant) {
+                $optId = isset($vant['option_id']) ? (int) $vant['option_id'] : 0;
+                $dbOption = $optId > 0
+                    ? ProductVariantOption::where('id', $optId)->where('item_id', $item->id)->first()
+                    : null;
+                if (!$dbOption) {
+                    return response()->json(['error' => $keywords['Invalid product variant'] ?? __('Invalid product variant')]);
                 }
+                $serverOptPrice = (float) currency_converter($dbOption->price, $item->id);
+                $variant[$vKey]['price'] = $serverOptPrice;
+                $variant[$vKey]['stock'] = (int) $dbOption->stock;
+                $variantPrice += $serverOptPrice;
             }
-            $total = ($unitPrice + $variantPrice) * $qty;
         }
+        // Variant price IS the final unit price (not additive on top of base)
+        $effectiveUnitPrice = (!empty($variant) && $variantPrice > 0) ? $variantPrice : $unitPrice;
+        $total = round($effectiveUnitPrice * max(1, $qty), 2);
         //check product flash amount end
         // if cart is empty then this the first product
 
@@ -216,7 +213,7 @@ class ItemController extends Controller
 
     public function addToWishlist($domain = null, $id = null)
     {
-        if (is_null($id) && !is_null($domain)) {
+        if (is_null($id)) {
             $id = $domain;
         }
         $user = getUser();
@@ -239,7 +236,7 @@ class ItemController extends Controller
     }
     public function removeToWishlist($domain = null, $id = null)
     {
-        if (is_null($id) && !is_null($domain)) {
+        if (is_null($id)) {
             $id = $domain;
         }
         $keywords = Common::get_keywords();
@@ -249,10 +246,10 @@ class ItemController extends Controller
         $data['wishlist'] = CustomerWishList::where('item_id', $id)->delete();
         return response()->json(['status' => 'remove_from_wishlist', 'message' => $keywords['Item removed successfully'] ?? __('Item removed successfully')]);
     }
-    public function cartitemremove($domain = null, $uid = null)
+    public function cartitemremove($doamin = null, $uid = null)
     {
-        if (is_null($uid) && !is_null($domain)) {
-            $uid = $domain;
+        if (is_null($uid)) {
+            $uid = $doamin;
         }
         $user = getUser();
         $keywords = Common::get_keywords();
@@ -283,8 +280,14 @@ class ItemController extends Controller
             return response()->json(['message' => $keywords['Item removed from your cart'] ?? __('Item removed from your cart'), 'count' => $count, 'total' => $total]);
         }
     }
-    public function updatecart($domain = null, ?Request $request = null)
+    public function updatecart($doamin = null, ?Request $request = null)
     {
+        if ($doamin instanceof Request && is_null($request)) {
+            $request = $doamin;
+            $doamin = null;
+        } elseif (is_null($request)) {
+            $request = request();
+        }
         $user = getUser();
         $keywords = Common::get_keywords();
         $cart = Session::get('cart_' . $user->username);
@@ -329,8 +332,12 @@ class ItemController extends Controller
 
             if ($stErr == 0) {
 
-                $total += (float)$cartItem["product_price"];
-                $total = $total * $qtys[$i];
+                // Variant price IS the unit price (not additive on top of base)
+                if (!empty($vars)) {
+                    $total = $total * $qtys[$i]; // $total already accumulated variant prices above
+                } else {
+                    $total = (float)$cartItem["product_price"] * $qtys[$i];
+                }
                 $cart[$cartKey]["qty"] = (int)$qtys[$i];
                 // save total in the cart item
                 $cart[$cartKey]["total"] = $total;
@@ -353,6 +360,12 @@ class ItemController extends Controller
 
     public function checkout($domain = null, ?Request $request = null)
     {
+        if ($domain instanceof Request && is_null($request)) {
+            $request = $domain;
+            $domain = null;
+        } elseif (is_null($request)) {
+            $request = request();
+        }
         $user = getUser();
         $keywords = Common::get_keywords();
         $userShop = UserShopSetting::where('user_id', $user->id)->first();
@@ -387,9 +400,7 @@ class ItemController extends Controller
         }
         $data['shippings'] = UserShippingCharge::where('user_id', $user->id)->where('language_id', $currentLanguage->id)->get();
         $data['offlines'] = UserOfflineGateway::where('user_id', $user->id)->get();
-        $data['payment_gateways'] = UserPaymentGeteway::where('user_id', $user->id)->where('status', 1)->get()->unique(function ($item) {
-            return strtolower($item->keyword ?? $item->name);
-        });
+        $data['payment_gateways'] = UserPaymentGeteway::where('user_id', $user->id)->where('status', 1)->get();
         $data['discount'] = session()->has('user_coupon_' . $user->username) && !empty(session()->get('user_coupon_' . $user->username)) ? session()->get('user_coupon_' . $user->username) : 0;
         // determining the theme version selected
         $userBs = BasicSetting::where('user_id', $user->id)->first();
@@ -418,6 +429,12 @@ class ItemController extends Controller
 
     public function checkoutGuest($domain = null, ?Request $request = null)
     {
+        if ($domain instanceof Request && is_null($request)) {
+            $request = $domain;
+            $domain = null;
+        } elseif (is_null($request)) {
+            $request = request();
+        }
         session()->put('prevUrl', url()->previous());
         if (onlyDigitalItemsInCart()) {
             return redirect()->back();
@@ -455,9 +472,7 @@ class ItemController extends Controller
         }
         $data['shippings'] = UserShippingCharge::where('user_id', $user->id)->where('language_id', $userCurrentLang->id)->get();
         $data['offlines'] = UserOfflineGateway::where('user_id', $user->id)->get();
-        $data['payment_gateways'] = UserPaymentGeteway::where('user_id', $user->id)->where('status', 1)->get()->unique(function ($item) {
-            return strtolower($item->keyword ?? $item->name);
-        });
+        $data['payment_gateways'] = UserPaymentGeteway::where('user_id', $user->id)->where('status', 1)->get();
         $data['discount'] = session()->has('user_coupon_' . $user->username) && !empty(session()->get('user_coupon_' . $user->username)) ? session()->get('user_coupon_' . $user->username) : 0;
         // determining the theme version selected
         $userBs = BasicSetting::where('user_id', $user->id)->first();
@@ -522,12 +537,26 @@ class ItemController extends Controller
                 }
 
                 session()->put('user_coupon_' . $user->username, round($couponAmount, 2));
+                session()->put('user_coupon_code_' . $user->username, $coupon->code);
 
                 return response()->json(['status' => 'success', 'message' => $keywords['Coupon applied successfully'] ?? __('Coupon applied successfully')]);
             } else {
                 return response()->json(['status' => 'error', 'message' => $keywords['The coupon code you entered is not valid'] ?? __('The coupon code you entered is not valid')]);
             }
         }
+    }
+
+    public function removeCoupon(Request $request)
+    {
+        $user = getUser();
+        $keywords = Common::get_keywords();
+        session()->forget('user_coupon_' . $user->username);
+        session()->forget('user_coupon_code_' . $user->username);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => $keywords['Coupon removed successfully'] ?? __('Coupon removed successfully')
+        ]);
     }
 
     public function compare($domain = null)
@@ -551,7 +580,7 @@ class ItemController extends Controller
 
     public function addToCompare($domain = null, $id = null)
     {
-        if (is_null($id) && !is_null($domain)) {
+        if (is_null($id)) {
             $id = $domain;
         }
         $user = getUser();
@@ -582,10 +611,10 @@ class ItemController extends Controller
         return response()->json(['message' => $keywords['Item added to your compare list successfully'] ?? __('Item added to your compare list successfully')]);
     }
 
-    public function compareitemremove($domain = null, $uid = null)
+    public function compareitemremove($doamin = null, $uid = null)
     {
-        if (is_null($uid) && !is_null($domain)) {
-            $uid = $domain;
+        if (is_null($uid)) {
+            $uid = $doamin;
         }
         $user_id = getUser()->id;
         $keywords = Common::get_keywords($user_id);

@@ -198,17 +198,7 @@ class FrontendController extends Controller
 
         $data['seo'] = \Illuminate\Support\Facades\Schema::hasTable('seos') ? Seo::where('language_id', $lang_id)->first() : null;
 
-        $terms = [];
-        if (Package::query()->where('status', '1')->where('featured', '1')->where('term', 'monthly')->count() > 0) {
-            $terms[] = 'Monthly';
-        }
-        if (Package::query()->where('status', '1')->where('featured', '1')->where('term', 'yearly')->count() > 0) {
-            $terms[] = 'Yearly';
-        }
-        if (Package::query()->where('status', '1')->where('featured', '1')->where('term', 'lifetime')->count() > 0) {
-            $terms[] = 'Lifetime';
-        }
-        $data['terms'] = $terms;
+        $data['terms'] = ['Yearly'];
 
         $be = BasicExtended::select('package_features')->firstOrFail();
         $allPfeatures = $be->package_features ? $be->package_features : "[]";
@@ -354,11 +344,30 @@ class FrontendController extends Controller
 
     public function sendOtp(Request $request)
     {
-        $request->validate([
+        $rules = [
             'phone_number' => 'required',
             'country_code' => 'required',
-            'email' => 'required|email'
-        ]);
+            'email' => 'required|email',
+        ];
+        $messages = [
+            'g-recaptcha-response.required' => __('Please verify that you are not a robot.'),
+            'g-recaptcha-response.captcha' => __('Captcha error! Please complete the reCAPTCHA again.'),
+        ];
+
+        $bsCaptcha = BS::select('is_recaptcha', 'google_recaptcha_site_key', 'google_recaptcha_secret_key')->first();
+        if ($bsCaptcha && (int) $bsCaptcha->is_recaptcha === 1) {
+            if (!empty($bsCaptcha->google_recaptcha_site_key)) {
+                Config::set('captcha.sitekey', $bsCaptcha->google_recaptcha_site_key);
+            }
+            if (!empty($bsCaptcha->google_recaptcha_secret_key)) {
+                Config::set('captcha.secret', $bsCaptcha->google_recaptcha_secret_key);
+            }
+            if (!empty(config('captcha.sitekey')) && !empty(config('captcha.secret'))) {
+                $rules['g-recaptcha-response'] = 'required|captcha';
+            }
+        }
+
+        $request->validate($rules, $messages);
 
         $phone = ltrim($request->phone_number, '0');
         $countryCode = $request->country_code;
@@ -419,22 +428,23 @@ class FrontendController extends Controller
         $emailSent = false;
         try {
             $be = BE::first();
-            $smtpHost = env('MAIL_HOST', 'mail.saasreselling.com');
-            $smtpUser = env('MAIL_USERNAME', 'admin@saasreselling.com');
-            $smtpPass = env('MAIL_PASSWORD', 'Admin@nooryak');
-            $smtpPort = (int) env('MAIL_PORT', 465);
-            $smtpEnc  = env('MAIL_ENCRYPTION', 'ssl');
-            $fromMail = env('MAIL_FROM_ADDRESS', 'admin@saasreselling.com');
-            $fromName = $productName;
+            $bs = BS::first();
+            $smtpHost = config('mail.mailers.smtp.host') ?: env('MAIL_HOST', 'mail.saasreselling.com');
+            $smtpUser = config('mail.mailers.smtp.username') ?: env('MAIL_USERNAME', 'admin@saasreselling.com');
+            $smtpPass = config('mail.mailers.smtp.password') ?: env('MAIL_PASSWORD', '');
+            $smtpPort = (int) (config('mail.mailers.smtp.port') ?: env('MAIL_PORT', 465));
+            $smtpEnc  = config('mail.mailers.smtp.encryption') ?: env('MAIL_ENCRYPTION', 'ssl');
+            $fromMail = config('mail.from.address') ?: env('MAIL_FROM_ADDRESS', $smtpUser);
+            $fromName = config('mail.from.name') ?: $productName;
 
-            if ($be) {
+            if ($be && $be->is_smtp == 1) {
                 if (!empty($be->smtp_host) && !str_contains($be->smtp_host, 'metroshop.in') && !str_contains($be->smtp_host, 'nooryak.in')) {
                     $smtpHost = $be->smtp_host;
                 }
-                if (!empty($be->smtp_username) && !str_contains($be->smtp_username, 'metroshop.in') && !str_contains($be->smtp_username, 'nooryak.in')) {
+                if (!empty($be->smtp_username) && !str_contains($be->smtp_username, 'metroshop.in') && !str_contains($be->smtp_username, 'nooryak.in') && !str_contains($be->smtp_username, 'saasreselling.com')) {
                     $smtpUser = $be->smtp_username;
                 }
-                if (!empty($be->smtp_password)) {
+                if (!empty($be->smtp_password) && !str_contains((string) $be->smtp_username, 'nooryak.in') && !str_contains((string) $be->smtp_username, 'saasreselling.com')) {
                     $smtpPass = $be->smtp_password;
                 }
                 if (!empty($be->smtp_port)) {
@@ -443,7 +453,7 @@ class FrontendController extends Controller
                 if (!empty($be->encryption)) {
                     $smtpEnc = $be->encryption;
                 }
-                if (!empty($be->from_mail) && !str_contains($be->from_mail, 'metroshop.in') && !str_contains($be->from_mail, 'nooryak.in')) {
+                if (!empty($be->from_mail) && !str_contains($be->from_mail, 'metroshop.in') && !str_contains($be->from_mail, 'nooryak.in') && !str_contains($be->from_mail, 'saasreselling.com')) {
                     $fromMail = $be->from_mail;
                 }
                 if (!empty($be->from_name) && empty($agency)) {
@@ -595,7 +605,8 @@ class FrontendController extends Controller
         $cleanPhone = preg_replace('/[^0-9]/', '', $phone);
         $cleanSessionPhone = preg_replace('/[^0-9]/', '', $sessionPhone);
 
-        if ($otp == $sessionOtp && substr($cleanPhone, -10) === substr($cleanSessionPhone, -10)) {
+        if (hash_equals((string) $sessionOtp, (string) $otp) && strlen($cleanSessionPhone) >= 10 && substr($cleanPhone, -10) === substr($cleanSessionPhone, -10)) {
+            Session::forget('otp_verify_attempts');
             Session::put('phone_verified', true);
             Session::put('verified_phone', $phone);
             Session::put('verified_email', Session::get('otp_email'));
@@ -619,6 +630,16 @@ class FrontendController extends Controller
             ]);
         }
 
+        $attempts = (int) Session::get('otp_verify_attempts', 0) + 1;
+        if ($attempts >= 5) {
+            Session::forget(['otp_code', 'otp_phone', 'otp_expires_at', 'otp_verify_attempts']);
+            return response()->json([
+                'success' => false,
+                'message' => __('Too many failed OTP attempts. Please request a new OTP.')
+            ], 429);
+        }
+        Session::put('otp_verify_attempts', $attempts);
+
         return response()->json([
             'success' => false,
             'message' => __('Invalid OTP. Please try again.')
@@ -627,6 +648,8 @@ class FrontendController extends Controller
 
     public function selectTemplate($status, $id)
     {
+        // Trial signups are permanently disabled; always normalize status to regular billing.
+        $status = 'regular';
         // If the session is a secret/demo login (template admin preview), auto-logout so the
         // visitor can proceed through the purchase registration flow instead of being
         // redirected to the (demo) user dashboard.
@@ -674,6 +697,8 @@ class FrontendController extends Controller
 
     public function step1($status, $id)
     {
+        // Trial signups are permanently disabled; always enforce regular billing.
+        $status = 'regular';
         // Clear phone verification session if it has expired (2 hours / 7200 seconds)
         if (Session::has('phone_verified') && (time() - Session::get('phone_verified_at', 0)) > 7200) {
             Session::forget(['phone_verified', 'verified_phone', 'phone_verified_at']);
@@ -689,7 +714,7 @@ class FrontendController extends Controller
                 return redirect()->route('user.plan.extend.index');
             }
         }
-        $data['status'] = $status;
+        $data['status'] = 'regular';
         $data['id'] = $id;
         $package = Package::findOrFail($id);
         $data['package'] = $package;
@@ -853,7 +878,7 @@ class FrontendController extends Controller
                 }
                 $sessionData['package'] = $package;
                 $sessionData['id'] = $package->id;
-                $sessionData['status'] = old('package_type', 'regular');
+                $sessionData['status'] = 'regular';
                 $sessionData['first_name'] = old('first_name', '');
                 $sessionData['username'] = old('username', '');
                 $sessionData['email'] = old('email', '');
@@ -962,7 +987,7 @@ class FrontendController extends Controller
         $data['username'] = $request->username;
         $data['email'] = $request->email;
         $data['password'] = $request->password;
-        $data['status'] = $request->status;
+        $data['status'] = 'regular';
         $data['country_code'] = $request->country_code;
         $data['phone'] = $request->phone;
 
@@ -1064,17 +1089,7 @@ class FrontendController extends Controller
         $data['bex'] = BE::first();
         $data['abs'] = BS::first();
 
-        $terms = [];
-        if (Package::query()->where('status', '1')->where('term', 'monthly')->count() > 0) {
-            $terms[] = 'Monthly';
-        }
-        if (Package::query()->where('status', '1')->where('term', 'yearly')->count() > 0) {
-            $terms[] = 'Yearly';
-        }
-        if (Package::query()->where('status', '1')->where('term', 'lifetime')->count() > 0) {
-            $terms[] = 'Lifetime';
-        }
-        $data['terms'] = $terms;
+        $data['terms'] = ['Yearly'];
 
         $be = BasicExtended::select('package_features')->firstOrFail();
         $allPfeatures = $be->package_features ? $be->package_features : "[]";

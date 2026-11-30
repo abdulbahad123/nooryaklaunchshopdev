@@ -16,10 +16,13 @@ function cloneInput(fromId, toId, event) {
             let val = $(this).val();
             let $toInput = $('#' + toId + ' .form-control').eq(index);
 
-            if ($toInput.hasClass('summernote')) {
-                let editorContent = tinyMCE.get($(this).attr('id')).getContent();
+            if ($toInput.hasClass('summernote') && typeof tinyMCE !== 'undefined') {
+                let srcEditor = $(this).attr('id') ? tinyMCE.get($(this).attr('id')) : null;
                 let tmcId = $toInput.attr('id');
-                tinyMCE.get(tmcId).setContent(editorContent);
+                let dstEditor = tmcId ? tinyMCE.get(tmcId) : null;
+                if (srcEditor && dstEditor) {
+                    dstEditor.setContent(srcEditor.getContent());
+                }
             } else if ($(this).data('role') == 'tagsinput') {
                 if (val.length > 0) {
                     let tags = val.split(',');
@@ -121,6 +124,23 @@ $(function ($) {
     *****************************************************************/
     $("#ajaxEditForm").attr('onsubmit', 'return false');
     $("#ajaxForm").attr('onsubmit', 'return false');
+    $("#ajaxForm2").attr('onsubmit', 'return false');
+
+    $(document).on('submit', '#ajaxForm', function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        $('#submitBtn').trigger('click');
+        return false;
+    });
+    $(document).on('submit', '#ajaxForm2', function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        $('#submitBtn2').trigger('click');
+        return false;
+    });
+    $(document).on('submit', '#ajaxEditForm', function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        $('#updateBtn').trigger('click');
+        return false;
+    });
     /* *************************************************************
     ==========disabling default behave of form submits end==========
     ***************************************************************/
@@ -166,43 +186,125 @@ $(function ($) {
     // Sidebar Search
 
     $(".sidebar-search").on('input', function () {
-        let term = $(this).val().toLowerCase();
+        let term = $(this).val().toLowerCase().trim();
 
         if (term.length > 0) {
             $(".sidebar ul li.nav-item").each(function (i) {
-                let menuName = $(this).find("p").text().toLowerCase();
                 let $mainMenu = $(this);
+                let menuName = $mainMenu.find("> a p, > a span").text().toLowerCase();
 
-                // if any main menu is matched
+                // if any main menu text is matched
                 if (menuName.indexOf(term) > -1) {
-                    $mainMenu.removeClass('d-none');
-                    $mainMenu.addClass('d-block');
+                    $mainMenu.removeClass('d-none').addClass('d-block');
                 } else {
                     let matched = 0;
-                    let count = 0;
-                    // search sub-items of the current main menu (which is not matched)
-                    $mainMenu.find('span.sub-item').each(function (i) {
-                        // if any sub-item is matched  of the current main menu, set the flag
+                    // search sub-items of the current main menu
+                    $mainMenu.find('span.sub-item').each(function () {
                         if ($(this).text().toLowerCase().indexOf(term) > -1) {
-                            count++;
                             matched = 1;
+                            $(this).closest('li').removeClass('d-none').addClass('d-block');
+                        } else {
+                            $(this).closest('li').removeClass('d-block').addClass('d-none');
                         }
                     });
 
-
-                    // if any sub-item is matched  of the current main menu (which is not matched)
+                    // if any sub-item is matched
                     if (matched == 1) {
-                        $mainMenu.removeClass('d-none');
-                        $mainMenu.addClass('d-block');
+                        $mainMenu.removeClass('d-none').addClass('d-block');
+                        // Auto-expand the dropdown so user sees the matched items
+                        $mainMenu.find('.collapse').addClass('show');
+                        $mainMenu.find('[data-toggle="collapse"]').attr('aria-expanded', 'true');
                     } else {
-                        $mainMenu.removeClass('d-block');
-                        $mainMenu.addClass('d-none');
+                        $mainMenu.removeClass('d-block').addClass('d-none');
                     }
                 }
             });
         } else {
-            $(".sidebar ul li.nav-item").addClass('d-block');
+            $(".sidebar ul li.nav-item").removeClass('d-none').addClass('d-block');
+            $(".sidebar ul li.nav-item .collapse li").removeClass('d-none').addClass('d-block');
         }
+    });
+
+    $(".sidebar-search").on('keydown', function (e) {
+        if (e.key === 'Enter' || e.keyCode === 13) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            let $firstLink = $(".sidebar ul li.nav-item:not(.d-none) .collapse li:not(.d-none) a[href]").first();
+            if ($firstLink.length === 0) {
+                $firstLink = $(".sidebar ul li.nav-item:not(.d-none) > a[href]:not([data-toggle='collapse'])").first();
+            }
+            if ($firstLink.length === 0) {
+                $firstLink = $(".sidebar ul li.nav-item:not(.d-none) .collapse a[href]").first();
+            }
+
+            if ($firstLink.length > 0) {
+                let href = $firstLink.attr('href');
+                if (href && href !== '#' && href !== 'javascript:void(0);') {
+                    window.location.href = href;
+                }
+            }
+            return false;
+        }
+    });
+
+    $("#sidebarSearchForm").on('submit', function (e) {
+        e.preventDefault();
+        return false;
+    });
+
+    // =========================================================================
+    // User Dashboard Sidebar Scroll Persistence & Active Item Centering
+    // =========================================================================
+    $(function () {
+        const $sidebarWrapper = $('.sidebar-wrapper');
+
+        function restoreSidebarScroll($targetEl) {
+            if (!$sidebarWrapper.length) return;
+            const $scrollElem = $sidebarWrapper.find('.scroll-content').length ? $sidebarWrapper.find('.scroll-content') : $sidebarWrapper;
+            const $activeItem = ($targetEl && $targetEl.length)
+                ? $targetEl
+                : $('.sidebar .nav-item.active, .sidebar li.active, .sidebar .subnav li.active, .sidebar .nav-collapse li.active').filter(':visible').last();
+
+            if ($activeItem.length > 0) {
+                const wrapperOffset = $sidebarWrapper.offset().top;
+                const wrapperHeight = $sidebarWrapper.height();
+                const itemOffset = $activeItem.offset().top;
+                const currentScroll = $scrollElem.scrollTop() || $sidebarWrapper.scrollTop();
+
+                const targetScroll = currentScroll + (itemOffset - wrapperOffset) - (wrapperHeight / 2) + ($activeItem.outerHeight() / 2);
+                $scrollElem.stop(true, false).animate({
+                    scrollTop: Math.max(0, targetScroll)
+                }, 200);
+                $sidebarWrapper.stop(true, false).animate({
+                    scrollTop: Math.max(0, targetScroll)
+                }, 200);
+            } else {
+                const savedScroll = sessionStorage.getItem('userSidebarScroll');
+                if (savedScroll !== null) {
+                    $scrollElem.scrollTop(parseInt(savedScroll, 10));
+                    $sidebarWrapper.scrollTop(parseInt(savedScroll, 10));
+                }
+            }
+        }
+
+        let isInitialScroll = true;
+        setTimeout(function() { isInitialScroll = false; }, 1000);
+
+        $(document).on('click', '.sidebar a', function () {
+            const $scrollElem = $sidebarWrapper.find('.scroll-content').length ? $sidebarWrapper.find('.scroll-content') : $sidebarWrapper;
+            sessionStorage.setItem('userSidebarScroll', $scrollElem.scrollTop() || $sidebarWrapper.scrollTop());
+        });
+
+        $(document).on('scroll', '.sidebar-wrapper, .sidebar-wrapper .scroll-content', function () {
+            if (!isInitialScroll) {
+                sessionStorage.setItem('userSidebarScroll', $(this).scrollTop());
+            }
+        });
+
+        setTimeout(restoreSidebarScroll, 100);
+        setTimeout(restoreSidebarScroll, 350);
+        setTimeout(restoreSidebarScroll, 700);
     });
 
     /* ***************************************************
@@ -293,8 +395,10 @@ $(function ($) {
     ==========Form Submit with AJAX Request Start==========
     ******************************************************/
 
-    $("#submitBtn").on('click', function (e) {
-        $(e.target).attr('disabled', true);
+    $(document).on('click', '#submitBtn', function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        var $btn = $(this);
+        $btn.attr('disabled', true);
 
         $(".request-loader").addClass("show");
 
@@ -303,25 +407,18 @@ $(function ($) {
         let url = $("#ajaxForm").attr('action');
         let method = $("#ajaxForm").attr('method');
 
-        if ($("#ajaxForm .summernote").length > 0) {
-            $("#ajaxForm .summernote").each(function (i) {
-                let index = i;
-                let $toInput = $('.summernote').eq(index);
-
-                let tmcId = $toInput.attr('id');
-                let content = tinyMCE.get(tmcId).getContent();
-
-                fd.delete($(this).attr('name'));
-                fd.append($(this).attr('name'), content);
+        if ($("#ajaxForm .summernote").length > 0 && typeof tinyMCE !== 'undefined') {
+            $("#ajaxForm .summernote").each(function () {
+                let tmcId = $(this).attr('id');
+                let editor = tmcId ? tinyMCE.get(tmcId) : null;
+                if (editor) {
+                    fd.delete($(this).attr('name'));
+                    fd.append($(this).attr('name'), editor.getContent());
+                }
             });
         }
 
-        let blob_image_url = $('#blob_image').text().trim();
-        if (blob_image_url.length > 0) {
-            var base64ImageContent = blob_image_url.includes(',') ? blob_image_url.split(',')[1] : blob_image_url;
-            var blob = base64ToBlob(base64ImageContent, 'image/png');
-            fd.append('thumbnail', blob);
-        }
+        appendCroppedThumbnail(fd);
 
         $.ajax({
             url: url,
@@ -330,19 +427,28 @@ $(function ($) {
             contentType: false,
             processData: false,
             success: function (data) {
-                $(e.target).attr('disabled', false);
+                $btn.attr('disabled', false);
                 $(".request-loader").removeClass("show");
 
                 $(".em").each(function () {
                     $(this).html('');
                 })
 
-                if (data.status == 'fail') {
+                if (data && (data.status == 'fail' || data.status == 'warning')) {
                     $('.modal').modal('hide');
                     bootnotify(data.message, 'Warning', 'warning');
+                    return;
                 }
-                if (data == "success") {
-                    location.reload();
+
+                if (data == "success" || (data && data.status == "success")) {
+                    $('.modal').modal('hide');
+                    if (data && data.redirect) {
+                        window.location.href = data.redirect;
+                    } else if (data && data.url) {
+                        window.location.href = data.url;
+                    } else {
+                        location.reload();
+                    }
                 }
 
                 if (data == "downgrade") {
@@ -366,30 +472,38 @@ $(function ($) {
                 }
 
                 // if error occurs
-                else if (typeof data.error != 'undefined') {
+                else if (data && typeof data.error != 'undefined') {
                     for (let x in data) {
                         if (x == 'error') {
                             continue;
                         }
-                        document.getElementById('err' + x).innerHTML = data[x][0];
+                        let errEl = document.getElementById('err' + x);
+                        if (errEl) errEl.innerHTML = data[x][0];
                     }
                 }
             },
             error: function (error) {
+                $(".request-loader").removeClass("show");
+                $btn.attr('disabled', false);
                 $(".em").each(function () {
                     $(this).html('');
-                })
-                for (let x in error.responseJSON.errors) {
-                    document.getElementById('err' + x).innerHTML = error.responseJSON.errors[x][0];
+                });
+                if (error && error.responseJSON && error.responseJSON.errors) {
+                    for (let x in error.responseJSON.errors) {
+                        let errEl = document.getElementById('err' + x);
+                        if (errEl) errEl.innerHTML = error.responseJSON.errors[x][0];
+                    }
+                } else if (error && error.responseJSON && error.responseJSON.message) {
+                    bootnotify(error.responseJSON.message, 'Error', 'danger');
                 }
-                $(".request-loader").removeClass("show");
-                $(e.target).attr('disabled', false);
             }
         });
     });
 
-    $("#submitBtn2").on('click', function (e) {
-        $(e.target).attr('disabled', true);
+    $(document).on('click', '#submitBtn2', function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        var $btn = $(this);
+        $btn.attr('disabled', true);
 
         $(".request-loader").addClass("show");
 
@@ -398,16 +512,14 @@ $(function ($) {
         let url = $("#ajaxForm2").attr('action');
         let method = $("#ajaxForm2").attr('method');
 
-        if ($("#ajaxForm2 .summernote").length > 0) {
-            $("#ajaxForm2 .summernote").each(function (i) {
-                let index = i;
-                let $toInput = $('.summernote').eq(index);
-
-                let tmcId = $toInput.attr('id');
-                let content = tinyMCE.get(tmcId).getContent();
-
-                fd.delete($(this).attr('name'));
-                fd.append($(this).attr('name'), content);
+        if ($("#ajaxForm2 .summernote").length > 0 && typeof tinyMCE !== 'undefined') {
+            $("#ajaxForm2 .summernote").each(function () {
+                let tmcId = $(this).attr('id');
+                let editor = tmcId ? tinyMCE.get(tmcId) : null;
+                if (editor) {
+                    fd.delete($(this).attr('name'));
+                    fd.append($(this).attr('name'), editor.getContent());
+                }
             });
         }
 
@@ -418,43 +530,61 @@ $(function ($) {
             contentType: false,
             processData: false,
             success: function (data) {
-                $(e.target).attr('disabled', false);
+                $btn.attr('disabled', false);
                 $(".request-loader").removeClass("show");
 
                 $(".em").each(function () {
                     $(this).html('');
                 })
 
-                if (data == "success") {
-                    location.reload();
+                if (data && (data.status == 'fail' || data.status == 'warning')) {
+                    $('.modal').modal('hide');
+                    bootnotify(data.message, 'Warning', 'warning');
+                    return;
+                }
+
+                if (data == "success" || (data && data.status == "success")) {
+                    $('.modal').modal('hide');
+                    if (data && data.redirect) {
+                        window.location.href = data.redirect;
+                    } else if (data && data.url) {
+                        window.location.href = data.url;
+                    } else {
+                        location.reload();
+                    }
                 }
 
                 // if error occurs
-                else if (typeof data.error != 'undefined') {
+                else if (data && typeof data.error != 'undefined') {
                     for (let x in data) {
                         if (x == 'error') {
                             continue;
                         }
-                        document.getElementById('err' + x).innerHTML = data[x][0];
+                        let errEl = document.getElementById('err' + x);
+                        if (errEl) errEl.innerHTML = data[x][0];
                     }
                 }
             },
             error: function (error) {
-
+                $(".request-loader").removeClass("show");
+                $btn.attr('disabled', false);
                 $(".em").each(function () {
                     $(this).html('');
-                })
-                for (let x in error.responseJSON.errors) {
-                    document.getElementById('err' + x).innerHTML = error.responseJSON.errors[x][0];
+                });
+                if (error && error.responseJSON && error.responseJSON.errors) {
+                    for (let x in error.responseJSON.errors) {
+                        let errEl = document.getElementById('err' + x);
+                        if (errEl) errEl.innerHTML = error.responseJSON.errors[x][0];
+                    }
+                } else if (error && error.responseJSON && error.responseJSON.message) {
+                    bootnotify(error.responseJSON.message, 'Error', 'danger');
                 }
-                $(".request-loader").removeClass("show");
-                $(e.target).attr('disabled', false);
             }
         });
     });
 
 
-    $(".modal-form").on('submit', function (e) {
+    $(document).on('submit', '.modal-form', function (e) {
         e.preventDefault();
 
         var $form = $(this);
@@ -475,8 +605,15 @@ $(function ($) {
                     $(this).html('');
                 });
 
-                if (data === "success") {
-                    location.reload();
+                if (data === "success" || (data && data.status === "success")) {
+                    $('.modal').modal('hide');
+                    if (data && data.redirect) {
+                        window.location.href = data.redirect;
+                    } else if (data && data.url) {
+                        window.location.href = data.url;
+                    } else {
+                        location.reload();
+                    }
                 } else if (typeof data === 'object' && data.error) {
                     // Handle the case where `data` contains error information
                     for (var key in data.error) {
@@ -505,6 +642,20 @@ $(function ($) {
     });
 
 
+    function appendCroppedThumbnail(fd) {
+        let blob_image_url = $('#blob_image').text().trim();
+        if (blob_image_url.length === 0) {
+            return;
+        }
+        var match = blob_image_url.match(/^data:image\/(png|jpe?g|webp);base64,/i);
+        var subType = match ? match[1].toLowerCase() : 'png';
+        var ext = subType === 'jpeg' ? 'jpg' : subType;
+        var mime = 'image/' + (ext === 'jpg' ? 'jpeg' : ext);
+        var base64ImageContent = blob_image_url.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, "");
+        var blob = base64ToBlob(base64ImageContent, mime);
+        fd.append('thumbnail', blob, 'thumbnail.' + ext);
+    }
+
     function base64ToBlob(base64, mime) {
         mime = mime || '';
         var sliceSize = 1024;
@@ -529,19 +680,23 @@ $(function ($) {
 
 
     // insertitem
-    $('#itemForm').on('submit', function (e) {
+    $(document).on('submit', '#itemForm', function (e) {
         $('.request-loader').addClass('show');
         e.preventDefault();
 
         let action = $('#itemForm').attr('action');
+        if ($("#itemForm .summernote").length > 0 && typeof tinyMCE !== 'undefined') {
+            $("#itemForm .summernote").each(function () {
+                let tmcId = $(this).attr('id');
+                let editor = tmcId ? tinyMCE.get(tmcId) : null;
+                if (editor) {
+                    $(this).val(editor.getContent());
+                }
+            });
+        }
         let fd = new FormData(document.querySelector('#itemForm'));
 
-        let blob_image_url = $('#blob_image').text().trim();
-        if (blob_image_url.length > 0) {
-            var base64ImageContent = blob_image_url.includes(',') ? blob_image_url.split(',')[1] : blob_image_url;
-            var blob = base64ToBlob(base64ImageContent, 'image/png');
-            fd.append('thumbnail', blob);
-        }
+        appendCroppedThumbnail(fd);
 
         $.ajax({
             url: action,
@@ -578,10 +733,30 @@ $(function ($) {
             error: function (error) {
                 $('#postErrors').removeClass('d-none');
                 let errors = ``;
+                const escHtml = (str) => $('<div>').text(String(str)).html();
 
-                for (let x in error.responseJSON.errors) {
+                if (error.status === 401 || error.status === 419) {
                     errors += `<li>
-              <p class="text-danger mb-0">${error.responseJSON.errors[x][0]}</p>
+              <p class="text-danger mb-0">${escHtml('Your session has expired or you are logged out. Please refresh the page and log in again.')}</p>
+            </li>`;
+                } else if (error.responseJSON && error.responseJSON.errors) {
+                    for (let x in error.responseJSON.errors) {
+                        let errArr = error.responseJSON.errors[x];
+                        let msg = Array.isArray(errArr) ? errArr[0] : errArr;
+                        errors += `<li>
+              <p class="text-danger mb-0">${escHtml(msg)}</p>
+            </li>`;
+                    }
+                } else if (error.responseJSON && error.responseJSON.message) {
+                    const msg = error.responseJSON.message === 'Unauthenticated.'
+                        ? 'Your session has expired or you are logged out. Please refresh the page and log in again.'
+                        : error.responseJSON.message;
+                    errors += `<li>
+              <p class="text-danger mb-0">${escHtml(msg)}</p>
+            </li>`;
+                } else {
+                    errors += `<li>
+              <p class="text-danger mb-0">An unexpected error occurred while saving item. Please try again.</p>
             </li>`;
                 }
 
@@ -633,26 +808,28 @@ $(function ($) {
     /* ***************************************************
     ==========Form Prepopulate After Clicking Edit Button Start==========
     ******************************************************/
-    $(".editbtn").on('click', function () {
+    $(document).on('click', '.editbtn', function () {
         let datas = $(this).data();
         delete datas['toggle'];
 
         for (let x in datas) {
             if ($("#in" + x).hasClass('summernote')) {
-                tinyMCE.activeEditor.setContent(datas[x])
+                if (typeof tinyMCE !== 'undefined' && tinyMCE.activeEditor) {
+                    tinyMCE.activeEditor.setContent(datas[x]);
+                }
             } else if ($("#in" + x).hasClass('image')) {
                 $("#in" + x).attr('src', datas[x]);
             } else if ($("#in" + x).hasClass('jscolor')) {
                 $("#in" + x).val(datas[x]);
                 // Explicitly reinitialize jscolor
                 const colorInput = document.getElementById("in" + x);
-                if (colorInput.jscolor) {
+                if (colorInput && colorInput.jscolor) {
                     colorInput.jscolor.fromString(datas[x]); // Update color picker value
-                } else {
+                } else if (colorInput && typeof jscolor !== 'undefined') {
                     colorInput.jscolor = new jscolor(colorInput); // Initialize jscolor
                 }
             } else if ($("#in" + x).data('role') == 'tagsinput') {
-                if (datas[x].length > 0) {
+                if (datas[x] && datas[x].length > 0) {
                     let arr = datas[x].split(" ");
                     for (let i = 0; i < arr.length; i++) {
                         $("#in" + x).tagsinput('add', arr[i]);
@@ -688,7 +865,8 @@ $(function ($) {
     /* ***************************************************
     ==========Form Update with AJAX Request Start==========
     ******************************************************/
-    $("#updateBtn").on('click', function (e) {
+    $(document).on('click', '#updateBtn', function (e) {
+        if (e && e.preventDefault) e.preventDefault();
 
         $(".request-loader").addClass("show");
 
@@ -702,17 +880,16 @@ $(function ($) {
         let url = $("#ajaxEditForm").attr('action');
         let method = $("#ajaxEditForm").attr('method');
 
-        $('.form-control').each(function (i) {
-            let index = i;
-            let $toInput = $('.form-control').eq(index);
-
-            if ($(this).hasClass('summernote')) {
-                let tmcId = $toInput.attr('id');
-                let content = tinyMCE.get(tmcId).getContent();
-                fd.delete($(this).attr('name'));
-                fd.append($(this).attr('name'), content);
-            }
-        });
+        if (typeof tinyMCE !== 'undefined') {
+            $('#ajaxEditForm .summernote').each(function () {
+                let tmcId = $(this).attr('id');
+                let editor = tmcId ? tinyMCE.get(tmcId) : null;
+                if (editor) {
+                    fd.delete($(this).attr('name'));
+                    fd.append($(this).attr('name'), editor.getContent());
+                }
+            });
+        }
 
         $.ajax({
             url: url,
@@ -728,85 +905,119 @@ $(function ($) {
                     $(this).html('');
                 })
 
-                if (data == "success") {
-                    location.reload();
+                if (data && (data.status == 'fail' || data.status == 'warning')) {
+                    $('.modal').modal('hide');
+                    bootnotify(data.message, 'Warning', 'warning');
+                    return;
+                }
+
+                if (data == "success" || (data && data.status == "success")) {
+                    $('.modal').modal('hide');
+                    if (data && data.redirect) {
+                        window.location.href = data.redirect;
+                    } else if (data && data.url) {
+                        window.location.href = data.url;
+                    } else {
+                        location.reload();
+                    }
                 }
 
                 // if error occurs
-                else if (typeof data.error != 'undefined') {
+                else if (data && typeof data.error != 'undefined') {
                     for (let x in data) {
                         if (x == 'error') {
                             continue;
                         }
-                        document.getElementById('eerr' + x).innerHTML = data[x][0];
+                        let errEl = document.getElementById('eerr' + x);
+                        if (errEl) errEl.innerHTML = data[x][0];
                     }
+                }
+            },
+            error: function (error) {
+                $(".request-loader").removeClass("show");
+                $(".em").each(function () {
+                    $(this).html('');
+                });
+                if (error && error.responseJSON && error.responseJSON.errors) {
+                    for (let x in error.responseJSON.errors) {
+                        let errEl = document.getElementById('eerr' + x);
+                        if (errEl) errEl.innerHTML = error.responseJSON.errors[x][0];
+                    }
+                } else if (error && error.responseJSON && error.responseJSON.message) {
+                    bootnotify(error.responseJSON.message, 'Error', 'danger');
                 }
             }
         });
     });
 
-    $(".update-btn").each(function () {
-        $(this).on('click', function (e) {
-            let $this = $(this);
+    $(document).on('click', '.update-btn', function (e) {
+        let $this = $(this);
 
-            $(".request-loader").addClass("show");
+        $(".request-loader").addClass("show");
 
-            let formId = $(this).data('form_id');
-            let ajaxEditForm = document.getElementById(formId);
-            let fd = new FormData(ajaxEditForm);
-            let url = $("#" + formId).attr('action');
-            let method = $("#" + formId).attr('method');
+        let formId = $(this).data('form_id');
+        let ajaxEditForm = document.getElementById(formId);
+        let fd = new FormData(ajaxEditForm);
+        let url = $("#" + formId).attr('action');
+        let method = $("#" + formId).attr('method');
 
-            $("#" + formId + " .form-control").each(function (i) {
-                let index = i;
-                let $toInput = $('.form-control').eq(index);
-                if ($(this).hasClass('summernote')) {
-                    let tmcId = $toInput.attr('id');
-                    let content = tinyMCE.get(tmcId).getContent();
-
+        if (typeof tinyMCE !== 'undefined') {
+            $("#" + formId + " .summernote").each(function () {
+                let tmcId = $(this).attr('id');
+                let editor = tmcId ? tinyMCE.get(tmcId) : null;
+                if (editor) {
                     fd.delete($(this).attr('name'));
-                    fd.append($(this).attr('name'), content);
+                    fd.append($(this).attr('name'), editor.getContent());
                 }
             });
+        }
 
-            $.ajax({
-                url: url,
-                method: method,
-                data: fd,
-                contentType: false,
-                processData: false,
-                success: function (data) {
-                    let parentCount = $this.parents('.modal').length;
-                    let parentId;
-                    // if the form is in modal
-                    if (parentCount > 0) {
-                        parentId = $this.parents('.modal').attr('id');
-                    }
-                    // if the form is not in modal
-                    else {
-                        parentId = formId;
-                    }
-                    $(".request-loader").removeClass("show");
+        $.ajax({
+            url: url,
+            method: method,
+            data: fd,
+            contentType: false,
+            processData: false,
+            success: function (data) {
+                let parentCount = $this.parents('.modal').length;
+                let parentId;
+                // if the form is in modal
+                if (parentCount > 0) {
+                    parentId = $this.parents('.modal').attr('id');
+                }
+                // if the form is not in modal
+                else {
+                    parentId = formId;
+                }
+                $(".request-loader").removeClass("show");
 
-                    $("#" + parentId).children(".em").each(function () {
-                        $(this).html('');
-                    })
+                $("#" + parentId).children(".em").each(function () {
+                    $(this).html('');
+                })
 
-                    if (data == "success") {
-                        location.reload();
-                    }
+                if (data == "success" || (data && data.status == "success")) {
+                    location.reload();
+                }
 
-                    // if error occurs
-                    else if (typeof data.error != 'undefined') {
-                        for (let x in data) {
-                            if (x == 'error') {
-                                continue;
-                            }
-                            $("#" + parentId + " .eerr" + x).html(data[x][0]);
+                // if error occurs
+                else if (data && typeof data.error != 'undefined') {
+                    for (let x in data) {
+                        if (x == 'error') {
+                            continue;
                         }
+                        $("#" + parentId + " .eerr" + x).html(data[x][0]);
                     }
                 }
-            });
+            },
+            error: function (error) {
+                $(".request-loader").removeClass("show");
+                if (error && error.responseJSON && error.responseJSON.errors) {
+                    let parentId = $this.parents('.modal').length > 0 ? $this.parents('.modal').attr('id') : formId;
+                    for (let x in error.responseJSON.errors) {
+                        $("#" + parentId + " .eerr" + x).html(error.responseJSON.errors[x][0]);
+                    }
+                }
+            }
         });
     });
     /* ***************************************************
@@ -818,7 +1029,7 @@ $(function ($) {
     /* ***************************************************
     ==========Delete Using AJAX Request Start==========
     ******************************************************/
-    $('.deletebtn').on('click', function (e) {
+    $(document).on('click', '.deletebtn', function (e) {
         e.preventDefault();
 
         $(".request-loader").addClass("show");
@@ -854,7 +1065,7 @@ $(function ($) {
     /* ***************************************************
     ========== Set Currency Default Alert ==========
     ******************************************************/
-    $('.DefaultBtn').on('click', function (e) {
+    $(document).on('click', '.DefaultBtn', function (e) {
         e.preventDefault();
 
         $(".request-loader").addClass("show");
@@ -1167,10 +1378,59 @@ $(function ($) {
     if ($('.select2').length > 0) {
         $('.select2').select2();
     }
+
+    // Auto-select English (first system language) and lock language dropdowns across dashboard
+    function enforceEnglishLanguageSelects(root) {
+        var $scope = root ? $(root) : $(document);
+        $scope.find('select[name="user_language_id"], select[name="language"], select[name="userLanguage"]').each(function () {
+            var $select = $(this);
+            // Skip language manager/editor switcher forms if any non-switcher custom cases exist, though English is sole language
+            $select.find('option[value=""]').remove();
+
+            var $options = $select.find('option');
+            if ($options.length === 0) {
+                return;
+            }
+
+            var $target = $options.filter(function () {
+                var code = ($(this).data('code') || '').toString().toLowerCase();
+                var text = ($(this).text() || '').trim().toLowerCase();
+                var val = ($(this).attr('value') || '').toLowerCase();
+                return code === 'en' || val === 'en' || text.indexOf('english') !== -1;
+            }).first();
+
+            if ($target.length === 0) {
+                $target = $options.first();
+            }
+
+            if ($target.length > 0) {
+                $options.prop('selected', false);
+                $target.prop('selected', true);
+                $select.val($target.val());
+            }
+
+            $select.addClass('lang-select-locked')
+                .attr('tabindex', '-1')
+                .attr('aria-readonly', 'true');
+
+            if (!$select.data('langLockBound')) {
+                $select.data('langLockBound', true);
+                $select.on('mousedown keydown', function (e) {
+                    e.preventDefault();
+                    return false;
+                });
+            }
+        });
+    }
+
+    enforceEnglishLanguageSelects(document);
+    $(document).on('shown.bs.modal', '.modal', function () {
+        enforceEnglishLanguageSelects(this);
+    });
 });
 
 // Delete Using AJAX Request Start
-$('.deleteBtn').on('click', function (e) {
+$(document).on('click', '.deleteBtn', function (e) {
     e.preventDefault();
     $(".request-loader").addClass("show");
 

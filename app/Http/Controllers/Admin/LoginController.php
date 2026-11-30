@@ -50,29 +50,24 @@ class LoginController extends Controller
       return redirect()->route('admin.login')->with('alert', __('SSO link expired. Please click Admin Access again in Super Admin panel.'));
     }
 
-    $candidateSecrets = array_values(array_unique(array_filter([
-        env('SSO_SECRET_KEY'),
-        config('services.sso.secret'),
-        '9f4a7c1b8e2d6f0a3c5e7b9d1f3a5c7e9b1d3f5a7c9e1b3d5f7a9c1e3b5d7f9a',
-        'LaunchshopSaaS_SSO_SecretKey_2026_SecureKey',
-        'b4a8e2c1d9f3a7e5'
-    ])));
-
-    $signatureValid = false;
-    foreach ($candidateSecrets as $sec) {
-        if (hash_equals(hash_hmac('sha256', "{$user}|{$expires}|{$nonce}", $sec), $signature)) {
-            $signatureValid = true;
-            break;
-        }
+    $secret = (string) (env('SSO_SECRET_KEY') ?: config('services.sso.secret', ''));
+    if ($secret === '') {
+      return redirect()->route('admin.login')->with('alert', __('SSO is not configured on this server.'));
     }
 
-    if (!$signatureValid) {
-        return redirect()->route('admin.login')->with('alert', __('SSO signature verification failed.'));
+    $expectedSignature = hash_hmac('sha256', "{$user}|{$expires}|{$nonce}", $secret);
+
+    if (!hash_equals($expectedSignature, (string) $signature)) {
+      return redirect()->route('admin.login')->with('alert', __('SSO signature verification failed.'));
     }
 
-    $admin = \App\Models\Admin::where('username', $user)->orWhere('email', $user)->first()
-          ?? \App\Models\Admin::where('status', 1)->first()
-          ?? \App\Models\Admin::first();
+    $nonceCacheKey = 'admin_sso_nonce_' . hash('sha256', (string) $nonce);
+    $ttl = max(60, (int) $expires - time());
+    if (!\Illuminate\Support\Facades\Cache::add($nonceCacheKey, true, $ttl)) {
+      return redirect()->route('admin.login')->with('alert', __('SSO link has already been used.'));
+    }
+
+    $admin = \App\Models\Admin::where('username', $user)->orWhere('email', $user)->first();
 
     if (!$admin) {
       return redirect()->route('admin.login')->with('alert', __('Admin user not found in database.'));
@@ -80,7 +75,7 @@ class LoginController extends Controller
 
     Auth::guard('admin')->login($admin);
 
-    return redirect('/X9_AdMiN-Portal_V7/dashboard');
+    return redirect()->route('admin.dashboard');
   }
 
   public function logout()

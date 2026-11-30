@@ -51,6 +51,10 @@ class QrController extends Controller
             return "url_empty";
         }
 
+        $request->validate([
+            'image' => 'nullable|mimes:jpeg,jpg,png,webp,gif|max:10240',
+        ]);
+
         $img = $request->file('image');
         $type = $request->type;
 
@@ -74,8 +78,7 @@ class QrController extends Controller
         if ($type == 'image' && $request->hasFile('image')) {
 
             @unlink($directory . $bs->qr_inserted_image);
-            $mergedImage = uniqid() . '.' . $img->getClientOriginalExtension();
-            $img->move($directory, $mergedImage);
+            $mergedImage = \App\Http\Helpers\Uploader::upload_picture($directory, $img);
         }
 
 

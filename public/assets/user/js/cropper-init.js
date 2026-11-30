@@ -4,6 +4,15 @@ $(document).ready(function () {
 
   $('.thumbnail-input').change(function (event) {
     let file = event.target.files[0];
+    if (!file) return;
+
+    let errEl = document.getElementById('errthumbnail');
+    if (errEl) errEl.innerHTML = '';
+
+    runCropper(file);
+  });
+
+  function runCropper(file) {
     let reader = new FileReader();
 
     reader.onload = function (e) {
@@ -31,12 +40,12 @@ $(document).ready(function () {
           crop(event) {
             // Get cropped canvas
             const canvas = cropper.getCroppedCanvas({
-              width: 255, // set output width
-              height: 255, // set output height
+              width: 600, // set output width
+              height: 600, // set output height
             });
             // Update the content of #blob_image with cropped image data URL
             $('#blob_image').text('');
-            $('#blob_image').text(cropper.getCroppedCanvas().toDataURL());
+            $('#blob_image').text(canvas.toDataURL());
           }
         });
 
@@ -51,15 +60,15 @@ $(document).ready(function () {
     };
 
     reader.readAsDataURL(file);
-  });
+  }
 
   $('#thumbnail-image-modal').on('hidden.bs.modal', function () {
     // Check if cropper instance exists
     if (cropper) {
       // Get cropped canvas
       const canvas = cropper.getCroppedCanvas({
-        width: 255, // set output width
-        height: 255, // set output height
+        width: 600, // set output width
+        height: 600, // set output height
       });
       // Set cropped canvas as src for .uploaded-img-2
       $('.cropped-thumbnail-image').attr('src', canvas.toDataURL());

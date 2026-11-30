@@ -1245,7 +1245,10 @@ body {
 }
 
 .mobile-menu.mobile-menu-v10 .mobile-menu-top .logo img {
-  filter: brightness(0) invert(1);
+  filter: none !important;
+  max-height: 42px;
+  width: auto;
+  object-fit: contain;
 }
 
 .mobile-menu.mobile-menu-v10 .mobile-menu-close {
@@ -3193,9 +3196,14 @@ body {
   background: #fff !important;
 }
 
-/* Hide the GIF image; we draw a CSS spinner instead */
+/* Page preloader image */
 .preloader .preloader-wrapper img {
-  display: none !important;
+  display: block !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
 }
 
 /* Inject the orange ring via ::before */

@@ -63,7 +63,7 @@
               </h5>
             @else
               <div class="category-slider-wrapper">
-                <div class="category-slider" id="cat-slider-pet" data-slick='{"dots": true, "autoplay": true, "autoplaySpeed": 3000, "slidesToShow": 6, "slidesToScroll": 1, "responsive": [{"breakpoint": 1200, "settings": {"slidesToShow": 5}}, {"breakpoint": 992, "settings": {"slidesToShow": 4}}, {"breakpoint": 768, "settings": {"slidesToShow": 3}}, {"breakpoint": 576, "settings": {"slidesToShow": 2}}]}'>
+                <div class="category-slider" id="cat-slider-pet" data-slick='{"dots": true, "arrows": true, "autoplay": false, "infinite": true, "slidesToShow": 6, "slidesToScroll": 1, "swipeToSlide": true, "touchMove": true, "draggable": true, "touchThreshold": 20, "waitForAnimate": false, "speed": 550, "cssEase": "cubic-bezier(0.25, 1, 0.5, 1)", "responsive": [{"breakpoint": 1200, "settings": {"slidesToShow": 5, "swipeToSlide": true, "infinite": true}}, {"breakpoint": 992, "settings": {"slidesToShow": 4, "swipeToSlide": true, "infinite": true}}, {"breakpoint": 768, "settings": {"slidesToShow": 3, "swipeToSlide": true, "infinite": true}}, {"breakpoint": 576, "settings": {"slidesToShow": 2, "swipeToSlide": true, "infinite": true}}]}'>
                   @foreach ($item_categories as $category)
                     <div class="category-item">
                       <a href="{{ route('front.user.shop', [getParam(), 'category' => $category->slug]) }}">
@@ -172,12 +172,13 @@
                       data-src="{{ asset('assets/front/img/user/banners/' . $banners[$i]->banner_img) }}" alt="Banner">
                     <div class="banner-content">
                       <div class="content-inner">
-                        <p class="mb-1 small  text-dark">{{ $banners[$i]->title }}</p>
-                        <h3 class="title fw-bold mb-20">
+                        <p class="mb-1 small {{ empty($banners[$i]->title_color) ? 'text-dark' : '' }}" style="{{ !empty($banners[$i]->title_color) ? 'color: ' . format_color($banners[$i]->title_color) . ' !important;' : '' }}">{{ $banners[$i]->title }}</p>
+                        <h3 class="title fw-bold mb-20" style="{{ !empty($banners[$i]->subtitle_color) ? 'color: ' . format_color($banners[$i]->subtitle_color) . ' !important;' : '' }}">
                           {{ $banners[$i]->subtitle }}
                         </h3>
                         @if ($banners[$i]->banner_url && $banners[$i]->button_text)
-                          <a href="{{ $banners[$i]->banner_url }}" class="btn btn-light text-sm fw-semibold radius-30">
+                          <a href="{{ $banners[$i]->banner_url }}" class="btn btn-light text-sm fw-semibold radius-30"
+                            style="{{ (!empty($banners[$i]->btn_bg_color) ? 'background-color: ' . format_color($banners[$i]->btn_bg_color) . ' !important; border-color: ' . format_color($banners[$i]->btn_bg_color) . ' !important;' : '') . (!empty($banners[$i]->btn_font_color) ? 'color: ' . format_color($banners[$i]->btn_font_color) . ' !important;' : '') }}">
                             {{ $banners[$i]->button_text }}
                           </a>
                         @endif
@@ -396,12 +397,13 @@
                           alt="Banner">
                         <div class="banner-content">
                           <div class="content-inner">
-                            <p class="mb-1 small text-white">{{ $banner->title }}</p>
-                            <h3 class="title fw-bold mb-20 text-white">
+                            <p class="mb-1 small {{ empty($banner->title_color) ? 'text-white' : '' }}" style="{{ !empty($banner->title_color) ? 'color: ' . format_color($banner->title_color) . ' !important;' : '' }}">{{ $banner->title }}</p>
+                            <h3 class="title fw-bold mb-20 {{ empty($banner->subtitle_color) ? 'text-white' : '' }}" style="{{ !empty($banner->subtitle_color) ? 'color: ' . format_color($banner->subtitle_color) . ' !important;' : '' }}">
                               {{ $banner->subtitle }}
                             </h3>
                             @if ($banner->banner_url && $banner->button_text)
-                              <a href="{{ $banner->banner_url }}" class="btn btn-light text-sm fw-semibold radius-30">
+                              <a href="{{ $banner->banner_url }}" class="btn btn-light text-sm fw-semibold radius-30"
+                                style="{{ (!empty($banner->btn_bg_color) ? 'background-color: ' . format_color($banner->btn_bg_color) . ' !important; border-color: ' . format_color($banner->btn_bg_color) . ' !important;' : '') . (!empty($banner->btn_font_color) ? 'color: ' . format_color($banner->btn_font_color) . ' !important;' : '') }}">
                                 {{ $banner->button_text }}
                               </a>
                             @endif

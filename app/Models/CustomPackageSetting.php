@@ -57,11 +57,11 @@ class CustomPackageSetting extends Model
             'enterprise_subtitle' => 'Kickstart Your E-commerce Business.',
             'enterprise_price' => 'Custom',
             'enterprise_billing_note' => 'Tailored to your needs',
-            'enterprise_features' => "Free .com Domain Every Year\nEverything in Premium\nUnlimited Staff Accounts\nDedicated Account Manager\nCustom Integrations\nSLA & Uptime Guarantee\nPriority 24/7 Support",
+            'enterprise_features' => "Free Domain\nEverything in Premium\nUnlimited Staff Accounts\nDedicated Account Manager\nCustom Integrations\nSLA & Uptime Guarantee\nPriority 24/7 Support",
             'enterprise_button_text' => 'Talk to Sales',
             'enterprise_button_url' => '/contact',
             'enterprise_whatsapp_number' => '917200770351',
-            'enterprise_whatsapp_message' => 'Hi, I want to enquire about the Enterprise Plan for Ecom Builder.',
+            'enterprise_whatsapp_message' => 'Hi, I want to enquire about the Enterprise Plan for LaunchShop.',
             'most_popular_status' => 1,
             'most_popular_title' => 'Most Popular',
             'most_popular_desc' => 'Ideal balance for growing businesses with all essential tools.',
@@ -103,7 +103,12 @@ class CustomPackageSetting extends Model
     {
         $rawNum = $this->enterprise_whatsapp_number ?: '917200770351';
         $cleanNum = preg_replace('/[^0-9]/', '', $rawNum);
-        $rawMsg = $this->enterprise_whatsapp_message ?: 'Hi, I want to enquire about the Enterprise Plan for Ecom Builder.';
+        if (strlen($cleanNum) === 10) {
+            $cleanNum = '91' . $cleanNum;
+        } elseif ($cleanNum === '') {
+            $cleanNum = '917200770351';
+        }
+        $rawMsg = $this->enterprise_whatsapp_message ?: 'Hi, I want to enquire about the Enterprise Plan for LaunchShop.';
         return 'https://wa.me/' . $cleanNum . '?text=' . rawurlencode($rawMsg);
     }
 }

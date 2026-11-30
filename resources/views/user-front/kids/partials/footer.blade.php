@@ -10,13 +10,13 @@
   <div class="footer-top pt-100 pb-70">
     <div class="container">
       <div class="row gx-xl-5">
-        <div class="col-lg-3 col-md-12">
+        <div class="col-lg-3 col-md-12 col-12">
           <div class="footer-widget">
             <div class="navbar-brand">
               <a href="{{ route('front.user.detail.view', getParam()) }}">
-                <img class="lazyload" src="{{ asset('assets/front/images/placeholder.png') }}"
-                  data-src="{{ !is_null(@$footer->footer_logo) ? asset('assets/front/img/footer/' . @$footer->footer_logo) : asset('assets/front/img/logo.png') }}"
-                  alt="Logo">
+                <img src="{{ !empty($footer->footer_logo) ? asset('assets/front/img/footer/' . $footer->footer_logo) : (!empty($userBs->dark_logo) ? asset('assets/front/img/user/' . $userBs->dark_logo) : (!empty($userBs->logo) ? asset('assets/front/img/user/' . $userBs->logo) : asset('assets/front/img/logo.png'))) }}"
+                  alt="{{ $userBs->website_title ?? 'Logo' }}"
+                  style="max-height: 60px; max-width: 220px; width: auto; height: auto; object-fit: contain; display: block !important;">
               </a>
             </div>
             <p class="text footer_description">{{ @$footer->footer_text ?? '' }}</p>
@@ -27,7 +27,7 @@
           </div>
         </div>
 
-        <div class=" {{ count($ulinks) <= 5 ? 'col-lg-2 col-md-3 col-sm-6' : 'col-lg-3 col-md-4 col-sm-6' }} ">
+        <div class=" {{ count($ulinks) <= 5 ? 'col-lg-2 col-md-3 col-6' : 'col-lg-3 col-md-4 col-6' }} ">
           <div class="footer-widget">
             <h3>{{ $footer->useful_links_title ?? __('Useful Links') }}</h3>
             @if (count($ulinks) == 0)
@@ -36,51 +36,60 @@
               </h6>
             @else
               <ul class="footer-links">
-                @foreach ($ulinks as $link)
-                  @if ($loop->iteration > 4)
-                    @break
-                  @endif
-                  <li>
-                    <a href="{{ formatTenantLinkUrl($link->url) }}">{{ $link->name }}</a>
-                  </li>
-                @endforeach
-                <li><a href="{{ route('front.user.privacy_policy', getParam()) }}">{{ $keywords['Privacy Policy'] ?? __('Privacy Policy') }}</a></li>
-                <li><a href="{{ route('front.user.terms_conditions', getParam()) }}">{{ $keywords['Terms & Conditions'] ?? __('Terms & Conditions') }}</a></li>
-                <li><a href="{{ route('front.user.refund_policy', getParam()) }}">{{ $keywords['Refund Policy'] ?? __('Refund Policy') }}</a></li>
-                <li><a href="{{ route('front.user.shipping_policy', getParam()) }}">{{ $keywords['Shipping Policy'] ?? __('Shipping Policy') }}</a></li>
+                @if (count($ulinks) > 0)
+                  @foreach ($ulinks as $link)
+                    <li>
+                      <a href="{{ $link->url }}">{{ $link->name }}</a>
+                    </li>
+                  @endforeach
+                @else
+                  <li><a href="{{ route('front.user.privacy_policy', getParam()) }}">{{ $keywords['Privacy Policy'] ?? __('Privacy Policy') }}</a></li>
+                  <li><a href="{{ route('front.user.terms_conditions', getParam()) }}">{{ $keywords['Terms & Conditions'] ?? __('Terms & Conditions') }}</a></li>
+                  <li><a href="{{ route('front.user.refund_policy', getParam()) }}">{{ $keywords['Refund Policy'] ?? __('Refund Policy') }}</a></li>
+                  <li><a href="{{ route('front.user.shipping_policy', getParam()) }}">{{ $keywords['Shipping Policy'] ?? __('Shipping Policy') }}</a></li>
+                @endif
               </ul>
             @endif
           </div>
         </div>
 
-        <div class="col-lg-3 col-md-3 col-sm-6">
+        <div class="col-lg-3 col-md-3 col-6">
           <div class="footer-widget">
             <h3>{{ $keywords['Contact Us'] ?? __('Contact Us') }}</h3>
             @php
-              $phone_numbers = !empty(@$userBs->contact_number) 
-                ? explode(',', $userBs->contact_number) 
-                : (!empty(@$user->phone) ? [$user->phone] : (!empty(@$userContact->contact_numbers) ? explode(',', $userContact->contact_numbers) : []));
-              $emails = !empty(@$userBs->email) 
-                ? explode(',', $userBs->email) 
-                : (!empty(@$user->email) ? [$user->email] : (!empty(@$userContact->contact_mails) ? explode(',', $userContact->contact_mails) : []));
-              $addresses = !empty(@$userBs->address) 
-                ? explode(PHP_EOL, $userBs->address) 
-                : (!empty(@$user->address) ? [$user->address] : (!empty(@$userContact->contact_addresses) ? explode(PHP_EOL, $userContact->contact_addresses) : []));
+              $phoneRaw = !empty(@$userContact->contact_numbers) ? $userContact->contact_numbers : (!empty(@$user->phone) ? $user->phone : @$userBs->contact_number);
+              $mailRaw = !empty(@$userContact->contact_mails) ? $userContact->contact_mails : (!empty(@$user->email) ? $user->email : @$userBs->email);
+              $addrRaw = !empty(@$userContact->contact_addresses) ? $userContact->contact_addresses : (!empty(@$user->address) ? $user->address : @$userBs->address);
+              $phone_numbers = !empty($phoneRaw) ? explode(',', $phoneRaw) : [];
+              $emails = !empty($mailRaw) ? explode(',', $mailRaw) : [];
+              $addresses = !empty($addrRaw) ? preg_split('/\r\n|\r|\n/', $addrRaw) : [];
             @endphp
 
             <ul class="footer-links">
               @if (count($phone_numbers) > 0)
                 <li><i class="far fa-phone mr-0"></i>
-                  @foreach ($phone_numbers as $phone_number)
-                    <a href="tel: {{ $phone_number }}">{{ $phone_number }}</a>{{ !$loop->last ? ', ' : '' }}
-                  @endforeach
+                  <div class="footer-widget-number" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px;">
+                    @php
+                      $cleanPhones = array_values(array_filter(array_map('trim', $phone_numbers)));
+                    @endphp
+                    @foreach ($cleanPhones as $phone)
+                      <span class="phone-item" style="display: inline-flex; align-items: center; white-space: nowrap;">
+                        <a href="tel:{{ $phone }}">{{ $phone }}</a>@if(!$loop->last)<span class="mr-1">,</span>@endif
+                      </span>
+                    @endforeach
+                  </div>
                 </li>
               @endif
               @if (count($emails) > 0)
                 <li><i class="far fa-envelope-open mr-0"></i>
-                  @foreach ($emails as $email)
-                    <a href="mailto: {{ $email }}">{{ $email }}</a>{{ !$loop->last ? ', ' : '' }}
-                  @endforeach
+                  <div class="footer-widget-email">
+                    @foreach ($emails as $email)
+                      @php $eTrim = trim($email); @endphp
+                      @if (!empty($eTrim))
+                        <a href="mailto:{{ $eTrim }}" style="display: block; word-break: break-all;">{{ $eTrim }}</a>
+                      @endif
+                    @endforeach
+                  </div>
                 </li>
               @endif
               @if (count($addresses) > 0)
@@ -109,7 +118,7 @@
           </div>
         </div>
 
-        <div class="col-xl-4 col-lg-6 col-md-6">
+        <div class="col-xl-4 col-lg-6 col-md-6 col-12">
           <div class="footer-widget">
             <h3>{{ @$footer->subscriber_title ?? ($keywords['Subscribe'] ?? __('Subscribe')) }}</h3>
             <p>{{ @$footer->subscriber_text }}</p>
@@ -134,7 +143,8 @@
   <div class="copy-right-area border-top">
     <div class="container">
       <div class="copy-right-content">
-        <span>{!! replaceBaseUrl(@$footer->copyright_text ?? null) ?: ('Copyright &copy; ' . date('Y') . ' ' . (@$userBs->website_title ?? 'Metroshop') . '. All Rights Reserved.') !!} <span class="powered-by-link"> | Powered by <a href="https://ecombuilder.in/" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline; font-weight: 600;">Ecom Builder</a></span></span>
+        <span>{!! replaceBaseUrl(@$footer->copyright_text ?? null) ?: ('Copyright &copy; ' . date('Y') . ' ' . ($userBs->website_title ?? 'Metroshop') . '. All Rights Reserved.') !!}
+              <span class="powered-by-link"> | Powered by <a href="https://launchshop.in/" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline; font-weight: 600;">launchshop.in</a> | <a href="javascript:void(0)" class="launchshop-disclaimer-trigger" style="color: inherit; text-decoration: underline; font-weight: 600; font-size: 13.5px;"><i class="fal fa-shield-alt mr-1"></i> Disclaimer</a></span> </span>
       </div>
     </div>
   </div>
@@ -151,7 +161,7 @@
         <!-- logo -->
         <a href="{{ route('front.user.detail.view', getParam()) }}" class="logo">
           <img class="lazyload" src="{{ asset('assets/front/images/placeholder.png') }}"
-            data-src="{{ !empty(@$userBs->logo) ? asset('assets/front/img/user/' . @$userBs->logo) : asset('assets/front/img/logo.png') }}" alt="logo">
+            data-src="{{ !empty(@$userBs->mobile_logo) ? asset('assets/front/img/user/' . @$userBs->mobile_logo) : (!empty(@$userBs->logo) ? asset('assets/front/img/user/' . @$userBs->logo) : asset('assets/front/img/logo.png')) }}" alt="logo">
         </a>
       </div>
       <span class="mobile-menu-close"><i class="fal fa-times"></i></span>

@@ -87,8 +87,12 @@
               'title_html' => null,
               'subtitle' => $slide->subtitle,
               'text' => $slide->text,
+              'title_color' => !empty($slide->title_color) ? format_color($slide->title_color) : '',
+              'subtitle_color' => !empty($slide->subtitle_color) ? format_color($slide->subtitle_color) : (!empty($slide->text_color) ? format_color($slide->text_color) : ''),
+              'btn_bg_color' => !empty($slide->btn_bg_color) ? format_color($slide->btn_bg_color) : '',
+              'btn_font_color' => !empty($slide->btn_font_color) ? format_color($slide->btn_font_color) : '',
               'primary_btn_name' => $slide->btn_name,
-              'primary_btn_url' => route('front.user.shop', getParam()),
+              'primary_btn_url' => !empty($slide->btn_url) ? $slide->btn_url : route('front.user.shop', getParam()),
               'image_url' => !empty($slide->img) ? asset('assets/front/img/hero_slider/' . $slide->img) : null
             ];
           });
@@ -122,14 +126,14 @@
                 <span class="clothing-hero-kicker">{{ $heroSlide['kicker'] }}</span>
 
                 @if(!empty($heroSlide['title_html']))
-                  <h1>{!! $heroSlide['title_html'] !!}</h1>
+                  <h1 @if(!empty($heroSlide['title_color'])) style="color: {{ $heroSlide['title_color'] }} !important;" @endif>{!! $heroSlide['title_html'] !!}</h1>
                 @elseif(!empty($heroSlide['title']))
-                  <h1>{{ $heroSlide['title'] }}</h1>
+                  <h1 @if(!empty($heroSlide['title_color'])) style="color: {{ $heroSlide['title_color'] }} !important;" @endif>{{ $heroSlide['title'] }}</h1>
                 @else
                   <h1>Style <em>Redefined</em> For You</h1>
                 @endif
 
-                <p>
+                <p @if(!empty($heroSlide['subtitle_color'])) style="color: {{ $heroSlide['subtitle_color'] }} !important;" @endif>
                   @if(!empty($heroSlide['subtitle']))
                     {{ $heroSlide['subtitle'] }}
                   @elseif(!empty($heroSlide['text']))
@@ -154,10 +158,9 @@
                 </div>
 
                 <div class="clothing-hero-actions">
-                  <a href="{{ route('front.user.shop', getParam()) }}" class="clothing-btn-dark">
-                    {{ !empty($heroSlide['primary_btn_name']) ? $heroSlide['primary_btn_name'] : __('SHOP MEN') }} <i class="fal fa-arrow-right"></i>
+                  <a href="{{ !empty($heroSlide['primary_btn_url']) ? $heroSlide['primary_btn_url'] : route('front.user.shop', getParam()) }}" class="clothing-btn-dark" style="@if(!empty($heroSlide['btn_bg_color'])) background: {{ $heroSlide['btn_bg_color'] }} !important; background-color: {{ $heroSlide['btn_bg_color'] }} !important; border-color: {{ $heroSlide['btn_bg_color'] }} !important; @endif @if(!empty($heroSlide['btn_font_color'])) color: {{ $heroSlide['btn_font_color'] }} !important; @endif">
+                    {{ !empty($heroSlide['primary_btn_name']) ? $heroSlide['primary_btn_name'] : __('SHOP NOW') }} <i class="fal fa-arrow-right"></i>
                   </a>
-                  <a href="{{ route('front.user.shop', getParam()) }}" class="clothing-btn-light">{{ __('SHOP WOMEN') }} <i class="fal fa-arrow-right"></i></a>
                 </div>
               </div>
             </div>
@@ -277,7 +280,6 @@
                 @endif
                 <a href="javascript:void(0)" data-url="{{ route('front.user.add.wishlist', ['id' => $product->id, getParam()]) }}" class="btn-icon btn-wishlist" title="Wishlist"><i class="fal fa-heart"></i></a>
                 <a href="javascript:void(0)" class="btn-icon quick-view-link" data-url="{{ route('front.user.productDetails.quickview', ['slug' => $pContent->slug, getParam()]) }}" data-slug="{{ $pContent->slug }}" title="Quick View"><i class="fal fa-eye"></i></a>
-                <a href="javascript:void(0)" onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product->id, getParam()]) }}')" class="btn-icon" title="Compare"><i class="fal fa-random"></i></a>
               </div>
             </div>
           @endforeach
@@ -388,7 +390,6 @@
                 @endif
                 <a href="javascript:void(0)" class="btn-icon quick-view-link" data-url="{{ route('front.user.productDetails.quickview', ['slug' => $bCont->slug, getParam()]) }}" data-slug="{{ $bCont->slug }}" title="Quick View"><i class="fal fa-eye"></i></a>
                 <a href="javascript:void(0)" data-url="{{ route('front.user.add.wishlist', ['id' => $bProd->id, getParam()]) }}" class="btn-icon btn-wishlist" title="Wishlist"><i class="fal fa-heart"></i></a>
-                <a href="javascript:void(0)" onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $bProd->id, getParam()]) }}')" class="btn-icon" title="Compare"><i class="fal fa-random"></i></a>
               </div>
             </div>
           @endforeach
@@ -404,7 +405,7 @@
     <div class="container-fluid px-0">
       <div class="clothing-trust-strip">
         @foreach([
-          ['icon'=>'fal fa-truck',  'title'=>'FREE SHIPPING',   'text'=>'Free shipping on orders over ₹75'],
+          ['icon'=>'fal fa-truck',  'title'=>'FREE SHIPPING',   'text'=>'Free shipping on orders over ₹1000'],
           ['icon'=>'fal fa-undo',   'title'=>'EASY RETURNS',    'text'=>'30-day return policy hassle free'],
           ['icon'=>'fal fa-lock',   'title'=>'SECURE PAYMENT',  'text'=>'100% secure payment guaranteed'],
           ['icon'=>'fal fa-award',  'title'=>'PREMIUM QUALITY', 'text'=>'High quality materials you can trust'],
@@ -577,13 +578,21 @@ $(document).ready(function() {
       dots: enableHeroAutoplay,
       arrows: false,
       autoplay: enableHeroAutoplay,
-      autoplaySpeed: 4500,
-      speed: 700,
+      autoplaySpeed: 5000,
+      speed: 850,
       infinite: enableHeroAutoplay,
       pauseOnHover: true,
       pauseOnFocus: false,
       slidesToShow: 1,
       slidesToScroll: 1,
+      swipeToSlide: false,
+      touchThreshold: 10,
+      touchMove: true,
+      draggable: true,
+      waitForAnimate: true,
+      useTransform: true,
+      useCSS: true,
+      cssEase: 'cubic-bezier(0.25, 1, 0.5, 1)',
       adaptiveHeight: false,
       rtl: $('html').attr('dir') === 'rtl'
     });

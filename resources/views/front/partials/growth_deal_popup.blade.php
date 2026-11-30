@@ -20,6 +20,74 @@
 
 @if ($isPopupActive && ($activePopup || $popupSec))
 
+@php
+    $currencySymbol = !empty($be->base_currency_symbol) ? $be->base_currency_symbol : '₹';
+
+    // Retrieve active yearly Standard and Premium packages dynamically from DB
+    $gdStdPkg = null;
+    $gdPremPkg = null;
+    try {
+        if (class_exists('\App\Models\Package')) {
+            $gdStdPkg = \App\Models\Package::where('status', '1')
+                ->where('term', 'yearly')
+                ->where(function($q) {
+                    $q->where('title', 'like', '%Standard%')
+                      ->orWhere('title', 'like', '%standard%');
+                })
+                ->first();
+
+            $gdPremPkg = \App\Models\Package::where('status', '1')
+                ->where('term', 'yearly')
+                ->where(function($q) {
+                    $q->where('title', 'like', '%Premium%')
+                      ->orWhere('title', 'like', '%premium%');
+                })
+                ->first();
+        }
+    } catch (\Throwable $e) {
+        $gdStdPkg = null;
+        $gdPremPkg = null;
+    }
+
+    $customPop = $customPopup ?? $homeSec ?? null;
+
+    // Standard Price:
+    $stdPriceVal = ($gdStdPkg && is_numeric($gdStdPkg->price) && $gdStdPkg->price > 0) ? (float)$gdStdPkg->price : 3999;
+    $adminStdPrice = $customPop && !empty($customPop->popup_std_price) ? trim($customPop->popup_std_price) : '';
+    $stdPriceClean = !empty($adminStdPrice) ? $adminStdPrice : ($currencySymbol . number_format($stdPriceVal, 0));
+    $stdPriceDisplay = preg_replace('/(\/year|\/mo|\/month)/i', '', $stdPriceClean);
+
+    $stdOrigPrice = $customPop && !empty($customPop->popup_std_orig_price) ? $customPop->popup_std_orig_price : '₹14,283/year';
+    $stdSaveTag = $customPop && !empty($customPop->popup_std_save_tag) ? $customPop->popup_std_save_tag : 'Save ₹9,284';
+
+    // Premium Price:
+    $premPriceVal = ($gdPremPkg && is_numeric($gdPremPkg->price) && $gdPremPkg->price > 0) ? (float)$gdPremPkg->price : 7999;
+    $adminPremPrice = $customPop && !empty($customPop->popup_pre_price) ? trim($customPop->popup_pre_price) : '';
+    if (empty($adminPremPrice) || $adminPremPrice === '₹8,999' || $adminPremPrice === '8999') {
+        $premPriceClean = $currencySymbol . number_format($premPriceVal, 0);
+    } else {
+        $premPriceClean = $adminPremPrice;
+    }
+    $premPriceDisplay = preg_replace('/(\/year|\/mo|\/month)/i', '', $premPriceClean);
+
+    $premOrigPrice = $customPop && !empty($customPop->popup_pre_orig_price) ? $customPop->popup_pre_orig_price : '₹28,569/year';
+    
+    $adminPremSave = $customPop && !empty($customPop->popup_pre_save_tag) ? trim($customPop->popup_pre_save_tag) : '';
+    if (empty($adminPremSave) || $adminPremSave === 'Save ₹18,570') {
+        $premSaveTag = 'Save ' . $currencySymbol . '20,570';
+    } else {
+        $premSaveTag = $adminPremSave;
+    }
+
+    // Free Domain Highlight Text:
+    $adminFreeDomain = $customPop && !empty($customPop->popup_pre_free_domain) ? trim($customPop->popup_pre_free_domain) : '';
+    if (empty($adminFreeDomain) || stripos($adminFreeDomain, '.com') !== false || stripos($adminFreeDomain, '.in') !== false) {
+        $freeDomainText = 'Free Domain';
+    } else {
+        $freeDomainText = $adminFreeDomain;
+    }
+@endphp
+
 {{-- Year-End Growth Deal Popup v2 - Pixel Perfect Match --}}
 <div class="gd-overlay" id="gdOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Year-End Growth Deal">
     <div class="gd-backdrop" id="gdBackdrop"></div>
@@ -136,10 +204,10 @@
                            {{ !empty($popupSec->popup_std_pill) ? $popupSec->popup_std_pill : '🎉 Great Value' }}
                         </div>
                         <div class="gd-price-row">
-                            <span class="gd-original-price">{{ !empty($popupSec->popup_std_orig_price) ? $popupSec->popup_std_orig_price : '₹14,283/year' }}</span>
-                            <span class="gd-save-tag">{{ !empty($popupSec->popup_std_save_tag) ? $popupSec->popup_std_save_tag : 'Save ₹9,284' }}</span>
+                            <span class="gd-original-price">{{ !empty($popupSec->popup_std_orig_price) ? $popupSec->popup_std_orig_price : $stdOrigPrice }}</span>
+                            <span class="gd-save-tag">{{ !empty($popupSec->popup_std_save_tag) ? $popupSec->popup_std_save_tag : $stdSaveTag }}</span>
                         </div>
-                        <div class="gd-price-big">{{ !empty($popupSec->popup_std_price) ? $popupSec->popup_std_price : '₹3,999' }}<span class="gd-per">/year</span></div>
+                        <div class="gd-price-big">{{ !empty($popupSec->popup_std_price) ? $popupSec->popup_std_price : $stdPriceDisplay }}<span class="gd-per">/year</span></div>
                         <p class="gd-billed">{{ !empty($popupSec->popup_std_billed) ? $popupSec->popup_std_billed : 'Billed annually' }}</p>
                         <ul class="gd-feats">
                             @if(!empty($popupSec->popup_std_features))
@@ -149,10 +217,10 @@
                                     @endif
                                 @endforeach
                             @else
-                                <li><span class="gd-check-circle"><i class="fas fa-check"></i></span>Custom Domain </li>
+                                <li><span class="gd-check-circle"><i class="fas fa-check"></i></span>Custom Domain Mapping</li>
                                 <li><span class="gd-check-circle"><i class="fas fa-check"></i></span>Unlimited Orders</li>
                                 <li><span class="gd-check-circle"><i class="fas fa-check"></i></span>Custom Pages</li>
-                                <li><span class="gd-check-circle"><i class="fas fa-check"></i></span>Inventory Management </li>
+                                <li><span class="gd-check-circle"><i class="fas fa-check"></i></span>Inventory Management</li>
                                 <li><span class="gd-check-circle"><i class="fas fa-check"></i></span>Advanced Report</li>
                                 <li><span class="gd-check-circle"><i class="fas fa-check"></i></span>Google Login</li>
                                 <li><span class="gd-check-circle"><i class="fas fa-check"></i></span>Gst Billing.</li>
@@ -184,13 +252,13 @@
                             {{ !empty($popupSec->popup_pre_pill) ? $popupSec->popup_pre_pill : '😍 Most Popular' }}
                         </div>
                         <div class="gd-price-row" style="margin-top:16px;">
-                            <span class="gd-original-price">{{ !empty($popupSec->popup_pre_orig_price) ? $popupSec->popup_pre_orig_price : '₹28,569/year' }}</span>
-                            <span class="gd-save-tag">{{ !empty($popupSec->popup_pre_save_tag) ? $popupSec->popup_pre_save_tag : 'Save ₹18,570' }}</span>
+                            <span class="gd-original-price">{{ !empty($popupSec->popup_pre_orig_price) ? $popupSec->popup_pre_orig_price : $premOrigPrice }}</span>
+                            <span class="gd-save-tag">{{ !empty($popupSec->popup_pre_save_tag) ? $popupSec->popup_pre_save_tag : $premSaveTag }}</span>
                         </div>
-                        <div class="gd-price-big">{{ !empty($popupSec->popup_pre_price) ? $popupSec->popup_pre_price : '₹8,999' }}<span class="gd-per">/year</span></div>
+                        <div class="gd-price-big">{{ !empty($popupSec->popup_pre_price) ? $popupSec->popup_pre_price : $premPriceDisplay }}<span class="gd-per">/year</span></div>
                         <p class="gd-billed">{{ !empty($popupSec->popup_pre_billed) ? $popupSec->popup_pre_billed : 'Billed annually' }}</p>
                         <ul class="gd-feats">
-                            <li class="gd-feat-green-highlight"><span class="gd-check-circle gd-check-green"><i class="fas fa-check"></i></span>{{ !empty($popupSec->popup_pre_free_domain) ? $popupSec->popup_pre_free_domain : 'Free .in Domain' }}</li>
+                            <li class="gd-feat-green-highlight"><span class="gd-check-circle gd-check-green"><i class="fas fa-check"></i></span>{{ !empty($popupSec->popup_pre_free_domain) ? $popupSec->popup_pre_free_domain : $freeDomainText }}</li>
                             @if(!empty($popupSec->popup_pre_features))
                                 @foreach(explode("\n", str_replace("\r", "", $popupSec->popup_pre_features)) as $feat)
                                     @if(trim($feat))
@@ -908,6 +976,113 @@
     .gd-timer-section { margin-bottom: 6px; padding: 4px 10px; }
     .gd-tnum { font-size: 20px; }
     .gd-feats li { font-size: 10.5px; margin-bottom: 2px; }
+}
+
+
+/* BIGGER COUNTDOWN TIMER */
+.gd-timer-section {
+    max-width: 380px !important;
+    padding: 12px 22px !important;
+    margin: 8px auto 14px !important;
+    border-radius: 16px !important;
+}
+
+.gd-timer-row {
+    gap: 18px !important;
+}
+
+.gd-tblock {
+    min-width: 65px !important;
+}
+
+.gd-tnum {
+    font-size: 34px !important;
+    font-weight: 900 !important;
+}
+
+.gd-tunit {
+    font-size: 9px !important;
+    margin-top: 5px !important;
+}
+
+.gd-tsep {
+    font-size: 28px !important;
+}
+
+
+
+/* BIGGER PREMIUM CLICK HAND */
+.gd-click-hand {
+    font-size: 34px !important;
+    right: -10px !important;
+    bottom: -18px !important;
+    animation: gdBigHandBounce 1s ease-in-out infinite !important;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+}
+
+@keyframes gdBigHandBounce {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+    }
+    40% {
+        transform: translateY(-10px) scale(1.2);
+    }
+    70% {
+        transform: translateY(-3px) scale(1.1);
+    }
+}
+
+/* Make Premium button more noticeable */
+.gd-select-premium-wrap .gd-btn-fill {
+    padding: 11px 10px !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    border: 2px solid #FF9A70 !important;
+    box-shadow: 0 5px 18px rgba(255, 90, 44, 0.4);
+}
+
+/* BLINKING LIMITED TIME OFFER BADGE */
+.gd-ribbon {
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    padding: 6px 20px !important;
+    letter-spacing: 1.2px !important;
+    animation: gdBlinkOffer 1.1s ease-in-out infinite !important;
+}
+
+@keyframes gdBlinkOffer {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 4px 14px rgba(255, 90, 44, 0.4);
+        filter: brightness(1);
+    }
+    50% {
+        transform: scale(1.14);
+        box-shadow: 0 0 25px rgba(255, 90, 44, 0.9), 0 0 10px rgba(255, 61, 31, 0.8);
+        filter: brightness(1.15);
+    }
+}
+
+/* FASTER GIFT BOX ANIMATION */
+.gd-giftbox {
+    width: 120px !important;
+    animation: gdGiftFastFloat 1.2s ease-in-out infinite !important;
+    filter: drop-shadow(0 14px 24px rgba(255, 90, 30, 0.35)) !important;
+}
+
+@keyframes gdGiftFastFloat {
+    0%, 100% {
+        transform: translateY(0px) rotate(0deg) scale(1);
+    }
+    30% {
+        transform: translateY(-14px) rotate(-4deg) scale(1.06);
+    }
+    60% {
+        transform: translateY(-4px) rotate(3deg) scale(1.02);
+    }
+    80% {
+        transform: translateY(-12px) rotate(-2deg) scale(1.05);
+    }
 }
 </style>
 

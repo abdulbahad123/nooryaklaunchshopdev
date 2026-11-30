@@ -136,9 +136,9 @@
     flex: 0 0 auto !important;
   }
 
-  /* Prevent horizontal scrollbar */
+  /* Prevent horizontal scrollbar without breaking sticky */
   body {
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
   }
 }
 
@@ -182,7 +182,7 @@
   /* Fix zoom issues - prevent horizontal scroll */
   html,
   body {
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
     width: 100% !important;
   }
 
@@ -212,7 +212,7 @@
    ===================================================== */
 html,
 body {
-  overflow-x: hidden !important;
+  overflow-x: clip !important;
   max-width: 100% !important;
 }
 
@@ -226,4 +226,1786 @@ body {
     padding-top: 70px !important;
     padding-bottom: 50px !important;
   }
+}
+
+
+/* ==========================================================================
+   JEWELLERY THEME OVERHAUL: LUXURY PIXEL-BY-PIXEL REDESIGN (TASKS 1 - 4)
+   Strictly isolated to Jewellery theme. Fully responsive on all devices.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap');
+
+:root {
+  --jewellery-gold: #b78a48;
+  --jewellery-gold-dark: #9a7134;
+  --jewellery-gold-light: #dfb97d;
+  --jewellery-emerald: #0d2822;
+  --jewellery-cream-bg: #fdfaf6;
+  --jewellery-border: #f0ebe4;
+}
+
+/* --------------------------------------------------------------------------
+   TASK 1: HERO BANNER (Left-aligned & Smooth Slide)
+   -------------------------------------------------------------------------- */
+.jewellery-hero-section,
+section.jewellery-hero-section,
+.jewellery-hero-section.home-hero-8 {
+  position: relative;
+  background-color: #faf7f2;
+  margin: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.jewellery-hero-slider {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.jewellery-hero-slider .hero-slide-item {
+  position: relative;
+  width: 100%;
+  min-height: 740px !important;
+  max-height: 780px !important;
+  height: 740px !important;
+  overflow: hidden;
+  display: flex !important;
+  align-items: center;
+}
+
+.jewellery-hero-slider .hero-content-container {
+  position: relative;
+  z-index: 2;
+  padding-top: 60px !important;
+  padding-bottom: 60px !important;
+}
+
+.jewellery-trust-bar {
+  margin-top: 0 !important;
+  padding-top: 18px !important;
+  padding-bottom: 18px !important;
+  border-top: 1px solid var(--jewellery-border);
+}
+
+.jewellery-category-section {
+  padding-top: 35px !important;
+  padding-bottom: 50px !important;
+}
+
+.jewellery-hero-slider .hero-bg-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.jewellery-hero-slider .hero-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center right;
+}
+
+/* Hero banner overlay removed - no overlay on background image */
+.jewellery-hero-slider .hero-bg-wrap::after {
+  display: none;
+}
+
+.jewellery-hero-slider .hero-content-container {
+  position: relative;
+  z-index: 2;
+  padding-top: 80px;
+  padding-bottom: 80px;
+}
+
+.jewellery-hero-content {
+  max-width: 540px;
+}
+
+.jewellery-hero-content .hero-eyebrow {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  color: var(--jewellery-gold);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.jewellery-hero-content .hero-heading {
+  font-family: 'Playfair Display', 'Merriweather', Georgia, serif;
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #1a1a1a;
+  margin-bottom: 16px;
+  letter-spacing: -0.5px;
+}
+
+.jewellery-hero-content .hero-description {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #4b5563;
+  margin-bottom: 28px;
+  font-weight: 400;
+}
+
+.jewellery-btn-gold {
+  background: var(--jewellery-gold);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 13px 32px;
+  border-radius: 50px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  box-shadow: 0 4px 15px rgba(183, 138, 72, 0.35);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: none;
+}
+
+.jewellery-btn-gold:hover {
+  background: var(--jewellery-gold-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(183, 138, 72, 0.45);
+  color: #ffffff;
+}
+
+/* Hero Slider Dots (Image 1 Style - isolated from global style.css) */
+.jewellery-hero-slider .slick-dots {
+  position: absolute !important;
+  bottom: 28px !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 10 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 12px !important;
+}
+
+.jewellery-hero-slider .slick-dots li,
+.jewellery-hero-slider .slick-dots li.slick-active {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.jewellery-hero-slider .slick-dots li button {
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 50% !important;
+  background: #d1d5db !important;
+  border: none !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  color: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  cursor: pointer !important;
+  outline: none !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15) !important;
+  display: block !important;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.jewellery-hero-slider .slick-dots li button::before {
+  display: none !important;
+  content: "" !important;
+}
+
+.jewellery-hero-slider .slick-dots li.slick-active button {
+  background: var(--jewellery-gold, #c5a880) !important;
+  width: 28px !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 8px rgba(197, 168, 128, 0.4) !important;
+}
+
+/* --------------------------------------------------------------------------
+   TASK 1: TRUST FEATURE BAR (Below Hero - Image 1)
+   -------------------------------------------------------------------------- */
+.jewellery-trust-bar {
+  background: #ffffff;
+  border-bottom: 1px solid var(--jewellery-border);
+  padding: 24px 0;
+}
+
+.jewellery-trust-grid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.jewellery-trust-grid .trust-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px 12px;
+  position: relative;
+  transition: transform 0.3s ease;
+}
+
+.jewellery-trust-grid .trust-item.has-divider::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 15%;
+  height: 70%;
+  width: 1px;
+  background: #ede8e1;
+}
+
+.jewellery-trust-grid .trust-icon {
+  font-size: 26px;
+  color: #1f2937;
+  margin-bottom: 8px;
+  line-height: 1;
+  transition: all 0.3s ease;
+}
+
+.jewellery-trust-grid .trust-item:hover .trust-icon {
+  transform: translateY(-2px);
+  color: var(--jewellery-gold);
+}
+
+.jewellery-trust-grid .trust-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #222222;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   SHARED SECTION HEADERS (Image 2 & Image 4)
+   -------------------------------------------------------------------------- */
+.jewellery-section-header {
+  margin-bottom: 45px;
+}
+
+.jewellery-section-header .section-title-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.jewellery-section-header .gold-accent-line {
+  display: inline-block;
+  width: 50px;
+  height: 1.5px;
+  background: var(--jewellery-gold);
+  opacity: 0.7;
+}
+
+.jewellery-section-header .section-main-title {
+  font-family: 'Playfair Display', 'Merriweather', Georgia, serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: #1a1a1a;
+  letter-spacing: -0.3px;
+}
+
+.jewellery-section-header .section-subtitle {
+  font-size: 15px;
+  color: #6b7280;
+  font-weight: 400;
+}
+
+/* --------------------------------------------------------------------------
+   TASK 2: TOP CATEGORIES SECTION (Image 2)
+   -------------------------------------------------------------------------- */
+.jewellery-category-section {
+  padding: 70px 0 60px;
+  background: #ffffff;
+}
+
+.jewellery-cat-slide-item {
+  padding: 0 10px;
+}
+
+.jewellery-cat-card {
+  background: var(--jewellery-cream-bg);
+  border: 1px solid var(--jewellery-border);
+  border-radius: 16px;
+  padding: 12px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  text-decoration: none;
+  display: block;
+}
+
+.jewellery-cat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(183, 138, 72, 0.12);
+  border-color: #e5dacd;
+}
+
+.jewellery-cat-card .cat-card-img-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #faf4ec;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.jewellery-cat-card .cat-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.jewellery-cat-card:hover .cat-card-img {
+  transform: scale(1.06);
+}
+
+.jewellery-cat-card .cat-card-info {
+  padding-top: 12px;
+  padding-bottom: 4px;
+}
+
+.jewellery-cat-card .cat-card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.jewellery-cat-card .cat-card-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2937;
+  transition: color 0.2s ease;
+}
+
+.jewellery-cat-card .cat-chevron {
+  font-size: 11px;
+  color: #1f2937;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.jewellery-cat-card:hover .cat-card-name,
+.jewellery-cat-card:hover .cat-chevron {
+  color: var(--jewellery-gold);
+}
+
+.jewellery-cat-card:hover .cat-chevron {
+  transform: translateX(3px);
+}
+
+.jewellery-cat-card .cat-card-count {
+  display: block;
+  font-size: 12px;
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+/* Category Slider Slick Arrows & Alignment */
+.jewellery-category-slider-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.jewellery-cat-slider .slick-prev,
+.jewellery-cat-slider .slick-next,
+.jewellery-cat-slider .slider-prev,
+.jewellery-cat-slider .slider-next,
+.jewellery-category-slider-wrapper .slider-btn {
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12) !important;
+  z-index: 20 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  color: #1f2937 !important;
+  font-size: 15px !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  transition: all 0.25s ease !important;
+}
+
+.jewellery-cat-slider .slick-prev::before,
+.jewellery-cat-slider .slick-next::before,
+.jewellery-cat-slider .slider-prev::before,
+.jewellery-cat-slider .slider-next::before {
+  display: none !important;
+  content: "" !important;
+}
+
+.jewellery-cat-slider .slick-prev,
+.jewellery-cat-slider .slider-prev {
+  left: -20px !important;
+  right: auto !important;
+}
+
+.jewellery-cat-slider .slick-next,
+.jewellery-cat-slider .slider-next {
+  right: -20px !important;
+  left: auto !important;
+}
+
+.jewellery-cat-slider .slick-prev:hover,
+.jewellery-cat-slider .slick-next:hover,
+.jewellery-cat-slider .slider-prev:hover,
+.jewellery-cat-slider .slider-next:hover,
+.jewellery-category-slider-wrapper .slider-btn:hover {
+  background: var(--jewellery-gold, #c5a880) !important;
+  color: #ffffff !important;
+  border-color: var(--jewellery-gold, #c5a880) !important;
+  box-shadow: 0 6px 18px rgba(197, 168, 128, 0.4) !important;
+}
+
+/* --------------------------------------------------------------------------
+   TASK 3: FLASH SALE / NEW ARRIVALS CARD (Image 4)
+   -------------------------------------------------------------------------- */
+.jewellery-product-card {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid var(--jewellery-border);
+  padding: 14px;
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.jewellery-product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(183, 138, 72, 0.14);
+  border-color: #e5dacd;
+}
+
+.jewellery-product-card .product-img-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #faf8f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jewellery-product-card .product-main-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.jewellery-product-card:hover .product-main-image {
+  transform: scale(1.05);
+}
+
+/* Floating Wishlist Heart (Image 4) */
+.jewellery-wishlist-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+  color: #4b5563;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.jewellery-wishlist-btn:hover {
+  transform: scale(1.1);
+  color: #dc2626;
+}
+
+.jewellery-wishlist-btn.active {
+  color: #dc2626;
+}
+
+/* Flash Countdown Badge */
+.jewellery-flash-badge {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(17, 24, 39, 0.9);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12.5px;
+  font-weight: 600;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease;
+}
+
+.jewellery-flash-badge .colon-sep {
+  opacity: 0.6;
+  margin: 0 1px;
+}
+
+.jewellery-flash-badge .text-gold {
+  color: var(--jewellery-gold, #c5a880) !important;
+  font-size: 12.5px;
+}
+
+.jewellery-product-card:hover .jewellery-flash-badge,
+.product-img-box:hover .jewellery-flash-badge {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translateX(-50%) translateY(6px);
+}
+
+/* Hover Action Buttons */
+.jewellery-hover-actions {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%) translateY(15px);
+  opacity: 0;
+  transition: all 0.3s ease;
+  display: flex;
+  gap: 8px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.jewellery-product-card:hover .jewellery-hover-actions {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.jewellery-hover-actions .btn-action-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #1f2937;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  border: none;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  padding: 0;
+}
+
+.jewellery-hover-actions .btn-action-circle:hover {
+  background: var(--jewellery-gold);
+  color: #ffffff;
+}
+
+/* Card Body */
+.jewellery-product-card .product-card-body {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.jewellery-title-link {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2937;
+  text-decoration: none;
+  transition: color 0.2s ease;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.jewellery-title-link:hover {
+  color: var(--jewellery-gold);
+}
+
+.product-pricing-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.jewellery-new-price {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--jewellery-gold);
+}
+
+.jewellery-old-price {
+  font-size: 13px;
+  color: #9ca3af;
+  text-decoration: line-through;
+}
+
+.jewellery-discount-badge {
+  background: var(--jewellery-gold);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  letter-spacing: 0.3px;
+}
+
+.product-rating-row {
+  display: flex;
+  align-items: center;
+}
+
+.jewellery-stars {
+  display: inline-flex;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.jewellery-stars .star-filled {
+  color: #f59e0b;
+}
+
+.jewellery-stars .star-empty {
+  color: #e5e7eb;
+}
+
+.jewellery-rating-score {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   TASK 4: PROMOTIONAL DUAL BANNERS (Image 5)
+   -------------------------------------------------------------------------- */
+.jewellery-promo-section {
+  padding: 40px 0 60px;
+}
+
+.jewellery-promo-card {
+  border-radius: 20px;
+  min-height: 280px !important;
+  height: 280px !important;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.jewellery-promo-card.promo-card-full-bg {
+  background-size: cover !important;
+  background-position: center right !important;
+  background-repeat: no-repeat !important;
+}
+
+.jewellery-promo-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
+}
+
+.jewellery-promo-card .promo-bg-overlay {
+  display: none; /* Promo overlay removed per design */
+}
+
+.jewellery-promo-card .promo-bg-overlay.emerald-overlay {
+  display: none;
+}
+
+.jewellery-promo-card .promo-content-wrap {
+  position: relative;
+  z-index: 2;
+  max-width: 62%;
+  padding: 35px 25px 35px 42px;
+}
+
+.jewellery-promo-card .promo-content-col {
+  padding: 35px 25px 35px 45px;
+  z-index: 2;
+}
+
+.jewellery-promo-card .promo-heading {
+  font-family: 'Playfair Display', 'Merriweather', Georgia, serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-bottom: 10px;
+  letter-spacing: -0.3px;
+}
+
+.jewellery-promo-card .promo-heading.text-dark {
+  color: #1a1a1a;
+}
+
+.jewellery-promo-card .promo-heading.text-gold {
+  color: #f5ede1;
+}
+
+.jewellery-promo-card .promo-highlight-gold {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--jewellery-gold);
+  margin-bottom: 4px;
+}
+
+.jewellery-promo-card .promo-subtext.text-muted {
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 18px;
+}
+
+.jewellery-promo-card .promo-subtext.text-light-muted {
+  font-size: 14px;
+  color: #9bbbb2;
+  margin-bottom: 22px;
+}
+
+.jewellery-promo-card .promo-btn-dark {
+  background: #1c1c1c;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 24px;
+  border-radius: 50px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+}
+
+.jewellery-promo-card .promo-btn-dark:hover {
+  background: var(--jewellery-gold);
+  transform: translateY(-2px);
+  color: #ffffff;
+}
+
+.jewellery-promo-card .promo-btn-outline-gold {
+  border: 1.5px solid var(--jewellery-gold);
+  color: #ecd4b4;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 24px;
+  border-radius: 50px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.jewellery-promo-card .promo-btn-outline-gold:hover {
+  background: var(--jewellery-gold);
+  color: #ffffff !important;
+  transform: translateY(-2px);
+}
+
+.jewellery-promo-card .promo-img-col {
+  height: 100%;
+  padding-right: 25px;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+.jewellery-promo-card .promo-art-img {
+  max-height: 280px !important;
+  max-width: 100%;
+  width: auto;
+  object-fit: contain;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.12));
+  transition: transform 0.4s ease;
+}
+
+.jewellery-promo-card.promo-cream .promo-img-col,
+.jewellery-promo-card.promo-cream .promo-art-img {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+.jewellery-promo-card:hover .promo-art-img {
+  transform: scale(1.05) rotate(1deg);
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVENESS (MOBILE, TABLET, DESKTOP)
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1199.98px) {
+  .jewellery-hero-content .hero-heading {
+    font-size: 42px;
+  }
+  .jewellery-hero-slider .hero-slide-item {
+    min-height: 480px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .jewellery-hero-slider .hero-slide-item {
+    min-height: 440px;
+  }
+  .jewellery-hero-content .hero-heading {
+    font-size: 34px;
+  }
+  .jewellery-hero-content .hero-description {
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .jewellery-trust-grid {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px 0;
+  }
+  .jewellery-trust-grid .trust-item {
+    flex: 0 0 33.333%;
+  }
+  .jewellery-trust-grid .trust-item:nth-child(3)::after {
+    display: none;
+  }
+  .jewellery-section-header .section-main-title {
+    font-size: 26px;
+  }
+  .jewellery-promo-card .promo-heading {
+    font-size: 22px;
+  }
+  .jewellery-promo-card .promo-highlight-gold {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  /* Mobile Hero Banner Format: Content Above, Full Image Below (Reference Image 4) */
+  .jewellery-hero-slider .hero-slide-item {
+    min-height: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    display: block !important;
+    padding-top: 50px !important;
+    padding-bottom: 25px !important;
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+    background-color: #faf7f2;
+    overflow: visible !important;
+  }
+
+  .jewellery-hero-slider .hero-content-container {
+    padding: 0 !important;
+    position: static !important;
+  }
+
+  .jewellery-hero-content {
+    max-width: 100% !important;
+    padding: 0 4px !important;
+    margin-top: 8px !important;
+    margin-bottom: 20px !important;
+    text-align: left !important;
+  }
+
+  .jewellery-hero-content .hero-eyebrow {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 1.5px !important;
+    line-height: 1.4 !important;
+    color: var(--jewellery-gold, #c5a880);
+    margin-bottom: 8px !important;
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    text-transform: uppercase !important;
+  }
+
+  .jewellery-hero-content .hero-heading {
+    font-size: 28px !important;
+    line-height: 1.25 !important;
+    margin-bottom: 12px !important;
+    color: #111827;
+    font-family: 'Playfair Display', Georgia, serif !important;
+  }
+
+  .jewellery-hero-content .hero-description {
+    font-size: 14px !important;
+    line-height: 1.55 !important;
+    color: #6b7280;
+    margin-bottom: 20px !important;
+  }
+
+  .jewellery-hero-content .hero-btn-wrap .jewellery-btn-gold {
+    padding: 12px 28px !important;
+    font-size: 14px !important;
+    border-radius: 50px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    box-shadow: 0 4px 14px rgba(197, 168, 128, 0.35) !important;
+  }
+
+  .jewellery-hero-slider .hero-mobile-img-box {
+    width: 100% !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
+    background: #ffffff !important;
+    margin-top: 15px !important;
+  }
+
+  .jewellery-hero-slider .hero-mobile-img {
+    width: 100% !important;
+    height: 250px !important;
+    object-fit: cover !important;
+    object-position: center right !important;
+    display: block !important;
+    border-radius: 18px !important;
+  }
+
+  /* Slick Dots Placed Below Image (Reference Image 4) */
+  .jewellery-hero-slider .slick-dots {
+    position: static !important;
+    margin-top: 18px !important;
+    margin-bottom: 5px !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 0 !important;
+    list-style: none !important;
+  }
+
+  .jewellery-hero-slider .slick-dots li,
+  .jewellery-hero-slider .slick-dots li.slick-active {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .jewellery-hero-slider .slick-dots li button {
+    display: block !important;
+    width: 8px !important;
+    height: 8px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #d1d5db !important;
+    border-radius: 50% !important;
+    border: none !important;
+    font-size: 0 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+  }
+
+  .jewellery-hero-slider .slick-dots li button::before {
+    display: none !important;
+    content: "" !important;
+  }
+
+  .jewellery-hero-slider .slick-dots li.slick-active button {
+    width: 26px !important;
+    border-radius: 12px !important;
+    background: #1e1b4b !important; /* Elegant dark navy pill matching Reference Image 4 */
+  }
+
+  /* Mobile Full Background Promo Cards */
+  .jewellery-promo-card.promo-card-full-bg {
+    min-height: 240px !important;
+    height: auto !important;
+    padding: 30px 20px !important;
+    background-position: center right !important;
+  }
+
+  .jewellery-promo-card .promo-bg-overlay {
+    background: linear-gradient(90deg, rgba(253, 248, 241, 0.96) 0%, rgba(253, 248, 241, 0.90) 65%, rgba(253, 248, 241, 0.5) 100%) !important;
+  }
+
+  .jewellery-promo-card .promo-bg-overlay.emerald-overlay {
+    background: linear-gradient(90deg, rgba(12, 38, 32, 0.96) 0%, rgba(12, 38, 32, 0.90) 65%, rgba(12, 38, 32, 0.5) 100%) !important;
+  }
+
+  .jewellery-promo-card .promo-content-wrap {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  .jewellery-trust-bar {
+    padding: 16px 0;
+    overflow-x: auto;
+  }
+  .jewellery-trust-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px 10px;
+  }
+  .jewellery-trust-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .jewellery-trust-grid .trust-item {
+    flex: 0 0 auto;
+    min-width: 140px;
+  }
+  .jewellery-trust-grid .trust-item.has-divider::after {
+    display: block;
+  }
+  .jewellery-trust-grid .trust-icon {
+    font-size: 22px;
+  }
+  .jewellery-trust-grid .trust-title {
+    font-size: 12px;
+  }
+  .jewellery-section-header .section-main-title {
+    font-size: 22px;
+  }
+  .jewellery-section-header .gold-accent-line {
+    width: 30px;
+  }
+  .jewellery-promo-card {
+    min-height: auto !important;
+    height: auto !important;
+  }
+  .jewellery-promo-card .promo-content-col {
+    padding: 24px 20px;
+    text-align: center;
+  }
+  .jewellery-promo-card .promo-img-col {
+    justify-content: center;
+    padding: 0 20px 20px;
+  }
+  .jewellery-promo-card .promo-art-img {
+    max-height: 180px;
+  }
+}
+
+@media (max-width: 480px) {
+  .jewellery-hero-content .hero-heading {
+    font-size: 24px;
+  }
+  .jewellery-hero-content .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+  }
+  .jewellery-product-card {
+    padding: 10px;
+    border-radius: 12px;
+  }
+  .jewellery-title-link {
+    font-size: 13px;
+  }
+  .jewellery-new-price {
+    font-size: 14px;
+  }
+  .jewellery-old-price {
+    font-size: 11px;
+  }
+  .jewellery-discount-badge {
+    font-size: 9px;
+    padding: 1px 4px;
+  }
+  .jewellery-stars {
+    font-size: 10px;
+  }
+  .jewellery-rating-score {
+    font-size: 10px;
+  }
+}
+
+/* ============================================================
+   JEWELLERY THEME: REMOVE UNWANTED TOP SPACE ON PRODUCT DETAIL & SHOP
+   ============================================================ */
+.product-single.pt-100,
+div.product-single.pt-100 {
+  padding-top: 35px !important;
+}
+
+.shop-area.pt-100,
+section.shop-area.pt-100 {
+  padding-top: 35px !important;
+}
+
+/* ============================================================
+   MOBILE SECTION GAP & ALIGNMENT FIXES
+   ============================================================ */
+@media (max-width: 767.98px) {
+  /* Reduce Bootstrap pt-100 / pb-100 on product sections for mobile */
+  .products-section-v8.pt-100,
+  section.products-section-v8.pt-100 {
+    padding-top: 25px !important;
+  }
+  .products-section-v8.pb-100,
+  section.products-section-v8.pb-100 {
+    padding-bottom: 25px !important;
+  }
+  .products-section-v8.pb-80,
+  section.products-section-v8.pb-80 {
+    padding-bottom: 20px !important;
+  }
+
+  /* Remove excessive padding on jewellery-promo-section on mobile (Task 2) */
+  .jewellery-promo-section,
+  section.jewellery-promo-section {
+    padding-top: 15px !important;
+    padding-bottom: 10px !important;
+    margin-bottom: 0 !important;
+  }
+  .jewellery-promo-section .mb-30 {
+    margin-bottom: 15px !important;
+  }
+
+  /* Equal left and right spacing for products-section-v8 actual-content on mobile (Task 2) */
+  .products-section-v8.actual-content,
+  section.products-section-v8.actual-content {
+    overflow-x: hidden !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .products-section-v8.actual-content > .container {
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+    max-width: 100% !important;
+  }
+  .products-section-v8.actual-content .row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  .products-section-v8.actual-content .row > [class*="col-"] {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+  .products-section-v8 .product-inline-slider {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Promo overlay mobile - also hidden */
+  .jewellery-promo-card .promo-bg-overlay {
+    display: none !important;
+  }
+
+  /* 4th product card equal alignment in 2-col mobile grid */
+  .product-default-8.mb-30 {
+    margin-bottom: 16px !important;
+  }
+  .col-6:last-child .product-default-8 {
+    margin-bottom: 0 !important;
+  }
+}
+
+/* ============================================================
+   TASK 1: PRODUCT DETAILS - HIGH CONVERSION BUY NOW & COUPON CARDS
+   ============================================================ */
+
+/* ============================================================
+   TASK 2: EQUAL TOP STARTING BASELINE & STICKY PRODUCT GALLERY
+   ============================================================ */
+.product-single {
+  overflow: visible !important;
+}
+
+.product-single-default {
+  overflow: visible !important;
+}
+
+.product-single-default > .row {
+  align-items: flex-start !important;
+}
+
+.product-gallery-sticky-col {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+.product-single-default .product-single-gallery {
+  padding-top: 15px !important;
+  margin-top: 0 !important;
+}
+
+.product-single-default .product-single-details {
+  padding-top: 15px !important;
+  margin-top: 0 !important;
+}
+
+.product-single-default .product-single-details .product-title {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  line-height: 1.25 !important;
+}
+
+@media (min-width: 992px) {
+  .product-gallery-sticky-col {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: 95px !important;
+    align-self: flex-start !important;
+    z-index: 10;
+  }
+}
+
+/* ============================================================
+   TASK 1: BUY NOW BANNER (EXACT UI/UX OF REFERENCE IMAGE 1)
+   ============================================================ */
+.product-buy-now-wrapper {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .product-buy-now-wrapper {
+    max-width: 500px !important;
+  }
+}
+
+.product-buy-now-card {
+  background: #144e2b !important;
+  background-image: linear-gradient(135deg, #15552f 0%, #0e3d21 100%) !important;
+  border-radius: 14px !important;
+  padding: 8px 16px 10px 16px !important;
+  box-shadow: 0 4px 16px rgba(14, 61, 33, 0.25) !important;
+  position: relative;
+  color: #ffffff;
+  cursor: pointer !important;
+  user-select: none;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.product-buy-now-card:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.05);
+  box-shadow: 0 6px 20px rgba(14, 61, 33, 0.35) !important;
+}
+
+.product-buy-now-card:active {
+  transform: translateY(0);
+  filter: brightness(0.98);
+}
+
+/* Top Shipping Header */
+.product-buy-now-card .buy-now-shipping-tag {
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  text-transform: uppercase;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.product-buy-now-card .pulse-dot {
+  width: 8px;
+  height: 8px;
+  background-color: #22c55e;
+  border-radius: 50%;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.4);
+  animation: pulseGreen 1.8s infinite;
+}
+
+@keyframes pulseGreen {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+  70% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+/* Main Action Row */
+.product-buy-now-card .buy-now-main-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+
+.product-buy-now-card .buy-now-left-col {
+  display: flex;
+  align-items: center;
+}
+
+.product-buy-now-card .buy-now-heading-text {
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.product-buy-now-card .buy-now-arrow-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  margin-left: 8px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.product-buy-now-card:hover .buy-now-arrow-btn {
+  transform: translateX(2px);
+  background: rgba(255, 255, 255, 0.32);
+}
+
+/* Payment Capsule */
+.product-buy-now-card .buy-now-payment-capsule {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 30px;
+  padding: 3px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.product-buy-now-card .pay-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.product-buy-now-card .pay-logo-badge.gpay {
+  width: 22px;
+  height: 22px;
+  background: #ffffff;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-buy-now-card .pay-logo-badge.phonepe {
+  background: #5f259f;
+  color: #ffffff;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.product-buy-now-card .pay-logo-badge.paytm {
+  background: #00b9f5;
+  color: #ffffff;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+/* Divider & Price */
+.product-buy-now-card .buy-now-price-col {
+  display: flex;
+  align-items: center;
+}
+
+.product-buy-now-card .buy-now-v-divider {
+  width: 1px;
+  height: 34px;
+  background-color: rgba(255, 255, 255, 0.2);
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.product-buy-now-card .buy-now-old-price {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: line-through;
+  margin-right: 6px;
+  white-space: nowrap;
+}
+
+.product-buy-now-card .buy-now-current-price {
+  font-size: 24px;
+  font-weight: 900;
+  color: #26e36d !important;
+  line-height: 1;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+
+.product-buy-now-card .buy-now-save-tag {
+  background: rgba(0, 0, 0, 0.42);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 5px;
+  display: inline-block;
+  margin-top: 3px;
+  white-space: nowrap;
+}
+
+/* Trust footer line */
+.buy-now-trust-footer {
+  font-size: 12px;
+  color: #166534;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+/* Single row action buttons */
+.product-action-single-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.product-action-single-row .btn-add-to-cart-single {
+  font-weight: 700;
+  font-size: 14px;
+  border-radius: 8px;
+  padding: 10px 20px;
+}
+
+@media (min-width: 768px) {
+  .product-action-single-row .btn-add-to-cart-single {
+    flex: 0 0 auto !important;
+    max-width: 220px !important;
+    padding: 0 20px !important;
+  }
+}
+
+/* Mobile responsive adjustments (Task 2 & Reference Image 3) */
+@media (max-width: 575px) {
+  .product-single-default .product-single-gallery,
+  .product-single-default .product-single-details {
+    padding-top: 5px !important;
+  }
+
+  .product-buy-now-card {
+    padding: 7px 10px 8px 10px !important;
+    border-radius: 12px !important;
+  }
+  .product-buy-now-card .buy-now-shipping-tag {
+    font-size: 9.5px;
+    letter-spacing: 0.2px;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+  .product-buy-now-card .buy-now-heading-text {
+    font-size: 14px;
+  }
+  .product-buy-now-card .buy-now-arrow-btn {
+    width: 20px;
+    height: 20px;
+    font-size: 9px;
+    margin-left: 4px;
+  }
+  .product-buy-now-card .buy-now-payment-capsule {
+    padding: 2px 6px;
+    gap: 3px;
+    margin-left: 4px !important;
+  }
+  .product-buy-now-card .pay-logo-badge.gpay,
+  .product-buy-now-card .pay-logo-badge.phonepe {
+    width: 17px;
+    height: 17px;
+  }
+  .product-buy-now-card .pay-logo-badge.gpay svg {
+    width: 13px;
+    height: 13px;
+  }
+  .product-buy-now-card .pay-logo-badge.phonepe {
+    font-size: 9px;
+  }
+  .product-buy-now-card .pay-logo-badge.paytm {
+    font-size: 8px;
+    padding: 1px 4px;
+  }
+  .product-buy-now-card .buy-now-v-divider {
+    height: 26px;
+    margin-right: 6px;
+  }
+  .product-buy-now-card .buy-now-old-price {
+    font-size: 10.5px;
+  }
+  .product-buy-now-card .buy-now-current-price {
+    font-size: 17px;
+  }
+  .product-buy-now-card .buy-now-save-tag {
+    font-size: 8.5px;
+    padding: 1px 5px;
+    margin-top: 1px;
+  }
+  .buy-now-trust-footer {
+    font-size: 11px;
+  }
+  
+  /* Mobile single row buttons (Never hide heart icon) */
+  .product-action-single-row {
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  .product-action-single-row .quantity-input {
+    flex: 0 0 95px !important;
+    width: 95px !important;
+    min-width: 95px !important;
+    height: 42px !important;
+  }
+  .product-action-single-row .btn-add-to-cart-single {
+    flex: 1 1 auto !important;
+    max-width: 150px !important;
+    height: 42px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+    padding: 0 8px !important;
+    overflow: hidden !important;
+  }
+  .product-action-single-row .action-extra-btns {
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    gap: 4px !important;
+  }
+  .product-action-single-row .action-extra-btns .btn-icon {
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 42px !important;
+    flex-shrink: 0 !important;
+    padding: 0 !important;
+  }
+}
+
+/* --- Ticket Coupons Horizontal Scroll (Reference Image 2 & 3) --- */
+.product-coupons-wrapper {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.coupons-scroll-track {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 4px 2px 14px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.coupons-scroll-track::-webkit-scrollbar {
+  height: 6px;
+}
+
+.coupons-scroll-track::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 10px;
+}
+
+.coupon-ticket-item {
+  flex: 0 0 auto;
+  min-width: 290px;
+  max-width: 320px;
+  background: #ffffff;
+  border: 1px solid #ede8e1;
+  border-radius: 18px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  padding: 12px 10px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.coupon-ticket-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.09);
+}
+
+.coupon-ticket-item .ticket-info-box {
+  flex: 1 1 auto;
+  padding-right: 6px;
+}
+
+.coupon-ticket-item .ticket-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  border-radius: 20px;
+  padding: 2px 8px 2px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #0f172a;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.coupon-ticket-item .ticket-badge-pill span {
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  color: #ffffff;
+  padding: 1px 8px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.coupon-ticket-item .ticket-title-text {
+  font-size: 16px;
+  font-weight: 800;
+  color: #111827;
+  margin: 0 0 3px;
+  line-height: 1.25;
+}
+
+.coupon-ticket-item .ticket-desc-text {
+  font-size: 11px;
+  color: #64748b;
+  margin: 0;
+  line-height: 1.35;
+}
+
+/* Ticket Perforation Notch */
+.coupon-ticket-item .ticket-perforation {
+  width: 1px;
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 10px;
+  min-height: 70px;
+}
+
+.coupon-ticket-item .ticket-perforation .dashed-stitch {
+  width: 1px;
+  height: 100%;
+  border-left: 1.5px dashed #cbd5e1;
+}
+
+.coupon-ticket-item .ticket-perforation .notch {
+  width: 14px;
+  height: 14px;
+  background-color: #faf7f2;
+  border-radius: 50%;
+  position: absolute;
+  left: -7px;
+  z-index: 2;
+  border: 1px solid #ede8e1;
+}
+
+.coupon-ticket-item .ticket-perforation .top-cut {
+  top: -18px;
+}
+
+.coupon-ticket-item .ticket-perforation .bottom-cut {
+  bottom: -18px;
+}
+
+.coupon-ticket-item .ticket-action-box {
+  flex: 0 0 auto;
+  text-align: center;
+  padding-left: 4px;
+  cursor: pointer;
+}
+
+.coupon-ticket-item .tap-copy-hint {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.coupon-ticket-item .coupon-code-pill {
+  border: 1.5px dashed #f97316;
+  background: #fff7ed;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #ea580c;
+  display: inline-flex;
+  align-items: center;
+  transition: all 0.2s ease;
+}
+
+.coupon-ticket-item .coupon-code-pill:hover {
+  background: #ffedd5;
+  border-style: solid;
+}
+
+.coupon-ticket-item .copy-ico {
+  font-size: 11px;
 }

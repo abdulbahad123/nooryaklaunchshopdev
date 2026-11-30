@@ -10,8 +10,8 @@
             {{ $userSec->tab_section_title ?? ($keywords['Tab Section'] ?? __('Tab Section')) }}
           </h2>
           <span class="line line-2 mx-auto mb-30"></span>
-          <div class="tabs-navigation tabs-navigation-scroll d-flex">
-            <ul class="nav nav-tabs" data-hover="fancyHover">
+          <div class="tabs-navigation tabs-navigation-scroll d-flex justify-content-center w-100">
+            <ul class="nav nav-tabs justify-content-center" data-hover="fancyHover">
 
               @foreach ($tabs as $key => $tab)
                 <li class="nav-item">
@@ -65,8 +65,8 @@
             {{ $userSec->tab_section_title ?? ($keywords['Tab Section'] ?? __('Tab Section')) }}
           </h2>
           <span class="line line-2 mx-auto mb-30"></span>
-          <div class="tabs-navigation tabs-navigation-scroll d-flex">
-            <ul class="nav nav-tabs" data-hover="fancyHover">
+          <div class="tabs-navigation tabs-navigation-scroll d-flex justify-content-center w-100">
+            <ul class="nav nav-tabs justify-content-center" data-hover="fancyHover">
 
               @foreach ($tabs as $key => $tab)
                 <li class="nav-item">
@@ -88,29 +88,57 @@
         @else
           <div class="tab-content">
             @for ($i = 0; $i < count($tabs); $i++)
-              <div class="tab-pane {{ $i == 0 ? 'active' : '' }}" id="{{ $tabs[$i]->slug }}">
+              <div class="tab-pane fade {{ $i == 0 ? 'show active' : '' }}" id="{{ $tabs[$i]->slug }}">
                 <div class="row">
                   @php
-                    $products = json_decode($tabs[$i]->products, true);
+                    $product_ids = json_decode($tabs[$i]->products, true) ?? [];
+                    $valid_products = [];
+                    if (!empty($product_ids) && is_array($product_ids)) {
+                        $valid_products = \App\Models\User\UserItem::whereIn('id', $product_ids)
+                            ->where('status', 1)
+                            ->pluck('id')
+                            ->toArray();
+                    }
+                    if (empty($valid_products)) {
+                        $tabHint = strtolower(($tabs[$i]->slug ?? '') . ' ' . ($tabs[$i]->name ?? ''));
+                        $fallbackQ = \App\Models\User\UserItem::where('user_id', $user->id)->where('status', 1);
+                        if (str_contains($tabHint, 'low') || str_contains($tabHint, 'price')) {
+                            $fallbackQ->orderBy('current_price', 'ASC')->orderBy('id', 'DESC');
+                        } elseif (str_contains($tabHint, 'popular') || str_contains($tabHint, 'best') || str_contains($tabHint, 'rate')) {
+                            $fallbackQ->orderBy('rating', 'DESC')->orderBy('id', 'DESC');
+                        } else {
+                            $fallbackQ->orderBy('id', 'DESC');
+                        }
+                        $valid_products = $fallbackQ->take(8)->pluck('id')->toArray();
+                    }
+                    if (empty($valid_products)) {
+                        $valid_products = \App\Models\User\UserItem::where('user_id', $user->id)
+                            ->orderBy('id', 'DESC')
+                            ->take(8)
+                            ->pluck('id')
+                            ->toArray();
+                    }
                   @endphp
-                  @if (!is_null($products))
-                    @for ($j = 0; $j < count($products); $j++)
-                      <div class="col-xl-3 col-lg-4 col-md-6 col-6">
-                        @php
-                          $product_details = \App\Models\User\UserItem::where('id', $products[$j])
-                              ->with([
-                                  'itemContents' => function ($q) use ($uLang) {
-                                      $q->where('language_id', '=', $uLang);
-                                  },
-                                  'sliders',
-                              ])
-                              ->first();
-                          if (is_null($product_details)) { continue; }
-                        @endphp
-                        @if (!is_null(@$product_details->itemContents[0]->slug))
+                  @if (!empty($valid_products))
+                    @for ($j = 0; $j < count($valid_products); $j++)
+                      @if ($j < 8)
+                        <div class="col-xl-3 col-lg-4 col-md-6 col-6">
+                          @php
+                            $product_details = \App\Models\User\UserItem::where('id', $valid_products[$j])
+                                ->with([
+                                    'itemContents' => function ($q) use ($uLang) {
+                                        $q->where('language_id', '=', $uLang);
+                                    },
+                                    'sliders',
+                                ])
+                                ->first();
+                            if (is_null($product_details)) { continue; }
+                            $itemContent = $product_details->itemContents->first() ?: \App\Models\User\UserItemContent::where('item_id', $product_details->id)->first();
+                            if (!$itemContent || empty($itemContent->slug)) { continue; }
+                          @endphp
                           <div class="product-default product-default-3 radius-md mb-30">
                             <figure class="product-img">
-                              <a href="{{ route('front.user.productDetails', [getParam(), 'slug' => $product_details->itemContents[0]->slug]) }}"
+                              <a href="{{ route('front.user.productDetails', [getParam(), 'slug' => $itemContent->slug]) }}"
                                 class="ratio ratio-1-1">
                                 <img class="lazyload blur-up default-img"
                                   src="{{ asset('assets/front/images/placeholder.png') }}"
@@ -124,23 +152,10 @@
                               <span class="line"></span>
 
                               <div class="btn-icon-group btn-inline btn-center-position">
-                                @if ($shop_settings->catalog_mode != 1)
-                                  <a class="btn btn-icon rounded-pill cart-link cursor-pointer hover-show"
-                                    data-title="{{ $product_details->itemContents[0]->title }}"
-                                    data-current_price="{{ $product_details->current_price }}"
-                                    data-item_id="{{ $product_details->id }}" data-language_id="{{ $uLang }}"
-                                    data-totalVari="{{ check_variation($product_details->id) }}"
-                                    data-variations="{{ check_variation($product_details->id) > 0 ? 'yes' : null }}"
-                                    data-href="{{ route('front.user.add.cart', ['id' => $product_details->id, getParam()]) }}"
-                                    data-bs-toggle="tooltip" data-bs-placement="top"
-                                    title="{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}"><i
-                                      class="far fa-shopping-cart "></i></a>
-                                @endif
-
                                 <a href="javascript:void(0)"
                                   class="btn btn-icon hover-show rounded-pill quick-view-link" data-bs-toggle="tooltip"
-                                  data-bs-placement="top" data-slug="{{ $product_details->itemContents[0]->slug }}"
-                                  data-url="{{ route('front.user.productDetails.quickview', ['slug' => $product_details->itemContents[0]->slug, getParam()]) }}"
+                                  data-bs-placement="top" data-slug="{{ $itemContent->slug }}"
+                                  data-url="{{ route('front.user.productDetails.quickview', ['slug' => $itemContent->slug, getParam()]) }}"
                                   title="{{ $keywords['Quick View'] ?? __('Quick View') }}"><i
                                     class="fal fa-eye"></i></a>
 
@@ -159,11 +174,6 @@
                                   data-bs-toggle="tooltip" data-bs-placement="top"
                                   title="{{ $keywords['Add to wishlist'] ?? __('Add to wishlist') }}"><i
                                     class="fal fa-heart"></i></a>
-
-                                <a class="btn btn-icon rounded-pill hover-show" data-bs-toggle="tooltip"
-                                  data-bs-placement="top"
-                                  onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product_details->id, getParam()]) }}')"
-                                  title="{{ $keywords['Compare'] ?? __('Compare') }}"><i class="fal fa-random"></i></a>
                               </div>
 
                             </figure>
@@ -174,7 +184,7 @@
                             @endphp
                             <div class="product-details">
                               <h3 class="product-title lc-2"><a
-                                  href="{{ route('front.user.productDetails', [getParam(), 'slug' => $product_details->itemContents[0]->slug]) }}">{{ $product_details->itemContents[0]->title }}</a>
+                                  href="{{ route('front.user.productDetails', [getParam(), 'slug' => $itemContent->slug]) }}">{{ $itemContent->title }}</a>
                               </h3>
                               <div class="product-price mt-0 mb-10 lh-1">
 
@@ -195,12 +205,25 @@
                                 @endif
                               </div>
                               @if ($shop_settings->item_rating_system == 1)
-                                <div class="d-flex align-items-center">
+                                <div class="d-flex align-items-center mb-10">
                                   <div class="product-ratings rate text-xsm">
                                     <div class="rating" style="width:{{ $product_details->rating * 20 }}%"></div>
                                   </div>
                                   <span class="ratings-total">({{ reviewCount($product_details->id) }})</span>
                                 </div>
+                              @endif
+                              @if ($shop_settings->catalog_mode != 1)
+                                <a class="fashion-card-add-cart-btn cart-link cursor-pointer"
+                                  data-title="{{ $itemContent->title }}"
+                                  data-current_price="{{ $flash_status == true ? $product_current_price : $product_details->current_price }}"
+                                  data-item_id="{{ $product_details->id }}" data-language_id="{{ $uLang }}"
+                                  data-totalVari="{{ check_variation($product_details->id) }}"
+                                  data-variations="{{ check_variation($product_details->id) > 0 ? 'yes' : null }}"
+                                  data-href="{{ route('front.user.add.cart', ['id' => $product_details->id, getParam()]) }}"
+                                  href="javascript:void(0)">
+                                  <i class="fas fa-shopping-cart"></i>
+                                  <span>{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}</span>
+                                </a>
                               @endif
                             </div>
 

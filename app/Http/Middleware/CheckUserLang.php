@@ -21,54 +21,83 @@ class CheckUserLang
         $username = $user->username;
         $userId = $user->id;
 
+        $fallbackLang = UserLanguage::where('user_id', $userId)->where('is_default', 1)->first()
+            ?? UserLanguage::where('user_id', $userId)->where('code', 'en')->first()
+            ?? UserLanguage::where('user_id', $userId)->first();
+
+        // Normalize any legacy/bookmarked ?language=ar query param to non-Arabic default
+        if ($request->has('language')) {
+            $reqLangCode = $request->query('language');
+            $validReqLang = (!empty($reqLangCode) && $reqLangCode !== 'ar')
+                ? UserLanguage::where('user_id', $userId)->where('code', $reqLangCode)->exists()
+                : false;
+            if (!$validReqLang && $fallbackLang) {
+                $request->merge(['language' => $fallbackLang->code]);
+            }
+        }
+
         $cookieName = 'userDashboardLang_' . $userId;
 
-        $isDashboard = is_null(getUserNullCheck()) || $request->is('user/*') || $request->is('user');
+        if (session()->get('user_lang_' . $username) === 'ar' && $fallbackLang) {
+            session()->put('user_lang_' . $username, $fallbackLang->code);
+        }
+        if (session()->get('userDashboardLang') === 'ar' && $fallbackLang) {
+            session()->put('userDashboardLang', $fallbackLang->code);
+        }
 
-        if ($isDashboard) {
-            // Dashboard language
-            $dashboardLangCode = null;
-            if (Cookie::has($cookieName)) {
-                $dashboardLangCode = Cookie::get($cookieName);
-            } elseif (session()->has('userDashboardLang')) {
-                $dashboardLangCode = session()->get('userDashboardLang');
-            }
+        if (session()->has('user_lang_' . $username)) {
 
-            $userDashboardLang = null;
-            if (!empty($dashboardLangCode)) {
-                $userDashboardLang = UserLanguage::where('code', $dashboardLangCode)
-                    ->where('user_id', $userId)
-                    ->first();
-            }
+            if (!is_null(getUserNullCheck())) {
 
-            if (empty($userDashboardLang)) {
-                $userDashboardLang = UserLanguage::where('dashboard_default', 1)
-                    ->where('user_id', $userId)
-                    ->first();
-            }
-
-            if (empty($userDashboardLang)) {
-                $userDashboardLang = UserLanguage::where('user_id', $userId)->first();
-            }
-
-            if (!empty($userDashboardLang)) {
-                Cookie::queue($cookieName, $userDashboardLang->code, 60 * 24 * 30);
-                app()->setLocale('user_' . $userDashboardLang->code);
+                // Website language
+                app()->setLocale(session()->get('user_lang_' . $username));
             } else {
-                $default = Language::where('is_default', 1)->first();
-                if (!empty($default)) {
-                    app()->setLocale('user_' . $default->code);
+
+                // Dashboard language
+                if (Cookie::has($cookieName)) {
+
+                    $cookieLangCode = Cookie::get($cookieName);
+
+                    $isLang = ($cookieLangCode !== 'ar') && UserLanguage::where([
+                        ['code', $cookieLangCode],
+                        ['user_id', $userId]
+                    ])->exists();
+
+                    if ($isLang) {
+
+                        $userDashboardLang = UserLanguage::where([
+                            ['code', $cookieLangCode],
+                            ['user_id', $userId]
+                        ])->first();
+                    } else {
+
+                        $userDashboardLang = $fallbackLang;
+
+                        if ($userDashboardLang) {
+                            Cookie::queue($cookieName, $userDashboardLang->code, 60 * 24 * 30);
+                        }
+                    }
+                } else {
+
+                    $userDashboardLang = $fallbackLang;
+
+                    if ($userDashboardLang) {
+                        Cookie::queue($cookieName, $userDashboardLang->code, 60 * 24 * 30);
+                    }
+                }
+
+                if (!empty($userDashboardLang)) {
+                    app()->setLocale('user_' . $userDashboardLang->code);
                 }
             }
         } else {
-            // Front store website language
-            $userCurrentLang = app('userCurrentLang');
-            if (!empty($userCurrentLang) && !empty($userCurrentLang->code)) {
-                app()->setLocale($userCurrentLang->code);
-            } elseif (session()->has('user_lang_' . $username)) {
-                app()->setLocale(session()->get('user_lang_' . $username));
-            } elseif (request()->cookie('user_lang_' . $username)) {
-                app()->setLocale(request()->cookie('user_lang_' . $username));
+
+            $default = Language::where('is_default', 1)->where('code', '!=', 'ar')->first()
+                ?? Language::where('code', 'en')->first()
+                ?? Language::where('code', '!=', 'ar')->first();
+
+            if (!empty($default)) {
+                app()->setLocale('user_' . $default->code);
             }
         }
 

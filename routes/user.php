@@ -24,6 +24,7 @@ Route::group(['prefix' => 'user', 'middleware' => ['auth', 'userstatus', 'Demo',
     Route::get('/rtlcheck2/{langid}', 'User\LanguageController@rtlcheck2')->name('user.rtlcheck2');
 
     Route::get('/dashboard', 'User\UserController@index')->name('user-dashboard');
+    Route::post('/membership/upload-proof', 'User\UserController@uploadPaymentProof')->name('user.membership.upload-proof');
     Route::get('/profile', 'User\UserController@profile')->name('user-profile');
     Route::post('/profile', 'User\UserController@profileupdate')->name('user-profile-update')->middleware('limitCheck:items,update');
     Route::get('/logout', 'User\Auth\LoginController@logout')->name('user-logout');
@@ -65,6 +66,7 @@ Route::group(['prefix' => 'user', 'middleware' => ['auth', 'userstatus', 'Demo',
 
             Route::get('/static-hero-section', 'User\StaticHeroSectionController@index')->name('user.home_page.static_hero_section');
             Route::post('/static-hero-section/update', 'User\StaticHeroSectionController@update')->name('user.home_page.static_hero_section.update');
+            Route::get('/static-hero-section/remove-image/{language_id}', 'User\StaticHeroSectionController@removeImage')->name('user.home_page.static_hero_section.remove_image');
 
             Route::get('/cta-section', 'User\CtaSectionController@index')->name('user.cta_section.index');
             Route::post('/cta-section/update', 'User\CtaSectionController@update')->name('user.cta_section.update');
@@ -358,6 +360,7 @@ Route::group(['prefix' => 'user', 'middleware' => ['auth', 'userstatus', 'Demo',
     //user contact page route
     Route::get('/contact-page', 'User\ContactController@index')->name('user.contact');
     Route::post('/contact-page/update/{language}', 'User\ContactController@update')->name('user.contact.update');
+    Route::post('/contact-message/delete/{id}', 'User\ContactController@deleteMessage')->name('user.contact_message.delete');
 
     //user 404 page route
     Route::get('/404-page', 'User\BasicController@userNotFoundPage')->name('user.not_found_page');
@@ -499,8 +502,8 @@ Route::group(['prefix' => 'user', 'middleware' => ['auth', 'userstatus', 'Demo',
 
         Route::prefix('label')->group(function () {
             Route::get('/', 'User\ItemLabelController@index')->name('user.product.label.index');
-            Route::post('/store', 'User\ItemLabelController@store')->name('user.product.label.store')->middleware('limitCheck:items,update');
-            Route::post('/update', 'User\ItemLabelController@update')->name('user.product.label.update')->middleware('limitCheck:items,update');
+            Route::post('/store', 'User\ItemLabelController@store')->name('user.product.label.store');
+            Route::post('/update', 'User\ItemLabelController@update')->name('user.product.label.update');
             Route::post('/delete', 'User\ItemLabelController@delete')->name('user.product.label.delete');
         });
 
@@ -572,6 +575,7 @@ Route::group(['prefix' => 'user', 'middleware' => ['auth', 'userstatus', 'Demo',
             Route::get('/rejected/orders', 'User\ItemOrderController@rejected')->name('user.rejected.item.orders');
             Route::post('/order/status', 'User\ItemOrderController@status')->name('user.item.orders.status');
             Route::post('/order/tracking-update', 'User\ShippingGatewayController@trackingUpdate')->name('user.item.order.tracking_update');
+            Route::post('/order/address-update', 'User\ItemOrderController@updateAddress')->name('user.item.order.address_update');
             Route::get('/orders/details/{id}', 'User\ItemOrderController@details')->name('user.item.details');
             Route::post('/order/delete', 'User\ItemOrderController@orderDelete')->name('user.item.order.delete');
             Route::post('/order/bulk-delete', 'User\ItemOrderController@bulkOrderDelete')->name('user.item.order.bulk.delete');

@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
 use PDF;
 use App\Models\User\BasicSetting;
+use App\Models\User\UserCurrency;
 
 class ItemOrderController extends Controller
 {
@@ -167,18 +168,58 @@ class ItemOrderController extends Controller
 
     public function details($id)
     {
-        $itemLang = Language::where([['dashboard_default', 1], ['user_id', Auth::guard('web')->user()->id]])->select('id')->first();
-        $order = UserOrder::findOrFail($id);
+        $userId = Auth::guard('web')->user()->id;
+        $itemLang = Language::where([['dashboard_default', 1], ['user_id', $userId]])->select('id')->first();
+        $order = UserOrder::where('id', $id)->where('user_id', $userId)->firstOrFail();
         return view('user.item.order.details', compact('order', 'itemLang'));
+    }
+
+    public function updateAddress(Request $request)
+    {
+        $request->validate([
+            'order_id' => 'required',
+            'shipping_address' => 'required',
+        ]);
+
+        $user_id = Auth::guard('web')->user()->id;
+        $order = UserOrder::where('id', $request->order_id)->where('user_id', $user_id)->firstOrFail();
+
+        $order->shipping_address = $request->shipping_address;
+        if ($request->filled('shipping_city')) {
+            $order->shipping_city = $request->shipping_city;
+        }
+        if ($request->filled('shipping_state')) {
+            $order->shipping_state = $request->shipping_state;
+        }
+        if ($request->filled('billing_address')) {
+            $order->billing_address = $request->billing_address;
+        }
+        if ($request->filled('billing_city')) {
+            $order->billing_city = $request->billing_city;
+        }
+        if ($request->filled('billing_state')) {
+            $order->billing_state = $request->billing_state;
+        }
+        $order->save();
+
+        if ($order->order_status == 'processing') {
+            \App\Http\Controllers\User\ShippingGatewayController::createShiprocketOrder($order, $user_id);
+        }
+
+        if (!Session::has('warning')) {
+            Session::flash('success', __('Order address updated successfully!'));
+        }
+        return back();
     }
 
 
     public function bulkOrderDelete(Request $request)
     {
-        $ids = $request->ids;
+        $ids = (array) $request->ids;
+        $userId = Auth::guard('web')->user()->id;
 
         foreach ($ids as $id) {
-            $order = UserOrder::findOrFail($id);
+            $order = UserOrder::where('id', $id)->where('user_id', $userId)->firstOrFail();
             @unlink(public_path('assets/front/invoices/') . $order->invoice_number);
             @unlink(public_path('assets/front/receipt/') . $order->receipt);
             foreach ($order->orderitems as $item) {
@@ -193,7 +234,8 @@ class ItemOrderController extends Controller
 
     public function orderDelete(Request $request)
     {
-        $order = UserOrder::findOrFail($request->order_id);
+        $userId = Auth::guard('web')->user()->id;
+        $order = UserOrder::where('id', $request->order_id)->where('user_id', $userId)->firstOrFail();
         @unlink(public_path('assets/front/invoices/') . $order->invoice_number);
         @unlink(public_path('assets/front/receipt/') . $order->receipt);
         foreach ($order->orderitems as $item) {
@@ -207,54 +249,136 @@ class ItemOrderController extends Controller
 
     public function report(Request $request)
     {
+        $userId = Auth::guard('web')->user()->id;
+        $range = $request->get('range', '');
         $fromDate = $request->from_date;
         $toDate = $request->to_date;
         $paymentStatus = $request->payment_status;
         $orderStatus = $request->order_status;
         $paymentMethod = $request->payment_method;
 
-        if (!empty($fromDate) && !empty($toDate)) {
-            $orders = UserOrder::when($fromDate, function ($query, $fromDate) {
-                return $query->whereDate('created_at', '>=', Carbon::parse($fromDate));
-            })->when($toDate, function ($query, $toDate) {
-                return $query->whereDate('created_at', '<=', Carbon::parse($toDate));
-            })->when($paymentMethod, function ($query, $paymentMethod) {
-                return $query->where('method', $paymentMethod);
-            })->when($paymentStatus, function ($query, $paymentStatus) {
-                return $query->where('payment_status', $paymentStatus);
-            })->when($orderStatus, function ($query, $orderStatus) {
-                return $query->where('order_status', $orderStatus);
-            })->where('user_id', Auth::guard('web')->user()->id)
-                ->select('order_number', 'billing_fname', 'billing_email', 'billing_number', 'billing_city', 'billing_country', 'shipping_fname', 'shipping_email', 'shipping_number', 'shipping_city', 'shipping_country', 'method', 'shipping_method', 'cart_total', 'discount', 'tax', 'shipping_charge', 'total', 'created_at', 'payment_status', 'order_status')
-                ->orderBy('id', 'DESC');
-
-            Session::put('item_orders_report', $orders->get());
-            $data['total'] = $orders->sum('total') + $orders->sum('shipping_charge');
-            $data['discount'] = $orders->sum('discount');
-            $data['shipping_charge'] = $orders->sum('shipping_charge');
-            $data['tax'] = $orders->sum('tax');
-
-            $data['orders'] = $orders->paginate(10);
-        } else {
-            Session::put('item_orders_report', []);
-            $data['orders'] = [];
+        if ($range === 'today') {
+            $fromDate = Carbon::today()->format('Y-m-d');
+            $toDate = Carbon::today()->format('Y-m-d');
+        } elseif ($range === 'yesterday') {
+            $fromDate = Carbon::yesterday()->format('Y-m-d');
+            $toDate = Carbon::yesterday()->format('Y-m-d');
+        } elseif ($range === '7') {
+            $fromDate = Carbon::now()->subDays(6)->format('Y-m-d');
+            $toDate = Carbon::now()->format('Y-m-d');
+        } elseif ($range === '30') {
+            $fromDate = Carbon::now()->subDays(29)->format('Y-m-d');
+            $toDate = Carbon::now()->format('Y-m-d');
+        } elseif ($range === 'all') {
+            $fromDate = null;
+            $toDate = null;
         }
 
-        $data['onPms'] = UserPaymentGeteway::where('status', 1)->where('user_id', Auth::guard('web')->user()->id)->get();
-        $data['offPms'] = UserOfflineGateway::where('user_id', Auth::guard('web')->user()->id)->get();
+        $query = UserOrder::where('user_id', $userId);
 
+        if (!empty($fromDate)) {
+            $query->whereDate('created_at', '>=', Carbon::parse($fromDate));
+        }
+        if (!empty($toDate)) {
+            $query->whereDate('created_at', '<=', Carbon::parse($toDate));
+        }
+        if (!empty($paymentMethod)) {
+            $query->where('method', $paymentMethod);
+        }
+        if (!empty($paymentStatus)) {
+            $query->where('payment_status', $paymentStatus);
+        }
+        if (!empty($orderStatus)) {
+            $query->where('order_status', $orderStatus);
+        }
+
+        $query->select('id', 'order_number', 'billing_fname', 'billing_email', 'billing_number', 'billing_city', 'billing_country', 'shipping_fname', 'shipping_email', 'shipping_number', 'shipping_city', 'shipping_country', 'method', 'shipping_method', 'cart_total', 'discount', 'tax', 'shipping_charge', 'total', 'created_at', 'payment_status', 'order_status')
+            ->orderBy('id', 'DESC');
+
+        // Cache filtered orders in session for instant CSV/PDF export
+        Session::put('item_orders_report', (clone $query)->get());
+
+        $data['total'] = (clone $query)->sum('total') + (clone $query)->sum('shipping_charge');
+        $data['discount'] = (clone $query)->sum('discount');
+        $data['shipping_charge'] = (clone $query)->sum('shipping_charge');
+        $data['tax'] = (clone $query)->sum('tax');
+        $data['orders'] = $query->paginate(10);
+        $data['range'] = $range;
+        $data['fromDate'] = $fromDate;
+        $data['toDate'] = $toDate;
+
+        $data['onPms'] = UserPaymentGeteway::where('status', 1)->where('user_id', $userId)->get();
+        $data['offPms'] = UserOfflineGateway::where('user_id', $userId)->get();
 
         return view('user.item.order.report', $data);
     }
 
-    public function exportReport()
+    public function exportReport(Request $request)
     {
+        $userId = Auth::guard('web')->user()->id;
         $orders = Session::get('item_orders_report');
+
+        if (empty($orders) || count($orders) == 0) {
+            $orders = UserOrder::where('user_id', $userId)
+                ->orderBy('id', 'DESC')
+                ->get();
+        }
+
         if (empty($orders) || count($orders) == 0) {
             Session::flash('warning', __('There are no orders available to export'));
             return back();
         }
-        return Excel::download(new PorductOrderExport($orders), 'product-orders.csv');
+
+        $format = strtolower($request->get('format', 'csv'));
+
+        if ($format === 'pdf') {
+            $user = Auth::guard('web')->user();
+            $userBs = BasicSetting::where('user_id', $userId)->first();
+            $fromDate = $request->get('from_date');
+            $toDate = $request->get('to_date');
+            $range = $request->get('range');
+            if ($range === 'today') {
+                $rangeLabel = 'Today (' . Carbon::today()->format('d M Y') . ')';
+            } elseif ($range === 'yesterday') {
+                $rangeLabel = 'Yesterday (' . Carbon::yesterday()->format('d M Y') . ')';
+            } elseif ($range === '7') {
+                $rangeLabel = 'Last 7 Days';
+            } elseif ($range === '30') {
+                $rangeLabel = 'Last 30 Days';
+            } elseif ($range === 'all') {
+                $rangeLabel = 'All Time';
+            } elseif (!empty($fromDate) && !empty($toDate)) {
+                $rangeLabel = $fromDate . ' to ' . $toDate;
+            } else {
+                $rangeLabel = 'All Orders';
+            }
+
+            $data = [
+                'orders' => $orders,
+                'user' => $user,
+                'userBs' => $userBs,
+                'rangeLabel' => $rangeLabel,
+                'totalRevenue' => $orders->sum('total'),
+                'totalCart' => $orders->sum('cart_total'),
+                'totalTax' => $orders->sum('tax'),
+                'totalShipping' => $orders->sum('shipping_charge'),
+                'totalDiscount' => $orders->sum('discount'),
+                'generatedAt' => Carbon::now()->format('d M Y, h:i A'),
+            ];
+
+            $pdf = PDF::setOptions([
+                'isHtml5ParserEnabled' => true,
+                'isRemoteEnabled' => true,
+                'defaultFont' => 'DejaVu Sans',
+                'isFontSubsettingEnabled' => true,
+                'logOutputFile' => storage_path('logs/log.htm'),
+                'tempDir' => storage_path('logs/')
+            ])->loadView('pdf.sales_report', $data)->setPaper('a4', 'landscape');
+
+            return $pdf->download('sales-report-' . Carbon::now()->format('Y-m-d') . '.pdf');
+        }
+
+        return Excel::download(new PorductOrderExport($orders), 'sales-report-' . Carbon::now()->format('Y-m-d') . '.csv');
     }
 
     public function completedOrdersPdf(Request $request)
@@ -262,7 +386,7 @@ class ItemOrderController extends Controller
         $userId = Auth::guard('web')->user()->id;
         $user = Auth::guard('web')->user();
         $userBs = BasicSetting::where('user_id', $userId)->first();
-        $keywords = Common::get_keywords();
+        $keywords = Common::get_keywords() ?: [];
 
         $query = UserOrder::with('orderitems')
             ->where('user_id', $userId)
@@ -316,10 +440,16 @@ class ItemOrderController extends Controller
         $totalShipping = $orders->sum('shipping_charge');
         $totalDiscount = $orders->sum('discount');
 
+        $userCurrency = UserCurrency::where('is_default', 1)->where('user_id', $userId)->first();
+        if (!$userCurrency) {
+            $userCurrency = UserCurrency::where('user_id', $userId)->first();
+        }
+
         $data = [
             'orders' => $orders,
             'user' => $user,
             'userBs' => $userBs,
+            'userCurrency' => $userCurrency,
             'keywords' => $keywords,
             'rangeLabel' => $rangeLabel,
             'totalRevenue' => $totalRevenue,
@@ -332,11 +462,13 @@ class ItemOrderController extends Controller
         $pdf = PDF::setOptions([
             'isHtml5ParserEnabled' => true,
             'isRemoteEnabled' => true,
+            'defaultFont' => 'DejaVu Sans',
+            'isFontSubsettingEnabled' => true,
             'logOutputFile' => storage_path('logs/log.htm'),
             'tempDir' => storage_path('logs/')
-        ])->loadView('pdf.completed_orders_history', $data)->setPaper('a4', 'landscape');
+        ])->loadView('pdf.completed_orders_history', $data)->setPaper('a4', 'portrait');
 
-        return $pdf->download('completed-orders-history-' . Carbon::now()->format('Y-m-d') . '.pdf');
+        return $pdf->download('shipping-labels-' . Carbon::now()->format('Y-m-d') . '.pdf');
     }
 
     public function bulkOrderProcessing(Request $request)

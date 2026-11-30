@@ -4,11 +4,11 @@
     $userDefaultLang = \App\Models\User\Language::where([
         ['user_id', \Illuminate\Support\Facades\Auth::guard('web')->user()->id],
         ['is_default', 1],
-    ])->first();
+    ])->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
     $userLanguages = \App\Models\User\Language::where(
         'user_id',
         \Illuminate\Support\Facades\Auth::guard('web')->user()->id,
-    )->get();
+    )->where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
 @endphp
 
 @section('content')
@@ -101,6 +101,7 @@
                                                 </th>
                                                 <th scope="col" class="border-top-0 border-bottom-0 font-weight-bold">{{ __('Name') }}</th>
                                                 <th scope="col" class="border-top-0 border-bottom-0 font-weight-bold">{{ __('Image') }}</th>
+                                                <th scope="col" class="border-top-0 border-bottom-0 font-weight-bold">{{ __('Products Count') }}</th>
                                                 @if (in_array($userBs->theme, $allow_featured_theme))
                                                     <th scope="col" class="border-top-0 border-bottom-0 font-weight-bold">{{ __('Featured') }}</th>
                                                 @endif
@@ -111,17 +112,14 @@
                                         </thead>
                                         <tbody>
                                             @foreach ($itemcategories as $key => $category)
-                                                @php
-                                                    $iconStyle = $icons[$key % count($icons)];
-                                                @endphp
                                                 <tr style="background: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.02); border-radius: 8px;">
                                                     <td class="align-middle" style="border-top: 1px solid rgba(0,0,0,0.04); border-bottom: 1px solid rgba(0,0,0,0.04); border-left: 1px solid rgba(0,0,0,0.04); border-radius: 8px 0 0 8px;">
                                                         <input type="checkbox" class="bulk-check" data-val="{{ $category->id }}">
                                                     </td>
                                                     <td class="align-middle font-weight-bold" style="border-top: 1px solid rgba(0,0,0,0.04); border-bottom: 1px solid rgba(0,0,0,0.04);">
                                                         <div class="d-flex align-items-center">
-                                                            <span class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 40px; height: 40px; border-radius: 10px; background: {{ $iconStyle['bg'] }}; color: {{ $iconStyle['color'] }}; flex-shrink: 0;">
-                                                                <i class="{{ $iconStyle['icon'] }}" style="font-size: 16px;"></i>
+                                                            <span class="d-inline-flex align-items-center justify-content-center mr-3" style="width: 40px; height: 40px; border-radius: 10px; background: rgba(13, 110, 253, 0.1); color: #0d6efd; flex-shrink: 0;">
+                                                                <i class="fas fa-th-large" style="font-size: 16px;"></i>
                                                             </span>
                                                             <span style="font-size: 14px;">{{ convertUtf8($category->name) }}</span>
                                                         </div>
@@ -129,6 +127,12 @@
                                                     <td class="align-middle" style="border-top: 1px solid rgba(0,0,0,0.04); border-bottom: 1px solid rgba(0,0,0,0.04);">
                                                         <img src="{{ $category->image ? asset('assets/front/img/user/items/categories/' . $category->image) : asset('assets/admin/img/noimage.jpg') }}"
                                                             alt="..." class="img-thumbnail" style="width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(0,0,0,0.08); padding: 2px;">
+                                                    </td>
+                                                    <td class="align-middle" style="border-top: 1px solid rgba(0,0,0,0.04); border-bottom: 1px solid rgba(0,0,0,0.04);">
+                                                        <a href="{{ route('user.item.index', ['category_id' => $category->id, 'language' => request()->input('language')]) }}" class="btn btn-outline-primary btn-sm font-weight-bold d-inline-flex align-items-center" style="border-radius: 20px; padding: 4px 12px; font-size: 12px; text-decoration: none;" title="{{ __('View items under this category') }}">
+                                                            <i class="fas fa-boxes mr-1" style="font-size: 11px;"></i>
+                                                            {{ $category->items_count ?? 0 }} {{ __('Items') }}
+                                                        </a>
                                                     </td>
                                                     @if (in_array($userBs->theme, $allow_featured_theme))
                                                         <td class="align-middle" style="border-top: 1px solid rgba(0,0,0,0.04); border-bottom: 1px solid rgba(0,0,0,0.04);">
@@ -217,34 +221,44 @@
                         @csrf
 
                         <input type="hidden" name="ai_generated_image" id="ai_generated_image">
-                        @if (in_array($userBs->theme, ['pet']))
+                        @if (in_array($userBs->theme, ['pet', 'fashion']))
                             <input type="hidden" name="ai_generated_bg_image" id="ai_generated_bg_image">
                         @endif
 
                         <div class="row">
                             @php
-                                $allow_background_image_theme = ['pet'];
+                                $allow_background_image_theme = ['pet', 'fashion'];
                             @endphp
                             @if (in_array($userBs->theme, $allow_background_image_theme))
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <div class="col-12 mb-2 pl-0">
-                                            <label for="image"><strong>{{ __('Category Background Image') }} <span
-                                                        class="text-danger">**</span></strong></label>
+                                            <label for="bg_image"><strong>{{ __('Category Background Image') }}
+                                                @if ($userBs->theme == 'pet')
+                                                    <span class="text-danger">**</span>
+                                                @else
+                                                    <span class="text-muted font-weight-normal">({{ __('Optional') }})</span>
+                                                @endif
+                                            </strong></label>
                                         </div>
+                                        <p class="recommended-size-highlight">
+                                            <i class="fas fa-info-circle"></i>
+                                            {{ $userBs->theme == 'pet' ? __('Recommended Image size : 210x210') : __('Recommended Image size : 400 x 300') }}
+                                        </p>
                                         <div class="col-md-12 showImage mb-3 pl-0 pr-0">
                                             <img src="{{ asset('assets/admin/img/noimage.jpg') }}" alt="..."
                                                 class="img-thumbnail bg-preview-img">
                                         </div>
 
-
                                         <div class="d-inline-flex align-items-center flex-wrap">
                                             <!-- Choose Image -->
-                                            <div role="button" class="btn btn-primary btn-sm upload-btn mr-2"
-                                                id="image2">
-                                                {{ __('Choose Image') }}
-                                                <input type="file" class="img-input" name="image">
-                                            </div>
+                                            <label role="button" class="btn btn-primary btn-sm upload-btn mr-2"
+                                                style="position: relative; overflow: hidden; cursor: pointer;">
+                                                <i class="fas fa-upload mr-1"></i> {{ __('Choose Image') }}
+                                                <input type="file" class="img-input" name="background_image" id="category_bg_create"
+                                                    accept="image/*" style="position: absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer;"
+                                                    onchange="previewAddCatBgImg(this)">
+                                            </label>
 
                                             <!-- AI Generate Image -->
                                             <button type="button" class="btn btn-info btn-sm" data-ai-image-open
@@ -256,26 +270,23 @@
                                             </button>
                                         </div>
 
-                                        @if ($userBs->theme == 'pet')
-                                            <p class="text-warning p-0 mb-1">
-                                                {{ __('Recommended Image size : 210x210') }}
-                                            </p>
-                                        @else
-                                            <p class="text-warning p-0 mb-1">
-                                                {{ __('Recommended Image size : 100x100') }}
-                                            </p>
-                                        @endif
-
-                                        <p id="errimage" class="mb-0 text-danger em"></p>
+                                        <p id="errbackground_image" class="mt-2 mb-0 text-danger em"></p>
                                     </div>
                                 </div>
                             @endif
-                            <div class="col-md-6">
+                            <div class="{{ in_array($userBs->theme, $allow_background_image_theme) ? 'col-md-6' : 'col-md-12' }}">
                                 <div class="form-group">
+                                    <p class="text-info p-0 mb-2" style="font-size: 14px; font-weight: 700;">
+                                        <i class="fas fa-lightbulb mr-1"></i> {{ __('Upload transparent image for recommended best appearance.') }}
+                                    </p>
                                     <div class="col-12 mb-2 pl-0">
                                         <label for="image"><strong>{{ __('Category Image') }} <span
-                                                    class="text-danger">**</span></strong></label>
+                                                    class="text-danger">*</span></strong></label>
                                     </div>
+                                    <p class="recommended-size-highlight">
+                                        <i class="fas fa-info-circle"></i>
+                                        {{ __('Recommended Image size : 100 x 100 or 200 x 200') }}
+                                    </p>
                                     <div class="col-md-12 showImage2 mb-3 pl-0 pr-0">
                                         <img src="{{ asset('assets/admin/img/noimage.jpg') }}" alt="..."
                                             class="img-thumbnail main-preview-img">
@@ -283,14 +294,15 @@
 
                                     <div class="d-inline-flex align-items-center flex-wrap">
                                         <!-- Choose Image -->
-                                        <div role="button" class="btn btn-primary btn-sm upload-btn mr-2"
-                                            id="image2">
-                                            {{ __('Choose Image') }}
-                                            <input type="file" class="img-input" name="image">
-                                        </div>
+                                        <label role="button" class="btn btn-primary btn-sm upload-btn mr-2"
+                                            style="position: relative; overflow: hidden; cursor: pointer; color: #fff !important;">
+                                            <i class="fas fa-upload mr-1"></i> {{ __('Choose Image') }}
+                                            <input type="file" class="img-input" name="image" id="category_image_create"
+                                                accept="image/*" style="position: absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer;"
+                                                onchange="previewAddCatImg(this)">
+                                        </label>
 
                                         <!-- AI Generate Image -->
-
                                         <button type="button" class="btn btn-info btn-sm" data-ai-image-open
                                             data-endpoint="{{ route('user.ai.generate.category.image') }}"
                                             data-target=".showImage2 .main-preview-img" data-hidden="#ai_generated_image"
@@ -299,20 +311,7 @@
                                         </button>
                                     </div>
 
-                                    @if ($userBs->theme == 'pet')
-                                        <p class="text-warning p-0 mb-1">
-                                            {{ __('Recommended Image size') . ' : ' . __('210x210') }}
-                                        </p>
-                                    @elseif ($userBs->theme == 'jewellery')
-                                        <p class="text-warning p-0 mb-1">
-                                            {{ __('Recommended Image size') . ' : ' . __('220x340') }}
-                                        </p>
-                                    @else
-                                        <p class="text-warning p-0 mb-1">
-                                            {{ __('Recommended Image size') . ' : ' . __('100X100') }}
-                                        </p>
-                                    @endif
-                                    <p id="errimage" class="mb-0 text-danger em"></p>
+                                    <p id="errimage" class="mt-2 mb-0 text-danger em" style="font-weight: 600;"></p>
                                 </div>
                             </div>
                         </div>
@@ -427,5 +426,28 @@
                 mode: 'category'
             }
         });
+
+        function previewAddCatImg(input) {
+            var errEl = document.getElementById('errimage');
+            if (errEl) errEl.innerHTML = '';
+
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    $('.showImage2 img').attr('src', e.target.result);
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function previewAddCatBgImg(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    $('.showImage img').attr('src', e.target.result);
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
     </script>
 @endsection

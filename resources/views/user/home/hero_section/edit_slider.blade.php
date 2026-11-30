@@ -12,7 +12,7 @@
 
 @section('content')
   <div class="page-header">
-    <h4 class="page-title">{{ __('Edit Slider') }}</h4>
+    <h4 class="page-title">{{ $userBs->theme == 'jewellery' ? __('Edit Hero Banner') : __('Edit Slider') }}</h4>
     <ul class="breadcrumbs">
       <li class="nav-home">
         <a href="{{ route('user-dashboard') }}">
@@ -42,13 +42,13 @@
       </li>
       <li class="nav-item">
         <a
-          href="{{ route('user.home_page.hero.slider_version') . '?language=' . request()->input('language') }}">{{ __('Sliders') }}</a>
+          href="{{ route('user.home_page.hero.slider_version') . '?language=' . request()->input('language') }}">{{ $userBs->theme == 'jewellery' ? __('Hero Banners') : __('Sliders') }}</a>
       </li>
       <li class="separator">
         <i class="flaticon-right-arrow"></i>
       </li>
       <li class="nav-item">
-        <a href="#">{{ __('Edit Slider') }}</a>
+        <a href="#">{{ $userBs->theme == 'jewellery' ? __('Edit Hero Banner') : __('Edit Slider') }}</a>
       </li>
     </ul>
   </div>
@@ -57,7 +57,7 @@
     <div class="col-md-12">
       <div class="card">
         <div class="card-header">
-          <div class="card-title d-inline-block">{{ __('Edit Slider') }}</div>
+          <div class="card-title d-inline-block">{{ $userBs->theme == 'jewellery' ? __('Edit Hero Banner') : __('Edit Slider') }}</div>
           <a class="btn btn-info btn-sm float-right d-inline-block"
             href="{{ route('user.home_page.hero.slider_version') . '?language=' . request()->input('language') }}">
             <span class="btn-label">
@@ -74,23 +74,26 @@
                 action="{{ route('user.home_page.hero.update_slider_info', ['id' => $slider->id]) }}" method="POST"
                 enctype="multipart/form-data">
                 @csrf
-                <div class="form-group">
-                  <div class="col-12 mb-2 pl-0">
-                    <label for="image"><strong>{{ __('Image') }}</strong></label>
+                @if ($userBs->theme === 'vegetables' || $userBs->theme === 'electronics' || $userBs->theme === 'manti' || $userBs->theme == 'skinflow' || $userBs->theme === 'clothing' || $userBs->theme === 'grocery2' || $userBs->theme === 'jewellery' || $userBs->theme === 'fashion')
+                  <div class="form-group">
+                    <div class="col-12 mb-2 pl-0">
+                      <label for="image"><strong>{{ __('Image') }} <span
+                            class="text-danger">**</span></strong></label>
+                    </div>
+                    <div class="col-md-12 showImage mb-3 pl-0 pr-0">
+                      <img
+                        src="{{ isset($slider->img) ? asset('assets/front/img/hero_slider/' . $slider->img) : asset('assets/admin/img/noimage.jpg') }}"
+                        alt="..." class="img-thumbnail">
+                    </div><br>
+                    <div role="button" class="btn btn-primary btn-sm upload-btn" id="image">
+                      {{ __('Choose Image') }}
+                      <input type="file" class="img-input" name="slider_img">
+                    </div>
+                    @if ($errors->has('slider_img'))
+                      <p class="mt-2 mb-0 text-danger">{{ $errors->first('slider_img') }}</p>
+                    @endif
                   </div>
-                  <div class="col-md-12 showImage mb-3 pl-0 pr-0">
-                    <img
-                      src="{{ !empty($slider->img) ? asset('assets/front/img/hero_slider/' . $slider->img) : asset('assets/admin/img/noimage.jpg') }}"
-                      alt="..." class="img-thumbnail">
-                  </div><br>
-                  <div role="button" class="btn btn-primary btn-sm upload-btn" id="image">
-                    {{ __('Choose Image') }}
-                    <input type="file" class="img-input" name="slider_img">
-                  </div>
-                  @if ($errors->has('slider_img'))
-                    <p class="mt-2 mb-0 text-danger">{{ $errors->first('slider_img') }}</p>
-                  @endif
-                </div>
+                @endif
                 <div class="row">
                   <div class="col-lg-6">
                     <div class="form-group">
@@ -166,15 +169,44 @@
                   @endif
                 </div>
 
+                @if ($userBs->theme === 'vegetables' || $userBs->theme === 'electronics' || $userBs->theme === 'manti' || $userBs->theme === 'grocery2' || $userBs->theme === 'jewellery' || $userBs->theme === 'fashion')
+                  <div class="row">
+                    <div class="col-lg-12">
+                      <div class="form-group">
+                        <label for="">{{ __('Text') }}</label>
+                        <input type="text" class="form-control" name="text"
+                          placeholder="{{ __('Enter Slider Text') }}" value="{{ $slider->text }}">
+                        @if ($errors->has('text'))
+                          <p class="mt-2 mb-0 text-danger">{{ $errors->first('text') }}</p>
+                        @endif
+                      </div>
+                    </div>
+                  </div>
+                @endif
+
                 <div class="row">
-                  <div class="col-lg-12">
+                  <div class="col-lg-6">
                     <div class="form-group">
-                      <label for="">{{ __('Text') }}</label>
-                      <input type="text" class="form-control" name="text"
-                        placeholder="{{ __('Enter Slider Text') }}" value="{{ $slider->text }}">
-                      @if ($errors->has('text'))
-                        <p class="mt-2 mb-0 text-danger">{{ $errors->first('text') }}</p>
-                      @endif
+                      <label>{{ __('Title Font Color') }}</label>
+                      <input type="text" class="form-control jscolor" name="title_color" value="{{ $slider->title_color ?? '' }}" placeholder="{{ __('e.g. #111827') }}">
+                    </div>
+                  </div>
+                  <div class="col-lg-6">
+                    <div class="form-group">
+                      <label>{{ __('Subtitle / Text Color') }}</label>
+                      <input type="text" class="form-control jscolor" name="subtitle_color" value="{{ $slider->subtitle_color ?? '' }}" placeholder="{{ __('e.g. #6b7280') }}">
+                    </div>
+                  </div>
+                  <div class="col-lg-6">
+                    <div class="form-group">
+                      <label>{{ __('Button Background Color') }}</label>
+                      <input type="text" class="form-control jscolor" name="btn_bg_color" value="{{ $slider->btn_bg_color ?? '' }}" placeholder="{{ __('e.g. #c5a880') }}">
+                    </div>
+                  </div>
+                  <div class="col-lg-6">
+                    <div class="form-group">
+                      <label>{{ __('Button Font Color') }}</label>
+                      <input type="text" class="form-control jscolor" name="btn_font_color" value="{{ $slider->btn_font_color ?? '' }}" placeholder="{{ __('e.g. #ffffff') }}">
                     </div>
                   </div>
                 </div>

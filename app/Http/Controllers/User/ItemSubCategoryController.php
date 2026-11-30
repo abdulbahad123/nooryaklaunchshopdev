@@ -16,12 +16,14 @@ class ItemSubCategoryController extends Controller
 {
     public function index(Request $request)
     {
-        $lang = Language::where('code', $request->language)->where('user_id', Auth::guard('web')->user()->id)->first();
+        $reqLang = $request->language;
+        if ($reqLang === 'ar') { $reqLang = 'en'; }
+        $lang = Language::where('code', $reqLang)->where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         if (empty($lang)) {
-            $lang = Language::where([['user_id', Auth::guard('web')->user()->id], ['is_default', 1]])->first();
+            $lang = Language::where([['user_id', Auth::guard('web')->user()->id], ['is_default', 1]])->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         }
         if (empty($lang)) {
-            $lang = Language::where('user_id', Auth::guard('web')->user()->id)->first();
+            $lang = Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         }
         $lang_id = $lang ? $lang->id : null;
 
@@ -45,7 +47,7 @@ class ItemSubCategoryController extends Controller
     public function store(Request $request)
     {
         $user_id = Auth::guard('web')->user()->id;
-        $languages = Language::where('user_id', $user_id)->get();
+        $languages = Language::where('user_id', $user_id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
 
         $current_package = UserPermissionHelper::currentPackagePermission($user_id);
         $subcategories_limit = $current_package->subcategories_limit;
@@ -108,7 +110,7 @@ class ItemSubCategoryController extends Controller
     public function edit(Request $request, $id)
     {
         $user_id = Auth::guard('web')->user()->id;
-        $data['data'] = UserItemSubCategory::findOrFail($id);
+        $data['data'] = UserItemSubCategory::where('id', $id)->where('user_id', $user_id)->firstOrFail();
         $current_package = UserPermissionHelper::currentPackagePermission($user_id);
         $subcategories_limit = $current_package->subcategories_limit;
         $lang = Language::where('code', request('language'))->where('user_id', $user_id)->first();
@@ -119,7 +121,7 @@ class ItemSubCategoryController extends Controller
             return redirect()->back();
         }
         $data['categories'] = UserItemCategory::where('language_id', $lang_id)->where('user_id', $user_id)->orderBy('name', 'ASC')->get();
-        $data['languages'] = Language::where('user_id', $user_id)->get();
+        $data['languages'] = Language::where('user_id', $user_id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
 
         return view('user.item.subcategory.edit', $data);
     }
@@ -127,7 +129,7 @@ class ItemSubCategoryController extends Controller
     public function update(Request $request)
     {
         $user_id = Auth::guard('web')->user()->id;
-        $languages = Language::where('user_id', $user_id)->get();
+        $languages = Language::where('user_id', $user_id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
         $defaulLang = Language::where([['user_id', Auth::guard('web')->user()->id], ['is_default', 1]])->first();
         $rules = [
             'status' => 'required',
@@ -143,9 +145,9 @@ class ItemSubCategoryController extends Controller
             return response()->json($validator->errors());
         }
 
-        $data = UserItemSubCategory::findOrFail($request->subcategory_id);
+        $data = UserItemSubCategory::where('id', $request->subcategory_id)->where('user_id', $user_id)->firstOrFail();
         $unique_id = is_null($data->unique_id) ? uniqid() : $data->unique_id;
-        $category = UserItemCategory::where('id', $request->category_id)->first();
+        $category = UserItemCategory::where('id', $request->category_id)->where('user_id', $user_id)->firstOrFail();
         $category_unique_id = $category->unique_id;
 
         foreach ($languages as $language) {
@@ -173,7 +175,8 @@ class ItemSubCategoryController extends Controller
 
     public function delete(Request $request)
     {
-        $category = UserItemSubCategory::findOrFail($request->subcategory_id);
+        $userId = Auth::guard('web')->user()->id;
+        $category = UserItemSubCategory::where('id', $request->subcategory_id)->where('user_id', $userId)->firstOrFail();
         if ($category->items()->count() > 0) {
             Session::flash('warning', __('First, delete all the items under the selected categories'));
             return back();
@@ -186,16 +189,17 @@ class ItemSubCategoryController extends Controller
 
     public function bulkDelete(Request $request)
     {
-        $ids = $request->ids;
+        $ids = (array) $request->ids;
+        $userId = Auth::guard('web')->user()->id;
         foreach ($ids as $id) {
-            $pcategory = UserItemSubCategory::findOrFail($id);
+            $pcategory = UserItemSubCategory::where('id', $id)->where('user_id', $userId)->firstOrFail();
             if ($pcategory->items()->count() > 0) {
                 Session::flash('warning', __('First, delete all the items under the products of these subcategories'));
                 return "success";
             }
         }
         foreach ($ids as $id) {
-            $ItemCategory = UserItemSubCategory::findOrFail($id);
+            $ItemCategory = UserItemSubCategory::where('id', $id)->where('user_id', $userId)->firstOrFail();
             $ItemCategory->delete();
         }
 

@@ -104,7 +104,7 @@
             </h5>
           @else
             <div class="category-slider-wrapper">
-              <div class="cat-slider-skinflow" id="cat-slider-skinflow" data-slick='{"dots": true, "autoplay": true, "autoplaySpeed": 3000, "slidesToShow": 8, "slidesToScroll": 1, "responsive": [{"breakpoint": 1200, "settings": {"slidesToShow": 6}}, {"breakpoint": 992, "settings": {"slidesToShow": 5}}, {"breakpoint": 768, "settings": {"slidesToShow": 4}}, {"breakpoint": 576, "settings": {"slidesToShow": 3}}]}'>
+              <div class="cat-slider-skinflow" id="cat-slider-skinflow" data-slick='{"dots": true, "arrows": true, "autoplay": false, "infinite": true, "slidesToShow": 8, "slidesToScroll": 1, "swipeToSlide": true, "touchMove": true, "draggable": true, "touchThreshold": 20, "waitForAnimate": false, "speed": 550, "cssEase": "cubic-bezier(0.25, 1, 0.5, 1)", "responsive": [{"breakpoint": 1200, "settings": {"slidesToShow": 6, "swipeToSlide": true, "infinite": true}}, {"breakpoint": 992, "settings": {"slidesToShow": 5, "swipeToSlide": true, "infinite": true}}, {"breakpoint": 768, "settings": {"slidesToShow": 4, "swipeToSlide": true, "infinite": true}}, {"breakpoint": 576, "settings": {"slidesToShow": 3, "swipeToSlide": true, "infinite": true}}]}'>
                 @foreach ($item_categories as $category)
                   <!-- category-item -->
                   <div class="category-item">

@@ -68,39 +68,37 @@ class AppServiceProvider extends ServiceProvider
 
         //user front current langauge
         $this->app->singleton('userCurrentLang', function () {
-            $user = app()->bound('user') ? app('user') : getUser();
-            if (!empty($user) && is_object($user) && !empty($user->id)) {
-                // Check if visitor has explicitly chosen a language in this session or persistent cookie
-                $explicitlyChosen = session()->get('user_lang_chosen_' . $user->username, false)
-                    ?: request()->cookie('user_lang_chosen_' . $user->username, false);
+            $user = app()->bound('user') ? app('user') : (function_exists('getUser') ? getUser() : null);
+            if (empty($user) || !is_object($user) || !isset($user->id)) {
+                return null;
+            }
+            if (session()->has('user_lang_' . $user->username) && session()->get('user_lang_' . $user->username) !== 'ar') {
+                $userCurrentLang = UserLanguage::where('code', session()->get('user_lang_' . $user->username))
+                    ->where('user_id', $user->id)
+                    ->where('code', '!=', 'ar')
+                    ->where('rtl', '!=', 1)
+                    ->first();
+                if (empty($userCurrentLang)) {
+                    $userCurrentLang = UserLanguage::where('is_default', 1)->where('user_id', $user->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
+                    if (empty($userCurrentLang)) {
+                        $userCurrentLang = UserLanguage::where('user_id', $user->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->orderBy('id', 'asc')->first();
+                    }
 
-                $chosenCode = session()->get('user_lang_' . $user->username)
-                    ?: request()->cookie('user_lang_' . $user->username);
-
-                if ($explicitlyChosen && !empty($chosenCode)) {
-                    $userCurrentLang = UserLanguage::where('code', $chosenCode)->where('user_id', $user->id)->first();
                     if (!empty($userCurrentLang)) {
                         session()->put('user_lang_' . $user->username, $userCurrentLang->code);
-                        return $userCurrentLang;
                     }
                 }
-
-                // If visitor has not explicitly chosen a language, always respect the store owner's default language (is_default = 1)
-                $userCurrentLang = UserLanguage::where('is_default', 1)->where('user_id', $user->id)->first();
+            } else {
+                $userCurrentLang = UserLanguage::where('is_default', 1)->where('user_id', $user->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
                 if (empty($userCurrentLang)) {
-                    $userCurrentLang = UserLanguage::where('code', 'en')->where('user_id', $user->id)->first();
-                }
-                if (empty($userCurrentLang)) {
-                    $userCurrentLang = UserLanguage::where('user_id', $user->id)->orderBy('id', 'asc')->first();
+                    $userCurrentLang = UserLanguage::where('user_id', $user->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->orderBy('id', 'asc')->first();
                 }
 
                 if (!empty($userCurrentLang)) {
                     session()->put('user_lang_' . $user->username, $userCurrentLang->code);
-                    return $userCurrentLang;
                 }
             }
-
-            return null;
+            return $userCurrentLang;
         });
 
         //user basic-settings
@@ -226,15 +224,31 @@ class AppServiceProvider extends ServiceProvider
             $ulinks = UserUlink::where('language_id', $userCurrentLang->id)
                 ->where('user_id', $user->id)
                 ->get();
+
             if ($ulinks->isEmpty()) {
-                $enLangId = UserLanguage::where('user_id', $user->id)->where('code', 'en')->value('id') ?? $userCurrentLang->id;
-                $ulinks = UserUlink::where('language_id', $enLangId)->where('user_id', $user->id)->get();
+                // Dynamically fallback to merchant's active policy / custom pages
+                $pages = \App\Models\User\UserPage::join('user_page_contents', 'user_page_contents.page_id', 'user_pages.id')
+                    ->where('user_pages.user_id', $user->id)
+                    ->where('user_pages.status', 1)
+                    ->where('user_page_contents.language_id', $userCurrentLang->id)
+                    ->select('user_page_contents.title', 'user_page_contents.slug')
+                    ->orderBy('user_pages.serial_number', 'asc')
+                    ->get();
+
+                $dynamicLinks = collect([]);
+                foreach ($pages as $p) {
+                    $linkObj = new \stdClass();
+                    $linkObj->name = $p->title;
+                    if (empty($user->custom_domain) || $user->custom_domain_status != 1) {
+                        $linkObj->url = url('/' . $user->username . '/page/' . $p->slug);
+                    } else {
+                        $linkObj->url = url('/page/' . $p->slug);
+                    }
+                    $dynamicLinks->push($linkObj);
+                }
+                return $dynamicLinks;
             }
-            if (!empty($userCurrentLang) && $userCurrentLang->code === 'en') {
-                $ulinks = $ulinks->reject(function ($link) {
-                    return (bool) preg_match('/\p{Arabic}/u', $link->name ?? '');
-                });
-            }
+
             return $ulinks;
         });
         //user footer content
@@ -291,7 +305,10 @@ class AppServiceProvider extends ServiceProvider
             if (empty($user) || !is_object($user) || empty($user->id)) {
                 return collect([]);
             }
-            $userLangs = UserLanguage::where('user_id', $user->id)->get();
+            $userLangs = UserLanguage::where('user_id', $user->id)
+                ->where('code', '!=', 'ar')
+                ->where('rtl', '!=', 1)
+                ->get();
             return $userLangs;
         });
         //user Contact info
@@ -307,7 +324,44 @@ class AppServiceProvider extends ServiceProvider
                     return $userContact;
                 }
             }
-            return new UserContact();
+            $userContact = UserContact::where([
+                ['user_id', $user->id],
+                ['language_id', $userCurrentLang->id]
+            ])->first();
+
+            // Check for dummy template values that may have been seeded by old demo migrations
+            $dummyPhones = ['72007 70351', '7200770351', '6374913298', '1234567890'];
+            $dummyEmails = ['nooryaktechnologies@gmail.com', 'admin@launchshop.in'];
+            $dummyAddresses = ['Triplicane, Chennai, IND', 'Triplicane, Chennai'];
+
+            if (!$userContact) {
+                // First-time store launch: dynamically initialize contact from user profile
+                $userContact = new UserContact();
+                $userContact->user_id = $user->id;
+                $userContact->language_id = $userCurrentLang->id;
+                $userContact->contact_numbers = $user->phone;
+                $userContact->contact_mails = $user->email;
+                $userContact->contact_addresses = $user->address;
+            } else {
+                // If contact numbers/mails/addresses are blank or holding old demo template data, fallback to real merchant profile
+                if (empty(trim((string)$userContact->contact_numbers)) || in_array(trim((string)$userContact->contact_numbers), $dummyPhones)) {
+                    if (!empty($user->phone)) {
+                        $userContact->contact_numbers = $user->phone;
+                    }
+                }
+                if (empty(trim((string)$userContact->contact_mails)) || in_array(trim((string)$userContact->contact_mails), $dummyEmails)) {
+                    if (!empty($user->email)) {
+                        $userContact->contact_mails = $user->email;
+                    }
+                }
+                if (empty(trim((string)$userContact->contact_addresses)) || in_array(trim((string)$userContact->contact_addresses), $dummyAddresses)) {
+                    if (!empty($user->address)) {
+                        $userContact->contact_addresses = $user->address;
+                    }
+                }
+            }
+
+            return $userContact;
         });
         //user shoping settings
         $this->app->singleton('shop_settings', function () {
@@ -714,7 +768,6 @@ class AppServiceProvider extends ServiceProvider
                     }
 
                     //for translate tenant dashboard start
-                    $cookieName = 'userDashboardLang_' . $userId;
                     $userDashboardLang = null;
                     if (Cookie::has($cookieName)) {
                         $isLang = UserLanguage::where([['code', Cookie::get($cookieName)], ['user_id', Auth::guard('web')->user()->id]])->exists();
@@ -759,6 +812,11 @@ class AppServiceProvider extends ServiceProvider
                     if ($userDashboardLang && isset($userDashboardLang->code)) {
                         Session::put('user_lang', 'user_' . $userDashboardLang->code);
                         app()->setLocale('user_' . $userDashboardLang->code);
+                    }
+
+                    // Clean up any bloated legacy per-user cookies to prevent Apache 400 Bad Request
+                    if (request()->hasCookie('userDashboardLang_' . $userId)) {
+                        Cookie::queue(Cookie::forget('userDashboardLang_' . $userId));
                     }
 
                     $uLang = null;

@@ -48,10 +48,19 @@
                                 <span class="processing">
                                   {{ $keywords[ucfirst($order->order_status)] ?? __('Processing') }}
                                 </span>
+                              @elseif ($order->order_status == 'out for delivery')
+                                <span class="badge" style="background: #8b5cf6; color: #fff; font-size: 11px; padding: 4px 8px; border-radius: 4px; font-weight: 600;">
+                                  {{ $keywords['Out for Delivery'] ?? __('Out for Delivery') }}
+                                </span>
                               @elseif ($order->order_status == 'completed')
                                 <span class="completed">
                                   {{ $keywords[ucfirst($order->order_status)] ?? __('Completed') }}
                                 </span>
+                              @endif
+                              @if (!empty($order->tracking_number))
+                                <div class="mt-1">
+                                  <a href="{{ !empty($order->tracking_url) ? $order->tracking_url : '#' }}" target="_blank" style="font-size: 11px; color: #16a34a; font-weight: 600; text-decoration: underline;"><i class="fas fa-truck mr-1"></i>{{ $order->tracking_number }}</a>
+                                </div>
                               @endif
                             </td>
                             <td><a target="_blank"

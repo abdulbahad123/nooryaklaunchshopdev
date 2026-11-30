@@ -1,498 +1,478 @@
-<!-- ─── PRICING V2 SECTION ─── -->
+<!-- ─── PRICING SHOWCASE SECTION (YEARLY PLANS + ENTERPRISE) ─── -->
 @php
   $selectedTemplate = request()->query('template');
+  if (!isset($be) || empty($be)) {
+      $be = \App\Models\BasicExtended::first();
+  }
+  $currencySymbol = !empty($be->base_currency_symbol) ? $be->base_currency_symbol : '₹';
+
   if (\Schema::hasTable('package_features')) {
-      $allFeatures = \App\Models\PackageFeature::whereNotIn('name', ['Disqus', 'Bank Transfer Integrations'])
-          ->whereNotIn('keyword', ['Disqus', 'Bank Transfer Integrations'])
+      $allFeatures = \App\Models\PackageFeature::whereNotIn('name', ['Disqus', 'Bank Transfer Integrations', 'Tawk.to Chat Bot', 'Tawk to', 'Tawk.to'])
+          ->whereNotIn('keyword', ['Disqus', 'Bank Transfer Integrations', 'Tawk.to Chat Bot', 'Tawk to', 'Tawk.to'])
           ->orderBy('serial_number', 'asc')
           ->get();
   } else {
       $allFeatures = collect();
   }
-  $customPackage = \App\Models\CustomPackageSetting::getSettings();
-  $waUrl = $customPackage ? $customPackage->getWhatsAppUrl() : 'https://wa.me/917200770351';
-@endphp
-<div class="pricing-v2-section" data-aos="fade-up">
 
-  <!-- Toggle -->
-  <div class="pricing-toggle-wrap">
-    @if(in_array('yearly', array_map('strtolower', (array)$terms)) && empty($hidePill))
-      <div class="pricing-save-pill">
-        🏷️ Save up to 60% with yearly billing!
-      </div>
-    @endif
-    <ul class="pricing-pill-tabs nav" id="pricing-tabs" role="tablist">
-      @foreach ($terms as $term)
-        <li class="nav-item" role="presentation">
-          <button class="nav-link {{ $loop->first ? 'active' : '' }}"
-                  id="{{ strtolower($term) }}-tab"
-                  data-bs-toggle="pill"
-                  data-bs-target="#tab-{{ strtolower($term) }}"
-                  type="button"
-                  role="tab"
-                  aria-selected="{{ $loop->first ? 'true' : 'false' }}">
-            {{ __(ucfirst(strtolower($term))) }}
-          </button>
-        </li>
-      @endforeach
-    </ul>
-    @if(in_array('yearly', array_map('strtolower', (array)$terms)))
-      <p class="yearly-free-domain-note mt-3">🎁 Premium & Enterprise Plans include Free Domains For Every Year.</p>
-    @endif
+  $yearlyActivePkgs = \App\Models\Package::where('status', '1')
+      ->whereRaw('LOWER(term) = ?', ['yearly'])
+      ->get();
+
+  $standardPkg = $yearlyActivePkgs->first(fn($p) => stripos($p->title, 'standard') !== false);
+  $premiumPkg  = $yearlyActivePkgs->first(fn($p) => stripos($p->title, 'premium') !== false);
+
+  $plans = collect();
+  if ($standardPkg) {
+      $plans->push($standardPkg);
+  }
+  if ($premiumPkg) {
+      $plans->push($premiumPkg);
+  }
+  if ($plans->isEmpty()) {
+      $plans = $yearlyActivePkgs->take(2)->values();
+  }
+
+  $formatPlanFeatures = function ($package) use ($allFeatures) {
+      $pFeatures = json_decode($package->features, true) ?: [];
+      $formatted = [];
+
+      if ($allFeatures->isEmpty()) {
+          $limitFields = [
+              'categories_limit'      => 'Categories Limit : {limit}',
+              'product_limit'         => 'Products Limit : {limit}',
+              'order_limit'           => 'Orders Limit : {limit}',
+              'post_limit'            => 'Posts Limit : {limit}',
+              'number_of_custom_page' => 'Custom Pages : {limit}',
+              'coupon_limit'          => '{limit} Coupons limit',
+          ];
+          foreach ($limitFields as $col => $labelTpl) {
+              $limitVal = $package->{$col} ?? 0;
+              if ($limitVal > 0 || $limitVal == 999999) {
+                  $valLabel = ($limitVal == 999999) ? __('Unlimited') : $limitVal;
+                  $formatted[] = ['text' => str_replace('{limit}', $valLabel, $labelTpl), 'has' => true];
+              }
+          }
+          $fallbackFlags = [
+              'Custom Domain', 'Subdomain', 'QR Builder', 'Google Login',
+              'Google Analytics', 'Google Recaptcha', 'WhatsApp Chat Button',
+          ];
+          foreach ($fallbackFlags as $flagName) {
+              if (in_array($flagName, $pFeatures)) {
+                  $formatted[] = ['text' => $flagName, 'has' => true];
+              }
+          }
+      } else {
+          foreach ($allFeatures as $feature) {
+              if (
+                  $feature->keyword === 'AI Content & Image Generator'
+                  || $feature->name === 'AI Content & Image Generator'
+                  || stripos($feature->name, 'tawk') !== false
+                  || stripos($feature->keyword, 'tawk') !== false
+                  || stripos($feature->name, 'language') !== false
+                  || stripos($feature->keyword, 'language') !== false
+              ) {
+                  continue;
+              }
+
+              $has = false;
+              $text = str_replace(['Free .in Domain', '.in Domain'], ['Free .com Domain', '.com Domain'], $feature->name);
+
+              if ($feature->type === 'limit') {
+                  $limitVal = $package->{$feature->limit_key} ?? 0;
+                  $formattedVal = ($limitVal == 999999) ? __('Unlimited') : $limitVal;
+                  if ($feature->limit_key === 'order_limit' && $limitVal != 999999) {
+                      $formattedVal .= '/yr';
+                  }
+                  $text = str_replace('{limit}', $formattedVal, $text);
+                  $has = ($limitVal > 0 || $limitVal == 999999);
+              } elseif ($feature->type === 'standard') {
+                  $has = in_array($feature->keyword, $pFeatures);
+                  if (!empty($feature->limit_key)) {
+                      $limitVal = $package->{$feature->limit_key} ?? 0;
+                      $formattedVal = ($limitVal == 999999) ? __('Unlimited') : $limitVal;
+                      $text = str_replace('{limit}', $formattedVal, $text);
+                      if ($has && $limitVal == 0 && $limitVal != 999999) {
+                          $has = false;
+                      }
+                  }
+              } elseif ($feature->type === 'custom') {
+                  if (stripos($text, 'Free .com Domain') !== false || stripos($text, 'Free .in Domain') !== false) {
+                      $has = in_array('Free .com Domain', $pFeatures) || in_array('Free .in Domain', $pFeatures) || in_array($feature->name, $pFeatures);
+                  } else {
+                      $has = in_array($feature->name, $pFeatures);
+                  }
+              }
+
+              $formatted[] = ['text' => $text, 'has' => $has];
+          }
+      }
+
+      $filtered = array_values(array_filter($formatted, function ($feat) {
+          $txt = $feat['text'] ?? '';
+          return stripos($txt, 'tawk') === false && stripos($txt, 'language') === false;
+      }));
+
+      usort($filtered, function ($a, $b) {
+          return ($b['has'] ? 1 : 0) <=> ($a['has'] ? 1 : 0);
+      });
+
+      return $filtered;
+  };
+
+  $customSetting = \App\Models\CustomPackageSetting::getSettings();
+  $showEnterprise = ($customSetting->enterprise_status ?? 1) == 1;
+@endphp
+
+<section class="ls-pricing-showcase pricing-v2-section" data-aos="fade-up">
+  <div class="ls-yearly-banner-note">
+    <span class="ls-yearly-banner-pill">
+      <i class="fas fa-gift"></i>
+      <span>{{ __('Annual E-Commerce Plans · Includes Free Domain on Ecom Premium & Enterprise') }}</span>
+    </span>
   </div>
 
-
-  <!-- Cards -->
-  <div class="tab-content" id="pricing-tabs-content">
-    @foreach ($terms as $term)
+  <!-- Laptop: 3-Column Row (Ecom Standard | Ecom Premium | Enterprise) -->
+  <!-- Mobile: 2-Column Row (Ecom Standard | Ecom Premium) + Enterprise Full Width Below -->
+  <div class="ls-plans-grid {{ $showEnterprise ? 'has-enterprise' : '' }}">
+    @foreach ($plans as $package)
       @php
-        $packages = \App\Models\Package::where('status', '1')->where('term', strtolower($term))->orderBy('price', 'asc')->get();
+        $rawPkgTitle = trim((string) ($package->title ?? ''));
+        $titleKey = strtolower($rawPkgTitle);
+        $isPremium = str_contains($titleKey, 'premium');
+        $displayTitle = $rawPkgTitle !== ''
+            ? (stripos($rawPkgTitle, 'ecom ') === 0 ? __($rawPkgTitle) : 'Ecom ' . __($rawPkgTitle))
+            : ($isPremium ? __('Ecom Premium') : __('Ecom Standard'));
+        $defaultPrice = $isPremium ? 7999 : 3999;
+        $rawPrice = (is_numeric($package->price) && (float) $package->price > 0) ? (float) $package->price : $defaultPrice;
+        $formattedPrice = number_format($rawPrice, 0);
+        $isMonthlyTerm = strtolower((string) ($package->term ?? '')) === 'monthly';
+
+        $customSummary = trim((string) ($package->meta_description ?? ''));
+        $planSummary = $customSummary !== ''
+            ? $customSummary
+            : ($isPremium
+                ? __('Best for growing brands needing full customization, automation, and a free domain.')
+                : __('Launch your complete online store with products, checkout, and custom domain support.'));
+
+        $planVisual = asset('assets/front/img/' . ($isPremium ? 'plan-ecom-premium.webp' : 'plan-ecom-standard.webp'));
+        $cardClasses = $isPremium
+            ? 'ls-plan-card ls-plan-premium pricing-card-v2 card-best-value package-' . $package->id
+            : 'ls-plan-card ls-plan-standard pricing-card-v2 card-recommended package-' . $package->id;
+
+        $ctaHref = $selectedTemplate
+            ? (Route::has('front.register.view') ? route('front.register.view', ['status' => 'regular', 'id' => $package->id]) . '?template=' . urlencode($selectedTemplate) : url('/'))
+            : (Route::has('front.select.template') ? route('front.select.template', ['status' => 'regular', 'id' => $package->id]) : url('/'));
+
+        $packageFormattedFeatures = $formatPlanFeatures($package);
+        $mobileVisibleCount = 5;
       @endphp
-      <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}"
-           id="tab-{{ strtolower($term) }}"
-           role="tabpanel">
-        <div class="pricing-cards-row">
 
-          @foreach ($packages as $index => $package)
-            @php
-              $titleKey    = strtolower($package->title);
-
-              $isRecommended = str_contains($titleKey, 'premium');
-              $isBestValue   = ($package->recommended == 2);
-              $cardClass     = $isRecommended ? 'card-recommended' : ($isBestValue ? 'card-best-value' : '');
-
-              $planSubtitle = !empty($package->meta_description) ? $package->meta_description : ucfirst($package->title).' '.__('Plan');
-
-
-              $periodLabel = strtolower($package->term) == 'lifetime' ? 'one-time' : (strtolower($package->term) == 'yearly' ? 'year' : 'month');
-              // Features
-              $pFeatures = json_decode($package->features, true) ?: [];
-              $packageFormattedFeatures = [];
-              
-              if ($allFeatures->isEmpty()) {
-                  $packageFormattedFeatures = [];
-                  
-                  $limitVal = $package->categories_limit ?? 0;
-                  if ($limitVal > 0 || $limitVal == 999999) {
-                      $packageFormattedFeatures[] = ['text' => 'Categories Limit : '.($limitVal==999999?'Unlimited':$limitVal), 'has' => true];
-                  }
-                  $limitVal = $package->product_limit ?? 0;
-                  if ($limitVal > 0 || $limitVal == 999999) {
-                      $packageFormattedFeatures[] = ['text' => 'Products Limit : '.($limitVal==999999?'Unlimited':$limitVal), 'has' => true];
-                  }
-                  $limitVal = $package->order_limit ?? 0;
-                  if ($limitVal > 0 || $limitVal == 999999) {
-                      $packageFormattedFeatures[] = ['text' => 'Orders Limit : '.($limitVal==999999?'Unlimited':$limitVal), 'has' => true];
-                  }
-                  $limitVal = $package->language_limit ?? 0;
-                  if ($limitVal > 0 || $limitVal == 999999) {
-                      $packageFormattedFeatures[] = ['text' => 'Additional Languages : '.($limitVal==999999?'Unlimited':$limitVal), 'has' => true];
-                  }
-                  $limitVal = $package->post_limit ?? 0;
-                  if ($limitVal > 0 || $limitVal == 999999) {
-                      $packageFormattedFeatures[] = ['text' => 'Posts Limit : '.($limitVal==999999?'Unlimited':$limitVal), 'has' => true];
-                  }
-                  $limitVal = $package->number_of_custom_page ?? 0;
-                  if ($limitVal > 0 || $limitVal == 999999) {
-                      $packageFormattedFeatures[] = ['text' => 'Custom Pages : '.($limitVal==999999?'Unlimited':$limitVal), 'has' => true];
-                  }
-                  
-                  $fallbackPills = [
-                      'Custom Domain' => 'Custom Domain',
-                      'Subdomain' => 'Subdomain',
-                      'QR Builder' => 'QR Builder',
-                      'Blog' => 'Blog',
-                      'Custom Page' => 'Custom Page',
-                      'Google Login' => 'Google Login',
-                      'Google Analytics' => 'Google Analytics',
-                      'Google Recaptcha' => 'Google Recaptcha',
-                      'WhatsApp Chat Button' => 'WhatsApp Chat Button',
-                      'Tawk to' => 'Tawk to',
-                      'AI Content & Image Generator' => 'AI Content & Image Generator'
-                  ];
-                  foreach ($fallbackPills as $k => $name) {
-                      if ($k === 'AI Content & Image Generator') {
-                          continue;
-                      }
-                      if ($k !== 'Blog' && $k !== 'Custom Page') {
-                          if (in_array($k, $pFeatures)) {
-                              $packageFormattedFeatures[] = ['text' => $name, 'has' => true];
-                          }
-                      }
-                  }
-              } else {
-                  foreach ($allFeatures as $feature) {
-                      if ($feature->keyword === 'AI Content & Image Generator' || $feature->name === 'AI Content & Image Generator') {
-                          continue;
-                      }
-                      $has = false;
-                      $text = $feature->name;
-                      
-                      if ($feature->type === 'limit') {
-                          $limitVal = $package->{$feature->limit_key} ?? 0;
-                          $formattedVal = ($limitVal == 999999) ? __('Unlimited') : $limitVal;
-                          if ($feature->limit_key === 'order_limit' && $limitVal != 999999) {
-                              $formattedVal .= '/' . ($package->term == 'monthly' ? 'm' : 'yr');
-                          }
-                          $text = str_replace('{limit}', $formattedVal, $text);
-                          $has = ($limitVal > 0 || $limitVal == 999999);
-                      } elseif ($feature->type === 'standard') {
-                          $has = in_array($feature->keyword, $pFeatures);
-                          if ($has && !empty($feature->limit_key)) {
-                              $limitVal = $package->{$feature->limit_key} ?? 0;
-                              $formattedVal = ($limitVal == 999999) ? __('Unlimited') : $limitVal;
-                              $text = str_replace('{limit}', $formattedVal, $text);
-                          } elseif (!empty($feature->limit_key)) {
-                              $limitVal = $package->{$feature->limit_key} ?? 0;
-                              $formattedVal = ($limitVal == 999999) ? __('Unlimited') : $limitVal;
-                              $text = str_replace('{limit}', $formattedVal, $text);
-                          }
-                      } elseif ($feature->type === 'custom') {
-                          $has = in_array($feature->name, $pFeatures);
-                      }
-                      
-                      $packageFormattedFeatures[] = ['text' => $text, 'has' => $has];
-                  }
-              }
- 
-              // Post-process features to customize "Additional Languages" dynamically based on plan title key
-              // Basic: strikeout, Standard: 1 Additional Language, Premium: 3 Additional Languages
-              
-              // Find if "Additional Languages" already exists in the formatted features
-              $foundLangKey = false;
-              foreach ($packageFormattedFeatures as $key => $feat) {
-                  if (stripos($feat['text'], 'Additional Languages') !== false || stripos($feat['text'], 'languages') !== false) {
-                      $foundLangKey = $key;
-                      break;
-                  }
-              }
-              
-              $langLimit = $package->language_limit ?? 0;
-              $customHas = ($langLimit > 0 || $langLimit == 999999);
-              $customText = $customHas ? ($langLimit == 999999 ? __('Unlimited Languages') : $langLimit . ' ' . __('Additional Language') . ($langLimit > 1 ? 's' : '')) : __('Additional Languages');
-              
-              if ($foundLangKey !== false) {
-                  // Override the existing feature
-                  $packageFormattedFeatures[$foundLangKey]['text'] = $customText;
-                  $packageFormattedFeatures[$foundLangKey]['has'] = $customHas;
-              } else {
-                  // If it doesn't exist, append it
-                  $packageFormattedFeatures[] = ['text' => $customText, 'has' => $customHas];
-              }
- 
-              $visibleCount = 7;
-              $visibleFeats = array_slice($packageFormattedFeatures, 0, $visibleCount);
-              $extraFeats   = array_slice($packageFormattedFeatures, $visibleCount);
-
-              // CTA href
-              if ($package->is_trial === '1' && $package->price != 0) {
-                $ctaHref = $selectedTemplate
-                  ? route('front.register.view', ['status'=>'regular','id'=>$package->id]).'?template='.urlencode($selectedTemplate)
-                  : route('front.select.template', ['status'=>'regular','id'=>$package->id]);
-              } elseif ($package->price == 0) {
-                $ctaHref = $selectedTemplate
-                  ? route('front.register.view', ['status'=>'regular','id'=>$package->id]).'?template='.urlencode($selectedTemplate)
-                  : route('front.select.template', ['status'=>'regular','id'=>$package->id]);
-              } else {
-                $ctaHref = $selectedTemplate
-                  ? route('front.register.view', ['status'=>'regular','id'=>$package->id]).'?template='.urlencode($selectedTemplate)
-                  : route('front.select.template', ['status'=>'regular','id'=>$package->id]);
-              }
-            @endphp
-
-            <div class="pricing-card-v2 {{ $cardClass }} package-{{ $package->id }} plan-{{ $titleKey }}">
-              @if($titleKey == 'standard' && ($customPackage->most_popular_status ?? 1))
-                <!-- Mobile-only Most Popular Callout -->
-                <div class="mobile-most-popular-callout d-lg-none">
-                  <div class="d-flex align-items-start gap-2">
-                    <div class="callout-icon-wrap rocket" style="background:#ff5a2c; color:#fff;">
-                      <i class="fas fa-rocket"></i>
-                    </div>
-                    <div class="callout-text">
-                      <h5 class="callout-title">{{ $customPackage->most_popular_title ?? 'Most Popular' }}</h5>
-                      <p class="callout-desc">{{ $customPackage->most_popular_desc ?? 'Ideal balance for growing businesses with all essential tools.' }}</p>
-                    </div>
-                  </div>
-                </div>
-              @endif
-
-              @if($titleKey == 'premium' && ($customPackage->most_people_choice_status ?? 1))
-                <!-- Mobile-only Most People Choice Callout -->
-                <div class="mobile-most-people-choose-callout d-lg-none">
-                  <div class="d-flex align-items-start gap-2">
-                    <div class="callout-icon-wrap star" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; color:#fff;">
-                      <i class="fas fa-star"></i>
-                    </div>
-                    <div class="callout-text">
-                      <h5 class="callout-title">{{ $customPackage->most_people_choice_title ?? 'Most People Choice' }}</h5>
-                      <p class="callout-desc">{{ $customPackage->most_people_choice_desc ?? 'Best value with all premium features and a free domain.' }}</p>
-                    </div>
-                  </div>
-                </div>
-              @endif
-
-              @if($titleKey == 'basic')
-                @if(strtolower($term) == 'monthly')
-                  <!-- Mobile Monthly Billing Callout Box -->
-                  <div class="mobile-monthly-billing-callout d-lg-none">
-                    <div class="d-flex align-items-start gap-2">
-                      <div class="callout-icon-wrap">
-                        <i class="far fa-calendar-alt"></i>
-                      </div>
-                      <div class="callout-text">
-                        <h5 class="callout-title">Monthly Billing</h5>
-                        <p class="callout-desc">Only Basic plan is available with <strong>monthly billing</strong>.</p>
-                      </div>
-                    </div>
-                  </div>
-                  <!-- Desktop Monthly Billing Callout Box -->
-                  <div class="monthly-billing-callout d-none d-lg-block">
-                    <div class="d-flex align-items-start gap-2">
-                      <div class="callout-icon-wrap">
-                        <i class="far fa-calendar-alt"></i>
-                      </div>
-                      <div class="callout-text">
-                        <h5 class="callout-title">Monthly Billing</h5>
-                        <p class="callout-desc">Only Basic plan is available with <strong>monthly billing</strong>.</p>
-                      </div>
-                    </div>
-                    <div class="callout-arrow">
-                      <svg width="220" height="50" viewBox="0 0 220 50" fill="none">
-                        <path d="M10,0 C10,35 150,45 205,45" stroke="#ff5a2c" stroke-dasharray="4,4" stroke-width="1.5" stroke-linecap="round" />
-                        <path d="M197,39 L207,45 L197,51" stroke="#ff5a2c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-                      </svg>
-                    </div>
-                  </div>
-                @else
-                  @if($customPackage->most_popular_status ?? 1)
-                  <!-- Basic Most Popular Callout Box (Top of Basic card on Yearly tab) -->
-                  <div class="basic-most-popular-callout d-none d-lg-block">
-                    <div class="d-flex align-items-start gap-2">
-                      <div class="callout-icon-wrap rocket" style="background:#ff5a2c; color:#fff;">
-                        <i class="fas fa-rocket"></i>
-                      </div>
-                      <div class="callout-text">
-                        <h5 class="callout-title">{{ $customPackage->most_popular_title ?? 'Most Popular' }}</h5>
-                        <p class="callout-desc">{{ $customPackage->most_popular_desc ?? 'Ideal balance for growing businesses with all essential tools.' }}</p>
-                      </div>
-                    </div>
-                    <div class="callout-arrow-to-standard">
-                      <svg width="180" height="45" viewBox="0 0 180 45" fill="none">
-                        <path d="M10,0 C10,30 120,40 165,40" stroke="#ff5a2c" stroke-dasharray="4,4" stroke-width="1.8" stroke-linecap="round" />
-                        <path d="M157,34 L167,40 L157,46" stroke="#ff5a2c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-                      </svg>
-                    </div>
-                  </div>
-                  @endif
-                @endif
-              @endif
-
-              @if($titleKey == 'standard' && strtolower($term) == 'monthly' && ($customPackage->most_popular_status ?? 1))
-                <!-- Standard Most Popular Callout Box (Positioned on Right side of Standard card on Monthly tab) -->
-                <div class="standard-most-popular-callout d-none d-lg-block">
-                  <div class="d-flex align-items-start gap-2">
-                    <div class="callout-icon-wrap rocket" style="background:#ff5a2c; color:#fff;">
-                      <i class="fas fa-rocket"></i>
-                    </div>
-                    <div class="callout-text">
-                      <h5 class="callout-title">{{ $customPackage->most_popular_title ?? 'Most Popular' }}</h5>
-                      <p class="callout-desc">{{ $customPackage->most_popular_desc ?? 'Ideal balance for growing businesses with all essential tools.' }}</p>
-                    </div>
-                  </div>
-                  <div class="callout-arrow-left">
-                    <svg width="220" height="50" viewBox="0 0 220 50" fill="none">
-                      <path d="M210,0 C210,35 70,45 15,45" stroke="#ff5a2c" stroke-dasharray="4,4" stroke-width="1.5" stroke-linecap="round" />
-                      <path d="M23,39 L13,45 L23,51" stroke="#ff5a2c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-                    </svg>
-                  </div>
-                </div>
-              @endif
-
-              {{-- Top badge --}}
-              @if($isRecommended)
-                <span class="plan-top-badge badge-recommended">RECOMMENDED</span>
-              @elseif($isBestValue)
-                <span class="plan-top-badge badge-best-value">BEST VALUE</span>
-              @endif
-
-              {{-- Icon --}}
-              <div class="plan-v2-icon">
-                @if($titleKey == 'basic') <i class="fas fa-paper-plane"></i>
-                @elseif($titleKey == 'standard') <i class="fas fa-rocket"></i>
-                @elseif($titleKey == 'premium') <i class="fas fa-crown"></i>
-                @else <i class="fas fa-building"></i>
-                @endif
-              </div>
-
-              {{-- Title --}}
-              <h3 class="plan-v2-title">Ecom {{ __($package->title) }}</h3>
-              <p class="plan-v2-subtitle">{{ $planSubtitle }}</p>
-
-              {{-- Price --}}
-              <div class="plan-v2-price-block">
-                @if($package->price == 0)
-                  <span class="plan-v2-amount">{{ __('Free') }}</span>
-                @else
-                  <span class="plan-v2-currency">{{ $be->base_currency_symbol ?? '₹' }}</span><span class="plan-v2-amount">{{ number_format($package->price, 0) }}</span>
-                  <span class="plan-v2-period"> / {{ $periodLabel }}</span>
-                @endif
-              </div>
-              @if(strtolower($package->term)=='monthly' && $titleKey == 'basic')
-                <div class="text-center mb-2">
-                  <span class="plan-monthly-badge">Just ₹1999/Yearly</span>
-                </div>
-              @else
-                <p class="plan-v2-billing-note">
-                  @if(strtolower($package->term)=='yearly' || $titleKey == 'standard' || $titleKey == 'premium')
-                    Billed yearly
-                  @else
-                    One-time access fee
-                  @endif
-                </p>
-              @endif
-
-              <hr class="plan-v2-divider">
-
-              {{-- Visible features --}}
-              <ul class="plan-v2-features">
-                @foreach($visibleFeats as $feat)
-                  @php
-                    $isPremiumFreeDomain = ($titleKey == 'premium' && (stripos($feat['text'], 'Free .in Domain') !== false || stripos($feat['text'], 'Free Domain') !== false));
-                  @endphp
-                  <li class="{{ !$feat['has'] ? 'feat-disabled' : '' }} {{ $isPremiumFreeDomain ? 'feat-free-domain-premium' : '' }}">
-                    @if($isPremiumFreeDomain)
-                      <i class="fas fa-globe fi-globe-premium" style="color: #10b981; font-size: 15px; flex-shrink: 0; margin-top: 2px;"></i>
-                    @elseif($feat['has'])
-                      <i class="fas fa-check fi-check"></i>
-                    @else
-                      <i class="fas fa-times fi-times"></i>
-                    @endif
-                    <span>{{ __($feat['text']) }}</span>
-                  </li>
-                @endforeach
-              </ul>
-
-              {{-- Extra features (collapsed) --}}
-              @php $hasExtra = (count($extraFeats) > 0); @endphp
-              @if($hasExtra)
-                <div class="plan-v2-extra-features" id="extra-{{ strtolower($term) }}-{{ $package->id }}">
-                  <ul class="plan-v2-features" style="margin-bottom:8px;">
-                    @foreach($extraFeats as $ef)
-                      @php
-                        $isPremiumFreeDomainExtra = ($titleKey == 'premium' && (stripos($ef['text'], 'Free .in Domain') !== false || stripos($ef['text'], 'Free Domain') !== false));
-                      @endphp
-                      <li class="{{ !$ef['has'] ? 'feat-disabled' : '' }} {{ $isPremiumFreeDomainExtra ? 'feat-free-domain-premium' : '' }}">
-                        @if($isPremiumFreeDomainExtra)
-                          <i class="fas fa-globe fi-globe-premium" style="color: #10b981; font-size: 15px; flex-shrink: 0; margin-top: 2px;"></i>
-                        @elseif($ef['has'])
-                          <i class="fas fa-check fi-check"></i>
-                        @else
-                          <i class="fas fa-times fi-times"></i>
-                        @endif
-                        <span>{{ __($ef['text']) }}</span>
-                      </li>
-                    @endforeach
-                  </ul>
-                </div>
-                <button type="button" class="plan-v2-see-more"
-                        onclick="togglePlanFeatures('{{ strtolower($term) }}-{{ $package->id }}', this)">
-                  <span class="see-more-txt">See More Features</span>
-                  <i class="fas fa-arrow-right see-more-icon" style="font-size:11px;"></i>
-                </button>
-              @endif
-
-              {{-- CTA Button with correct name --}}
-              <a href="{{ $ctaHref }}" class="plan-v2-btn {{ ($isRecommended || $isBestValue) ? '' : 'btn-v2-outline' }}">
-                Select Ecom {{ __($package->title) }}
-              </a>
-
-            </div><!-- /.pricing-card-v2 -->
-          @endforeach
-
-          @if(strtolower($term) != 'monthly' && ($customPackage->enterprise_status ?? 1))
-          {{-- Enterprise card --}}
-            <div class="pricing-card-v2 card-enterprise package-enterprise">
-              <!-- Enterprise Callout Box (Most Chosen) -->
-              @if($customPackage->most_people_choice_status ?? 1)
-              <div class="enterprise-callout-box d-none d-lg-block">
-                <div class="d-flex align-items-start gap-2">
-                  <div class="callout-icon-wrap star" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; color:#fff;">
-                    <i class="fas fa-star"></i>
-                  </div>
-                  <div class="callout-text">
-                    <h5 class="callout-title">{{ $customPackage->most_people_choice_title ?? 'Most People Choice' }}</h5>
-                    <p class="callout-desc">{{ $customPackage->most_people_choice_desc ?? 'Best value with all premium features and a free domain.' }}</p>
-                  </div>
-                </div>
-                <div class="callout-arrow-left">
-                  <svg width="120" height="48" viewBox="0 0 120 48" fill="none">
-                    <path d="M110,0 C110,32 50,42 15,42" stroke="#f59e0b" stroke-dasharray="4,4" stroke-width="1.5" stroke-linecap="round" />
-                    <path d="M23,36 L13,42 L23,48" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-                  </svg>
-                </div>
-              </div>
-              @endif
-
-              <div class="plan-v2-icon" style="color:#ff5a2c;"><i class="fas fa-building"></i></div>
-              <h3 class="plan-v2-title">{{ $customPackage->enterprise_title ?? 'Enterprise' }}</h3>
-              <p class="plan-v2-subtitle">{{ $customPackage->enterprise_subtitle ?? 'Kickstart Your E-commerce Business.' }}</p>
-              <div class="plan-v2-price-block">
-                <span class="plan-v2-amount" style="font-size:34px;color:#0f172a;">{{ $customPackage->enterprise_price ?? 'Custom' }}</span>
-              </div>
-              <p class="plan-v2-billing-note">{{ $customPackage->enterprise_billing_note ?? 'Tailored to your needs' }}</p>
-              <hr class="plan-v2-divider">
-
-              @php
-                $eFeatures = array_filter(array_map('trim', explode("\n", $customPackage->enterprise_features ?? "Free .com Domain Every Year\nEverything in Premium\nUnlimited Staff Accounts\nDedicated Account Manager\nCustom Integrations\nSLA & Uptime Guarantee\nPriority 24/7 Support")));
-              @endphp
-              <ul class="plan-v2-features">
-                @foreach($eFeatures as $efItem)
-                  @php
-                    $isDomain = (stripos($efItem, 'domain') !== false);
-                  @endphp
-                  <li>
-                    @if($isDomain)
-                      <i class="fas fa-globe fi-check" style="color: #10b981;"></i>
-                      <span style="color: #10b981; font-weight: 700;">{{ __($efItem) }}</span>
-                    @else
-                      <i class="fas fa-check fi-check"></i>
-                      <span>{{ __($efItem) }}</span>
-                    @endif
-                  </li>
-                @endforeach
-              </ul>
-
-              <div style="display:flex;gap:8px;margin-top:auto;width:100%;">
-                <a href="{{ !empty($customPackage->enterprise_button_url) ? $customPackage->enterprise_button_url : route('front.contact') }}" class="plan-v2-btn" style="flex:1;margin-top:0;">
-                  {{ $customPackage->enterprise_button_text ?? 'Talk to Sales' }}
-                </a>
-                <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="plan-v2-wa-btn" title="Chat on WhatsApp">
-                  <i class="fab fa-whatsapp"></i>
-                </a>
-              </div>
-            </div>
-          @endif
-
-        </div><!-- /.pricing-cards-row -->
-
-        <!-- Trust row (Hidden per Task 3) -->
-        <div class="pricing-v2-trust " style="display: none !important;">
-          <div class="pricing-v2-trust-item">
-            <span class="trust-icon green"><i class="fas fa-shield-alt"></i></span>
-            <span><strong>10-Days Money Back Guarantee</strong><br><small>Risk-free, no questions asked</small></span>
-          </div>
-          <div class="pricing-v2-trust-item">
-            <span class="trust-icon orange"><i class="fas fa-times"></i></span>
-            <span><strong>Cancel Anytime</strong><br><small>No lock-in contracts</small></span>
-          </div>
-          <div class="pricing-v2-trust-item">
-            <span class="trust-icon purple"><i class="fas fa-lock"></i></span>
-            <span><strong>Secure Checkout</strong><br><small>Your data is 100% safe</small></span>
-          </div>
+      <article class="{{ $cardClasses }}">
+        <div class="ls-plan-topbar">
+          <span class="ls-plan-brand">
+            <span class="ls-plan-brand-icon">
+              <i class="fas {{ $isPremium ? 'fa-crown' : 'fa-rocket' }}"></i>
+            </span>
+            <span class="ls-plan-brand-text">{{ $isPremium ? __('FLAGSHIP SUITE') : __('STORE BUILDER') }}</span>
+          </span>
+          <span class="ls-plan-pill {{ $isPremium ? 'ls-plan-pill-premium' : 'ls-plan-pill-standard' }}">
+            {{ $isPremium ? __('BEST VALUE') : __('RECOMMENDED') }}
+          </span>
         </div>
 
-      </div>
+        <header class="ls-plan-head">
+          <h3 class="ls-plan-title">{{ $displayTitle }}</h3>
+          <p class="ls-plan-summary">{{ $planSummary }}</p>
+
+          <div class="ls-plan-price-wrap">
+            <div class="ls-plan-price-main">
+              <span class="ls-plan-currency">{{ $currencySymbol }}</span><span class="ls-plan-amount">{{ $formattedPrice }}</span>
+              <span class="ls-plan-period">/ {{ $isMonthlyTerm ? __('month') : __('year') }}</span>
+            </div>
+            <div class="ls-plan-billing-tag">
+              <i class="fas fa-check-circle"></i>
+              <span>{{ $isMonthlyTerm ? __('Monthly Billing') : __('Yearly Billing') }}<span class="ls-billing-extra"> · {{ $isPremium ? __('Free Custom Domain') : __('0% Transaction Fee') }}</span></span>
+            </div>
+          </div>
+        </header>
+
+        <div class="ls-plan-visual">
+          <img src="{{ $planVisual }}" alt="{{ $displayTitle }} Store Preview" loading="lazy">
+        </div>
+
+        <div class="ls-plan-features-block">
+          <div class="ls-plan-features-label">{{ __('INCLUDED FEATURES:') }}</div>
+          <ul class="ls-plan-features">
+            @foreach ($packageFormattedFeatures as $featIdx => $feat)
+              @php
+                $cleanFeatText = str_replace(['Free .in Domain', '.in Domain'], ['Free .com Domain', '.com Domain'], $feat['text']);
+                $isPremiumFreeDomain = ($isPremium && $feat['has'] && (stripos($cleanFeatText, 'Free .com Domain') !== false || stripos($cleanFeatText, 'Free Domain') !== false));
+                $isExtraOnMobile = ($featIdx >= $mobileVisibleCount);
+              @endphp
+              <li class="{{ !$feat['has'] ? 'feat-disabled' : '' }} {{ $isPremiumFreeDomain ? 'feat-free-domain-highlight' : '' }} {{ $isExtraOnMobile ? 'ls-feat-desktop-extra' : '' }}">
+                <span class="ls-feat-icon">
+                  @if ($isPremiumFreeDomain)
+                    <i class="fas fa-globe"></i>
+                  @elseif ($feat['has'])
+                    <i class="fas fa-check"></i>
+                  @else
+                    <i class="fas fa-times"></i>
+                  @endif
+                </span>
+                <span>{{ __($cleanFeatText) }}</span>
+              </li>
+            @endforeach
+          </ul>
+
+          @if (count($packageFormattedFeatures) > $mobileVisibleCount)
+            <button type="button"
+                    class="ls-plan-mobile-more-btn"
+                    data-plan-title="{{ $displayTitle }}"
+                    data-plan-price="{{ $currencySymbol }}{{ $formattedPrice }} / {{ __('year') }}"
+                    data-plan-href="{{ $ctaHref }}"
+                    data-plan-cta="{{ __('Select') }} {{ $displayTitle }}"
+                    data-plan-tone="{{ $isPremium ? 'best-value' : 'recommended' }}"
+                    data-plan-badge="{{ $isPremium ? __('BEST VALUE') : __('RECOMMENDED') }}"
+                    onclick="openMobilePlanFeaturesModal('yearly-{{ $package->id }}', this)">
+              <span>{{ $isPremium ? __('Advanced Features') : __('More Features') }}</span>
+              <span class="ls-plan-plus-circle"><i class="fas fa-plus"></i></span>
+            </button>
+          @endif
+        </div>
+
+        <footer class="ls-plan-footer">
+          <a href="{{ $ctaHref }}" class="ls-plan-cta {{ $isPremium ? 'ls-plan-cta-premium' : 'ls-plan-cta-standard' }}">
+            <span>{{ __('Select') }} {{ $displayTitle }}</span>
+            <i class="fas fa-arrow-right"></i>
+          </a>
+          <div class="ls-plan-trust-pill">
+            {{ $isPremium ? __('Trusted by High-Growth Brands') : __('Trusted by Ecommerce Sellers') }}
+          </div>
+        </footer>
+      </article>
     @endforeach
+
+    @if ($showEnterprise)
+      @php
+        $entRaw = !empty($customSetting->enterprise_features)
+            ? $customSetting->enterprise_features
+            : "Free Domain\nEverything in Premium\nUnlimited Staff Accounts\nDedicated Account Manager\nCustom Integrations\nSLA & Uptime Guarantee\nPriority 24/7 Support";
+        $entLines = array_values(array_filter(array_map('trim', explode("\n", $entRaw))));
+
+        $entTitle = !empty(trim((string) ($customSetting->enterprise_title ?? '')))
+            ? trim($customSetting->enterprise_title)
+            : __('Enterprise');
+        $entSubtitle = !empty(trim((string) ($customSetting->enterprise_subtitle ?? '')))
+            ? trim($customSetting->enterprise_subtitle)
+            : __('Tailored yearly SLA, custom integrations, and dedicated account onboarding.');
+        $entPrice = !empty(trim((string) ($customSetting->enterprise_price ?? '')))
+            ? trim($customSetting->enterprise_price)
+            : __('Custom');
+        $entBillingNote = !empty(trim((string) ($customSetting->enterprise_billing_note ?? '')))
+            ? trim($customSetting->enterprise_billing_note)
+            : __('Tailored Annual Quote');
+        $entBtnText = !empty(trim((string) ($customSetting->enterprise_button_text ?? '')))
+            ? trim($customSetting->enterprise_button_text)
+            : __('Talk to Sales');
+
+        $entWaFallbackNum = !empty($be->contact_numbers) ? trim(explode(',', $be->contact_numbers)[0]) : '917200770351';
+        $entRawPhone = !empty(trim((string) ($customSetting->enterprise_whatsapp_number ?? '')))
+            ? trim($customSetting->enterprise_whatsapp_number)
+            : $entWaFallbackNum;
+        $entWaDigits = preg_replace('/[^0-9]/', '', $entRawPhone);
+        if (strlen($entWaDigits) === 10) {
+            $entWaDigits = '91' . $entWaDigits;
+        } elseif ($entWaDigits === '') {
+            $entWaDigits = '917200770351';
+        }
+        $entWaRawMsg = !empty(trim((string) ($customSetting->enterprise_whatsapp_message ?? '')))
+            ? trim($customSetting->enterprise_whatsapp_message)
+            : "Hi LaunchShop team, I want to enquire about the " . $entTitle . " Plan (Custom Architecture & Dedicated Support). Please share more details.";
+        $entHref = 'https://wa.me/' . $entWaDigits . '?text=' . rawurlencode($entWaRawMsg);
+      @endphp
+      <article class="ls-plan-card ls-plan-enterprise pricing-card-v2 card-enterprise package-enterprise">
+        <div class="ls-plan-topbar">
+          <span class="ls-plan-brand">
+            <span class="ls-plan-brand-icon">
+              <i class="fas fa-building"></i>
+            </span>
+            <span class="ls-plan-brand-text">{{ __('CUSTOM SCALE') }}</span>
+          </span>
+          <span class="ls-plan-pill ls-plan-pill-enterprise">{{ strtoupper($entTitle) }}</span>
+        </div>
+
+        <header class="ls-plan-head">
+          <h3 class="ls-plan-title">{{ $entTitle }}</h3>
+          <p class="ls-plan-summary">{{ $entSubtitle }}</p>
+
+          <div class="ls-plan-price-wrap">
+            <div class="ls-plan-price-main">
+              <span class="ls-plan-amount ls-plan-amount-custom">{{ $entPrice }}</span>
+            </div>
+            <div class="ls-plan-billing-tag">
+              <i class="fas fa-headset"></i>
+              <span>{{ $entBillingNote }}</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="ls-plan-visual">
+          <img src="{{ asset('assets/front/img/plan-ecom-enterprise.webp') }}" alt="{{ __('Enterprise Commerce Control Center') }}" loading="lazy">
+        </div>
+
+        <div class="ls-plan-features-block">
+          <div class="ls-plan-features-label">{{ __('INCLUDED FEATURES:') }}</div>
+          <ul class="ls-plan-features">
+            @foreach ($entLines as $line)
+              @php
+                $isDomainLine = (stripos($line, 'domain') !== false);
+                $lineClean = str_ireplace(['Free .com Domain Every Year', 'Free .in Domain Every Year', 'Free .com Domain', 'Free .in Domain'], 'Free Domain', $line);
+                $lineClean = str_ireplace('Unlimiters Products', 'Unlimited Products', $lineClean);
+              @endphp
+              <li class="{{ $isDomainLine ? 'feat-free-domain-highlight' : '' }}">
+                <span class="ls-feat-icon">
+                  <i class="fas {{ $isDomainLine ? 'fa-globe' : 'fa-check' }}"></i>
+                </span>
+                <span>{{ $lineClean }}</span>
+              </li>
+            @endforeach
+          </ul>
+        </div>
+
+        <footer class="ls-plan-footer">
+          <div class="ls-enterprise-cta-row">
+            <a href="{{ $entHref }}" target="_blank" rel="noopener noreferrer" class="ls-plan-cta ls-plan-cta-enterprise">
+              <span>{{ $entBtnText }}</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+            <a href="{{ $entHref }}" target="_blank" rel="noopener noreferrer" class="ls-enterprise-wa-btn" aria-label="Chat on WhatsApp about {{ $entTitle }} Plan">
+              <i class="fab fa-whatsapp"></i>
+            </a>
+          </div>
+          <div class="ls-plan-trust-pill">{{ __('Custom Architecture & Dedicated Support') }}</div>
+        </footer>
+      </article>
+    @endif
   </div>
 
-</div>
+  <!-- Trust Guarantees Row -->
+  <div class="ls-pricing-trust">
+    <div class="ls-trust-item">
+      <span class="ls-trust-icon green"><i class="fas fa-shield-alt"></i></span>
+      <div class="ls-trust-copy">
+        <strong>{{ __('10-Days Money Back Guarantee') }}</strong>
+        <small>{{ __('Risk-free, no questions asked') }}</small>
+      </div>
+    </div>
+    <div class="ls-trust-item">
+      <span class="ls-trust-icon orange"><i class="fas fa-sync-alt"></i></span>
+      <div class="ls-trust-copy">
+        <strong>{{ __('Transparent Annual Billing') }}</strong>
+        <small>{{ __('No hidden charges or transaction fees') }}</small>
+      </div>
+    </div>
+    <div class="ls-trust-item">
+      <span class="ls-trust-icon purple"><i class="fas fa-lock"></i></span>
+      <div class="ls-trust-copy">
+        <strong>{{ __('Secure Checkout') }}</strong>
+        <small>{{ __('Your store and customer data stay protected') }}</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+@once
+  <div class="plan-feats-mobile-overlay" id="planFeatsMobileOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="planFeatsModalTitle">
+    <div class="plan-feats-mobile-backdrop" onclick="closeMobilePlanFeaturesModal()"></div>
+    <div class="plan-feats-mobile-box">
+      <span id="planFeatsModalBadge" class="plan-feats-mobile-badge"></span>
+      <button type="button" class="plan-feats-mobile-close" onclick="closeMobilePlanFeaturesModal()" aria-label="Close features popup">
+        <i class="fas fa-times"></i>
+      </button>
+      <div class="plan-feats-mobile-header">
+        <h4 id="planFeatsModalTitle" class="plan-feats-mobile-title"></h4>
+        <div id="planFeatsModalPrice" class="plan-feats-mobile-price"></div>
+      </div>
+      <div class="plan-feats-mobile-subtitle">{{ __('All Features Included') }}</div>
+      <ul id="planFeatsModalList" class="ls-plan-features plan-feats-mobile-list"></ul>
+      <a href="#" id="planFeatsModalCta" class="ls-plan-cta plan-feats-mobile-cta"></a>
+    </div>
+  </div>
+
+  <script>
+    function openMobilePlanFeaturesModal(pkgId, btn) {
+      var overlay = document.getElementById('planFeatsMobileOverlay');
+      if (!overlay) return false;
+
+      var titleEl = document.getElementById('planFeatsModalTitle');
+      var priceEl = document.getElementById('planFeatsModalPrice');
+      var listEl  = document.getElementById('planFeatsModalList');
+      var ctaEl   = document.getElementById('planFeatsModalCta');
+      var boxEl   = overlay.querySelector('.plan-feats-mobile-box');
+      var badgeEl = document.getElementById('planFeatsModalBadge');
+      var cardEl  = btn ? btn.closest('.ls-plan-card') : null;
+
+      var planTone = (btn && btn.getAttribute('data-plan-tone')) || 'recommended';
+      var badgeText = (btn && btn.getAttribute('data-plan-badge')) || '';
+
+      if (boxEl && badgeEl) {
+        boxEl.classList.remove('tone-recommended', 'tone-best-value', 'tone-basic', 'tone-enterprise');
+        badgeEl.classList.remove('badge-recommended', 'badge-best-value', 'badge-basic', 'badge-enterprise');
+        boxEl.classList.add('tone-' + planTone);
+
+        if (badgeText) {
+          badgeEl.style.display = 'inline-flex';
+          badgeEl.classList.add('badge-' + planTone);
+          badgeEl.textContent = badgeText;
+        } else {
+          badgeEl.style.display = 'none';
+          badgeEl.textContent = '';
+        }
+      }
+
+      titleEl.textContent = (btn && btn.getAttribute('data-plan-title')) || '';
+      var rawPrice = ((btn && btn.getAttribute('data-plan-price')) || '').trim();
+      var priceParts = rawPrice.split(/\s*\/\s*/);
+      if (priceParts.length >= 2) {
+        priceEl.innerHTML = '';
+        var amtSpan = document.createElement('span');
+        amtSpan.className = 'plan-feats-mobile-amount';
+        amtSpan.textContent = priceParts[0];
+        var perSpan = document.createElement('span');
+        perSpan.className = 'plan-feats-mobile-period';
+        perSpan.textContent = '/ ' + priceParts.slice(1).join(' / ');
+        priceEl.appendChild(amtSpan);
+        priceEl.appendChild(perSpan);
+      } else {
+        priceEl.textContent = rawPrice;
+      }
+
+      ctaEl.className = 'ls-plan-cta plan-feats-mobile-cta ' + (planTone === 'best-value' ? 'ls-plan-cta-premium' : 'ls-plan-cta-standard');
+      ctaEl.textContent = (btn && btn.getAttribute('data-plan-cta')) || 'Select Plan';
+      ctaEl.setAttribute('href', (btn && btn.getAttribute('data-plan-href')) || '#');
+
+      var cardUl = cardEl ? cardEl.querySelector('ul.ls-plan-features') : null;
+      listEl.innerHTML = cardUl ? cardUl.innerHTML : '';
+
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      return true;
+    }
+
+    function closeMobilePlanFeaturesModal() {
+      var overlay = document.getElementById('planFeatsMobileOverlay');
+      if (!overlay) return;
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeMobilePlanFeaturesModal();
+      }
+    });
+  </script>
+@endonce

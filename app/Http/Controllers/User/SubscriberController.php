@@ -17,27 +17,74 @@ class SubscriberController extends Controller
 {
     public function index(Request $request)
     {
+        $userId = Auth::guard('web')->user()->id;
+
+        // Auto-sync buyers from past orders into subscriber list
+        try {
+            $pastBuyers = \App\Models\User\UserOrder::where('user_id', $userId)
+                ->whereNotNull('billing_email')
+                ->where('billing_email', '!=', '')
+                ->select('billing_email', 'billing_number')
+                ->distinct()
+                ->get();
+
+            $hasPhoneCol = \Illuminate\Support\Facades\Schema::hasColumn('user_newsletter_subscribers', 'phone');
+
+            foreach ($pastBuyers as $buyer) {
+                $bEmail = trim($buyer->billing_email);
+                if (!empty($bEmail) && filter_var($bEmail, FILTER_VALIDATE_EMAIL)) {
+                    $subData = [
+                        'user_id' => $userId,
+                        'email' => $bEmail,
+                    ];
+                    if ($hasPhoneCol) {
+                        $subData['phone'] = !empty($buyer->billing_number) ? $buyer->billing_number : null;
+                    }
+                    UserNewsletterSubscriber::firstOrCreate(
+                        ['user_id' => $userId, 'email' => $bEmail],
+                        $subData
+                    );
+                }
+            }
+        } catch (\Exception $e) {
+            \Log::warning('Subscriber index sync warning: ' . $e->getMessage());
+        }
+
         $term = $request->term;
-        $data['subscs'] = UserNewsletterSubscriber::where('user_id', Auth::guard('web')->user()->id)
-            ->when($term, function ($query, $term) {
-                return $query->where('email', 'LIKE', '%' . $term . '%');
+        $hasPhone = \Illuminate\Support\Facades\Schema::hasColumn('user_newsletter_subscribers', 'phone');
+
+        $data['subscs'] = UserNewsletterSubscriber::where('user_id', $userId)
+            ->when($term, function ($query, $term) use ($hasPhone) {
+                return $query->where(function ($q) use ($term, $hasPhone) {
+                    $q->where('email', 'LIKE', '%' . $term . '%');
+                    if ($hasPhone) {
+                        $q->orWhere('phone', 'LIKE', '%' . $term . '%');
+                    }
+                });
             })->orderBy('id', 'DESC')->paginate(10);
+
         return view('user.subscribers.index', $data);
     }
 
     //Usersubscribe
 
-    public function Usersubscribe($domain, Request $request)
+    public function Usersubscribe(Request $request, $domain = null)
     {
-        $user = app('user');
+        $user = app()->bound('user') ? app('user') : getUser();
         $keywords = Common::get_keywords();
         if ($user) {
             $user_id = $user->id;
         } else {
-            return response()->json([
-                'success' => __('Something went wrong')
-            ], 200);
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'error' => ['email' => [__('Something went wrong')]]
+                ], 400);
+            }
+            return back()->with('error', __('Something went wrong'));
         }
+
+        $email = trim((string) $request->input('email'));
+        $request->merge(['email' => $email]);
 
         $rules = [
             'email' => [
@@ -54,17 +101,23 @@ class SubscriberController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
         if ($validator->fails()) {
-            return response()->json(['error' => $validator->getMessageBag()], 400);
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['error' => $validator->getMessageBag()], 400);
+            }
+            return back()->withErrors($validator)->withInput();
         }
-        $user = getUser();
-        $id = $user->id;
         $subsc = new UserNewsletterSubscriber();
-        $subsc->email = $request->email;
-        $subsc->user_id = $id;
+        $subsc->email = $email;
+        $subsc->user_id = $user_id;
         $subsc->save();
-        return response()->json([
-            'success' => $keywords['You have successfully subscribed to our newsletter'] ?? __('You have successfully subscribed to our newsletter')
-        ], 200);
+
+        $successMsg = $keywords['You have successfully subscribed to our newsletter'] ?? __('You have successfully subscribed to our newsletter');
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => $successMsg
+            ], 200);
+        }
+        return back()->with('success', $successMsg);
     }
 
     public function mailsubscriber()
@@ -134,16 +187,20 @@ class SubscriberController extends Controller
 
     public function delete(Request $request)
     {
-        UserNewsletterSubscriber::findOrFail($request->subscriber_id)->delete();
+        UserNewsletterSubscriber::where('id', $request->subscriber_id)
+            ->where('user_id', Auth::guard('web')->user()->id)
+            ->firstOrFail()
+            ->delete();
         Session::flash('success', __('Deleted successfully'));
         return back();
     }
 
     public function bulkDelete(Request $request)
     {
-        $ids = $request->ids;
+        $ids = (array) $request->ids;
+        $userId = Auth::guard('web')->user()->id;
         foreach ($ids as $id) {
-            UserNewsletterSubscriber::findOrFail($id)->delete();
+            UserNewsletterSubscriber::where('id', $id)->where('user_id', $userId)->firstOrFail()->delete();
         }
         Session::flash('success', __('Deleted successfully'));
         return "success";

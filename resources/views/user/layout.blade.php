@@ -36,6 +36,7 @@
         <div class="main-panel">
             <div class="content">
                 <div class="page-inner">
+                    @includeIf('user.partials.pending-payment-banner')
                     @php
                         $pendingUpiMemb = null;
                         try {
@@ -152,18 +153,7 @@
                         </div>
                     @endif
 
-                    @if($pendingUpiMemb && !empty($pendingUpiMemb->transaction_id))
-                        <div class="alert alert-warning d-flex align-items-center justify-content-between p-3 mb-4 shadow-sm" style="background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 12px; color: #92400e;">
-                            <div class="d-flex align-items-center gap-3">
-                                <div style="font-size: 22px; color: #d97706;"><i class="fa-solid fa-clock-rotate-left"></i></div>
-                                <div>
-                                    <div class="fw-bold" style="font-size: 14.5px;">Notice: Your UPI payment (UTR: <code style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:4px; font-weight:700;">{{ $pendingUpiMemb->transaction_id }}</code>) is pending for admin verification.</div>
-                                    <div class="small" style="color: #b45309;">Your store features remain active while our admin team reviews your payment reference.</div>
-                                </div>
-                            </div>
-                            <span class="badge badge-warning px-3 py-2 rounded-pill fw-bold" style="font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px;">Pending Verification</span>
-                        </div>
-                    @endif
+                    
 
                     @if($lsIsExpired || $lsIsExpiringSoon)
                         <div id="ls-expire-header-banner" style="{{ $lsIsLocked ? 'display:flex !important;' : 'display:none;' }} background: {{ $lsIsExpired ? '#fef2f2' : '#fffbeb' }}; border: {{ $lsIsLocked ? '2px solid #ef4444' : '1.5px solid ' . ($lsIsExpired ? '#fecaca' : '#fde68a') }}; border-radius: 12px; color: {{ $lsIsExpired ? '#991b1b' : '#92400e' }};" class="alert {{ $lsIsExpired ? 'alert-danger' : 'alert-warning' }} d-flex align-items-center justify-content-between p-3 mb-4 shadow-sm">

@@ -35,17 +35,18 @@
                   data-src="{{ asset('assets/front/img/hero_slider/' . $hero_slider->img) }}" alt="Banner">
                 <div class="d-flex align-items-center">
                   <div class="slider-content">
-                    <span class="sub-title lc-1" data-animation="animate__fadeInUp" data-delay=".3s">
+                    <span class="sub-title lc-1" data-animation="animate__fadeInUp" data-delay=".3s" style="{{ !empty($hero_slider->title_color) ? 'color: ' . format_color($hero_slider->title_color) . ' !important;' : '' }}">
                       {{ $hero_slider->title }}
                     </span>
-                    <h1 class="title lc-2" data-animation="animate__fadeInDown" data-delay=".1s">
+                    <h1 class="title lc-2" data-animation="animate__fadeInDown" data-delay=".1s" style="{{ !empty($hero_slider->subtitle_color) ? 'color: ' . format_color($hero_slider->subtitle_color) . ' !important;' : '' }}">
                       {{ $hero_slider->subtitle }}
                     </h1>
-                    <p class="text-lg lc-3" data-animation="animate__fadeInDown" data-delay=".2s">
+                    <p class="text-lg lc-3" data-animation="animate__fadeInDown" data-delay=".2s" style="{{ !empty($hero_slider->text_color) ? 'color: ' . format_color($hero_slider->text_color) . ' !important;' : '' }}">
                       {{ $hero_slider->text }}
                     </p>
                     <a href="{{ (!empty($hero_slider->btn_url) && $hero_slider->btn_url !== '#') ? $hero_slider->btn_url : route('front.user.shop', getParam()) }}" class="btn btn-lg btn-primary radius-sm icon-end"
-                      data-animation="animate__fadeInUp" data-delay=".3s">
+                      data-animation="animate__fadeInUp" data-delay=".3s"
+                      style="{{ (!empty($hero_slider->btn_bg_color) ? 'background-color: ' . format_color($hero_slider->btn_bg_color) . ' !important; border-color: ' . format_color($hero_slider->btn_bg_color) . ' !important;' : '') . (!empty($hero_slider->btn_font_color) ? 'color: ' . format_color($hero_slider->btn_font_color) . ' !important;' : '') }}">
                       {{ $hero_slider->btn_name }}
                     </a>
                   </div>
@@ -160,7 +161,7 @@
                 {{ $keywords['NO CATEGORIES FOUND'] ?? __('NO CATEGORIES FOUND') }}
               </h5>
             @else
-              <div class="category-slider" id="cat-slider-grocery" data-slick='{"arrows": true, "autoplay": true, "autoplaySpeed": 3000, "slidesToShow": 7, "slidesToScroll": 1, "responsive": [{"breakpoint": 1200, "settings": {"slidesToShow": 6}}, {"breakpoint": 992, "settings": {"slidesToShow": 5}}, {"breakpoint": 768, "settings": {"slidesToShow": 4}}, {"breakpoint": 576, "settings": {"slidesToShow": 2}}]}'>
+              <div class="category-slider" id="cat-slider-grocery" data-slick='{"arrows": true, "autoplay": false, "infinite": true, "slidesToShow": 7, "slidesToScroll": 1, "swipeToSlide": true, "touchMove": true, "draggable": true, "touchThreshold": 20, "waitForAnimate": false, "speed": 550, "cssEase": "cubic-bezier(0.25, 1, 0.5, 1)", "responsive": [{"breakpoint": 1200, "settings": {"slidesToShow": 6, "swipeToSlide": true, "infinite": true}}, {"breakpoint": 992, "settings": {"slidesToShow": 5, "swipeToSlide": true, "infinite": true}}, {"breakpoint": 768, "settings": {"slidesToShow": 4, "swipeToSlide": true, "infinite": true}}, {"breakpoint": 576, "settings": {"slidesToShow": 2, "swipeToSlide": true, "infinite": true}}]}'>
                 @foreach ($item_categories as $category)
                   <div class="category-item">
                     <a href="{{ route('front.user.shop', [getParam(), 'category=' . $category->slug]) }}">
@@ -265,10 +266,11 @@
                       data-src="{{ asset('assets/front/img/user/banners/' . $banners[$i]->banner_img) }}" alt="Banner">
                     <div class="banner-content">
                       <div class="content-inner">
-                        <span class="sub-title color-primary">{{ $banners[$i]->title }}</span>
-                        <h2 class="title">{{ $banners[$i]->subtitle }}</h2>
+                        <span class="sub-title {{ empty($banners[$i]->title_color) ? 'color-primary' : '' }}" style="{{ !empty($banners[$i]->title_color) ? 'color: ' . format_color($banners[$i]->title_color) . ' !important;' : '' }}">{{ $banners[$i]->title }}</span>
+                        <h2 class="title" style="{{ !empty($banners[$i]->subtitle_color) ? 'color: ' . format_color($banners[$i]->subtitle_color) . ' !important;' : '' }}">{{ $banners[$i]->subtitle }}</h2>
                         <a href="{{ $banners[$i]->banner_url }}"
-                          class="btn btn-md btn-primary radius-sm">{{ $banners[$i]->button_text }}</a>
+                          class="btn btn-md btn-primary radius-sm"
+                          style="{{ (!empty($banners[$i]->btn_bg_color) ? 'background-color: ' . format_color($banners[$i]->btn_bg_color) . ' !important; border-color: ' . format_color($banners[$i]->btn_bg_color) . ' !important;' : '') . (!empty($banners[$i]->btn_font_color) ? 'color: ' . format_color($banners[$i]->btn_font_color) . ' !important;' : '') }}">{{ $banners[$i]->button_text }}</a>
                       </div>
                     </div>
                   </div>

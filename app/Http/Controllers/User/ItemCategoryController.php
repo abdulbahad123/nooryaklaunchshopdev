@@ -6,6 +6,7 @@ use App\Http\Helpers\UserPermissionHelper;
 use Illuminate\Http\Request;
 use App\Models\User\Language;
 use App\Models\User\UserItemCategory;
+use App\Models\User\BasicSetting;
 use App\Http\Controllers\Controller;
 use App\Http\Helpers\Uploader;
 use Illuminate\Support\Facades\Auth;
@@ -16,12 +17,14 @@ class ItemCategoryController extends Controller
 {
     public function index(Request $request)
     {
-        $lang = Language::where('code', $request->language)->where('user_id', Auth::guard('web')->user()->id)->first();
+        $reqLang = $request->language;
+        if ($reqLang === 'ar') { $reqLang = 'en'; }
+        $lang = Language::where('code', $reqLang)->where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         if (empty($lang)) {
-            $lang = Language::where([['user_id', Auth::guard('web')->user()->id], ['is_default', 1]])->first();
+            $lang = Language::where([['user_id', Auth::guard('web')->user()->id], ['is_default', 1]])->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         }
         if (empty($lang)) {
-            $lang = Language::where('user_id', Auth::guard('web')->user()->id)->first();
+            $lang = Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         }
 
         $lang_id = $lang ? $lang->id : null;
@@ -29,7 +32,7 @@ class ItemCategoryController extends Controller
         $data['categories_limit'] = $current_package->categories_limit;
         $data['total_categories'] = $lang_id ? UserItemCategory::where('language_id', $lang_id)->where('user_id', Auth::guard('web')->user()->id)->count() : 0;
 
-        $data['itemcategories'] = $lang_id ? UserItemCategory::where('language_id', $lang_id)->where('user_id', Auth::guard('web')->user()->id)->orderBy('created_at', 'DESC')->paginate(10) : collect();
+        $data['itemcategories'] = $lang_id ? UserItemCategory::where('language_id', $lang_id)->where('user_id', Auth::guard('web')->user()->id)->withCount('items')->orderBy('created_at', 'DESC')->paginate(10) : collect();
 
         $data['lang_id'] = $lang_id;
         return view('user.item.category.index', $data);
@@ -64,7 +67,7 @@ class ItemCategoryController extends Controller
             // 'image' => 'required'
             // 'image' => 'required_without:ai_generated_image',
         ];
-        $languages = Language::where('user_id', Auth::guard('web')->user()->id)->get();
+        $languages = Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
         $defaulLang = Language::where([['user_id', Auth::guard('web')->user()->id], ['is_default', 1]])->first();
         $rules[$defaulLang->code . '_name'] = 'required|max:255';
         $messages[$defaulLang->code . '_name.required'] = __('The category name field is required for') . ' ' . $defaulLang->name . ' ' . __('language');
@@ -84,7 +87,7 @@ class ItemCategoryController extends Controller
 
         $validator = Validator::make($request->all(), $rules, $messages);
 
-        //  Custom rule: image file OR ai_generated_image must exist
+        // Custom rule: image file OR ai_generated_image must exist (no strict pixel dimension restriction)
         $validator->after(function ($v) use ($request) {
             $hasUpload = $request->hasFile('image');
             $hasAi = !empty($request->ai_generated_image);
@@ -169,8 +172,8 @@ class ItemCategoryController extends Controller
     public function edit(Request $request, $id)
     {
         $user_id = Auth::guard('web')->user()->id;
-        $data['languages'] = Language::where('user_id', $user_id)->get();
-        $data['data'] = UserItemCategory::findOrFail($id);
+        $data['languages'] = Language::where('user_id', $user_id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
+        $data['data'] = UserItemCategory::where('id', $id)->where('user_id', $user_id)->firstOrFail();
 
         $current_package = UserPermissionHelper::currentPackagePermission($user_id);
         $categories_limit = $current_package->categories_limit;
@@ -187,7 +190,7 @@ class ItemCategoryController extends Controller
     public function update(Request $request)
     {
         $user_id = Auth::guard('web')->user()->id;
-        $languages = Language::where('user_id', $user_id)->get();
+        $languages = Language::where('user_id', $user_id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
         $messages = [];
         $rules = [
             'status' => 'required',
@@ -212,12 +215,13 @@ class ItemCategoryController extends Controller
             ];
         }
         $validator = Validator::make($request->all(), $rules, $messages);
+
         if ($validator->fails()) {
             $validator->getMessageBag()->add('error', 'true');
             return response()->json($validator->errors());
         }
 
-        $data = UserItemCategory::findOrFail($request->category_id);
+        $data = UserItemCategory::where('id', $request->category_id)->where('user_id', $user_id)->firstOrFail();
 
         if ($request->hasFile('image')) {
             $directory = public_path('assets/front/img/user/items/categories/');
@@ -265,7 +269,8 @@ class ItemCategoryController extends Controller
 
     public function feature(Request $request)
     {
-        $category = UserItemCategory::findOrFail($request->category_id);
+        $userId = Auth::guard('web')->user()->id;
+        $category = UserItemCategory::where('id', $request->category_id)->where('user_id', $userId)->firstOrFail();
         $category->is_feature = $request->is_feature;
         $category->save();
         Session::flash('success', __('Updated Successfully'));
@@ -274,14 +279,15 @@ class ItemCategoryController extends Controller
 
     public function delete(Request $request)
     {
-        $category = UserItemCategory::findOrFail($request->category_id);
+        $userId = Auth::guard('web')->user()->id;
+        $category = UserItemCategory::where('id', $request->category_id)->where('user_id', $userId)->firstOrFail();
         if ($category->items()->count() > 0) {
             Session::flash('warning', __('First, delete all the items under the selected categories'));
             return back();
         }
 
         //delete language wise category
-        $categories = UserItemCategory::where('unique_id', $category->unique_id)->get();
+        $categories = UserItemCategory::where('unique_id', $category->unique_id)->where('user_id', $userId)->get();
         foreach ($categories as $d_category) {
             @unlink(public_path('assets/front/img/user/items/categories/') . $d_category->image);
             $d_category->delete();
@@ -293,20 +299,21 @@ class ItemCategoryController extends Controller
 
     public function bulkDelete(Request $request)
     {
-        $ids = $request->ids;
+        $ids = (array) $request->ids;
+        $userId = Auth::guard('web')->user()->id;
 
         foreach ($ids as $id) {
-            $pcategory = UserItemCategory::findOrFail($id);
+            $pcategory = UserItemCategory::where('id', $id)->where('user_id', $userId)->firstOrFail();
             if ($pcategory->items()->count() > 0) {
                 Session::flash('warning', __('First, delete all the items under the selected categories'));
                 return "success";
             }
         }
         foreach ($ids as $id) {
-            $ItemCategory = UserItemCategory::findOrFail($id);
+            $ItemCategory = UserItemCategory::where('id', $id)->where('user_id', $userId)->firstOrFail();
 
             //delete language wise category
-            $categories = UserItemCategory::where('unique_id', $ItemCategory->unique_id)->get();
+            $categories = UserItemCategory::where('unique_id', $ItemCategory->unique_id)->where('user_id', $userId)->get();
             foreach ($categories as $d_category) {
                 @unlink(public_path('assets/front/img/user/items/categories/') . $d_category->image);
                 $d_category->delete();

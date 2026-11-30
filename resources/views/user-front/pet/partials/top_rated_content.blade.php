@@ -71,11 +71,6 @@
                     $flash_status = $flash_info['status'];
                   @endphp
                   <div class="btn-icon-group btn-inline justify-content-center mb-3">
-                    <a href="javscript:void(0)" class="btn btn-icon" data-bs-toggle="tooltip"
-                      onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $top_rated[$k]->id, getParam()]) }}')"
-                      data-bs-placement="top" title="{{ $keywords['Compare'] ?? __('Compare') }}">
-                      <i class="fal fa-random"></i>
-                    </a>
                     <button type="button" class="btn btn-icon quick-view-link" data-bs-toggle="tooltip"
                       data-bs-placement="top" data-slug="{{ $top_rated[$k]->itemContents[0]->slug }}"
                       data-url="{{ route('front.user.productDetails.quickview', ['slug' => $top_rated[$k]->itemContents[0]->slug, getParam()]) }}"

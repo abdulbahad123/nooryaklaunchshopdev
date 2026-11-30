@@ -22,7 +22,7 @@ function totalPrice(qty) {
     }
 
     let baseP = (typeof pprice !== 'undefined' && !isNaN(parseFloat(pprice))) ? parseFloat(pprice) : 0;
-    let total = (baseP + vprice) * qty;
+    let total = (vprice > 0 ? vprice : baseP) * qty;
     if (isNaN(total) || total < 0) {
         total = 0;
     }
@@ -238,7 +238,7 @@ $('body').on('click', '.btn-wishlist', function (e) {
     $(document).on('click', '.modal-cart-link', function () {
         let totalVariations = parseInt($(this).attr('data-total_variations')) || parseInt($(this).data('total_variations')) || parseInt($(this).data('totalvari'));
         if (isNaN(totalVariations) || totalVariations <= 0) {
-            totalVariations = $("#variants .col-lg-6").length || 1;
+            totalVariations = $("#variants .variation-group-col, #variants .col-lg-6").length || 1;
         }
         let $voptions = $("input.voptions:checked");
         let variant = {};
@@ -453,7 +453,19 @@ var optionsThumb = {
     focusOnSelect: false,
     prevArrow: '<button type="button" class="btn-icon slider-btn slider-prev"><i class="fal fa-angle-left"></i></button>',
     nextArrow: '<button type="button" class="btn-icon slider-btn slider-next"><i class="fal fa-angle-left"></i></button>',
-    infinite: false
+    infinite: false,
+    responsive: [
+        {
+            breakpoint: 768,
+            settings: {
+                vertical: false,
+                verticalSwiping: false,
+                slidesToShow: 4,
+                slidesToScroll: 1,
+                arrows: false
+            }
+        }
+    ]
 }
 
 $("body").on('click', '.quick-view-link', function (e) {
@@ -588,16 +600,18 @@ $(document).ready(function () {
 });
 
 $('body').on('click', '.product-variant', function () {
-    var price = parseFloat($('#new-price').attr('data-base_price'));
+    var base_price = parseFloat($('#new-price').attr('data-base_price')) || (parseFloat($('#details_new-price').text()) || 0);
+    var price = base_price;
     if ($('#details_old-price').length > 0) {
-        var old_price = $('#details_old-price').attr('data-old_price');
+        var old_price = $('#details_old-price').attr('data-old_price') || $('#details_old-price').text();
     }
-    var quantity = $("input[name='cart-amount']").val();
+    var quantity = $("input[name='cart-amount']").val() || 1;
     let errorCount = 0;
     let errMessage = [];
 
     var $ul_parent = $('#variantListULDetails');
     var $li_parent = $ul_parent.find('.list-item');
+    var hasVariantPrice = false;
     $li_parent.each(function () {
         var $ul_child = $(this).find('.variantUL');
         var $li_child_input = $ul_child.find('li input:checked');
@@ -608,13 +622,21 @@ $('body').on('click', '.product-variant', function () {
             if (parseFloat(values[2]) < quantity) {
                 return false;
             } else {
-                price = price + parseFloat(values[1]);
-                if ($('#details_old-price').length > 0) {
-                    old_price = parseFloat(old_price) + parseFloat(values[1]);
+                var vPrice = parseFloat(values[1]);
+                if (vPrice > 0) {
+                    price = vPrice;
+                    hasVariantPrice = true;
+                    if ($('#details_old-price').length > 0) {
+                        old_price = vPrice;
+                    }
                 }
             }
         });
     });
+
+    if (!hasVariantPrice && base_price > 0) {
+        price = base_price;
+    }
 
     var total_price = price * quantity;
     total_price = total_price.toFixed(2);
@@ -624,9 +646,11 @@ $('body').on('click', '.product-variant', function () {
     if ($('#new-price').length > 0) {
         $('#new-price').text(total_price);
     }
+    if ($('#details_new-price').length > 0) {
+        $('#details_new-price').text(total_price);
+    }
 
     //show total old price
-
     if ($('#details_old-price').length > 0) {
         var total_old_price = old_price * quantity;
         $('#details_old-price').text(total_old_price.toFixed(2));
@@ -647,9 +671,14 @@ function totalPriceDetails(qty) {
 
     var $ul_parent = $('#variantListUL');
     var $li_parent = $ul_parent.find('.list-item');
+    Object.keys(variant).forEach(function (k) { delete variant[k]; });
 
     $li_parent.each(function (i, li) {
         var variant_name = $(this).data('variant_name');
+        if (!variant_name && variant_name !== 0) {
+            variant_name = 'Option_' + ($(this).data('variation_id') || (i + 1));
+        }
+        variant_name = String(variant_name);
         var $ul_child = $(this).find('.variantUL');
         var $li_child_input = $ul_child.find('li input:checked');
 
@@ -678,12 +707,14 @@ function totalPriceDetails(qty) {
         variant_flag++;
     });
 
-    var total = new_price;
+    var varSum = 0;
     for (var i = 0; i < variant_price.length; i++) {
-        total += variant_price[i];
-        if ($('#old-price').length > 0) {
-            old_price += variant_price[i];
-        }
+        varSum += variant_price[i];
+    }
+    var total = varSum > 0 ? varSum : new_price;
+    var old_total_base = varSum > 0 ? varSum : (($('#old-price').length > 0) ? old_price : 0);
+    if ($('#old-price').length > 0) {
+        old_price = old_total_base;
     }
     total = total.toFixed(2) * parseInt(qty);
     total = total.toFixed(2);
@@ -738,6 +769,28 @@ function addToCartDetails() {
 
 //for product detail page
 function addToCartDetails2() {
+    var $variantRows = $('#variantListULDetails .variant-group-row, #variantListULDetails .list-item');
+    if ($variantRows.length > 0) {
+        var unselected = false;
+        $variantRows.each(function() {
+            if ($(this).find('.variantUL li input:checked').length === 0) {
+                unselected = true;
+                return false;
+            }
+        });
+        if (unselected) {
+            var msg = (typeof select_a_variant !== 'undefined' && select_a_variant) ? select_a_variant : "Select the variant to buy the product";
+            toastr["error"](msg);
+            var $target = $('#variantListULDetails');
+            if ($target.length) {
+                $('html, body').animate({
+                    scrollTop: $target.offset().top - 120
+                }, 400);
+            }
+            return;
+        }
+    }
+
     $(".request-loader").addClass("show");
     let $input = $(".item_quantity_details input");
     let qty = parseInt($input.val());
@@ -787,10 +840,12 @@ $(document).on("click", ".item_quantity .minus", function () {
     }
 });
 
-$(document).on("click", $("input[type=radio]"), function () {
+$(document).on("click change", ".variantUL input[type=radio], input.product-variant", function () {
     let $input = $(".item_quantity input");
-    let currval = parseInt($input.val());
-    totalPriceDetails(currval);
+    if ($input.length > 0 && typeof totalPriceDetails === 'function') {
+        let currval = parseInt($input.val()) || 1;
+        totalPriceDetails(currval);
+    }
 });
 
 
@@ -828,9 +883,14 @@ function totalPriceDetails2(qty) {
 
     var $ul_parent = $('#variantListULDetails');
     var $li_parent = $ul_parent.find('.list-item');
+    Object.keys(variant).forEach(function (k) { delete variant[k]; });
 
     $li_parent.each(function (i, li) {
         var variant_name = $(this).data('variant_name');
+        if (!variant_name && variant_name !== 0) {
+            variant_name = 'Option_' + ($(this).data('variation_id') || (i + 1));
+        }
+        variant_name = String(variant_name);
         var $ul_child = $(this).find('.variantUL');
         var $li_child_input = $ul_child.find('li input:checked');
 
@@ -859,15 +919,18 @@ function totalPriceDetails2(qty) {
         variant_flag++;
     });
 
-    var total = detail_new_price;
-    var old_total = detail_old_price;
+    var varSum = 0;
     for (var i = 0; i < variant_price.length; i++) {
-        total += variant_price[i];
-        old_total += variant_price[i];
+        varSum += variant_price[i];
     }
+    var total = varSum > 0 ? varSum : detail_new_price;
+    var old_total = varSum > 0 ? varSum : detail_old_price;
     total = total.toFixed(2) * parseInt(qty);
     total = total.toFixed(2);
     $('#details_final-price').val(total);
+
+    var totalNum = parseFloat(total);
+    var totalOldPrice = parseFloat((old_total * parseInt(qty)).toFixed(2));
 
     //show total price in as price
     if ($('#details_new-price').length > 0) {
@@ -876,18 +939,49 @@ function totalPriceDetails2(qty) {
 
     //show total old price
     if ($('#details_old-price').length > 0) {
-        var total_old_price = old_total * parseInt(qty);
+        $('#details_old-price').text(totalOldPrice.toFixed(2));
+    }
 
-        $('#details_old-price').text(total_old_price.toFixed(2));
+    // Update Buy Now card prices & savings dynamically
+    var $buyNowCol = $('.buy-now-price-col');
+    if ($buyNowCol.length > 0) {
+        var sym = $buyNowCol.data('curr-symbol') || '';
+        var pos = $buyNowCol.data('curr-pos') || 'left';
+        var formatBuyPrice = function (val) {
+            var formatted = parseFloat(val).toFixed(2);
+            return pos === 'right' ? (formatted + sym) : (sym + formatted);
+        };
+        if ($('#buy_now_current_price').length > 0) {
+            $('#buy_now_current_price').text(formatBuyPrice(totalNum));
+        }
+        if ($('#buy_now_old_price').length > 0) {
+            if (totalOldPrice > totalNum) {
+                $('#buy_now_old_price').text(formatBuyPrice(totalOldPrice)).removeClass('d-none');
+            } else {
+                $('#buy_now_old_price').addClass('d-none');
+            }
+        }
+        if ($('#buy_now_save_tag').length > 0) {
+            if (totalOldPrice > totalNum) {
+                var savings = totalOldPrice - totalNum;
+                $('#buy_now_save_tag').text('Save ' + formatBuyPrice(savings)).removeClass('d-none');
+            } else {
+                $('#buy_now_save_tag').addClass('d-none');
+            }
+        }
     }
 
     return total;
 }
 
 
-$(document).on("click", $("input[type=radio]"), function () {
+$(document).on("click change", "#variantListULDetails input[type=radio], input.product-variant", function () {
     let $input = $(".item_quantity_details input");
-    let currval = parseInt($input.val());
+    let currval = parseInt($input.val()) || 1;
+    totalPriceDetails2(currval);
+});
+$(document).on("input", ".item_quantity_details input", function () {
+    let currval = parseInt($(this).val()) || 1;
     totalPriceDetails2(currval);
 });
 /*************************************

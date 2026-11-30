@@ -1,6 +1,6 @@
 <?php
 
-Route::group(['prefix' => 'X9_AdMiN-Portal_V7', 'middleware' => ['auth:admin', 'checkstatus', 'adminLanguage', 'Demo']], function () {
+Route::group(['prefix' => trim((string) config('app.admin_prefix', 'nrk-ctrl-94m2x'), '/'), 'middleware' => ['auth:admin', 'checkstatus', 'adminLanguage', 'Demo']], function () {
         // RTL check
         Route::get('/rtlcheck/{langid}', 'Admin\LanguageController@rtlcheck')->name('admin.rtlcheck');
 
@@ -262,6 +262,7 @@ Route::group(['prefix' => 'X9_AdMiN-Portal_V7', 'middleware' => ['auth:admin', '
                 Route::post('categories/update', 'Admin\RegisterUserController@categoryUpdate')->name('register.user.category_update');
                 Route::post('categories/delete', 'Admin\RegisterUserController@categoryDelete')->name('register.user.category_delete');
             });
+            Route::get('register/user/check-availability', 'Admin\RegisterUserController@checkAvailability')->name('register.user.check_availability');
             Route::post('register/user/store', 'Admin\RegisterUserController@store')->name('register.user.store');
             Route::post('register/users/ban', 'Admin\RegisterUserController@userban')->name('register.user.ban');
             Route::post('register/users/featured', 'Admin\RegisterUserController@userFeatured')->name('register.user.featured');
@@ -281,6 +282,7 @@ Route::group(['prefix' => 'X9_AdMiN-Portal_V7', 'middleware' => ['auth:admin', '
             Route::post('register/user/updatePassword', 'Admin\RegisterUserController@updatePassword')->name('register.user.updatePassword');
             Route::get('register/users/secret-login/{id}', 'Admin\RegisterUserController@secret_login')->name('register.user.secret_login');
             Route::post('register/users/reseed-store', 'Admin\RegisterUserController@reseedStore')->name('register.user.reseed_store');
+            Route::get('register/users/restore-ecom-grocery', 'Admin\RegisterUserController@restoreEcomGroceryTemplate')->name('admin.restore_ecom_grocery');
 
             // Fast Subscription Expiry Testing & Gatekeeper Tool
             Route::get('/subscription-test', 'Admin\SubscriptionTestController@index')->name('admin.subscription.test');

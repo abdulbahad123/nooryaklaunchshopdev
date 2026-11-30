@@ -28,7 +28,93 @@
   @endif
 
   <!-- Title -->
-  <title>@hasSection('custom_title')@yield('custom_title')@else Ecom Builder. @yield('pagename')@endif</title>
+  @php
+    $pageTitle = trim($__env->yieldContent('custom_title'));
+    if (empty($pageTitle)) {
+        $rawPagename = trim($__env->yieldContent('pagename'));
+        $cleanedPagename = trim($rawPagename, " -\t\n\r\0\x0B");
+        $pageTitle = !empty($cleanedPagename) ? ($cleanedPagename . ' | Launchshop') : 'Launchshop | Launch Ecommerce Site in 2 minutes';
+    }
+  @endphp
+  <title>{{ $pageTitle }}</title>
+
+  <!-- JSON-LD Structured Data for Google Search & Sitelinks -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://launchshop.in/#website",
+        "url": "https://launchshop.in/",
+        "name": "Launchshop",
+        "description": "Build Your Ecommerce Store In Just 2 minutes with Launchshop.in | Advanced Store themes, No coding, 0% transaction fees, plans from ₹199/month. A simple Shopify alternative for Indian Sellers. Manage products, payments, and sales effortlessly.",
+        "publisher": {
+          "@id": "https://launchshop.in/#organization"
+        },
+        "inLanguage": "en"
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://launchshop.in/#organization",
+        "name": "Launchshop",
+        "url": "https://launchshop.in/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "{{ asset('images/logo.png') }}"
+        },
+        "sameAs": [
+          "https://www.instagram.com/launchshop.in/",
+          "https://www.facebook.com/",
+          "https://www.linkedin.com/",
+          "https://twitter.com/"
+        ]
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://launchshop.in/#sitelinks",
+        "name": "Launchshop Main Navigation",
+        "itemListElement": [
+          {
+            "@type": "SiteNavigationElement",
+            "position": 1,
+            "name": "Stores Launched",
+            "description": "Discover successful online stores built with Launchshop. Real merchants, real success stories across fashion, grocery, beauty, and retail.",
+            "url": "{{ Route::has('front.user.view') ? route('front.user.view') : url('/shops') }}"
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "position": 2,
+            "name": "Select Theme",
+            "description": "Explore responsive, high-converting ecommerce store themes for fashion, grocery, beauty, electronics, and jewellery. One-click preview and instant install on Launchshop.",
+            "url": "{{ Route::has('front.templates.view') ? route('front.templates.view') : url('/templates') }}"
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "position": 3,
+            "name": "Pricing Plans",
+            "description": "Affordable ecommerce plans starting at ₹199/month. Transparent pricing, no hidden costs, 0% transaction fees, and free domain with yearly plans on Launchshop.",
+            "url": "{{ Route::has('front.pricing') ? route('front.pricing') : url('/pricing') }}"
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "position": 4,
+            "name": "About Us",
+            "description": "Learn about Launchshop.in - empowering Indian entrepreneurs, creators, and small businesses to build and grow independent online stores effortlessly.",
+            "url": "{{ Route::has('front.about') ? route('front.about') : url('/about') }}"
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "position": 5,
+            "name": "Contact Us",
+            "description": "Get in touch with Launchshop support and sales team. We are here to help you launch, manage, and scale your online store 24/7.",
+            "url": "{{ Route::has('front.contact') ? route('front.contact') : url('/contact') }}"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <!-- Favicon -->
   <link rel="shortcut icon" href="{{ asset('assets/front/img/' . ($bs->favicon ?? 'favicon.png')) }}" type="image/x-icon">
 
@@ -312,6 +398,7 @@
 
         <!-- Quick Action Buttons -->
         <div class="wa-quick-actions">
+          @if (!empty($waPrompt1Text) || !empty($waPrompt2Text) || !empty($waPrompt3Text))
           @if (!empty($waPrompt1Text))
           <a href="{{ $waPrompt1Url }}" class="wa-action-btn">
             {{ $waPrompt1Text }}
@@ -325,6 +412,16 @@
           @if (!empty($waPrompt3Text))
           <a href="{{ $waPrompt3Url }}" class="wa-action-btn">
             {{ $waPrompt3Text }}
+          @else
+          <a href="{{ Route::has('front.register.view') ? route('front.register.view', ['status' => 'regular', 'id' => $defaultPackageId]) : url('/') }}" class="wa-action-btn">
+            Create eCom account
+          </a>
+          <a href="{{ Route::has('front.pricing') ? route('front.pricing') : url('/') }}" class="wa-action-btn">
+            Pricing plan
+          </a>
+          <a href="https://api.whatsapp.com/send?phone={{ preg_replace('/[^0-9]/', '', $phoneNum) }}&text=Hi%2C%20I%20want%20to%20talk%20to%20the%20sales%20team%20about%20LaunchShop." target="_blank" class="wa-action-btn wa-talk-expert" style="border-color: #0d8c72; color: #0d8c72 !important;">
+            talk to sales team
+          @endif
           </a>
           @endif
         </div>

@@ -113,8 +113,11 @@ if (!function_exists('moveAiStorageImageToPublicAssets')) {
         $ai = trim($aiUrlOrPath);
 
         // strip domain if full url
-        if (str_starts_with($ai, url('/'))) {
-            $ai = str_replace(url('/'), '', $ai);
+        if ((str_starts_with($ai, 'http://') || str_starts_with($ai, 'https://')) && function_exists('app') && app()->bound('url')) {
+            $baseUrl = url('/');
+            if (str_starts_with($ai, $baseUrl)) {
+                $ai = str_replace($baseUrl, '', $ai);
+            }
         }
 
         if (!str_starts_with($ai, '/')) {
@@ -122,28 +125,46 @@ if (!function_exists('moveAiStorageImageToPublicAssets')) {
         }
 
         // expected: /storage/ai/categories/xxx.png
-        if (!str_starts_with($ai, '/storage/')) {
+        if (!str_starts_with($ai, '/storage/') || str_contains($ai, '..') || str_contains($ai, "\0")) {
             throw new \RuntimeException('Invalid AI image path.');
         }
 
-        // convert to disk('public') path: storage/app/public/ai/categories/xxx.png
-        $relative = str_replace('/storage/', '', $ai);
-        $source = storage_path('app/public/' . $relative);
+        // Convert to disk('public') path and confine strictly inside storage/app/public.
+        $relative = ltrim(substr($ai, strlen('/storage/')), '/\\');
+        $storageRoot = realpath(storage_path('app/public'));
+        $realSource = $storageRoot ? realpath($storageRoot . DIRECTORY_SEPARATOR . $relative) : false;
 
-        if (!file_exists($source)) {
+        if (!$storageRoot || !$realSource || !str_starts_with($realSource, $storageRoot . DIRECTORY_SEPARATOR) || !is_file($realSource)) {
             throw new \RuntimeException('AI image file not found on server.');
+        }
+
+        $ext = strtolower((string) pathinfo($realSource, PATHINFO_EXTENSION));
+        $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+        if (!in_array($ext, $allowedExts, true)) {
+            throw new \RuntimeException('Unsupported AI image file type.');
+        }
+
+        $imgInfo = @getimagesize($realSource);
+        $allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+        if (empty($imgInfo['mime']) || !in_array(strtolower((string) $imgInfo['mime']), $allowedMimes, true)) {
+            throw new \RuntimeException('Invalid AI image content.');
         }
 
         if (!is_dir($destDir)) {
             @mkdir($destDir, 0775, true);
         }
 
-        $ext = pathinfo($source, PATHINFO_EXTENSION) ?: 'png';
-        $filename = time() . '_' . uniqid() . '.' . $ext;
+        if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp']) && function_exists('imagewebp') && class_exists(\App\Http\Helpers\Uploader::class)) {
+            $destWebp = rtrim($destDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . time() . '_' . uniqid() . '.webp';
+            if (\App\Http\Helpers\Uploader::convertToWebp($realSource, $destWebp, null, null, 82)) {
+                return basename($destWebp);
+            }
+        }
 
+        $filename = time() . '_' . uniqid() . '.' . $ext;
         $dest = rtrim($destDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $filename;
 
-        if (!@copy($source, $dest)) {
+        if (!@copy($realSource, $dest)) {
             throw new \RuntimeException('Failed to move AI image.');
         }
 
@@ -560,8 +581,21 @@ if (!function_exists('getUserHref')) {
         } else {
             $pageid = (int)$link["type"];
             $page = UserPageContent::where([['page_id', $pageid], ['language_id', $lang_id]])->first();
-            if (!empty($page)) {
-                $href = route('front.user.custom.page', [getParam(), $page->slug]);
+            if (!empty($page) && !empty($page->slug)) {
+                $params = ['slug' => $page->slug];
+                $userParam = getParam();
+                if (!empty($userParam)) {
+                    $params['username'] = $userParam;
+                }
+                try {
+                    $href = route('front.user.custom.page', $params);
+                } catch (\Throwable $e) {
+                    try {
+                        $href = route('front.dynamicPage', $params);
+                    } catch (\Throwable $e2) {
+                        $href = url('/page/' . $page->slug);
+                    }
+                }
             } else {
                 $href = "#";
             }
@@ -1513,6 +1547,7 @@ if (!function_exists('getUser')) {
             $requestHost,
         ])));
 
+        $adminPrefixReserved = strtolower(trim((string) config('app.admin_prefix', 'nrk-ctrl-94m2x'), '/'));
         $reservedKeywords = [
             'admin', 'user', 'front', 'api', 'login', 'register', 'checkout',
             'templates', 'shops', 'pricing', 'blogs', 'contact', 'faqs',
@@ -1520,7 +1555,7 @@ if (!function_exists('getUser')) {
             'about', 'privacy-policy', 'terms-and-conditions', 'terms-conditions',
             'refund-policy', 'shipping-policy', 'assets', 'storage',
             'favicon.ico', 'sitemap.xml', 'robots.txt', 'public',
-            'x9_admin-portal_v7', 'subscription-test', 'subscription_test',
+            $adminPrefixReserved, 'x9_admin-portal_v7', 'subscription-test', 'subscription_test',
             'changelanguage', 'changecurrency',
         ];
 
@@ -2033,14 +2068,21 @@ if (!function_exists('paytabInfo')) {
         }
         $distinct_variations = [];
         foreach ($product_variations as $pv) {
+            $hasOptions = \App\Models\User\ProductVariantOption::where('product_variation_id', $pv->id)->exists();
+            if (!$hasOptions) {
+                continue;
+            }
             $pvc = \App\Models\User\ProductVariationContent::where('product_variation_id', $pv->id)->first();
+            $variantLabel = '';
             if ($pvc) {
                 $vc = \App\Models\VariantContent::find($pvc->variation_name);
-                $key = $vc ? strtolower(trim($vc->name)) : ('variation_' . $pvc->variation_name);
-                $distinct_variations[$key] = true;
-            } else {
-                $distinct_variations['pv_' . $pv->id] = true;
+                $variantLabel = $vc ? trim((string) $vc->name) : '';
+                if ($variantLabel === '' && !empty($pvc->variation_name) && !is_numeric($pvc->variation_name)) {
+                    $variantLabel = trim((string) $pvc->variation_name);
+                }
             }
+            $key = $variantLabel !== '' ? strtolower($variantLabel) : ('option_' . $pv->id);
+            $distinct_variations[$key] = true;
         }
         return count($distinct_variations);
     }
@@ -2493,4 +2535,199 @@ if (!function_exists('user_item_image_url')) {
         return !empty($candidates) ? asset($candidates[0]) : $placeholder;
     }
 }
+
+if (!function_exists('templatePreviewUrl')) {
+    /**
+     * Resolves template preview image URL preferring modern .webp format,
+     * falling back to .png / original file / placeholder.
+     *
+     * @param string|null $filename
+     * @return string
+     */
+    function templatePreviewUrl(?string $filename): string
+    {
+        $dir = 'assets/front/img/template-previews/';
+        $placeholder = function_exists('asset') ? asset('assets/front/images/placeholder.png') : '/assets/front/images/placeholder.png';
+
+        if (empty($filename)) {
+            return $placeholder;
+        }
+
+        $clean = basename(trim($filename));
+        $nameWithoutExt = pathinfo($clean, PATHINFO_FILENAME);
+
+        // Preference order:
+        // 1. .webp file
+        // 2. Exact requested file
+        // 3. .png file
+        // 4. .jpg / .jpeg file
+        $candidates = [
+            $nameWithoutExt . '.webp',
+            $clean,
+            $nameWithoutExt . '.png',
+            $nameWithoutExt . '.jpg',
+            $nameWithoutExt . '.jpeg',
+        ];
+
+        foreach (array_unique($candidates) as $candidate) {
+            $rel = $dir . $candidate;
+            $fullPath = function_exists('public_path') ? public_path($rel) : (__DIR__ . '/../../../public/' . $rel);
+            if (file_exists($fullPath)) {
+                return function_exists('asset') ? asset($rel) : ('/' . $rel);
+            }
+        }
+
+        // Fallback: prefer .webp path
+        $preferred = preg_replace('/\.(png|jpe?g)$/i', '.webp', $clean);
+        return function_exists('asset') ? asset($dir . $preferred) : ('/' . $dir . $preferred);
+    }
+}
+
+if (!function_exists('templatePreviewFilename')) {
+    /**
+     * Resolves the best existing filename for a template preview.
+     *
+     * @param string|null $filename
+     * @return string
+     */
+    function templatePreviewFilename(?string $filename): string
+    {
+        if (empty($filename)) {
+            return '';
+        }
+
+        $dir = 'assets/front/img/template-previews/';
+        $clean = basename(trim($filename));
+        $nameWithoutExt = pathinfo($clean, PATHINFO_FILENAME);
+
+        $candidates = [
+            $nameWithoutExt . '.webp',
+            $clean,
+            $nameWithoutExt . '.png',
+        ];
+
+        foreach (array_unique($candidates) as $candidate) {
+            $fullPath = function_exists('public_path') ? public_path($dir . $candidate) : (__DIR__ . '/../../../public/' . $dir . $candidate);
+            if (file_exists($fullPath)) {
+                return $candidate;
+            }
+        }
+
+        return preg_replace('/\.(png|jpe?g)$/i', '.webp', $clean);
+    }
+}
+
+if (!function_exists('getColorHex')) {
+    /**
+     * Resolves a CSS hex/rgb color from an option name or string.
+     *
+     * @param string|null $name
+     * @return string|null
+     */
+    function getColorHex(?string $name): ?string
+    {
+        if (empty($name)) {
+            return null;
+        }
+
+        $clean = strtolower(trim($name));
+
+        // Hex code check anywhere in string (e.g. #fff, #ffffff, #000000, "Red (#ef4444)")
+        if (preg_match('/#([a-f0-9]{6}|[a-f0-9]{3})\b/i', $clean, $matches)) {
+            return strtolower($matches[0]);
+        }
+
+        $clean = str_replace(['-', '_'], ' ', $clean);
+
+        $colors = [
+            'black' => '#000000',
+            'white' => '#ffffff',
+            'red' => '#ef4444',
+            'blue' => '#2563eb',
+            'green' => '#16a34a',
+            'yellow' => '#eab308',
+            'orange' => '#ea580c',
+            'purple' => '#9333ea',
+            'pink' => '#ec4899',
+            'brown' => '#451a03',
+            'dark brown' => '#361b0d',
+            'coffee' => '#4a2c11',
+            'chocolate' => '#3d1c02',
+            'gray' => '#6b7280',
+            'grey' => '#6b7280',
+            'light gray' => '#d1d5db',
+            'light grey' => '#d1d5db',
+            'dark gray' => '#374151',
+            'dark grey' => '#374151',
+            'navy' => '#1e3a8a',
+            'navy blue' => '#1e3a8a',
+            'sky blue' => '#38bdf8',
+            'royal blue' => '#1d4ed8',
+            'light blue' => '#93c5fd',
+            'dark blue' => '#1e3a8a',
+            'teal' => '#0d9488',
+            'cyan' => '#06b6d4',
+            'maroon' => '#800000',
+            'olive' => '#65a30d',
+            'lime' => '#84cc16',
+            'aqua' => '#06b6d4',
+            'silver' => '#c0c0c0',
+            'gold' => '#ffd700',
+            'golden' => '#ffd700',
+            'beige' => '#f5f5dc',
+            'ivory' => '#fffff0',
+            'coral' => '#f87171',
+            'khaki' => '#f0e68c',
+            'indigo' => '#4f46e5',
+            'violet' => '#7c3aed',
+            'magenta' => '#c026d3',
+            'turquoise' => '#14b8a6',
+            'burgundy' => '#800020',
+            'wine' => '#722f37',
+            'cream' => '#fdfbf7',
+            'tan' => '#d2b48c',
+            'mustard' => '#e1ad01',
+            'charcoal' => '#36454f',
+            'peach' => '#fed7aa',
+            'rust' => '#b45309',
+            'mint' => '#86efac',
+            'lavender' => '#e9d5ff',
+            'rose' => '#f43f5e',
+            'camel' => '#c19a6b',
+            'salmon' => '#fb7185',
+            'plum' => '#86198f',
+            'amber' => '#d97706',
+            'emerald' => '#059669',
+            'fuchsia' => '#d946ef',
+            'copper' => '#b87333',
+            'bronze' => '#cd7f32',
+            'denim' => '#1560bd',
+        ];
+
+        return $colors[$clean] ?? null;
+    }
+}
+
+if (!function_exists('format_color')) {
+    function format_color($color)
+    {
+        if (empty($color)) {
+            return '';
+        }
+        $c = trim((string)$color);
+        if ($c === '' || $c === 'transparent' || $c === 'inherit') {
+            return $c;
+        }
+        if (str_starts_with($c, '#') || str_starts_with($c, 'rgb') || str_starts_with($c, 'hsl') || str_starts_with($c, 'var')) {
+            return $c;
+        }
+        if (preg_match('/^[a-fA-F0-9]{3,8}$/', $c)) {
+            return '#' . $c;
+        }
+        return $c;
+    }
+}
+
+
+
 

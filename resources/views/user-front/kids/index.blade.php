@@ -34,14 +34,15 @@
             @foreach ($hero_sliders as $hero_slider)
               <div class="slider-item">
                 <div class="slider-content">
-                  <h1 class="title lc-2" data-animation="animate__fadeInDown" data-delay=".1s">{{ $hero_slider->title }}
+                  <h1 class="title lc-2" data-animation="animate__fadeInDown" data-delay=".1s" style="{{ !empty($hero_slider->title_color) ? 'color: ' . format_color($hero_slider->title_color) . ' !important;' : '' }}">{{ $hero_slider->title }}
                   </h1>
-                  <p class="text-lg lc-3" data-animation="animate__fadeInDown" data-delay=".1s">
+                  <p class="text-lg lc-3" data-animation="animate__fadeInDown" data-delay=".1s" style="{{ !empty($hero_slider->subtitle_color) ? 'color: ' . format_color($hero_slider->subtitle_color) . ' !important;' : '' }}">
                     {{ $hero_slider->subtitle }}
                   </p>
                   @if ($hero_slider->btn_url && $hero_slider->btn_name)
                     <a href="{{ $hero_slider->btn_url }}" class="btn btn-lg btn-primary rounded-pill icon-end"
-                      data-animation="animate__fadeInUp" data-delay=".3s">{{ $hero_slider->btn_name }}
+                      data-animation="animate__fadeInUp" data-delay=".3s"
+                      style="{{ (!empty($hero_slider->btn_bg_color) ? 'background-color: ' . format_color($hero_slider->btn_bg_color) . ' !important; border-color: ' . format_color($hero_slider->btn_bg_color) . ' !important;' : '') . (!empty($hero_slider->btn_font_color) ? 'color: ' . format_color($hero_slider->btn_font_color) . ' !important;' : '') }}">{{ $hero_slider->btn_name }}
                       <span class="icon"><i class="fal fa-arrow-right"></i></span>
                     </a>
                   @endif
@@ -107,7 +108,7 @@
               </h5>
             @else
               <div class="position-relative">
-                <div class="category-slider" id="cat-slider-kid" data-slick='{"arrows": true, "autoplay": true, "autoplaySpeed": 3000, "slidesToShow": 5, "slidesToScroll": 1, "responsive": [{"breakpoint": 1200, "settings": {"slidesToShow": 4}}, {"breakpoint": 992, "settings": {"slidesToShow": 3}}, {"breakpoint": 768, "settings": {"slidesToShow": 2}}, {"breakpoint": 576, "settings": {"slidesToShow": 2}}]}'>
+                <div class="category-slider" id="cat-slider-kid" data-slick='{"arrows": true, "autoplay": false, "infinite": true, "slidesToShow": 5, "slidesToScroll": 1, "swipeToSlide": true, "touchMove": true, "draggable": true, "touchThreshold": 20, "waitForAnimate": false, "speed": 550, "cssEase": "cubic-bezier(0.25, 1, 0.5, 1)", "responsive": [{"breakpoint": 1200, "settings": {"slidesToShow": 4, "swipeToSlide": true, "infinite": true}}, {"breakpoint": 992, "settings": {"slidesToShow": 3, "swipeToSlide": true, "infinite": true}}, {"breakpoint": 768, "settings": {"slidesToShow": 2, "swipeToSlide": true, "infinite": true}}, {"breakpoint": 576, "settings": {"slidesToShow": 2, "swipeToSlide": true, "infinite": true}}]}'>
                   @foreach ($item_categories as $category)
                     <div class="category-item color-1">
                       <div class="category-icon mb-20">
@@ -232,12 +233,13 @@
                         data-src="{{ asset('assets/front/img/user/banners/' . $banner->banner_img) }}" alt="Banner">
                       <div class="banner-content mw-80">
                         <div class="content-inner">
-                          <span class="sub-title">{{ $banner->title }}</span>
-                          <h3 class="title">{{ $banner->subtitle }}
+                          <span class="sub-title" style="{{ !empty($banner->title_color) ? 'color: ' . format_color($banner->title_color) . ' !important;' : '' }}">{{ $banner->title }}</span>
+                          <h3 class="title" style="{{ !empty($banner->subtitle_color) ? 'color: ' . format_color($banner->subtitle_color) . ' !important;' : '' }}">{{ $banner->subtitle }}
                           </h3>
                           @if ($banner->button_text)
                             <a href="{{ $banner->banner_url }}"
-                              class="btn btn-sm btn-outline rounded-pill icon-end">{{ $banner->button_text }}
+                              class="btn btn-sm btn-outline rounded-pill icon-end"
+                              style="{{ (!empty($banner->btn_bg_color) ? 'background-color: ' . format_color($banner->btn_bg_color) . ' !important; border-color: ' . format_color($banner->btn_bg_color) . ' !important;' : '') . (!empty($banner->btn_font_color) ? 'color: ' . format_color($banner->btn_font_color) . ' !important;' : '') }}">{{ $banner->button_text }}
                               <span class="icon"><i class="fal fa-arrow-right"></i></span>
                             </a>
                           @endif
@@ -294,11 +296,12 @@
                         data-src="{{ asset('assets/front/img/user/banners/' . $banner->banner_img) }}" alt="Banner">
                       <div class="banner-content mw-80">
                         <div class="content-inner">
-                          <span class="sub-title">{{ $banner->title }}</span>
-                          <h3 class="title">{{ $banner->subtitle }}</h3>
+                          <span class="sub-title" style="{{ !empty($banner->title_color) ? 'color: ' . format_color($banner->title_color) . ' !important;' : '' }}">{{ $banner->title }}</span>
+                          <h3 class="title" style="{{ !empty($banner->subtitle_color) ? 'color: ' . format_color($banner->subtitle_color) . ' !important;' : '' }}">{{ $banner->subtitle }}</h3>
                           @if ($banner->button_text)
                             <a href="{{ $banner->banner_url }}"
-                              class="btn btn-sm btn-outline rounded-pill icon-end">{{ $banner->button_text }}
+                              class="btn btn-sm btn-outline rounded-pill icon-end"
+                              style="{{ (!empty($banner->btn_bg_color) ? 'background-color: ' . format_color($banner->btn_bg_color) . ' !important; border-color: ' . format_color($banner->btn_bg_color) . ' !important;' : '') . (!empty($banner->btn_font_color) ? 'color: ' . format_color($banner->btn_font_color) . ' !important;' : '') }}">{{ $banner->button_text }}
                               <span class="icon"><i class="fal fa-arrow-right"></i></span>
                             </a>
                           @endif
@@ -330,11 +333,12 @@
                   data-src="{{ asset('assets/front/img/user/banners/' . $banner->banner_img) }}" alt="Banner">
                 <div class="banner-content mw-80">
                   <div class="content-inner">
-                    <span class="sub-title">{{ $banner->title }}</span>
-                    <h3 class="title">{{ $banner->subtitle }}</h3>
+                    <span class="sub-title" style="{{ !empty($banner->title_color) ? 'color: ' . format_color($banner->title_color) . ' !important;' : '' }}">{{ $banner->title }}</span>
+                    <h3 class="title" style="{{ !empty($banner->subtitle_color) ? 'color: ' . format_color($banner->subtitle_color) . ' !important;' : '' }}">{{ $banner->subtitle }}</h3>
                     @if ($banner->button_text)
                       <a href="{{ $banner->banner_url }}"
-                        class="btn btn-sm btn-outline rounded-pill icon-end">{{ $banner->button_text }}
+                        class="btn btn-sm btn-outline rounded-pill icon-end"
+                        style="{{ (!empty($banner->btn_bg_color) ? 'background-color: ' . format_color($banner->btn_bg_color) . ' !important; border-color: ' . format_color($banner->btn_bg_color) . ' !important;' : '') . (!empty($banner->btn_font_color) ? 'color: ' . format_color($banner->btn_font_color) . ' !important;' : '') }}">{{ $banner->button_text }}
                         <span class="icon"><i class="fal fa-arrow-right"></i></span>
                       </a>
                     @endif

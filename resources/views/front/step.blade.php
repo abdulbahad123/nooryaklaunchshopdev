@@ -502,7 +502,6 @@
                         <p class="text-danger small mb-1 mt-1">{{ $message }}</p>
                       @enderror
                     </div>
-                    <div id="phone-feedback" class="small mt-2" style="font-weight: 600; text-align: left;"></div>
                   </div>
 
                   <!-- Email Input -->
@@ -517,7 +516,16 @@
                     @error('email')
                       <p class="text-danger small mb-1 mt-1">{{ $message }}</p>
                     @enderror
+                    <div id="phone-feedback" class="small mt-2" style="font-weight: 600; text-align: left;"></div>
                   </div>
+
+                  @if (isset($bs) && (int) ($bs->is_recaptcha ?? 0) === 1 && !empty(config('captcha.sitekey')))
+                    <div class="form-group mb-20" id="otp-recaptcha-wrap">
+                      {!! NoCaptcha::renderJs() !!}
+                      {!! NoCaptcha::display() !!}
+                      <div id="recaptcha-feedback" class="small mt-2 text-danger" style="font-weight: 600; text-align: left;"></div>
+                    </div>
+                  @endif
 
                   <!-- Get OTP Button -->
                   <button type="button" class="btn primary-btn w-100 py-3 mb-20" id="btn-send-otp" style="font-size: 16px; font-weight: 600; border-radius: 8px;">
@@ -615,13 +623,8 @@
                           <span id="display-plan-term-badge" class="term-badge badge-{{ strtolower($package->term) }}">{{ __($package->term) }}</span>
                         </div>
                         <div class="plan-price-display mt-2" id="display-plan-price-wrap">
-                          @if($status == 'trial')
-                            <span class="price-amount" style="font-size: 24px; font-weight: 800; color: #ff5a2c;">{{ __('Free Trial') }}</span>
-                            <span class="price-term text-muted" style="font-size: 14px; font-weight: 500;">({{ $package->trial_days }} {{ __('days') }})</span>
-                          @else
-                            <span class="price-amount" style="font-size: 24px; font-weight: 800; color: #ff5a2c;">{{ $package->price == 0 ? __('Free') : format_price($package->price) }}</span>
-                            <span class="price-term text-muted" style="font-size: 14px; font-weight: 500;">/ {{ __($package->term) }}</span>
-                          @endif
+                          <span class="price-amount" style="font-size: 24px; font-weight: 800; color: #ff5a2c;">{{ $package->price == 0 ? __('Free') : format_price($package->price) }}</span>
+                          <span class="price-term text-muted" style="font-size: 14px; font-weight: 500;">/ {{ __($package->term) }}</span>
                         </div>
                       </div>
                       <button type="button" class="btn-change-plan btn-sm" id="btn-toggle-plans">
@@ -643,10 +646,7 @@
                                data-title="{{ $pkg->title }}"
                                data-price-val="{{ $pkg->price }}"
                                data-term="{{ __($pkg->term) }}"
-                               data-is-trial="{{ $pkg->is_trial }}"
-                               data-trial-days="{{ $pkg->trial_days }}"
                                data-price-formatted="{{ format_price($pkg->price) }}"
-                               data-trial-price-formatted="{{ __('Free Trial') }} ({{ $pkg->trial_days }} {{ __('days') }})"
                                data-has-subdomain="{{ $pkgHasSubdomain ? 'true' : 'false' }}">
                             <div class="plan-option-header d-flex justify-content-between align-items-center">
                               <div class="d-flex align-items-center" style="gap: 8px;">
@@ -657,20 +657,6 @@
                                 <span class="price-amount" style="font-size: 16px;">{{ $pkg->price == 0 ? __('Free') : format_price($pkg->price) }}</span>
                               </span>
                             </div>
-                            
-                            <!-- Switch for Trial vs Regular if trial is supported -->
-                            @if($pkg->is_trial == 1 && $pkg->price > 0)
-                              <div class="plan-opt-type-toggle mt-2 d-flex justify-content-end" style="gap: 12px;">
-                                <label class="toggle-btn-label">
-                                  <input type="radio" name="plan_type_opt_{{ $pkg->id }}" value="trial" {{ ($pkg->id == $package->id && $status == 'trial') ? 'checked' : '' }}>
-                                  <span>{{ __('Free Trial') }}</span>
-                                </label>
-                                <label class="toggle-btn-label">
-                                  <input type="radio" name="plan_type_opt_{{ $pkg->id }}" value="regular" {{ ($pkg->id == $package->id && $status == 'regular') ? 'checked' : '' }} {{ ($pkg->id != $package->id) ? 'checked' : '' }}>
-                                  <span>{{ __('Purchase') }}</span>
-                                </label>
-                              </div>
-                            @endif
                           </div>
                         @endforeach
                       </div>
@@ -982,23 +968,10 @@
         let title = item.data('title');
         let priceVal = parseFloat(item.data('price-val'));
         let term = item.data('term');
-        let isTrial = item.data('is-trial') == 1;
         let priceFormatted = item.data('price-formatted');
-        let trialPriceFormatted = item.data('trial-price-formatted');
         let hasSubdomain = item.data('has-subdomain') === true || item.data('has-subdomain') === 'true';
 
-        // Determine type: trial or regular
         let type = 'regular';
-        if (isTrial && priceVal > 0) {
-          let selectedRadio = item.find('input[type="radio"]:checked').val();
-          if (selectedRadio) {
-            type = selectedRadio;
-          } else {
-            type = 'trial'; // default fallback
-          }
-        } else if (priceVal === 0) {
-          type = 'regular';
-        }
 
         // Update hidden fields
         $('input[name="id"]').val(pkgId);
@@ -1013,18 +986,10 @@
             .addClass('badge-' + termClass)
             .text(term);
 
-        if (type === 'trial') {
-          let trialDays = item.data('trial-days');
-          $('#display-plan-price-wrap').html(
-            '<span class="price-amount" style="font-size: 24px; font-weight: 800; color: #ff5a2c;">' + @json(__('Free Trial')) + '</span>' +
-            '<span class="price-term text-muted" style="font-size: 14px; font-weight: 500;"> (' + trialDays + ' ' + @json(__('days')) + ')</span>'
-          );
-        } else {
-          $('#display-plan-price-wrap').html(
-            '<span class="price-amount" style="font-size: 24px; font-weight: 800; color: #ff5a2c;">' + priceFormatted + '</span>' +
-            '<span class="price-term text-muted" style="font-size: 14px; font-weight: 500;"> / ' + term + '</span>'
-          );
-        }
+        $('#display-plan-price-wrap').html(
+          '<span class="price-amount" style="font-size: 24px; font-weight: 800; color: #ff5a2c;">' + (priceVal === 0 ? @json(__('Free')) : priceFormatted) + '</span>' +
+          '<span class="price-term text-muted" style="font-size: 14px; font-weight: 500;"> / ' + term + '</span>'
+        );
 
         // Update subdomain helper visibility
         if (hasSubdomain) {
@@ -1123,6 +1088,16 @@
           return;
         }
         $('#email').removeClass('is-invalid');
+        $('#recaptcha-feedback').html('');
+
+        let captchaToken = '';
+        if ($('#otp-recaptcha-wrap').length > 0 && typeof grecaptcha !== 'undefined') {
+          captchaToken = grecaptcha.getResponse();
+          if (!captchaToken) {
+            $('#recaptcha-feedback').html('<i class="fas fa-exclamation-circle"></i> ' + @json(__('Please verify that you are not a robot.')));
+            return;
+          }
+        }
 
         $('#phone-feedback').html('<span class="text-info"><i class="fas fa-spinner fa-spin"></i> ' + @json(__('Sending OTP...')) + '</span>');
         let $btn = $(this);
@@ -1133,8 +1108,12 @@
           phone_number: phoneVal,
           country_code: countryCode,
           name: nameVal,
-          email: emailVal
+          email: emailVal,
+          'g-recaptcha-response': captchaToken
         }, function(response) {
+          if (typeof grecaptcha !== 'undefined') {
+            try { grecaptcha.reset(); } catch (e) {}
+          }
           if (response.success) {
             $('#phone-feedback').html('');
             $('#otp-whatsapp-badge').removeClass('d-none');
@@ -1159,6 +1138,9 @@
             $btn.prop('disabled', false);
           }
         }).fail(function(xhr) {
+          if (typeof grecaptcha !== 'undefined') {
+            try { grecaptcha.reset(); } catch (e) {}
+          }
           let msg = @json(__('Failed to send OTP. Please try again.'));
           if (xhr.responseJSON) {
             if (xhr.responseJSON.errors) {
@@ -1179,6 +1161,16 @@
         let countryCode = $('#country_code').val().trim();
         let emailVal = $('#email').val().trim();
 
+        $('#recaptcha-feedback').html('');
+        let captchaToken = '';
+        if ($('#otp-recaptcha-wrap').length > 0 && typeof grecaptcha !== 'undefined') {
+          captchaToken = grecaptcha.getResponse();
+          if (!captchaToken) {
+            $('#recaptcha-feedback').html('<i class="fas fa-exclamation-circle"></i> ' + @json(__('Please complete the reCAPTCHA verification to resend OTP.')));
+            return;
+          }
+        }
+
         $('#otp-feedback').html('');
         $('#phone-feedback').html('<span class="text-info"><i class="fas fa-spinner fa-spin"></i> ' + @json(__('Resending OTP...')) + '</span>');
         let $btn = $(this);
@@ -1189,8 +1181,12 @@
           phone_number: phoneVal,
           country_code: countryCode,
           name: $('#first_name').val().trim(),
-          email: emailVal
+          email: emailVal,
+          'g-recaptcha-response': captchaToken
         }, function(response) {
+          if (typeof grecaptcha !== 'undefined') {
+            try { grecaptcha.reset(); } catch (e) {}
+          }
           if (response.success) {
             $('#phone-feedback').html('');
             $('#otp-whatsapp-badge').removeClass('d-none');
@@ -1211,6 +1207,9 @@
             $btn.removeClass('d-none');
           }
         }).fail(function(xhr) {
+          if (typeof grecaptcha !== 'undefined') {
+            try { grecaptcha.reset(); } catch (e) {}
+          }
           let msg = @json(__('Failed to resend OTP.'));
           if (xhr.responseJSON) {
             if (xhr.responseJSON.errors) {

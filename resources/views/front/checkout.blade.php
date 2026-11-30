@@ -1,11 +1,13 @@
 @extends('front.layout')
 
+@section('meta-robots', 'noindex, nofollow')
+
 @section('styles')
   <link rel="stylesheet" href="{{ asset('assets/front/css/checkout.css') }}">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
   <style>
     /* ================================================
-       Premium Checkout Page — Inline Overrides
+       Premium Checkout Page Ã¢â‚¬â€ Inline Overrides
     ================================================ */
     :root {
       --co-primary: var(--color-primary, #ff5a2c);
@@ -16,17 +18,33 @@
       --co-bg:      #f8fafc;
     }
 
+    /* Fix: layout sets body { position: relative !important } which breaks sticky.
+       Override it only on this page so position:sticky works on the order summary sidebar. */
+    html, body {
+      position: static !important;
+      overflow-x: hidden;
+    }
+
     /* Hide default breadcrumb */
     .page-title-area { display: none !important; }
 
-    /* ── Page wrapper ── */
+    /* Right column sticky summary */
+    .co-summary-col-fixed {
+      position: -webkit-sticky;
+      position: sticky;
+      top: 24px;
+      align-self: flex-start;
+      z-index: 10;
+    }
+
+    /* Ã¢â€â‚¬Ã¢â€â‚¬ Page wrapper Ã¢â€â‚¬Ã¢â€â‚¬ */
     .co-page {
       background: var(--co-bg);
       min-height: 100vh;
       padding: 60px 0 80px;
     }
 
-    /* ── Section header ── */
+    /* Ã¢â€â‚¬Ã¢â€â‚¬ Section header Ã¢â€â‚¬Ã¢â€â‚¬ */
     .co-page-header {
       text-align: center;
       margin-bottom: 48px;
@@ -58,7 +76,7 @@
       margin: 0 auto;
     }
 
-    /* ── Step indicators ── */
+    /* Ã¢â€â‚¬Ã¢â€â‚¬ Step indicators Ã¢â€â‚¬Ã¢â€â‚¬ */
     .co-steps {
       display: flex;
       align-items: center;
@@ -106,7 +124,7 @@
     }
     .co-step-connector.active { background: var(--co-primary); }
 
-    /* ── Card base ── */
+    /* Ã¢â€â‚¬Ã¢â€â‚¬ Card base Ã¢â€â‚¬Ã¢â€â‚¬ */
     .co-card {
       background: #ffffff;
       border-radius: 18px;
@@ -140,7 +158,7 @@
       margin: 0;
     }
 
-    /* ── Form fields ── */
+    /* Ã¢â€â‚¬Ã¢â€â‚¬ Form fields Ã¢â€â‚¬Ã¢â€â‚¬ */
     .co-field {
       margin-bottom: 20px;
     }
@@ -192,7 +210,7 @@
       cursor: not-allowed;
     }
 
-    /* ── Payment method select ── */
+    /* Ã¢â€â‚¬Ã¢â€â‚¬ Payment method select Ã¢â€â‚¬Ã¢â€â‚¬ */
     .co-select-wrap {
       position: relative;
     }
@@ -226,7 +244,7 @@
       pointer-events: none;
     }
 
-    /* ── Payment method cards (radio style) ── */
+    /* Ã¢â€â‚¬Ã¢â€â‚¬ Payment method cards (radio style) Ã¢â€â‚¬Ã¢â€â‚¬ */
     .co-payment-cards {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
@@ -275,7 +293,7 @@
       color: var(--co-dark);
     }
 
-    /* ── Order Summary Sidebar ── */
+    /* Ã¢â€â‚¬Ã¢â€â‚¬ Order Summary Sidebar Ã¢â€â‚¬Ã¢â€â‚¬ */
     .co-summary-card {
       background: #ffffff;
       border-radius: 18px;
@@ -411,7 +429,7 @@
       font-size: 14px;
     }
 
-    /* ── Submit Button ── */
+    /* Ã¢â€â‚¬Ã¢â€â‚¬ Submit Button Ã¢â€â‚¬Ã¢â€â‚¬ */
     .co-submit-btn {
       display: flex;
       align-items: center;
@@ -441,7 +459,7 @@
       transform: translateY(0);
     }
 
-    /* ── Stripe element wrapper ── */
+    /* Ã¢â€â‚¬Ã¢â€â‚¬ Stripe element wrapper Ã¢â€â‚¬Ã¢â€â‚¬ */
     #stripe-element {
       padding: 14px 16px;
       border: 1.5px solid var(--co-border);
@@ -450,7 +468,7 @@
       margin-bottom: 8px;
     }
 
-    /* ── Validation error highlight ── */
+    /* Ã¢â€â‚¬Ã¢â€â‚¬ Validation error highlight Ã¢â€â‚¬Ã¢â€â‚¬ */
     .co-input.is-invalid {
       border-color: #ef4444 !important;
       background: #fdf2f2 !important;
@@ -462,7 +480,7 @@
       border-color: rgba(239, 68, 68, 0.4) !important;
     }
 
-    /* ── Payment methods grid ── */
+    /* Ã¢â€â‚¬Ã¢â€â‚¬ Payment methods grid Ã¢â€â‚¬Ã¢â€â‚¬ */
     .co-payment-methods-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
@@ -523,7 +541,7 @@
       transform: scale(1);
     }
 
-    /* ── Offline instructions UI overrides ── */
+    /* Ã¢â€â‚¬Ã¢â€â‚¬ Offline instructions UI overrides Ã¢â€â‚¬Ã¢â€â‚¬ */
     #instructions {
       margin-top: 16px;
     }
@@ -558,7 +576,7 @@
       border-color: var(--co-primary);
     }
 
-    /* ── Premium SweetAlert2 overrides ── */
+    /* Ã¢â€â‚¬Ã¢â€â‚¬ Premium SweetAlert2 overrides Ã¢â€â‚¬Ã¢â€â‚¬ */
     .swal2-premium-popup {
       border-radius: 20px !important;
       padding: 30px !important;
@@ -577,7 +595,7 @@
       font-size: 15px !important;
     }
 
-    /* ── Responsive ── */
+    /* Ã¢â€â‚¬Ã¢â€â‚¬ Responsive Ã¢â€â‚¬Ã¢â€â‚¬ */
     @media (max-width: 991.98px) {
       .co-summary-card { position: static; }
       .co-page { padding: 40px 0 60px; }
@@ -665,7 +683,6 @@
       $reqHost = preg_replace('/:\d+$/', '', $reqHost);
       $reqHost = preg_replace('/^www\./i', '', $reqHost);
       $cleanAgencyHost = preg_replace('/^(launchshop|checkout|app|www|websitebuilder|website-builder|whatsappbulk|whatsapp-bulk|whatsapp|wa|ecombuilder|ecom-builder)\./i', '', $reqHost);
-      $cleanAgencyHost = preg_replace('/^(launchshop|checkout|app|www|websitebuilder|website-builder|whatsappbulk|whatsapp-bulk|whatsapp|wa|ecombuilder|ecom-builder)\./i', '', $reqHost);
 
       $scheme = (request()->secure() || str_contains(request()->fullUrl(), 'https://') || (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on')) ? 'https://' : 'http://';
 
@@ -706,36 +723,45 @@
       <input type="hidden" name="category"          value="{{ $data['category'] ?? '' }}">
       <input type="hidden" name="username"          value="{{ $data['username'] ?? '' }}">
       <input type="hidden" name="password"          value="{{ $data['password'] ?? '' }}">
-      <input type="hidden" name="package_type"      value="{{ $data['status'] ?? 'regular' }}">
+      <input type="hidden" name="package_type"      value="regular">
       <input type="hidden" name="email"             value="{{ $data['email'] ?? '' }}">
-      <input type="hidden" name="price"             value="{{ ($data['status'] ?? '') == 'trial' ? 0 : ($data['package']->price ?? 0) }}">
+      <input type="hidden" name="price"             value="{{ $data['package']->price ?? 0 }}">
       <input type="hidden" name="package_id"        value="{{ $data['id'] ?? ($data['package']->id ?? '') }}">
-      <input type="hidden" id="payment" value="{{ old('payment_method') }}">
-      <input type="hidden" name="trial_days"        id="trial_days" value="{{ $data['package']->trial_days ?? 0 }}">
+      @php
+        $paymentMethodsList = collect($data['payment_methods'] ?? [])->unique(function($item) {
+            return strtolower($item->keyword ?? $item->name);
+        });
+        $rpFrontMethod = $paymentMethodsList->first(function($item) {
+            return strtolower((string) ($item->keyword ?? $item->name)) === 'razorpay';
+        });
+        $defaultFrontPayment = ($data['package']->price ?? 0) > 0
+            ? ($rpFrontMethod ? $rpFrontMethod->name : 'Razorpay')
+            : '-';
+      @endphp
+      <input type="hidden" id="payment-gateway" name="payment_method" value="{{ $defaultFrontPayment }}">
+      <input type="hidden" id="payment" value="{{ $defaultFrontPayment }}">
+      <input type="hidden" name="is_receipt" value="0" id="is_receipt">
+      <input type="hidden" name="trial_days"        id="trial_days" value="0">
       <input type="hidden" name="start_date"        value="{{ \Carbon\Carbon::today()->format('d-m-Y') }}">
       <input type="hidden" name="product_type"       value="launchshop">
       <input type="hidden" name="selected_template" value="{{ $data['selected_template'] ?? session('selected_template') ?? '' }}">
       <input type="hidden" name="template" value="{{ $data['selected_template'] ?? session('selected_template') ?? '' }}">
-      @if (($data['status'] ?? '') === 'trial')
-        <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::today()->addDay($data['package']->trial_days ?? 14)->format('d-m-Y') }}">
+      @if (isset($data['package']) && $data['package']->term === 'daily')
+        <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::today()->addDay()->format('d-m-Y') }}">
+      @elseif(isset($data['package']) && $data['package']->term === 'weekly')
+        <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::today()->addWeek()->format('d-m-Y') }}">
+      @elseif(isset($data['package']) && $data['package']->term === 'monthly')
+        <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::today()->addMonth()->format('d-m-Y') }}">
+      @elseif(isset($data['package']) && $data['package']->term === 'lifetime')
+        <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::maxValue()->format('d-m-Y') }}">
       @else
-        @if (isset($data['package']) && $data['package']->term === 'daily')
-          <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::today()->addDay()->format('d-m-Y') }}">
-        @elseif(isset($data['package']) && $data['package']->term === 'weekly')
-          <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::today()->addWeek()->format('d-m-Y') }}">
-        @elseif(isset($data['package']) && $data['package']->term === 'monthly')
-          <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::today()->addMonth()->format('d-m-Y') }}">
-        @elseif(isset($data['package']) && $data['package']->term === 'lifetime')
-          <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::maxValue()->format('d-m-Y') }}">
-        @else
-          <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::today()->addYear()->format('d-m-Y') }}">
-        @endif
+        <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::today()->addYear()->format('d-m-Y') }}">
       @endif
 
-      <div class="row g-4">
+      <div class="row g-4" style="align-items: flex-start;">
 
         {{-- ===================== LEFT COLUMN ===================== --}}
-        <div class="col-lg-7">
+        <div class="col-lg-7" id="coLeftCol">
 
           {{-- Billing Details Card --}}
           <div class="co-card">
@@ -867,142 +893,10 @@
             </div>
           </div>
 
-          {{-- Payment Method Card (only when not free/trial) --}}
-          @if (isset($data['package']) && ($data['package']->price ?? 0) != 0 && ($data['status'] ?? '') != 'trial')
-          <div class="co-card">
-            <div class="co-card-title">
-              <div class="co-card-title-icon">
-                <i class="fal fa-credit-card"></i>
-              </div>
-              <h2>{{ __('Payment Method') }}</h2>
-            </div>
-
-            <div class="co-field">
-              @php
-                $paymentMethodsList = collect($data['payment_methods'] ?? [])->unique(function($item) {
-                    return strtolower($item->keyword ?? $item->name);
-                });
-              @endphp
-
-              {{-- Visually hide but keep select functional for forms --}}
-              <div class="co-select-wrap d-none">
-                <select id="payment-gateway" name="payment_method" class="co-select">
-                  <option value="" selected disabled>{{ __('Choose a payment method') }}</option>
-                  @foreach ($paymentMethodsList as $payment_method)
-                    <option value="{{ $payment_method->name }}"
-                      {{ old('payment_method') == $payment_method->name ? 'selected' : '' }}>
-                      {{ __($payment_method->name) }}
-                    </option>
-                  @endforeach
-                </select>
-                <i class="fal fa-chevron-down co-select-arrow"></i>
-              </div>
-
-              {{-- Beautiful grid of visual payment methods --}}
-              <div class="co-payment-methods-grid">
-                @foreach ($paymentMethodsList as $payment_method)
-                  @php
-                    $methodName = $payment_method->name;
-                    $iconClass = getGatewayIcon($methodName);
-                    $isSelected = old('payment_method') == $methodName;
-                  @endphp
-                  <div class="co-pay-method-card {{ $isSelected ? 'active' : '' }}" data-value="{{ $methodName }}">
-                    <div class="co-pay-method-card-check">
-                      <i class="fas fa-check-circle"></i>
-                    </div>
-                    <div class="co-pay-method-card-icon">
-                      <i class="{{ $iconClass }}"></i>
-                    </div>
-                    <div class="co-pay-method-card-title">
-                      {{ __($methodName) }}
-                    </div>
-                  </div>
-                @endforeach
-              </div>
-
-              @if ($errors->has('payment_method'))
-                <p class="co-error"><strong>{{ $errors->first('payment_method') }}</strong></p>
-              @endif
-            </div>
-
-            {{-- Iyzico --}}
-            <div class="iyzico-element {{ old('payment_method') == 'Iyzico' ? '' : 'd-none' }} mt-3">
-              <div class="co-input-wrap">
-                <i class="fal fa-id-card co-input-icon"></i>
-                <input type="text" name="identity_number" class="co-input"
-                  placeholder="{{ __('Identity Number') }}" value="{{ old('identity_number') }}">
-              </div>
-              @error('identity_number')
-                <p class="co-error">{{ $message }}</p>
-              @enderror
-            </div>
-
-            {{-- Stripe --}}
-            <div class="row gateway-details py-3" id="tab-stripe"
-              style="display: {{ old('payment_method') == 'Stripe' ? $d_block : $d_none }};">
-              <div class="col-md-12">
-                <div id="stripe-element" class="mb-2"></div>
-                <div id="stripe-errors" class="co-error" role="alert"></div>
-              </div>
-            </div>
-          </div>
-          @endif
-
-          {{-- Authorize.net --}}
-          <div class="row gateway-details py-3" id="tab-anet"
-            style="display: {{ old('payment_method') == 'Authorize.net' ? $d_block : $d_none }}">
-            <div class="co-card w-100">
-              <div class="co-card-title mb-3">
-                <div class="co-card-title-icon"><i class="fal fa-university"></i></div>
-                <h2>{{ __('Card Details') }}</h2>
-              </div>
-              <div class="row">
-                <div class="col-md-6">
-                  <div class="co-input-wrap mb-3">
-                    <i class="fal fa-credit-card co-input-icon"></i>
-                    <input class="co-input" type="text" id="anetCardNumber" placeholder="{{ __('Card Number') }}" disabled>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="co-input-wrap mb-3">
-                    <i class="fal fa-calendar co-input-icon"></i>
-                    <input class="co-input" type="text" id="anetExpMonth" placeholder="{{ __('Expire Month') }}" disabled>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="co-input-wrap mb-3">
-                    <i class="fal fa-calendar-alt co-input-icon"></i>
-                    <input class="co-input" type="text" id="anetExpYear" placeholder="{{ __('Expire Year') }}" disabled>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="co-input-wrap mb-3">
-                    <i class="fal fa-lock co-input-icon"></i>
-                    <input class="co-input" type="text" id="anetCardCode" placeholder="{{ __('Card Code') }}" disabled>
-                  </div>
-                </div>
-              </div>
-              <input type="hidden" name="opaqueDataValue" id="opaqueDataValue" disabled>
-              <input type="hidden" name="opaqueDataDescriptor" id="opaqueDataDescriptor" disabled>
-              <ul id="anetErrors" style="display: none; color: #ef4444; list-style: none; padding: 0;"></ul>
-            </div>
-          </div>
-
-          {{-- Offline Gateway Receipt --}}
-          <div>
-            <div id="instructions"></div>
-            <input type="hidden" name="is_receipt" value="{{ old('is_receipt', 0) }}" id="is_receipt">
-            @if ($errors->has('receipt'))
-              <div class="alert alert-danger py-2 px-3 mt-2" style="font-size: 13px; font-weight: 600; border-radius: 8px; border-left: 4px solid #ef4444; background: #fef2f2; color: #b91c1c;">
-                <i class="fas fa-exclamation-circle mr-1"></i> {{ $errors->first('receipt') }}
-              </div>
-            @endif
-          </div>
-
         </div>
 
         {{-- ===================== RIGHT COLUMN (Summary) ===================== --}}
-        <div class="col-lg-5">
+        <div class="col-lg-5" id="coSummaryCol">
           <div class="co-summary-card">
 
             <div class="co-summary-title">
@@ -1015,9 +909,7 @@
               <span class="co-pkg-label">{{ __('Selected Plan') }}</span>
               <span class="co-pkg-name">{{ $data['package']->title ?? 'Selected Plan' }}</span>
               <span class="co-pkg-term">
-                @if (($data['status'] ?? '') === 'trial')
-                  {{ $data['package']->trial_days ?? 14 }} {{ __('days free trial') }}
-                @elseif(isset($data['package']) && $data['package']->term === 'lifetime')
+                @if(isset($data['package']) && $data['package']->term === 'lifetime')
                   {{ __('One-time payment') }}
                 @else
                   {{ ucfirst($data['package']->term ?? 'plan') }} {{ __('subscription') }}
@@ -1033,9 +925,7 @@
             <div class="co-summary-row">
               <div class="key"><i class="fal fa-calendar-times"></i> {{ __('Expiry Date') }}</div>
               <div class="val">
-                @if (($data['status'] ?? '') === 'trial')
-                  {{ \Carbon\Carbon::today()->addDay($data['package']->trial_days ?? 14)->format('d-m-Y') }}
-                @elseif(isset($data['package']) && $data['package']->term === 'daily')
+                @if(isset($data['package']) && $data['package']->term === 'daily')
                   {{ \Carbon\Carbon::today()->addDay()->format('d-m-Y') }}
                 @elseif(isset($data['package']) && $data['package']->term === 'weekly')
                   {{ \Carbon\Carbon::today()->addWeek()->format('d-m-Y') }}
@@ -1053,9 +943,7 @@
             <div class="co-total-row">
               <div class="co-total-label">{{ __('Total Due') }}</div>
               <div class="co-total-amount">
-                @if (($data['status'] ?? '') === 'trial')
-                  {{ __('Free') }}
-                @elseif(isset($data['package']) && $data['package']->price == 0)
+                @if(isset($data['package']) && $data['package']->price == 0)
                   {{ __('Free') }}
                 @else
                   {{ format_price($data['package']->price ?? 0) }}
@@ -1108,8 +996,8 @@
     var processing_text = "{{ __('Processing') }}";
     var confirm_text    = "{{ __('Confirm') }}";
     var receiptTxt      = "{{ __('Receipt image must be') }}";
-    var package_price   = {{ $data['status'] == 'trial' ? 0 : $data['package']->price }};
-    var is_trial        = "{{ $data['status'] == 'trial' ? '1' : '0' }}";
+    var package_price   = {{ $data['package']->price ?? 0 }};
+    var is_trial        = "0";
   </script>
 
   <script type="text/javascript" src="{{ $anetSrc }}" charset="utf-8"></script>
@@ -1173,5 +1061,89 @@
         localStorage.setItem('ls_pending_checkout_user', JSON.stringify(pendingLS));
       } catch(e) {}
     });
+  </script>
+
+  {{-- JS-based fixed sidebar for Order Summary with bottom-boundary detection --}}
+  <script>
+  (function() {
+    'use strict';
+    var col = document.getElementById('coSummaryCol');
+    var leftCol = document.getElementById('coLeftCol');
+    if (!col || !leftCol) return;
+
+    var card = col.querySelector('.co-summary-card');
+    if (!card) return;
+
+    var placeholder = document.createElement('div');
+    placeholder.style.display = 'none';
+    col.insertBefore(placeholder, card);
+
+    function handleScroll() {
+      if (window.innerWidth < 992) {
+        // Mobile layout: revert to normal flow
+        card.style.position = '';
+        card.style.top = '';
+        card.style.left = '';
+        card.style.width = '';
+        card.style.zIndex = '';
+        placeholder.style.display = 'none';
+        return;
+      }
+
+      var cardH = card.offsetHeight;
+      var leftH = leftCol.offsetHeight;
+
+      // If left column isn't taller than card, no sticky needed
+      if (leftH <= cardH) {
+        card.style.position = '';
+        card.style.top = '';
+        card.style.left = '';
+        card.style.width = '';
+        card.style.zIndex = '';
+        placeholder.style.display = 'none';
+        return;
+      }
+
+      var scrollY = window.pageYOffset || document.documentElement.scrollTop;
+      var colTopInDoc = (placeholder.style.display !== 'none' ? placeholder : col).getBoundingClientRect().top + scrollY;
+      var triggerPoint = colTopInDoc - 24;
+
+      if (scrollY >= triggerPoint) {
+        // Calculate remaining space in the left column
+        var leftBottomViewport = leftCol.getBoundingClientRect().bottom;
+        // When left side ends, card moves up with it and stops fixing so footer is never overlapped
+        var targetTop = Math.min(24, leftBottomViewport - cardH);
+
+        placeholder.style.height = cardH + 'px';
+        placeholder.style.display = 'block';
+
+        card.style.position = 'fixed';
+        card.style.top = targetTop + 'px';
+        card.style.left = col.getBoundingClientRect().left + 'px';
+        card.style.width = col.offsetWidth + 'px';
+        card.style.zIndex = '100';
+      } else {
+        card.style.position = '';
+        card.style.top = '';
+        card.style.left = '';
+        card.style.width = '';
+        card.style.zIndex = '';
+        placeholder.style.display = 'none';
+      }
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    document.addEventListener('scroll', handleScroll, { passive: true });
+
+    if (window.ResizeObserver) {
+      new ResizeObserver(handleScroll).observe(leftCol);
+    }
+
+    // Run on load and after short delays to account for fonts/images loading
+    handleScroll();
+    setTimeout(handleScroll, 200);
+    setTimeout(handleScroll, 800);
+  })();
   </script>
 @endsection

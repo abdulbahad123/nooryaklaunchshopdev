@@ -32,95 +32,10 @@ class LanguageController extends Controller
 
     public function store(Request $request)
     {
-        $user_id = Auth::guard('web')->user()->id;
-        $current_package = UserPermissionHelper::currentPackagePermission($user_id);
-        $language_limit = $current_package->language_limit;
-        $total_languages = Language::where([['user_id', $user_id], ['type', '!=', 'admin']])->count();
-
-        if ($total_languages - 1 >= $language_limit) {
-            Session::flash('warning', __('Custom language limit exceeded'));
-            return "success";
-        }
-
-        $rules = [
-            'name' => 'required|max:255',
-            'code' => [
-                'required',
-                function ($attribute, $value, $fail) {
-                    $language = Language::where([
-                        ['code', $value],
-                        ['user_id', Auth::guard('web')->user()->id]
-                    ])->get();
-                    if ($language->count() > 0) {
-                        $fail(':attribute already taken');
-                    }
-                },
-            ],
-            'direction' => 'required'
-        ];
-
-        $validator = Validator::make($request->all(), $rules);
-        if ($validator->fails()) {
-            $errmsgs = $validator->getMessageBag()->add('error', 'true');
-            return response()->json($validator->errors());
-        }
-
-        $deLang = Language::first();
-
-        $in['name'] = $request->name;
-        $in['code'] = $request->code;
-        $in['rtl'] = $request->direction;
-
-        $code = trim(strtolower($request->code));
-        $codeJsonPath = resource_path('lang/' . $code . '.json');
-        if (!file_exists($codeJsonPath) && file_exists(resource_path('lang/default.json'))) {
-            @copy(resource_path('lang/default.json'), $codeJsonPath);
-        }
-        $adminJsonPath = resource_path('lang/admin_' . $code . '.json');
-        if (!file_exists($adminJsonPath) && file_exists(resource_path('lang/admin_default.json'))) {
-            @copy(resource_path('lang/admin_default.json'), $adminJsonPath);
-        }
-        $userJsonPath = resource_path('lang/user_' . $code . '.json');
-        if (!file_exists($userJsonPath) && file_exists(resource_path('lang/user_default.json'))) {
-            @copy(resource_path('lang/user_default.json'), $userJsonPath);
-        }
-
-        $keywords = !empty($deLang->keywords) ? json_decode($deLang->keywords, true) : [];
-        if (file_exists($codeJsonPath)) {
-            $codeTranslations = json_decode(file_get_contents($codeJsonPath), true);
-            if (is_array($codeTranslations)) {
-                $keywords = array_merge($keywords, $codeTranslations);
-            }
-        }
-        $in['keywords'] = json_encode($keywords, JSON_UNESCAPED_UNICODE);
-        $in['type'] = 'user';
-        $in['user_id'] = Auth::guard('web')->user()->id;
-        if (Language::where([
-            ['is_default', 1],
-            ['user_id', Auth::guard('web')->user()->id]
-        ])->count() > 0) {
-            $in['is_default'] = 0;
-        } else {
-            $in['is_default'] = 1;
-        }
-        $newLang = Language::create($in);
-        $menus = array(
-            array("text" => "Home", "href" => "", "icon" => "empty", "target" => "_self", "title" => "", "type" => "home"),
-            array("text" => "Shop", "href" => "", "icon" => "empty", "target" => "_self", "title" => "", "type" => "shop"),
-            array("text" => "Blog", "href" => "", "icon" => "empty", "target" => "_self", "title" => "", "type" => "blog"),
-            array("text" => "FAQ", "href" => "", "icon" => "empty", "target" => "_self", "title" => "", "type" => "faq"),
-            array("text" => "Contact", "href" => "", "icon" => "empty", "target" => "_self", "title" => "", "type" => "contact"),
-            array("text" => "About Us", "href" => "", "icon" => "empty", "target" => "_self", "title" => "", "type" => "about")
-        );
-        //create menu for new language
-        UserMenu::create([
-            'user_id' => Auth::guard('web')->user()->id,
-            'language_id' => $newLang->id,
-            'menus' => json_encode($menus, true),
+        return response()->json([
+            'status' => 'warning',
+            'message' => __('Adding additional languages is disabled.')
         ]);
-
-        Session::flash('success', __('Created successfully'));
-        return "success";
     }
 
     public function edit($id)
@@ -166,6 +81,13 @@ class LanguageController extends Controller
         if ($validator->fails()) {
             $validator->getMessageBag()->add('error', 'true');
             return response()->json($validator->errors());
+        }
+
+        if (strtolower(trim((string) $request->code)) === 'ar' || (int) $request->direction === 1) {
+            return response()->json([
+                'status' => 'warning',
+                'message' => __('Arabic and RTL languages are disabled.')
+            ]);
         }
 
         $language->name = $request->name;
@@ -445,41 +367,22 @@ class LanguageController extends Controller
 
     public function default(Request $request, $id)
     {
+        $lang = Language::where('user_id', Auth::guard('web')->user()->id)->find($id);
+        if (!$lang || $lang->code === 'ar' || (int) $lang->rtl === 1) {
+            return back()->with('warning', __('This language cannot be set as default.'));
+        }
         Language::where('is_default', 1)->where('user_id', Auth::guard('web')->user()->id)->update(['is_default' => 0]);
-        $lang = Language::where('user_id', Auth::guard('web')->user()->id)->where('id', $id)->firstOrFail();
         $lang->is_default = 1;
         $lang->save();
-
-        // Update the owner's own session immediately so they see the change on their front store
-        $username = Auth::guard('web')->user()->username;
-        session()->put('user_lang_' . $username, $lang->code);
-        session()->forget('user_lang_chosen_' . $username);
-
         return back()->with('success', $lang->name . ' ' . __('language is set as default'));
-    }
-
-    public function changeDashboardLanguage(Request $request, $code)
-    {
-        $userId = Auth::guard('web')->user()->id;
-        $lang = Language::where('code', $code)->where('user_id', $userId)->first();
-        if (!$lang) {
-            return back()->with('error', __('Language not found'));
-        }
-
-        $cookieName = 'userDashboardLang_' . $userId;
-        Cookie::queue('userDashboardLang', $lang->code, 60 * 24 * 30);
-        Cookie::queue($cookieName, $lang->code, 60 * 24 * 30);
-        session()->put('user_lang', 'user_' . $lang->code);
-        session()->put('userDashboardLang', $lang->code);
-        app()->setLocale('user_' . $lang->code);
-
-        return back()->with('success', $lang->name . ' ' . __('language selected'));
     }
 
     public function dashboardDefault(Request $request, $id)
     {
-
-        $lang = Language::find($id);
+        $lang = Language::where('user_id', Auth::guard('web')->user()->id)->find($id);
+        if (!$lang || $lang->code === 'ar' || (int) $lang->rtl === 1) {
+            return back()->with('warning', __('This language cannot be set as default.'));
+        }
 
         $adminLang = \App\Models\Language::where('code', $lang->code)->pluck('code')->first();
         if (is_null($adminLang)) {

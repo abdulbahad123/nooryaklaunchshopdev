@@ -1,5 +1,11 @@
 @extends('user.layout')
-@section('styles')
+
+@php
+  $user = Auth::guard('web')->user();
+  $package = \App\Http\Helpers\UserPermissionHelper::currentPackagePermission($user->id);
+@endphp
+
+@section('content')
   <style>
     :root {
       --color-green: #22c55e;
@@ -171,31 +177,6 @@
       font-weight: 500;
     }
 
-    .custom-features-scroll {
-      max-height: 168px;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding-right: 8px;
-    }
-
-    .custom-features-scroll::-webkit-scrollbar {
-      width: 5px;
-    }
-
-    .custom-features-scroll::-webkit-scrollbar-track {
-      background: #f1f5f9;
-      border-radius: 4px;
-    }
-
-    .custom-features-scroll::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 4px;
-    }
-
-    .custom-features-scroll::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
-    }
-
     .feature-icon {
       display: flex;
       align-items: center;
@@ -264,14 +245,7 @@
       }
     }
   </style>
-@endsection
-@php
-  $user = Auth::guard('web')->user();
-  $package = \App\Http\Helpers\UserPermissionHelper::currentPackagePermission($user->id);
-@endphp
-
-@section('content')
-  @if (is_null($package))
+  @if (empty($current_package) || empty($current_membership))
     @php
       $pendingMemb = \App\Models\Membership::query()
           ->where([['user_id', '=', Auth::id()], ['status', 0]])
@@ -297,7 +271,7 @@
     @endif
   @else
     <div class="alert d-flex flex-column p-4 mb-4" style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 12px; font-weight: 500;">
-      @if ($package_count >= 2)
+      @if ($package_count >= 2 && !empty($next_membership))
         @if ($next_membership->status == 0)
           <div class="alert alert-danger mb-3" style="border-radius: 8px;">
             {{ __('You have requested a package which needs an action (Approval / Rejection) by Admin. You will be notified via mail once an action is taken.') }}
@@ -309,7 +283,6 @@
         @endif
       @endif
 
-      @if (!empty($current_package))
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
         <div class="d-flex align-items-center gap-3">
           <div class="icon-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; border-radius: 50%; background: #2563EB; color: white; font-size: 16px; flex-shrink: 0;">
@@ -317,36 +290,31 @@
           </div>
           <div style="font-size: 15px; color: #1E3A8A; line-height: 1.5;">
             <span style="font-weight: 700;">{{ __('Current Package') }}:</span> {{ $current_package->title ?? '' }}
-            @if(!empty($current_package->term))
-              <span class="badge badge-secondary ml-1" style="background: #2563EB; color: white; font-size: 11px; font-weight: 700;">{{ __($current_package->term) }}</span>
-            @endif
-            @if (!empty($current_membership) && !empty($current_membership->expire_date))
-              <span style="margin: 0 10px; color: #93C5FD;">|</span>
-              <span style="font-weight: 700;">{{ __('Expire Date') }}:</span>
-              @if ($current_membership->is_trial == 1)
-                {{ Carbon\Carbon::parse($current_membership->expire_date)->format('M-d-Y') }} <span class="badge badge-primary">{{ __('Trial') }}</span>
-              @else
-                {{ ($current_package->term ?? '') === 'lifetime' ? __('Lifetime') : Carbon\Carbon::parse($current_membership->expire_date)->format('M-d-Y') }}
-              @endif
+            <span class="badge badge-secondary ml-1" style="background: #2563EB; color: white; font-size: 11px; font-weight: 700;">{{ __($current_package->term ?? '') }}</span>
+            <span style="margin: 0 10px; color: #93C5FD;">|</span>
+            <span style="font-weight: 700;">{{ __('Expire Date') }}:</span>
+            @if (!empty($current_membership) && $current_membership->is_trial == 1)
+              {{ Carbon\Carbon::parse($current_membership->expire_date)->format('M-d-Y') }} <span class="badge badge-primary">{{ __('Trial') }}</span>
+            @elseif(!empty($current_membership))
+              {{ ($current_package->term ?? '') === 'lifetime' ? __('Lifetime') : Carbon\Carbon::parse($current_membership->expire_date)->format('M-d-Y') }}
             @endif
           </div>
         </div>
       </div>
-      @endif
 
-      @if ($package_count >= 2 && !empty($next_package))
+      @if ($package_count >= 2 && !empty($next_package) && !empty($next_membership))
         <div class="mt-3 pt-3 border-top" style="font-size: 13.5px; color: #475569; border-color: #BFDBFE !important;">
           <span style="font-weight: 700; color: #1E293B;">{{ __('Next Package To Activate') }}:</span>
           {{ $next_package->title }}
-          <span class="badge badge-secondary ml-1">{{ __($next_package->term ?? '') }}</span>
-          @if (!empty($current_package) && ($current_package->term ?? '') != 'lifetime' && (!empty($current_membership) && $current_membership->is_trial != 1) && !empty($next_membership))
+          <span class="badge badge-secondary ml-1">{{ __($next_package->term) }}</span>
+          @if (($current_package->term ?? '') != 'lifetime' && (!empty($current_membership) && $current_membership->is_trial != 1))
             (
             {{ __('Activation Date') . ':' }}
             {{ Carbon\Carbon::parse($next_membership->start_date)->format('M-d-Y') }},
             {{ __('Expire Date') . ':' }}
-            {{ ($next_package->term ?? '') === 'lifetime' ? __('Lifetime') : Carbon\Carbon::parse($next_membership->expire_date)->format('M-d-Y') }})
+            {{ $next_package->term === 'lifetime' ? __('Lifetime') : Carbon\Carbon::parse($next_membership->expire_date)->format('M-d-Y') }})
           @endif
-          @if (!empty($next_membership) && $next_membership->status == 0)
+          @if ($next_membership->status == 0)
             <span class="badge badge-warning ml-1">{{ __('Decision Pending') }}</span>
           @endif
         </div>
@@ -354,309 +322,26 @@
     </div>
   @endif
 
-  @if (!empty($is_expired))
-  <div class="alert alert-danger shadow-sm mb-4 p-4" style="border-radius: 14px; border-left: 6px solid #ef4444; background: #fff;">
-    <div class="d-flex align-items-center justify-content-between flex-wrap">
-      <div>
-        <h4 class="font-weight-bold text-danger mb-1">
-          <i class="fas fa-ban mr-1"></i> {{ __('Your Subscription Has Expired') }}
-        </h4>
-        <p class="mb-0 text-muted font-weight-bold">
-          {{ __('Your plan expired on') }} {{ !empty($expired_membership->expire_date) ? \Carbon\Carbon::parse($expired_membership->expire_date)->format('M d, Y h:i A') : 'recently' }}. {{ __('Renew your plan or select a package below to immediately restore full store access.') }}
-        </p>
-      </div>
-      @if (!empty($expired_package))
-        <a href="{{ route('user.plan.extend.checkout', $expired_package->id) }}" class="btn btn-danger font-weight-bold px-4 py-2 mt-2 mt-md-0" style="border-radius: 10px;">
-          <i class="fas fa-sync-alt mr-1"></i> {{ __('Renew :pkg Now', ['pkg' => $expired_package->title]) }}
-        </a>
-      @endif
-    </div>
-  </div>
-@endif
-
-@php
-  // Smart Tier Filtering for LaunchShop / Ecombuilder
-  $currPkg = $current_package ?? ($expired_package ?? null);
-  $currPrice = $currPkg ? (float)($currPkg->price ?? 0) : 0;
-  $renewPlan = $currPkg;
-
-  // Filter packages: all higher packages are eligible for upgrade
-  $upgradePlans = $packages->filter(function($p) use ($currPkg, $currPrice) {
-      if (!$currPkg) return true;
-      if ($p->id == $currPkg->id) return false;
-      if ((float)($p->price ?? 0) > $currPrice) return true;
-      if ((int)($p->product_limit ?? 0) > (int)($currPkg->product_limit ?? 0)) return true;
-      if ((int)($p->order_limit ?? 0) > (int)($currPkg->order_limit ?? 0)) return true;
-      $titleLower = strtolower($p->title ?? '');
-      if (strpos($titleLower, 'pro') !== false || strpos($titleLower, 'premium') !== false || strpos($titleLower, 'standard') !== false || strpos($titleLower, 'enterprise') !== false || strpos($titleLower, 'business') !== false) {
-          return true;
-      }
-      return false;
-  })->values();
-
-  // If upgradePlans is empty and other packages exist, show all alternative packages so the expired user can upgrade or switch
-  if ($upgradePlans->isEmpty() && count($packages) > 1) {
-      $upgradePlans = $packages->filter(function($p) use ($currPkg) {
-          return !$currPkg || $p->id != $currPkg->id;
-      })->values();
-  }
-
-  if (!$renewPlan && count($packages) > 0) {
-      $renewPlan = $packages->first();
-  }
-
-  $getPackageFeatures = function($pkg) use ($allPfeatures) {
-      $list = [];
-      if (!$pkg) return $list;
-
-      // 1. Categories
-      $list[] = [
-          'label' => __('Categories Limit'),
-          'value' => ($pkg->categories_limit != '999999' ? $pkg->categories_limit : __('Unlimited')),
-      ];
-      // 2. Products
-      $list[] = [
-          'label' => __('Products Limit'),
-          'value' => ($pkg->product_limit != '999999' ? $pkg->product_limit : __('Unlimited')),
-      ];
-      // 3. Orders
-      $list[] = [
-          'label' => __('Orders Limit'),
-          'value' => ($pkg->order_limit != '999999' ? $pkg->order_limit : __('Unlimited')),
-      ];
-      // 4. Languages
-      $list[] = [
-          'label' => __('Additional Languages'),
-          'value' => ($pkg->language_limit != '999999' ? $pkg->language_limit : __('Unlimited')),
-      ];
-
-      $features = is_array($pkg->features) ? $pkg->features : (json_decode($pkg->features, true) ?? []);
-
-      // 5. Blog
-      if (is_array($features) && in_array('Blog', $features)) {
-          $list[] = [
-              'label' => __('Posts Limit'),
-              'value' => ($pkg->post_limit != '999999' ? $pkg->post_limit : __('Unlimited')),
-          ];
-      }
-
-      // 6. Custom Page
-      if (is_array($features) && in_array('Custom Page', $features)) {
-          $list[] = [
-              'label' => __('Custom Pages Limit'),
-              'value' => ($pkg->number_of_custom_page != '999999' ? $pkg->number_of_custom_page : __('Unlimited')),
-          ];
-      }
-
-      // 7. AI Content & Image Generator
-      if (is_array($features) && in_array('AI Content & Image Generator', $features)) {
-          if (!empty($pkg->ai_engine)) {
-              $list[] = [
-                  'label' => __('AI Engine'),
-                  'value' => strtoupper($pkg->ai_engine),
-              ];
-          }
-          $list[] = [
-              'label' => __('AI Token Limit'),
-              'value' => ($pkg->ai_token_limit != '999999' ? $pkg->ai_token_limit : __('Unlimited')),
-          ];
-          $list[] = [
-              'label' => __('AI Image Limit'),
-              'value' => ($pkg->ai_image_limit != '999999' ? $pkg->ai_image_limit : __('Unlimited')),
-          ];
-      }
-
-      // 8. Other features in json
-      if (is_array($features)) {
-          foreach ($features as $f) {
-              if (!in_array($f, ['Blog', 'Custom Page', 'AI Content & Image Generator'])) {
-                  $list[] = [
-                      'label' => __($f),
-                      'value' => null,
-                  ];
-              }
-          }
-      }
-      return $list;
-  };
-@endphp
-
-@if(!empty($is_expired))
-  {{-- ========================================== --}}
-  {{-- EXPIRED VIEW: HORIZONTAL RECTANGLE LAYOUT  --}}
-  {{-- ========================================== --}}
-
-  {{-- SECTION 1: RENEW CURRENT PLAN --}}
-  <div class="mb-5">
-    <div class="d-flex align-items-center mb-3">
-      <div style="width: 5px; height: 26px; background: #ef4444; border-radius: 4px; margin-right: 14px; flex-shrink: 0;"></div>
-      <h3 class="h4 font-weight-bold text-dark mb-0">
-        {{ __('Please renew your current plan to use the features') }}
-      </h3>
-    </div>
-
-    @if($renewPlan)
-      <div class="card shadow-sm border-0 mb-4" style="border-radius: 20px; background: #ffffff; border: 2px solid #ef4444 !important; box-shadow: 0 10px 30px rgba(239, 68, 68, 0.08);">
-        <div class="card-body p-4 p-md-5">
-          <div class="row align-items-center">
-            <!-- Left: Title, Badges & Feature Highlights -->
-            <div class="col-lg-7 col-md-12 mb-4 mb-lg-0 border-end-lg pe-lg-4">
-              <div class="mb-2">
-                <span class="badge px-3 py-1 font-weight-bold shadow-sm" style="border-radius: 20px; font-size: 11.5px; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: #ffffff; letter-spacing: 0.4px; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 8px rgba(239, 68, 68, 0.35);">
-                  <i class="fas fa-crown"></i> {{ __('Current Plan') }}
-                </span>
-              </div>
-              <div class="d-flex align-items-center mb-3" style="gap: 12px; flex-wrap: wrap;">
-                <h2 class="h3 font-weight-bold text-dark mb-0" style="letter-spacing: -0.5px; font-size: 28px;">{{ $renewPlan->title }}</h2>
-                @if(!empty($renewPlan->term))
-                  <span class="badge text-uppercase font-weight-bold shadow-sm" style="border-radius: 12px; font-size: 11px; padding: 4px 10px; background: #f1f5f9; color: #334155; border: 1.5px solid #cbd5e1; letter-spacing: 0.5px;">
-                    <i class="fas fa-calendar-alt mr-1 text-danger"></i> {{ __($renewPlan->term) }}
-                  </span>
-                @endif
-              </div>
-              <p class="text-muted mb-3 font-weight-medium">
-                {{ __('Your subscription has expired. Renew your current plan now to immediately keep your live store online and restore full access.') }}
-              </p>
-
-              <div class="custom-features-scroll">
-                <div class="row g-2 pt-2">
-                  @foreach ($getPackageFeatures($renewPlan) as $fItem)
-                    <div class="col-sm-6 mb-2">
-                      <div class="d-flex align-items-center text-dark" style="font-size: 14px;">
-                        <i class="fas fa-check-circle text-success mr-2 flex-shrink-0" style="font-size: 16px;"></i>
-                        <span>
-                          <strong>{{ $fItem['label'] }}</strong>
-                          @if(!is_null($fItem['value']))
-                            : {{ $fItem['value'] }}
-                          @endif
-                        </span>
-                      </div>
-                    </div>
-                  @endforeach
-                </div>
-              </div>
-            </div>
-
-            <!-- Right: Price & Pay Now Button -->
-            <div class="col-lg-5 col-md-12 text-center text-lg-end ps-lg-4">
-              <div class="mb-2">
-                <span class="h1 font-weight-bold text-dark" style="font-size: 44px; color: #1e293b;">
-                  {{ $renewPlan->price == 0 ? __('Free') : '₹' . round($renewPlan->price) }}
-                </span>
-                <span class="text-muted font-weight-bold" style="font-size: 16px;">/{{ __($renewPlan->term) }}</span>
-                @if(stripos($renewPlan->term ?? '', 'year') !== false || stripos($renewPlan->term ?? '', 'annu') !== false)
-                  <span class="badge ml-2" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; color: #ffffff !important; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 10px; vertical-align: middle; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);">
-                    <i class="fas fa-tag mr-1"></i>20% OFF
-                  </span>
-                @endif
-              </div>
-              <div class="text-muted small mb-3">
-                {{ __('Instant automatic reactivation upon payment confirmation') }}
-              </div>
-              <a href="{{ route('user.plan.extend.checkout', $renewPlan->id) }}" class="btn btn-danger font-weight-bold px-5 py-3 shadow" style="border-radius: 12px; font-size: 16px; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); border: none; letter-spacing: 0.3px; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4); text-decoration: none;">
-                <i class="fas fa-bolt mr-2"></i> {{ __('Pay Now') }}
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    @endif
-  </div>
-
-  {{-- SECTION 2: UPGRADE PLAN TO EXPLORE NEW FEATURES (HIGHER TIERS ONLY) --}}
-  @if(count($upgradePlans) > 0)
-  <div class="mb-5">
-    <div class="d-flex align-items-center gap-2 mb-3">
-      <div style="width: 4px; height: 26px; background: #6366f1; border-radius: 4px;"></div>
-      <h3 class="h4 font-weight-bold text-dark mb-0">
-        {{ __('Upgrade your plan to explore new features') }}
-      </h3>
-    </div>
-
-    @foreach ($upgradePlans as $upPkg)
-      <div class="card shadow-sm border-0 mb-4" style="border-radius: 20px; background: #ffffff; border: 2px solid #6366f1 !important; box-shadow: 0 10px 30px rgba(99, 102, 241, 0.08);">
-        <div class="card-body p-4 p-md-5">
-          <div class="row align-items-center">
-            <!-- Left: Title, Badges & Feature Highlights -->
-            <div class="col-lg-7 col-md-12 mb-4 mb-lg-0 border-end-lg pe-lg-4">
-              <div class="mb-2">
-                <span class="badge px-3 py-1 font-weight-bold shadow-sm" style="border-radius: 20px; font-size: 11.5px; background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: #ffffff; letter-spacing: 0.4px; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);">
-                  <i class="fas fa-arrow-up"></i> {{ __('Upgrade Option') }}
-                </span>
-              </div>
-              <div class="d-flex align-items-center mb-3" style="gap: 12px; flex-wrap: wrap;">
-                <h2 class="h3 font-weight-bold text-dark mb-0" style="letter-spacing: -0.5px; font-size: 28px;">{{ $upPkg->title }}</h2>
-                @if(!empty($upPkg->term))
-                  <span class="badge text-uppercase font-weight-bold shadow-sm" style="border-radius: 12px; font-size: 11px; padding: 4px 10px; background: #f1f5f9; color: #334155; border: 1.5px solid #cbd5e1; letter-spacing: 0.5px;">
-                    <i class="fas fa-calendar-alt mr-1 text-primary"></i> {{ __($upPkg->term) }}
-                  </span>
-                @endif
-              </div>
-              <p class="text-muted mb-3 font-weight-medium">
-                {{ __('Upgrade to this plan to unlock higher product limits, unlimited orders, and advanced features for your store.') }}
-              </p>
-
-              <div class="custom-features-scroll">
-                <div class="row g-2 pt-2">
-                  @foreach ($getPackageFeatures($upPkg) as $fItem)
-                    <div class="col-sm-6 mb-2">
-                      <div class="d-flex align-items-center text-dark" style="font-size: 14px;">
-                        <i class="fas fa-check-circle text-primary mr-2 flex-shrink-0" style="font-size: 16px;"></i>
-                        <span>
-                          <strong>{{ $fItem['label'] }}</strong>
-                          @if(!is_null($fItem['value']))
-                            : {{ $fItem['value'] }}
-                          @endif
-                        </span>
-                      </div>
-                    </div>
-                  @endforeach
-                </div>
-              </div>
-            </div>
-
-            <!-- Right: Price & Upgrade Button -->
-            <div class="col-lg-5 col-md-12 text-center text-lg-end ps-lg-4">
-              <div class="mb-2">
-                <span class="h1 font-weight-bold text-dark" style="font-size: 44px; color: #1e293b;">
-                  {{ $upPkg->price == 0 ? __('Free') : '₹' . round($upPkg->price) }}
-                </span>
-                <span class="text-muted font-weight-bold" style="font-size: 16px;">/{{ __($upPkg->term) }}</span>
-                @if(stripos($upPkg->term ?? '', 'year') !== false || stripos($upPkg->term ?? '', 'annu') !== false)
-                  <span class="badge ml-2" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; color: #ffffff !important; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 10px; vertical-align: middle; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);">
-                    <i class="fas fa-tag mr-1"></i>20% OFF
-                  </span>
-                @endif
-              </div>
-              <div class="text-muted small mb-3">
-                {{ __('Switch plan instantly with seamless feature upgrade') }}
-              </div>
-              <a href="{{ route('user.plan.extend.checkout', $upPkg->id) }}" class="btn btn-primary font-weight-bold px-5 py-3 shadow" style="border-radius: 12px; font-size: 16px; background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); border: none; letter-spacing: 0.3px; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4); text-decoration: none;">
-                <i class="fas fa-rocket mr-2"></i> {{ __('Pay Now') }}
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    @endforeach
-  </div>
-  @endif
-
-@else
-  {{-- ==================================================== --}}
-  {{-- ACTIVE VIEW: CLASSIC PLAN-WISE DISPLAY (HEXAGON CARDS) --}}
-  {{-- ==================================================== --}}
-  <div class="plans-grid mb-5">
+  <div class="plans-grid">
     @foreach ($packages as $key => $package)
       @php
         $colorClass = 'theme-color-' . ($key % 4);
         $isCurrent = isset($current_package->id) && $current_package->id === $package->id;
         $isNext = $package_count >= 2 && !empty($next_package) && $next_package->id == $package->id && !empty($next_membership) && $next_membership->status == 1;
+        $isWelcomePackage = (stripos($package->title, 'basic') !== false || stripos($package->title, 'welcome') !== false);
+        $hasUsedWelcome = $isWelcomePackage && \App\Models\Membership::where('user_id', Auth::id())
+            ->where(function($q) use ($package) {
+                $q->where('package_id', $package->id)
+                  ->orWhereHas('package', function($pq) {
+                      $pq->where('title', 'LIKE', '%basic%')->orWhere('title', 'LIKE', '%welcome%');
+                  });
+            })->exists();
+        $planDisplayTitle = $isWelcomePackage ? __('Welcome Plan') : __($package->title);
       @endphp
       <div class="card-premium-plan {{ $colorClass }} {{ $isCurrent ? 'is-current' : '' }}">
         <div class="plan-header">
           <h3 class="plan-title">
-            {{ __($package->title) }}
+            {{ $planDisplayTitle }}
           </h3>
           @if ($isCurrent)
             <span class="plan-badge plan-badge-current">{{ __('Current') }}</span>
@@ -668,12 +353,9 @@
         <div class="hexagon-outer">
           <div class="hexagon-inner">
             <span class="hex-price-val">
-              {{ $package->price == 0 ? __('Free') : '₹' . round($package->price) }}
+              {{ $package->price == 0 ? __('Free') : (($bex->base_currency_symbol_position == 'left' ? $bex->base_currency_symbol : '') . round($package->price) . ($bex->base_currency_symbol_position == 'right' ? ' ' . $bex->base_currency_symbol : '')) }}
             </span>
             <span class="hex-price-term">/{{ __($package->term) }}</span>
-            @if(stripos($package->term ?? '', 'year') !== false || stripos($package->term ?? '', 'annu') !== false)
-              <span class="badge position-absolute" style="top: 8px; right: 8px; background: #10b981; color: #fff; font-size: 10px; font-weight: 800; border-radius: 6px; padding: 2px 6px;">20% OFF</span>
-            @endif
           </div>
         </div>
 
@@ -689,10 +371,6 @@
           <li class="feature-item">
             <span class="feature-icon"><i class="fas fa-check"></i></span>
             <span>{{ __('Orders Limit') }} : {{ $package->order_limit != '999999' ? $package->order_limit : __('Unlimited') }}</span>
-          </li>
-          <li class="feature-item">
-            <span class="feature-icon"><i class="fas fa-check"></i></span>
-            <span>{{ __('Additional Languages') }} : {{ $package->language_limit != '999999' ? $package->language_limit : __('Unlimited') }}</span>
           </li>
           @php
             $features = json_decode($package->features, true);
@@ -751,13 +429,26 @@
           @endif
         </ul>
 
-        @if ($package_count < 2)
+        @php
+          $hasPendingMemb = \App\Http\Helpers\UserPermissionHelper::hasPendingMembership(Auth::id());
+        @endphp
+        @if ($package_count < 2 && !$hasPendingMemb)
           <div class="mt-auto">
-            @if ($isCurrent)
-              <a href="{{ route('user.plan.extend.checkout', $package->id) }}"
-                class="btn-plan-action btn-plan-action-current">
-                <i class="fas fa-sync-alt"></i> {{ __('Renew / Extend Plan') }}
-              </a>
+            @if ($hasUsedWelcome)
+              <button type="button" class="btn-plan-action" style="background: #e2e8f0; color: #64748b; cursor: not-allowed; border: none; font-size: 13px;" disabled>
+                <i class="fas fa-lock mr-1"></i> {{ __('Welcome Plan Used - Upgrade Required') }}
+              </button>
+            @elseif ($isCurrent)
+              @if ($package->term != 'lifetime' || (!empty($current_membership) && $current_membership->is_trial == 1))
+                <a href="{{ route('user.plan.extend.checkout', $package->id) }}"
+                  class="btn-plan-action btn-plan-action-current">
+                  <i class="fas fa-crown"></i> {{ __('Extend') }}
+                </a>
+              @else
+                <button type="button" class="btn-plan-action btn-plan-action-current" style="cursor: default;" disabled>
+                  <i class="fas fa-crown"></i> {{ __('Current Plan') }}
+                </button>
+              @endif
             @else
               <a href="{{ route('user.plan.extend.checkout', $package->id) }}"
                 class="btn-plan-action btn-plan-action-buy">
@@ -781,7 +472,7 @@
       </div>
     @endforeach
   </div>
-@endif
+
   <!-- Trust / Support Elements -->
   <div class="row">
     <div class="col-12">

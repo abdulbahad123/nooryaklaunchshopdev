@@ -5,6 +5,55 @@
 @section('styles')
 @include('front.partials.pricing_styles')
 <style>
+  /* ── Hero Get Started CTA Button Highlight & Clicking Hand ── */
+  .btn-hero-cta {
+      position: relative !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: linear-gradient(135deg, #FF5A2C 0%, #FF7A54 100%) !important;
+      color: #ffffff !important;
+      border: none !important;
+      font-weight: 700 !important;
+      box-shadow: 0 4px 18px rgba(255, 90, 44, 0.45);
+      animation: heroBtnHighlight 1.8s ease-in-out infinite !important;
+      transition: all 0.25s ease !important;
+  }
+  .btn-hero-cta:hover {
+      background: linear-gradient(135deg, #FF4513 0%, #FF6840 100%) !important;
+      transform: translateY(-3px) scale(1.02) !important;
+      box-shadow: 0 8px 25px rgba(255, 90, 44, 0.6) !important;
+  }
+  @keyframes heroBtnHighlight {
+      0%, 100% {
+          transform: scale(1);
+          box-shadow: 0 0 0 0 rgba(255, 90, 44, 0.7), 0 4px 18px rgba(255, 90, 44, 0.4);
+      }
+      50% {
+          transform: scale(1.03);
+          box-shadow: 0 0 0 12px rgba(255, 90, 44, 0), 0 8px 24px rgba(255, 90, 44, 0.55);
+      }
+  }
+  .hero-click-hand {
+      display: inline-block;
+      font-size: 22px;
+      line-height: 1;
+      animation: heroHandClick 1s ease-in-out infinite;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+      transform-origin: bottom center;
+  }
+  @keyframes heroHandClick {
+      0%, 100% {
+          transform: translateY(0) scale(1) rotate(-8deg);
+      }
+      35% {
+          transform: translateY(4px) scale(0.9) rotate(0deg);
+      }
+      70% {
+          transform: translateY(-6px) scale(1.18) rotate(-4deg);
+      }
+  }
+
   /* Give longer thumbnail preview */
   .card-image-wrap {
       height: 380px !important;
@@ -345,11 +394,9 @@
               <p class="hero-text">{{ !empty(@$homeSec->hero_section_text) ? @$homeSec->hero_section_text : __('Manage products, payments, and sales effortlessly. Everything you need to grow your business is just a click away. Start today and simplify your e-commerce journey.') }}</p>
               
               <div class="d-flex align-items-center gap-3 hero-btns">
-                <a href="{{ !empty(@$homeSec->hero_section_button_url) ? @$homeSec->hero_section_button_url : route('front.pricing') }}" class="btn-ls-primary">
-                  {{ !empty(@$homeSec->hero_section_button_text) ? @$homeSec->hero_section_button_text : __('Get Started Now') }}
-                  <svg class="ms-2" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle;">
-                    <path d="M10 6V2.5a1.5 1.5 0 0 1 3 0v8.5a.5.5 0 0 0 .5.5.5.5 0 0 0 .5-.5V8.5a1.5 1.5 0 0 1 3 0v2.5a.5.5 0 0 0 .5.5.5.5 0 0 0 .5-.5V9.5a1.5 1.5 0 0 1 3 0v3.5a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6V11a2 2 0 0 1 2-2 1.5 1.5 0 0 1 1.5 1.5v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
+                <a href="{{ !empty($homeSec->hero_section_button_url) ? $homeSec->hero_section_button_url : route('front.pricing') }}" class="btn-ls-primary btn-hero-cta">
+                  <span>{{ !empty($homeSec->hero_section_button_text) ? $homeSec->hero_section_button_text : __('Get Started Now') }}</span>
+                  <span class="hero-click-hand ms-2" aria-hidden="true">👆</span>
                 </a>
 
                 <a href="{{ route('front.templates.view') }}" class="btn-ls-outline">
@@ -1184,37 +1231,39 @@
 
   <!-- Claim Subdomain Banner -->
   <section class="subdomain-banner">
-    <div class="container">
+    <div class="container" style="max-width: 1400px; width: 95%;">
       <div class="row">
         <div class="col-12">
           <div class="subdomain-inner flex-column flex-lg-row text-center text-lg-start" data-aos="fade-up">
-            <div class="d-flex align-items-center mb-4 mb-lg-0">
+            <div class="d-flex align-items-center mb-4 mb-lg-0" style="flex-shrink: 0;">
               <div class="subdomain-title-icon" style="width: 50px; height: 50px; border-radius: 50%; background: #ffffff; display: flex; align-items: center; justify-content: center; margin-right: 15px; flex-shrink: 0;">
                 <i class="fas fa-globe" style="font-size: 24px; color: #ff5a2c;"></i>
               </div>
               <div>
-                <h3 class="subdomain-title">Claim Your Branded Subdomain</h3>
-                <p class="text-white-50 mb-0">Get a professional identity for your store in seconds.</p>
+                <h3 class="subdomain-title" style="white-space: nowrap; margin-bottom: 4px;">Claim Your Branded Subdomain</h3>
+                <p class="text-white-50 mb-0" style="white-space: nowrap;">Get a professional identity for your store in seconds.</p>
               </div>
             </div>
-            <div class="subdomain-check-container mt-3 mt-lg-0" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-              <div class="subdomain-input-group" style="max-width: 100%; flex-grow: 1;">
-                <span class="domain-prefix">https://</span>
-                <input type="text" id="subdomain-input" placeholder="mystore" value="mystore">
-                <span class="domain-ext">.ecombuilder.in</span>
-                <button type="button" id="btn-check-availability">
-                  <span class="d-none d-md-inline">Check Availability</span>
-                  <span class="d-inline d-md-none">Check</span>
-                </button>
+            <div class="subdomain-check-container mt-3 mt-lg-0" style="display: flex; align-items: flex-start; gap: 12px; flex-grow: 1; justify-content: flex-end; flex-wrap: wrap;">
+              <div class="subdomain-input-wrapper" style="display: flex; flex-direction: column; flex-grow: 1; max-width: 580px; width: 100%;">
+                <div class="subdomain-input-group" style="width: 100%; max-width: 100%;">
+                  <span class="domain-prefix">https://</span>
+                  <input type="text" id="subdomain-input" placeholder="mystore" value="mystore">
+                  <span class="domain-ext">.launchshop.in</span>
+                  <button type="button" id="btn-check-availability">
+                    <span class="d-none d-md-inline">Check Availability</span>
+                    <span class="d-inline d-md-none">Check</span>
+                  </button>
+                </div>
+                <div id="subdomain-status" class="subdomain-status-msg text-start mt-2" style="display: none; width: 100%; font-size: 13.5px; font-weight: 600;"></div>
               </div>
               @php
                 $defaultPackage = \App\Models\Package::where('status', '1')->where('featured', '1')->first();
                 $defaultPackageId = $defaultPackage ? $defaultPackage->id : 1;
               @endphp
-              <a href="{{ route('front.register.view', ['status' => 'regular', 'id' => $defaultPackageId]) }}" class="btn-subdomain-launch-now" style="background: #ffffff; color: #ff5a2c; border: 1.5px solid #ffffff; border-radius: 8px; padding: 12px 24px; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; height: 50px; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s ease;" onmouseover="this.style.background='#ff5a2c';this.style.color='#ffffff';this.style.borderColor='#ff5a2c';" onmouseout="this.style.background='#ffffff';this.style.color='#ff5a2c';this.style.borderColor='#ffffff';">
+              <a href="{{ route('front.register.view', ['status' => 'regular', 'id' => $defaultPackageId]) }}" class="btn-subdomain-launch-now" style="background: #ffffff; color: #ff5a2c; border: 1.5px solid #ffffff; border-radius: 8px; padding: 12px 24px; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; height: 50px; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s ease; flex-shrink: 0;" onmouseover="this.style.background='#ff5a2c';this.style.color='#ffffff';this.style.borderColor='#ff5a2c';" onmouseout="this.style.background='#ffffff';this.style.color='#ff5a2c';this.style.borderColor='#ffffff';">
                 {{ __('Launch Now') }}
               </a>
-              <div id="subdomain-status" class="subdomain-status-msg text-start mt-2" style="display: none; width: 100%;"></div>
             </div>
           </div>
         </div>

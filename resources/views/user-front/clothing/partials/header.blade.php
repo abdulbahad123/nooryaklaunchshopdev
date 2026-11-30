@@ -3,7 +3,7 @@
 
   <!-- Promo Strip -->
   <div class="promo-strip">
-    {{ $keywords['FREE SHIPPING ON ORDERS OVER ₹75'] ?? ($keywords['FREE SHIPPING ON ORDERS OVER $75'] ?? __('FREE SHIPPING ON ORDERS OVER ₹75')) }}
+    {{ $keywords['FREE SHIPPING ON ORDERS OVER ₹1000'] ?? __('FREE SHIPPING ON ORDERS OVER ₹1000') }}
   </div>
 
   <!-- Mobile Navbar -->
@@ -51,7 +51,7 @@
               <ul class="menu-right">
                 @php $links = json_decode($userMenus, true); @endphp
                 @foreach($links as $link)
-                  @php $href = getUserHref($link, $userCurrentLang?->id ?? 0); @endphp
+                  @php $href = getUserHref($link, $userCurrentLang->id); @endphp
                   @if(!array_key_exists('children', $link))
                     <li class="nav-item">
                       <a class="nav-link {{ url()->current() == $href ? 'active' : '' }}" target="{{ $link['target'] }}" href="{{ $href }}">{{ $link['text'] }}</a>
@@ -61,17 +61,9 @@
                       <a href="{{ $href }}" target="{{ $link['target'] }}" class="nav-link {{ url()->current() == $href ? 'active' : '' }}">{{ $link['text'] }}<i class="fal fa-angle-down" style="margin-left:4px;font-size:11px;"></i></a>
                       <ul class="submenu">
                         @foreach($link['children'] as $level2)
-                          @php $l2Href = getUserHref($level2, $userCurrentLang?->id ?? 0); @endphp
-                          @if(trim($level2['text']) != 'Privacy Policy')
-                            <li><a href="{{ $l2Href }}" target="{{ $level2['target'] }}">{{ $level2['text'] }}</a></li>
-                          @endif
+                          @php $l2Href = getUserHref($level2, $userCurrentLang->id); @endphp
+                          <li><a href="{{ $l2Href }}" target="{{ $level2['target'] }}">{{ $level2['text'] }}</a></li>
                         @endforeach
-                        @if(strtolower(trim($link['text'])) == 'pages')
-                          <li><a href="{{ route('front.user.privacy_policy', getParam()) }}">{{ $keywords['Privacy Policy'] ?? __('Privacy Policy') }}</a></li>
-                          <li><a href="{{ route('front.user.terms_conditions', getParam()) }}">{{ $keywords['Terms & Conditions'] ?? __('Terms & Conditions') }}</a></li>
-                          <li><a href="{{ route('front.user.refund_policy', getParam()) }}">{{ $keywords['Refund Policy'] ?? __('Refund Policy') }}</a></li>
-                          <li><a href="{{ route('front.user.shipping_policy', getParam()) }}">{{ $keywords['Shipping Policy'] ?? __('Shipping Policy') }}</a></li>
-                        @endif
                       </ul>
                     </li>
                   @endif
@@ -94,25 +86,6 @@
 
             <!-- Icons Menu -->
             <ul class="menu header-icons" style="display:flex;justify-content:flex-end;gap:4px;align-items:center;list-style:none;margin-bottom:0;padding-left:0;">
-              <!-- Language -->
-              @if (!empty($userLangs) && count($userLangs) > 1)
-                <li class="menu-item" style="position:relative;">
-                  <a href="javascript:void(0)" class="sf-with-ul" style="display:flex;align-items:center;gap:4px;color:#0d0d0d;padding:8px 10px;font-size:13px;font-weight:600;">
-                    <i class="fal fa-globe" style="font-size:16px;"></i>
-                    <span style="font-size:12px;">{{ strtoupper($userCurrentLang->code ?? 'en') }}</span>
-                  </a>
-                  <ul class="setting-dropdown">
-                    @foreach ($userLangs as $userLang)
-                      <li>
-                        <a class="menu-link {{ ($userCurrentLang->code ?? '') == $userLang->code ? 'active font-weight-bold' : '' }}"
-                          href="{{ getTenantLanguageUrl($userLang->code) }}">
-                          {{ convertUtf8($userLang->name) }}
-                        </a>
-                      </li>
-                    @endforeach
-                  </ul>
-                </li>
-              @endif
               <!-- Account -->
               <li class="menu-item" style="position:relative;">
                 <a href="{{ Auth::guard('customer')->check() ? route('customer.dashboard', getParam()) : route('customer.signup', getParam()) }}" class="sf-with-ul" style="display:flex;align-items:center;gap:6px;color:#0d0d0d;padding:8px 10px;font-size:13px;font-weight:500;">

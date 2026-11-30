@@ -9,7 +9,7 @@
         <div class="col-12">
           <div class="section-title title-inline flex-column justify-content-center flex-wrap mb-20">
             <h2 class="title fw-bold mb-20">
-              {{ $userSec->featured_section_title ?? ($keywords['Featured Products'] ?? __('Featured Products')) }}</h2>
+              {!! !empty($userSec->featured_section_title) ? trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($userSec->featured_section_title)))) : ($keywords['Featured Products'] ?? __('Featured Products')) !!}</h2>
             <!-- tabs-navigation -->
             <div class="tabs-navigation tabs-navigation-4 text-center">
               <ul class="nav nav-tabs gap-10" data-hover="fancyHover">
@@ -68,7 +68,7 @@
         <div class="col-12">
           <div class="section-title title-inline flex-column justify-content-center flex-wrap mb-20">
             <h2 class="title fw-bold mb-20">
-              {{ $userSec->featured_section_title ?? ($keywords['Featured Products'] ?? __('Featured Products')) }}
+              {!! !empty($userSec->featured_section_title) ? trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($userSec->featured_section_title)))) : ($keywords['Featured Products'] ?? __('Featured Products')) !!}
             </h2>
             <!-- tabs-navigation -->
             <div class="tabs-navigation tabs-navigation-4 text-center">
@@ -144,12 +144,6 @@
                         <div class="product-details border-0 text-center">
                           <!-- btn-icon-group -->
                           <div class="btn-icon-group justify-content-center btn-inline text-center mb-3">
-                            <a class="btn btn-icon" href="javascript:void(0)"
-                              onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product_details->id, getParam()]) }}')"
-                              data-bs-toggle="tooltip" data-bs-placement="top" title="" tabindex="0"
-                              data-bs-original-title="{{ $keywords['Compare'] ?? __('Compare') }}">
-                              <i class="fal fa-random"></i>
-                            </a>
 
                             <button type="button" class="btn btn-icon quick-view-link"
                               data-slug="{{ $product_details->itemContents[0]->slug }}"

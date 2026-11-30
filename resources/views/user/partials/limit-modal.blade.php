@@ -290,6 +290,7 @@
               </li>
             @endif
 
+            @if (false)
             <!-- Language limit check -->
             <li class="list-group-item border-0 p-3 shadow-sm d-flex justify-content-between align-items-center" style="border-radius: 12px; background: #ffffff; border: 1px solid rgba(0,0,0,0.06) !important;">
               <div class="d-flex align-items-center">
@@ -318,6 +319,7 @@
                 </span>
               @endif
             </li>
+            @endif
 
             <!-- Custom page limit check -->
             @if (!is_null(optional($pkgObj)->number_of_custom_page))

@@ -23,10 +23,10 @@
                     <option value='right'>{{ __('Top Right') }} </option>
                   @endif
                   @php
-                    $allow_right = ['kids', 'pet', 'skinflow', 'jewellery', 'manti'];
+                    $allow_right = ['kids', 'pet', 'skinflow', 'jewellery', 'manti', 'grocery2'];
                   @endphp
                   @if (in_array($userBs->theme, $allow_right))
-                    <option value='right'>{{ __('Right') }} </option>
+                    <option value='right'>{{ $userBs->theme == 'grocery2' ? __('Top Right (Side Promo)') : __('Right') }} </option>
                   @endif
                   @if ($userBs->theme == 'electronics')
                     <option value='top_right'>{{ __('Top Right') }} </option>
@@ -38,13 +38,16 @@
                     <option value='middle_right'>{{ __('Middle Right') }} </option>
                   @endif
                   @php
-                    $allow_left = ['kids', 'electronics', 'pet', 'skinflow', 'jewellery'];
+                    $allow_left = ['kids', 'electronics', 'pet', 'skinflow', 'jewellery', 'grocery2'];
                   @endphp
                   @if (in_array($userBs->theme, $allow_left))
-                    <option value='left'> {{ __('Left') }} </option>
+                    <option value='left'>{{ $userBs->theme == 'grocery2' ? __('Left / Vertical Promo') : __('Left') }} </option>
                   @endif
-                  <option value='middle'>{{ __('Middle') }}
+                  <option value='middle'>{{ $userBs->theme == 'grocery2' ? __('Middle (4 Column Cards)') : ($userBs->theme == 'fashion' ? __('Middle (6 Collection Tiles)') : __('Middle')) }}
                   </option>
+                  @if ($userBs->theme === 'fashion')
+                    <option value='below_category'>{{ __('Below Category Banner (Wide)') }}</option>
+                  @endif
                   @if ($userBs->theme === 'electronics' || $userBs->theme === 'vegetables' || $userBs->theme === 'vegetables')
                     <option value='bottom_left'>{{ __('Bottom Left') }}</option>
                   @endif
@@ -52,6 +55,9 @@
                     <option value='bottom_middle'>{{ __('Bottom Middle') }} </option>
                   @endif
                 </select>
+                @if ($userBs->theme === 'fashion')
+                  <small class="form-text text-info mt-1">{{ __('Choose "Middle (6 Collection Tiles)" for the 6 top tiles strip, or "Below Category Banner (Wide)" for the full-width banner below Categories.') }}</small>
+                @endif
                 <p id="eerrbanner_url" class="mt-2 mb-0 text-danger em"></p>
               </div>
             </div>
@@ -60,21 +66,14 @@
                 <div class="col-12 mb-2 pl-0">
                   <label for="image">{{ __('Image') }} <span class="text-danger">**</span></label>
                 </div>
-                <div class="col-md-12 showImage2 mb-3 pl-0 pr-0">
-                  <img id="inbannerimg" src="" alt="..." class="banner-img img-thumbnail image">
-                </div>
-                <div role="button" class="btn btn-primary btn-sm upload-btn" id="image2">
-                  {{ __('Choose Image') }}
-                  <input type="file" class="img-input" name="banner_img">
-                </div><br>
-                <p id="eerrbanner_img" class="mb-0 text-danger em"></p>
-                <p class="text-warning p-0 mb-1 note-text">
+                <p class="recommended-size-highlight note-text {{ !in_array($userBs->theme, ['kids', 'electronics', 'fashion', 'furniture', 'vegetables', 'manti']) ? 'd-none' : '' }}">
+                  <i class="fas fa-info-circle"></i>
                   @if ($userBs->theme === 'kids')
                     {{ __('Recommended Image size : 860X1150') }}
                   @elseif ($userBs->theme === 'electronics')
                     {{ __('Recommended Image size : 445X195') }}
                   @elseif($userBs->theme === 'fashion')
-                    {{ __('Recommended Image size : 700X365') }}
+                    {{ __('Recommended Image size : 400X400') }}
                   @elseif($userBs->theme === 'furniture')
                     {{ __('Recommended Image size : 700X280') }}
                   @elseif($userBs->theme === 'vegetables')
@@ -83,6 +82,14 @@
                     {{ __('Recommended Image size : 625X570') }}
                   @endif
                 </p>
+                <div class="col-md-12 showImage2 mb-3 pl-0 pr-0">
+                  <img id="inbannerimg" src="" alt="..." class="banner-img img-thumbnail image">
+                </div>
+                <div role="button" class="btn btn-primary btn-sm upload-btn" id="image2">
+                  {{ __('Choose Image') }}
+                  <input type="file" class="img-input" name="banner_img">
+                </div><br>
+                <p id="eerrbanner_img" class="mb-0 text-danger em"></p>
               </div>
             </div>
             <div class="col-md-6">
@@ -120,6 +127,38 @@
                 <input type="text" id="inbutton_text" class="form-control" name="button_text"
                   placeholder="{{ __('Enter Button Text') }}">
                 <p id="eerrbutton_text" class="mt-2 mb-0 text-danger em"></p>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="">{{ __("Title Font Color") }}</label>
+                <input type="text" id="intitle_color" class="form-control jscolor" name="title_color"
+                  placeholder="{{ __('e.g. #1a1a1a') }}">
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="">{{ __("Subtitle Font Color") }}</label>
+                <input type="text" id="insubtitle_color" class="form-control jscolor" name="subtitle_color"
+                  placeholder="{{ __('e.g. #6b7280') }}">
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="">{{ __("Button Background Color") }}</label>
+                <input type="text" id="inbtn_bg_color" class="form-control jscolor" name="btn_bg_color"
+                  placeholder="{{ __('e.g. #c5a880') }}">
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="">{{ __("Button Font Color") }}</label>
+                <input type="text" id="inbtn_font_color" class="form-control jscolor" name="btn_font_color"
+                  placeholder="{{ __('e.g. #ffffff') }}">
               </div>
             </div>
             <div class="col-md-6">

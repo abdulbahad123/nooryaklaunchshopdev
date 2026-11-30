@@ -2,59 +2,93 @@
 "use strict";
 // myDropzone is the configuration for the element that has an id attribute
 // with the value my-dropzone (or myDropzone)
+function extractDropzoneErrorMessage(file, response) {
+    var status = file && file.xhr ? file.xhr.status : 0;
+    if (status === 401 || status === 419) {
+        return 'Your session has expired or you are logged out. Please refresh the page and log in again.';
+    }
+
+    if (response && typeof response === 'object') {
+        if (response.errors && typeof response.errors === 'object') {
+            if (Array.isArray(response.errors.file) && response.errors.file.length > 0) {
+                return response.errors.file[0];
+            }
+            var firstKey = Object.keys(response.errors)[0];
+            if (firstKey) {
+                var firstErr = response.errors[firstKey];
+                return Array.isArray(firstErr) ? firstErr[0] : String(firstErr);
+            }
+        }
+        if (response.message) {
+            if (response.message === 'Unauthenticated.' || response.message === 'CSRF token mismatch.') {
+                return 'Your session has expired or you are logged out. Please refresh the page and log in again.';
+            }
+            return String(response.message);
+        }
+    }
+
+    if (typeof response === 'string' && response.trim().length > 0) {
+        try {
+            var parsed = JSON.parse(response);
+            return extractDropzoneErrorMessage(file, parsed);
+        } catch (e) {
+            return response;
+        }
+    }
+
+    return 'Upload failed';
+}
+
 Dropzone.options.myDropzone = {
-    acceptedFiles: '.png, .jpg, .jpeg, .webp, .svg, .jfif, .avif, .PNG, .JPG, .JPEG, .WEBP, .SVG',
+    acceptedFiles: '.png, .jpg, .jpeg, .webp',
     url: uploadSliderImage,
-    headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').content : '' },
+    withCredentials: true,
+    headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') || ''
+    },
+    init: function () {
+        this.on('addedfile', function () {
+            var errEl = document.getElementById('err_slider_images');
+            if (errEl) {
+                errEl.textContent = '';
+            }
+        });
+    },
+    error: function (file, response) {
+        var msg = extractDropzoneErrorMessage(file, response);
+        if (file && file.previewElement) {
+            file.previewElement.classList.add('dz-error');
+            var nodes = file.previewElement.querySelectorAll('[data-dz-errormessage]');
+            for (var i = 0; i < nodes.length; i++) {
+                nodes[i].textContent = msg;
+            }
+        }
+        var errEl = document.getElementById('err_slider_images');
+        if (errEl) {
+            errEl.textContent = msg;
+        }
+    },
     success: function (file, response) {
-        // Guard: response must be an object with a valid file_id string
-        if (!response || typeof response !== 'object' || !response.file_id || typeof response.file_id !== 'string') {
-            this.removeFile(file);
-            alert('Upload failed: unexpected server response. Please try again.');
-            return;
-        }
-        if (response.status === 'error') {
-            this.removeFile(file);
-            var errMsg = (response.errors && response.errors.file) ? response.errors.file[0] : 'Upload failed.';
-            alert(errMsg);
-            return;
-        }
         $("#sliders").append(`<input type="hidden" name="image[]" id="slider${response.file_id}" value="${response.file_id}">`);
         // Create the remove button
         var removeButton = Dropzone.createElement("<button class='btn btn-xs rmv-btn'><i class='fa fa-times'></i></button>");
         // Capture the Dropzone instance as closure.
         var _this = this;
-        var fileId = response.file_id;
         // Listen to the click event
         removeButton.addEventListener("click", function (e) {
             // Make sure the button click doesn't submit the form:
             e.preventDefault();
             e.stopPropagation();
             _this.removeFile(file);
-            rmvImg(fileId);
+            rmvImg(response.file_id);
         });
         // Add the button to the file preview element.
         file.previewElement.appendChild(removeButton);
-    },
-    error: function (file, message, xhr) {
-        // Remove the broken preview from dropzone UI
-        this.removeFile(file);
-        var errText = 'Slider image upload failed.';
-        if (typeof message === 'string' && message.length < 200) {
-            errText = message;
-        } else if (xhr && xhr.status === 500) {
-            errText = 'Server error (500) while uploading slider image. Please check server logs.';
-        } else if (xhr && xhr.status === 422) {
-            try {
-                var resp = JSON.parse(xhr.responseText);
-                if (resp && resp.errors) {
-                    var msgs = [];
-                    for (var k in resp.errors) { msgs.push(resp.errors[k][0]); }
-                    errText = msgs.join(' ');
-                }
-            } catch(e) {}
+        if (typeof response.error != 'undefined') {
+            if (typeof response.file != 'undefined') {
+                document.getElementById('errpreimg').innerHTML = response.file[0];
+            }
         }
-        alert(errText);
     }
 };
 

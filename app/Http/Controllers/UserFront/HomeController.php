@@ -8,6 +8,7 @@ use App\Http\Helpers\Common;
 use App\Http\Helpers\UserPermissionHelper;
 use App\Models\User\Banner;
 use App\Models\User\BasicSetting;
+use App\Models\User\CallToAction;
 use App\Models\User\Blog as UserBlog;
 use App\Models\User\BlogCategory as UserBlogCategory;
 use App\Models\User\BlogContent as UserBlogContent;
@@ -67,18 +68,6 @@ class HomeController extends Controller
                 abort(404);
             }
         }
-        if ((int)$user->status === 0) {
-            $hasPendingOffline = false;
-            try {
-                $hasPendingOffline = \App\Models\Membership::where('user_id', $user->id)->where('status', 0)->exists();
-            } catch (\Throwable $ex) {}
-            if ($hasPendingOffline) {
-                $user->status = 1;
-                try { $user->save(); } catch (\Throwable $ex) {}
-            } else {
-                return response()->view('errors.store_suspended', ['user' => $user], 403);
-            }
-        }
         $userCurrentLang = app('userCurrentLang');
 
         if (empty($userCurrentLang) && !empty($user)) {
@@ -99,27 +88,17 @@ class HomeController extends Controller
         $uLang = $userCurrentLang->id;
         $data['uLang'] = $userCurrentLang->id;
         $data['ubs'] = app('userBs');
+        if (empty($data['ubs'])) {
+            $data['ubs'] = (object) ['theme' => 'grocery2'];
+        }
 
         $data['sliders'] = HeroSlider::where('language_id', $userCurrentLang->id)
             ->where('user_id', $user->id)
-            ->orderBy('serial_number', 'asc')
             ->get();
-        if ($data['sliders']->isEmpty()) {
-            $data['sliders'] = HeroSlider::where('user_id', $user->id)
-                ->orderBy('serial_number', 'asc')
-                ->get();
-        }
-        $data['hero_sliders'] = $data['sliders'];
-
         $data['hero_slider'] = BasicExtende::where('user_id', $user->id)
             ->where('language_id', $userCurrentLang->id)
             ->select('hero_section_background_image')
             ->first();
-        if (empty($data['hero_slider'])) {
-            $data['hero_slider'] = BasicExtende::where('user_id', $user->id)
-                ->select('hero_section_background_image')
-                ->first();
-        }
 
         $allow_how_it_work_section = [
             'fashion',
@@ -132,22 +111,21 @@ class HomeController extends Controller
             'clothing'
         ];
         if (in_array($data['ubs']->theme, $allow_how_it_work_section)) {
-            $data['how_work_steps'] = HowitWorkSection::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->get();
-            if ($data['how_work_steps']->isEmpty()) {
-                $enLangId = UserLanguage::where('user_id', $user->id)->where('code', 'en')->value('id') ?? $userCurrentLang->id;
-                $data['how_work_steps'] = HowitWorkSection::where([['language_id', $enLangId], ['user_id', $user->id]])->get();
-            }
-            if (!empty($userCurrentLang) && $userCurrentLang->code === 'en' && !empty($data['how_work_steps'])) {
-                $data['how_work_steps'] = $data['how_work_steps']->reject(function ($step) {
-                    $title = is_array($step) ? ($step['title'] ?? '') : ($step->title ?? '');
-                    $text = is_array($step) ? ($step['text'] ?? '') : ($step->text ?? '');
-                    return (bool) preg_match('/\p{Arabic}/u', $title . $text);
-                });
-            }
+            $data['how_work_steps'] = HowitWorkSection::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->get()->map(function ($step) {
+                $step->title = preg_replace('/\$\s*\d+(?:[.,]\d+)?/', '₹1000', (string) $step->title);
+                $step->text = preg_replace('/\$\s*\d+(?:[.,]\d+)?/', '₹1000', (string) $step->text);
+                return $step;
+            });
         }
 
 
         if ($data['ubs']->theme == 'fashion') {
+            $data['sliders'] = HeroSlider::where('language_id', $userCurrentLang->id)
+                ->where('user_id', $user->id)
+                ->where('is_static', 0)
+                ->orderBy('serial_number', 'asc')
+                ->get();
+
             $product_sliders = ProductHeroSlider::where('user_id', $user->id)->select('products')->first();
             $added_products = [];
             if ($product_sliders) {
@@ -157,99 +135,139 @@ class HomeController extends Controller
                 }
             }
 
-            $enLangId = UserLanguage::where('user_id', $user->id)->where('code', 'en')->value('id') ?? $userCurrentLang->id;
-
             $data['hero_product_sliders'] = DB::table('user_items')->where('user_items.user_id', $user->id)
                 ->Join('user_item_contents', 'user_items.id', '=', 'user_item_contents.item_id')
-                ->leftJoin('user_item_categories', 'user_item_categories.id', '=', 'user_item_contents.category_id')
-                ->when(!empty($added_products), function ($q) use ($added_products) {
-                    return $q->whereIn('user_items.id', $added_products);
-                })
-                ->where('user_items.status', 1)
-                ->where('user_item_contents.language_id', '=', $userCurrentLang->id)
-                ->where(function ($q) {
-                    $q->where('user_item_categories.status', '=', 1)->orWhereNull('user_item_categories.status');
-                })
+                ->join('user_item_categories', 'user_item_categories.id', '=', 'user_item_contents.category_id')
+                ->whereIn('user_items.id', $added_products)
+                ->where('user_item_categories.status', '=', 1)
                 ->select('user_items.*', 'user_items.id AS item_id', 'user_item_contents.title', 'user_item_contents.slug', 'user_item_contents.summary')
                 ->orderBy('user_items.id', 'DESC')
-                ->take(5)
+                ->where('user_item_contents.language_id', '=', $userCurrentLang->id)
                 ->get();
 
             if ($data['hero_product_sliders']->isEmpty()) {
                 $data['hero_product_sliders'] = DB::table('user_items')->where('user_items.user_id', $user->id)
-                    ->Join('user_item_contents', 'user_items.id', '=', 'user_item_contents.item_id')
-                    ->where('user_items.status', 1)
-                    ->where('user_item_contents.language_id', '=', $enLangId)
+                    ->where('user_items.status', '=', 1)
+                    ->join('user_item_contents', 'user_items.id', '=', 'user_item_contents.item_id')
                     ->select('user_items.*', 'user_items.id AS item_id', 'user_item_contents.title', 'user_item_contents.slug', 'user_item_contents.summary')
                     ->orderBy('user_items.id', 'DESC')
                     ->take(5)
                     ->get();
             }
 
-            if (!empty($userCurrentLang) && $userCurrentLang->code === 'en' && !empty($data['hero_product_sliders'])) {
-                $filteredSliders = $data['hero_product_sliders']->reject(function ($item) {
-                    $title = is_array($item) ? ($item['title'] ?? '') : ($item->title ?? '');
-                    $summary = is_array($item) ? ($item['summary'] ?? '') : ($item->summary ?? '');
-                    return (bool) preg_match('/\p{Arabic}/u', $title . ' ' . $summary);
-                });
-                if ($filteredSliders->isNotEmpty()) {
-                    $data['hero_product_sliders'] = $filteredSliders;
-                }
-            }
 
             $data['banners'] = Banner::where('language_id', $userCurrentLang->id)
                 ->where([['user_id', $user->id], ['position', 'middle']])
                 ->orderBy('serial_number', 'asc')
-                ->limit(3)
                 ->get();
-            if ($data['banners']->isEmpty()) {
-                $data['banners'] = Banner::where('user_id', $user->id)
-                    ->where('position', 'middle')
-                    ->orderBy('serial_number', 'asc')
-                    ->limit(3)
-                    ->get();
-            }
-        } elseif ($data['ubs']->theme == 'pet' || $data['ubs']->theme == 'jewellery' || $data['ubs']->theme == 'clothing') {
+
+            $data['below_category_banners'] = Banner::where('language_id', $userCurrentLang->id)
+                ->where([['user_id', $user->id], ['position', 'below_category']])
+                ->orderBy('serial_number', 'asc')
+                ->get();
+        } elseif ($data['ubs']->theme == 'pet' || $data['ubs']->theme == 'clothing') {
             $data['static_hero_section'] = StaticHeroSection::where('language_id', $userCurrentLang->id)
                 ->where('user_id', $user->id)
                 ->first();
-            if (empty($data['static_hero_section'])) {
-                $data['static_hero_section'] = StaticHeroSection::where('user_id', $user->id)->first();
+        } elseif ($data['ubs']->theme == 'jewellery') {
+            $data['static_hero_section'] = StaticHeroSection::where('language_id', $userCurrentLang->id)
+                ->where('user_id', $user->id)
+                ->first();
+            $data['hero_sliders'] = HeroSlider::where('language_id', $userCurrentLang->id)
+                ->where('user_id', $user->id)
+                ->where('is_static', 0)
+                ->orderBy('serial_number', 'asc')
+                ->get();
+
+            if ($data['hero_sliders']->isEmpty()) {
+                $firstImg = 'jewellery_banner1.png';
+                $firstTitle = 'Discover Your Perfect Jewellery';
+                $firstSub = 'TIMELESS ELEGANCE';
+                $firstText = 'Exquisite designs. Unmatched quality. A touch of luxury for every occasion.';
+                $firstBtn = 'Shop the Collection';
+                $firstUrl = 'shop';
+
+                if (!empty($data['static_hero_section']) && !empty($data['static_hero_section']->background_image) && file_exists(public_path('assets/front/img/hero-section/' . $data['static_hero_section']->background_image))) {
+                    $sourcePath = public_path('assets/front/img/hero-section/' . $data['static_hero_section']->background_image);
+                    $destPath = public_path('assets/front/img/hero_slider/' . $data['static_hero_section']->background_image);
+                    if (!file_exists($destPath)) {
+                        @copy($sourcePath, $destPath);
+                    }
+                    $firstImg = $data['static_hero_section']->background_image;
+                    if (!empty($data['static_hero_section']->title)) $firstTitle = $data['static_hero_section']->title;
+                    if (!empty($data['static_hero_section']->subtitle)) $firstText = $data['static_hero_section']->subtitle;
+                    if (!empty($data['static_hero_section']->button_text)) $firstBtn = $data['static_hero_section']->button_text;
+                    if (!empty($data['static_hero_section']->button_url)) $firstUrl = $data['static_hero_section']->button_url;
+                }
+
+                $defaultSeed = [
+                    [
+                        'img' => $firstImg,
+                        'title' => $firstTitle,
+                        'subtitle' => $firstSub,
+                        'text' => $firstText,
+                        'btn_name' => $firstBtn,
+                        'btn_url' => $firstUrl,
+                        'serial_number' => 1,
+                    ],
+                    [
+                        'img' => 'jewellery_banner2.png',
+                        'title' => 'Shine Bright With Pure Elegance',
+                        'subtitle' => 'HANDCRAFTED PERFECTION',
+                        'text' => 'Discover authentic craftsmanship crafted with passion and precision.',
+                        'btn_name' => 'Explore Collection',
+                        'btn_url' => 'shop',
+                        'serial_number' => 2,
+                    ],
+                    [
+                        'img' => 'jewellery_banner3.png',
+                        'title' => 'Heritage Of Royal Gold & Diamonds',
+                        'subtitle' => 'LUXURY REDEFINED',
+                        'text' => 'Graceful designs created to celebrate your most precious memories.',
+                        'btn_name' => 'View New Arrivals',
+                        'btn_url' => 'shop',
+                        'serial_number' => 3,
+                    ],
+                ];
+
+                foreach ($defaultSeed as $seed) {
+                    HeroSlider::create($seed + [
+                        'user_id' => $user->id,
+                        'language_id' => $userCurrentLang->id,
+                        'is_static' => 0,
+                    ]);
+                }
+
+                $data['hero_sliders'] = HeroSlider::where('language_id', $userCurrentLang->id)
+                    ->where('user_id', $user->id)
+                    ->where('is_static', 0)
+                    ->orderBy('serial_number', 'asc')
+                    ->get();
             }
         } else {
             $data['hero_sliders'] = HeroSlider::where('language_id', $userCurrentLang->id)
                 ->where('user_id', $user->id)
                 ->orderBy('serial_number', 'asc')
                 ->get();
-            if ($data['hero_sliders']->isEmpty()) {
-                $data['hero_sliders'] = HeroSlider::where('user_id', $user->id)
-                    ->orderBy('serial_number', 'asc')
-                    ->get();
-            }
         }
         $data['banners'] = Banner::where('language_id', $userCurrentLang->id)
             ->where('user_id', $user->id)
             ->orderBy('serial_number', 'asc')
             ->get();
-        if ($data['banners']->isEmpty()) {
-            $data['banners'] = Banner::where('user_id', $user->id)
-                ->orderBy('serial_number', 'asc')
-                ->get();
-        }
 
         if ($data['ubs']->theme == 'manti') {
             $data['hero_banners'] = Banner::where('language_id', $userCurrentLang->id)
                 ->where([['user_id', $user->id], ['position', 'hero_banner']])
                 ->orderBy('serial_number', 'asc')
                 ->get();
-            if ($data['hero_banners']->isEmpty()) {
-                $data['hero_banners'] = Banner::where('user_id', $user->id)
-                    ->where('position', 'hero_banner')
-                    ->orderBy('serial_number', 'asc')
-                    ->get();
-            }
         }
         $shop_settings =  app('shop_settings');
+        if (empty($shop_settings)) {
+            $shop_settings = (object) [
+                'top_rated_count' => 6,
+                'top_selling_count' => 6,
+            ];
+        }
         $shopSet = $shop_settings;
         $data['shopSet'] = $shopSet;
 
@@ -265,7 +283,22 @@ class HomeController extends Controller
             ->orderBy('user_items.id', 'DESC')
             ->where('user_item_contents.language_id', '=', $userCurrentLang->id);
 
-        $data['flash_items'] = (clone $flash_query)->get();
+        $data['flash_items'] = (clone $flash_query)->take(8)->get();
+
+        if ($data['flash_items']->isEmpty()) {
+            $data['flash_items'] = DB::table('user_items')->where('user_items.user_id', $user->id)
+                ->where('user_items.status', 1)
+                ->join('user_item_contents', 'user_items.id', '=', 'user_item_contents.item_id')
+                ->leftJoin('user_item_categories', function ($join) use ($userCurrentLang) {
+                    $join->on('user_item_contents.category_id', '=', 'user_item_categories.id')
+                        ->where('user_item_categories.language_id', '=', $userCurrentLang->id);
+                })
+                ->select('user_items.*', 'user_items.id AS item_id', 'user_item_contents.*', 'user_item_categories.name AS category', 'user_item_categories.slug AS category_slug')
+                ->orderBy('user_items.id', 'DESC')
+                ->where('user_item_contents.language_id', '=', $userCurrentLang->id)
+                ->take(8)
+                ->get();
+        }
 
         if ($data['flash_items']->isEmpty()) {
             $data['flash_items'] = DB::table('user_items')->where('user_items.user_id', $user->id)
@@ -274,56 +307,93 @@ class HomeController extends Controller
                 ->leftJoin('user_item_categories', 'user_item_contents.category_id', '=', 'user_item_categories.id')
                 ->select('user_items.*', 'user_items.id AS item_id', 'user_item_contents.*', 'user_item_categories.name AS category', 'user_item_categories.slug AS category_slug')
                 ->orderBy('user_items.id', 'DESC')
-                ->take(3)
+                ->take(8)
                 ->get();
+        }
+
+        if ($data['flash_items']->isEmpty()) {
+            $fallbackUserItems = UserItem::where('user_id', $user->id)
+                ->where('status', 1)
+                ->with(['itemContents.category'])
+                ->orderBy('id', 'DESC')
+                ->take(8)
+                ->get();
+
+            $data['flash_items'] = $fallbackUserItems->map(function ($ui) {
+                $content = $ui->itemContents->first();
+                $obj = new \stdClass();
+                foreach ($ui->getAttributes() as $k => $v) {
+                    $obj->$k = $v;
+                }
+                $obj->item_id = $ui->id;
+                $obj->title = $content ? $content->title : 'Product #' . $ui->id;
+                $obj->slug = $content ? $content->slug : 'product-' . $ui->id;
+                $obj->summary = $content ? $content->summary : '';
+                $obj->category = ($content && $content->category) ? $content->category->name : '';
+                $obj->category_slug = ($content && $content->category) ? $content->category->slug : '';
+                $obj->flash = 1;
+                $obj->flash_amount = $ui->flash_amount ?: 20;
+                $obj->start_date = $ui->start_date ?: date('Y-m-d');
+                $obj->end_date = $ui->end_date ?: date('Y-m-d', strtotime('+30 days'));
+                $obj->end_time = $ui->end_time ?: '23:59';
+                return $obj;
+            });
+        }
+
+        if ($data['ubs']->theme == 'jewellery' && $data['flash_items']->count() < 4) {
+            $existingIds = $data['flash_items']->pluck('item_id')->filter()->toArray();
+            $moreItems = DB::table('user_items')->where('user_items.user_id', $user->id)
+                ->where('user_items.status', 1)
+                ->whereNotIn('user_items.id', $existingIds)
+                ->join('user_item_contents', 'user_items.id', '=', 'user_item_contents.item_id')
+                ->leftJoin('user_item_categories', function ($join) use ($userCurrentLang) {
+                    $join->on('user_item_contents.category_id', '=', 'user_item_categories.id')
+                        ->where('user_item_categories.language_id', '=', $userCurrentLang->id);
+                })
+                ->select('user_items.*', 'user_items.id AS item_id', 'user_item_contents.*', 'user_item_categories.name AS category', 'user_item_categories.slug AS category_slug')
+                ->orderBy('user_items.id', 'DESC')
+                ->where('user_item_contents.language_id', '=', $userCurrentLang->id)
+                ->take(4 - $data['flash_items']->count())
+                ->get();
+
+            foreach ($moreItems as $mi) {
+                $mi->flash = 1;
+                $mi->flash_amount = !empty($mi->flash_amount) && $mi->flash_amount > 0 ? $mi->flash_amount : 15;
+                $mi->start_date = !empty($mi->start_date) ? $mi->start_date : date('Y-m-d');
+                $mi->end_date = !empty($mi->end_date) ? $mi->end_date : date('Y-m-d', strtotime('+30 days'));
+                $mi->end_time = !empty($mi->end_time) ? $mi->end_time : '23:59';
+                $data['flash_items']->push($mi);
+            }
         }
 
 
         $data['keywords'] = json_decode($userCurrentLang->keywords, true);
 
-        // Use LEFT JOIN so products with no category (or null category) still appear.
-        // This ensures newly imported products that have no category linkage still show on the home page.
-        $data['latest_items'] = UserItem::join('user_item_contents', 'user_items.id', '=', 'user_item_contents.item_id')
-            ->leftJoin('user_item_categories', 'user_item_categories.id', '=', 'user_item_contents.category_id')
-            ->where('user_items.user_id', $user->id)
-            ->where('user_items.status', 1)
-            ->where(function ($q) {
-                $q->where('user_item_categories.status', 1)->orWhereNull('user_item_categories.status');
-            })
-            ->with(['itemContents', 'sliders'])
-            ->orderBy('user_items.updated_at', 'DESC')
-            ->select('user_items.*')
-            ->distinct()
-            ->take($data['ubs']->theme == 'electronics' ? 4 : 20)
-            ->get();
-
-        if ($data['latest_items']->isEmpty()) {
-            // Broader fallback: fetch all active items for this user regardless of category/content linkage
-            $data['latest_items'] = UserItem::where('user_id', $user->id)
-                ->where('status', 1)
-                ->with(['itemContents', 'sliders'])
-                ->orderBy('updated_at', 'DESC')
-                ->take(20)
+        if ($data['ubs']->theme == 'electronics' || $data['ubs']->theme == 'kids' || $data['ubs']->theme == 'clothing' || $data['ubs']->theme == 'grocery2') {
+            $data['latest_items'] = UserItem::join('user_item_contents', 'user_items.id', '=', 'user_item_contents.item_id')
+                ->join('user_item_categories', 'user_item_categories.id', '=', 'user_item_contents.category_id')
+                ->where('user_items.user_id', $user->id)
+                ->where('user_items.status', 1)
+                ->where('user_item_categories.status', 1)
+                ->with(['itemContents' => function ($q) use ($uLang) {
+                    $q->where('language_id', '=', $uLang);
+                }, 'sliders'])
+                ->orderBy('user_items.updated_at', 'DESC')
+                ->select('user_items.*')
+                ->distinct()
+                ->take($data['ubs']->theme == 'electronics' ? 4 : 20)
                 ->get();
         }
-
-
-        $enLangId = UserLanguage::where('user_id', $user->id)->where('code', 'en')->value('id') ?? $userCurrentLang->id;
 
         $data['tabs'] = Tab::where('language_id', $userCurrentLang->id)
             ->where([['user_id', $user->id], ['status', 1]])
             ->orderBy('serial_number', 'ASC')
             ->get();
+
         if ($data['tabs']->isEmpty()) {
-            $data['tabs'] = Tab::where('language_id', $enLangId)
-                ->where([['user_id', $user->id], ['status', 1]])
+            $data['tabs'] = Tab::where([['user_id', $user->id], ['status', 1]])
                 ->orderBy('serial_number', 'ASC')
                 ->get();
-            if ($data['tabs']->isEmpty()) {
-                $data['tabs'] = Tab::where([['user_id', $user->id], ['status', 1]])
-                    ->orderBy('serial_number', 'ASC')
-                    ->get();
-            }
         }
 
         $data['item_categories'] = UserItemCategory::where('language_id', $userCurrentLang->id)
@@ -332,28 +402,23 @@ class HomeController extends Controller
             ->get();
 
         if ($data['item_categories']->isEmpty()) {
-            $data['item_categories'] = UserItemCategory::where('language_id', $enLangId)
-                ->where([['user_id', $user->id], ['status', 1]])
+            $data['item_categories'] = UserItemCategory::where([['user_id', $user->id], ['status', 1]])
                 ->orderBy('serial_number', 'ASC')
                 ->get();
-            if ($data['item_categories']->isEmpty()) {
-                $data['item_categories'] = UserItemCategory::where([['user_id', $user->id], ['status', 1]])
-                    ->orderBy('serial_number', 'ASC')
-                    ->get();
-            }
         }
 
-        $data['featuredCategories'] = UserItemCategory::where('language_id', $userCurrentLang->id)
-            ->where([['user_id', $user->id], ['status', 1], ['is_feature', 1]])
-            ->orderBy('serial_number', 'ASC')
-            ->get();
+        $data['featuredCategories'] = $data['item_categories']->where('is_feature', 1)->take(8);
         if ($data['featuredCategories']->isEmpty()) {
-            $data['featuredCategories'] = UserItemCategory::where([['user_id', $user->id], ['status', 1], ['is_feature', 1]])
-                ->orderBy('serial_number', 'ASC')
+            $data['featuredCategories'] = $data['item_categories']->take(8);
+        }
+
+        if (empty($data['latest_items']) || $data['latest_items']->isEmpty()) {
+            $data['latest_items'] = UserItem::where('user_id', $user->id)
+                ->where('status', 1)
+                ->with(['itemContents', 'sliders'])
+                ->orderBy('id', 'DESC')
+                ->take(20)
                 ->get();
-            if ($data['featuredCategories']->isEmpty()) {
-                $data['featuredCategories'] = $data['item_categories'];
-            }
         }
 
         if (in_array($data['ubs']->theme, ['manti', 'vegetables', 'grocery', 'grocery2', 'furniture', 'pet', 'skinflow', 'clothing'])) {
@@ -369,7 +434,7 @@ class HomeController extends Controller
                 }])
                 ->where('user_items.rating', '>', 0)
                 ->orderBy('user_items.rating', 'desc')
-                ->take($shop_settings->top_rated_count)
+                ->take($shop_settings->top_rated_count ?? 6)
                 ->distinct()
                 ->select('user_items.*')
                 ->get();
@@ -408,12 +473,20 @@ class HomeController extends Controller
             }])
                 ->where('user_id', $user->id)
                 ->groupBy(DB::raw('item_id'))
-                ->take($shop_settings->top_selling_count)
+                ->take($shop_settings->top_selling_count ?? 6)
                 ->select(DB::raw('item_id, sum(qty) as quantity'))
                 ->orderBy('quantity', 'desc')
-                ->get();
+                ->get()
+                ->filter(function ($entry) {
+                    return !empty($entry->item) && (int) $entry->item->status === 1;
+                })
+                ->values();
             if ($data['top_selling']->isEmpty()) {
-                $fallbackItems = UserItem::where('user_id', $user->id)->where('status', 1)->take($shop_settings->top_selling_count ?? 6)->get();
+                $fallbackItems = UserItem::where('user_id', $user->id)
+                    ->where('status', 1)
+                    ->orderBy('id', 'DESC')
+                    ->take($shop_settings->top_selling_count ?? 6)
+                    ->get();
                 $data['top_selling'] = $fallbackItems->map(function ($it) {
                     $obj = new \stdClass();
                     $obj->item = $it;
@@ -438,9 +511,7 @@ class HomeController extends Controller
 
         $data['user'] = $user;
         $data['userSec'] = UserSection::where('user_id',  $user->id)->where('language_id', $userCurrentLang->id)->first();
-        if (empty($data['userSec'])) {
-            $data['userSec'] = UserSection::where('user_id', $user->id)->first();
-        }
+        $data['callToAction'] = CallToAction::where('user_id', $user->id)->where('language_id', $userCurrentLang->id)->first();
 
         $data['seo'] = SEO::where('language_id', $uLang)->where('user_id', $user->id)
             ->select('home_meta_description', 'home_meta_keywords')
@@ -505,27 +576,26 @@ class HomeController extends Controller
 
     public function checkCurrentUser() {}
 
-    public function changeUserLanguage(Request $request, $domain = null, $code = null): \Illuminate\Http\RedirectResponse
+    public function changeUserLanguage($domain = null, $code = null): \Illuminate\Http\RedirectResponse
     {
-        $langCode = $code ?? $domain ?? $request->input('code');
-        $user = getUser() ?? (app()->bound('user') ? app('user') : null);
-        if (!empty($user) && !empty($langCode)) {
-            $userLang = UserLanguage::where('code', $langCode)->where('user_id', $user->id)->first();
-            if (!empty($userLang)) {
-                session()->put('user_lang_' . $user->username, $userLang->code);
-                session()->put('user_lang_chosen_' . $user->username, true);
-                session()->save();
-
-                cookie()->queue(cookie('user_lang_' . $user->username, $userLang->code, 60 * 24 * 30));
-                cookie()->queue(cookie('user_lang_chosen_' . $user->username, '1', 60 * 24 * 30));
-            }
+        if (is_null($code)) {
+            $code = $domain;
         }
+        $user = getUser();
+        $targetLang = ($code !== 'ar')
+            ? \App\Models\User\Language::where('user_id', $user->id)->where('code', $code)->first()
+            : null;
+        if (!$targetLang) {
+            $targetLang = \App\Models\User\Language::where('user_id', $user->id)->where('is_default', 1)->first()
+                ?? \App\Models\User\Language::where('user_id', $user->id)->first();
+        }
+        session()->put('user_lang_' . $user->username, $targetLang ? $targetLang->code : 'en');
         return redirect()->back();
     }
 
     public function changeUserCurrency($domain = null, $id = null): \Illuminate\Http\RedirectResponse
     {
-        if (is_null($id) && !is_null($domain)) {
+        if (is_null($id)) {
             $id = $domain;
         }
         $user = app('user');
@@ -578,16 +648,10 @@ class HomeController extends Controller
     }
 
 
-    public function contactView($domain = null)
+    public function contactView()
     {
-        $user = app()->bound('user') ? app('user') : getUser();
-        if (empty($user) || !is_object($user) || empty($user->id)) {
-            $user = getUser();
-        }
-        $userCurrentLang = app()->bound('userCurrentLang') ? app('userCurrentLang') : null;
-        if (empty($userCurrentLang) && !empty($user)) {
-            $userCurrentLang = UserLanguage::where('user_id', $user->id)->first();
-        }
+        $user = app('user');
+        $userCurrentLang = app('userCurrentLang');
         $uLang = !empty($userCurrentLang) ? $userCurrentLang->id : 0;
 
         $basic_settings = BasicSetting::where('user_id', $user->id)->select('is_recaptcha', 'google_recaptcha_site_key', 'google_recaptcha_secret_key')->first();
@@ -601,10 +665,7 @@ class HomeController extends Controller
 
         $data['seo'] = SEO::where('language_id', $uLang)->where('user_id', $user->id)->first();
         $data['contact'] = UserContact::where('language_id', $uLang)->where('user_id', $user->id)->first();
-        $data['user'] = $user;
-        $data['userBs'] = app()->bound('userBs') ? app('userBs') : ($user->basic_setting ?? null);
-        $data['userCurrentLang'] = $userCurrentLang;
-        $data['keywords'] = \App\Http\Helpers\Common::get_keywords();
+
 
         return themeView('contact', $data);
     }
@@ -647,6 +708,21 @@ class HomeController extends Controller
         ];
         $request->validate($rules, $messages);
 
+        // 1. Store the submitted contact message in database
+        try {
+            \App\Models\User\ContactMessage::ensureTableExists();
+            \App\Models\User\ContactMessage::create([
+                'user_id' => $user->id,
+                'fullname' => $request->name,
+                'email' => $request->email,
+                'subject' => $request->subject,
+                'message' => $request->message,
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Contact message save failed: ' . $e->getMessage());
+        }
+
+        // 2. Dispatch email notification to merchant
         if (!is_null($user->email)) {
             $be =  BE::firstOrFail();
             if ($be->is_smtp == 1 && !is_null($use_bs->email ?? null)) {
@@ -677,20 +753,10 @@ class HomeController extends Controller
         }
     }
 
-    public function faqs($domain = null)
+    public function faqs()
     {
-        $user = app()->bound('user') ? app('user') : getUser();
-        if (empty($user) || !is_object($user) || empty($user->id)) {
-            $user = getUser();
-        }
-        if (empty($user)) {
-            return redirect()->route('front.index');
-        }
-
-        $userCurrentLang = app()->bound('userCurrentLang') ? app('userCurrentLang') : null;
-        if (empty($userCurrentLang) && !empty($user)) {
-            $userCurrentLang = UserLanguage::where('user_id', $user->id)->first();
-        }
+        $user = app('user');
+        $userCurrentLang = app('userCurrentLang');
         $uLang = !empty($userCurrentLang) ? $userCurrentLang->id : 0;
         $data['pageHeading'] = $this->getUserPageHeading($userCurrentLang);
 
@@ -702,18 +768,6 @@ class HomeController extends Controller
             ->where('user_id', $user->id)
             ->orderBy('serial_number', 'ASC')
             ->get();
-        if ($data['faqs']->isEmpty()) {
-            $data['faqs'] = Faq::where('user_id', $user->id)
-                ->orderBy('serial_number', 'ASC')
-                ->get();
-        }
-
-        $data['user'] = $user;
-        $data['userBs'] = app()->bound('userBs') ? app('userBs') : ($user->basic_setting ?? null);
-        $data['userCurrentLang'] = $userCurrentLang;
-        $data['userCurrentCurr'] = app()->bound('userCurrency') ? app('userCurrency') : null;
-        $data['keywords'] = \App\Http\Helpers\Common::get_keywords();
-
         return themeView('faq', $data);
     }
 
@@ -721,13 +775,7 @@ class HomeController extends Controller
     public function userBlogs(Request $request, $domain = null)
     {
         $term = $catid = null;
-        $user = app()->bound('user') ? app('user') : getUser();
-        if (empty($user) || !is_object($user) || empty($user->id)) {
-            $user = getUser();
-        }
-        if (empty($user)) {
-            return redirect()->route('front.index');
-        }
+        $user = app('user');
 
         $current_package = UserPermissionHelper::currentPackagePermission($user->id);
         $features = $current_package ? json_decode($current_package->features) : [];
@@ -737,10 +785,7 @@ class HomeController extends Controller
 
         $id = $user->id;
 
-        $userCurrentLang = app()->bound('userCurrentLang') ? app('userCurrentLang') : null;
-        if (empty($userCurrentLang) && !empty($user)) {
-            $userCurrentLang = UserLanguage::where('user_id', $user->id)->first();
-        }
+        $userCurrentLang = app('userCurrentLang');
         $uLang = !empty($userCurrentLang) ? $userCurrentLang->id : 0;
         $data['pageHeading'] = $this->getUserPageHeading($userCurrentLang);
         $data['uLang'] = $uLang;
@@ -752,12 +797,6 @@ class HomeController extends Controller
             ->where('status', 1)
             ->orderBy('serial_number', 'ASC')
             ->get();
-        if ($data['bcategories']->isEmpty()) {
-            $data['bcategories'] = UserBlogCategory::where('user_id', $id)
-                ->where('status', 1)
-                ->orderBy('serial_number', 'ASC')
-                ->get();
-        }
 
         if ($request->has('category')) {
             $cat = UserBlogCategory::where('slug', $request->category)->where('user_id', $id)->first();
@@ -784,21 +823,6 @@ class HomeController extends Controller
             ->orderBy('user_blogs.serial_number', 'ASC')
             ->paginate(6);
 
-        if ($data['blogs']->isEmpty()) {
-            $data['blogs'] = UserBlog::join('user_blog_contents', 'user_blogs.id', '=', 'user_blog_contents.blog_id')
-                ->leftJoin('user_blog_categories', 'user_blog_categories.id', '=', 'user_blog_contents.category_id')
-                ->where('user_blogs.user_id', $id)
-                ->when($catid, function ($query, $catid) {
-                    return $query->where('user_blog_contents.category_id', $catid);
-                })
-                ->when($term, function ($query, $term) {
-                    return $query->where('user_blog_contents.title', 'LIKE', '%' . $term . '%');
-                })
-                ->select('user_blogs.*', 'user_blog_contents.*', 'user_blog_categories.name as categoryName', 'user_blog_categories.id as categoryId')
-                ->orderBy('user_blogs.serial_number', 'ASC')
-                ->paginate(6);
-        }
-
 
         $data['latestBlogs'] = DB::table('user_blogs')
             ->join('user_blog_contents', 'user_blogs.id', '=', 'user_blog_contents.blog_id')
@@ -822,12 +846,6 @@ class HomeController extends Controller
         $data['seo'] = SEO::where('user_id', $user->id)
             ->select('blogs_meta_keywords', 'blogs_meta_description')
             ->first();
-
-        $data['user'] = $user;
-        $data['userBs'] = app()->bound('userBs') ? app('userBs') : ($user->basic_setting ?? null);
-        $data['userCurrentLang'] = $userCurrentLang;
-        $data['userCurrentCurr'] = app()->bound('userCurrency') ? app('userCurrency') : null;
-        $data['keywords'] = \App\Http\Helpers\Common::get_keywords();
 
         return themeView('blogs', $data);
     }
@@ -910,124 +928,66 @@ class HomeController extends Controller
         if (empty($slug)) {
             $slug = $domain;
         }
-        $user = app()->bound('user') ? app('user') : getUser();
-        if (empty($user) || !is_object($user) || empty($user->id)) {
-            $user = getUser();
-        }
-        if (empty($user)) {
-            return redirect()->route('front.index');
-        }
+        $user = app('user');
         $userId = $user->id;
-        $userCurrentLang = app()->bound('userCurrentLang') ? app('userCurrentLang') : null;
-        if (empty($userCurrentLang) && !empty($user)) {
-            $userCurrentLang = UserLanguage::where('user_id', $user->id)->first();
-        }
-        $uLang = !empty($userCurrentLang) ? $userCurrentLang->id : 0;
-
+        $userCurrentLang = app('userCurrentLang');
         $blog_id = BlogContent::where([['user_blog_contents.user_id', $userId], ['user_blog_contents.slug', $slug]])->pluck('blog_id')->first();
-        $data['blog'] = BlogContent::where([['user_blog_contents.user_id', $userId], ['user_blog_contents.blog_id', $blog_id]])
-            ->when($uLang, function ($q) use ($uLang) {
-                return $q->where('user_blog_contents.language_id', $uLang);
-            })
+        $data['blog'] = BlogContent::where([['user_blog_contents.user_id', $userId], ['user_blog_contents.blog_id', $blog_id], ['user_blog_contents.language_id', $userCurrentLang->id]])
             ->join('user_blog_categories', 'user_blog_categories.id', '=', 'user_blog_contents.category_id')
             ->select('user_blog_contents.*', 'user_blog_categories.name as categoryName')
             ->first();
         if (is_null($data['blog'])) {
-            $data['blog'] = BlogContent::where([['user_blog_contents.user_id', $userId], ['user_blog_contents.blog_id', $blog_id]])
-                ->join('user_blog_categories', 'user_blog_categories.id', '=', 'user_blog_contents.category_id')
-                ->select('user_blog_contents.*', 'user_blog_categories.name as categoryName')
-                ->first();
-            if (is_null($data['blog'])) {
-                abort(404);
-            }
+            abort(404);
         }
 
         $data['latestBlogs'] = BlogContent::query()
-            ->where([['user_id', $userId], ['blog_id', '!=', $data['blog']->blog_id]])
-            ->when($uLang, function ($q) use ($uLang) {
-                return $q->where('language_id', $uLang);
-            })
+            ->where([['user_id', $userId], ['language_id', $userCurrentLang->id], ['blog_id', '!=', $data['blog']->blog_id]])
             ->orderBy('id', 'DESC')
             ->limit(5)->get();
+
 
         $data['blog_categories'] = BlogCategory::query()
             ->where('status', 1)
             ->orderBy('serial_number', 'ASC')
+            ->where('language_id', $userCurrentLang->id)
             ->where('user_id', $userId)
-            ->when($uLang, function ($q) use ($uLang) {
-                return $q->where('language_id', $uLang);
-            })
             ->get();
 
         $data['allCount'] = BlogContent::query()
             ->where('user_id', $userId)
-            ->when($uLang, function ($q) use ($uLang) {
-                return $q->where('language_id', $uLang);
-            })
+            ->where('language_id', $userCurrentLang->id)
             ->count();
 
-        $data['user'] = $user;
-        $data['userBs'] = app()->bound('userBs') ? app('userBs') : ($user->basic_setting ?? null);
-        $data['userCurrentLang'] = $userCurrentLang;
-        $data['userCurrentCurr'] = app()->bound('userCurrency') ? app('userCurrency') : null;
-        $data['keywords'] = \App\Http\Helpers\Common::get_keywords();
+        $userId = $data['blog']->user_id;
 
         return themeView('blog-details', $data);
     }
 
     public function userAbout($domain = null)
     {
-        $user = app()->bound('user') ? app('user') : getUser();
-        if (empty($user) || !is_object($user) || empty($user->id)) {
-            $user = getUser();
-        }
-        $userCurrentLang = app()->bound('userCurrentLang') ? app('userCurrentLang') : null;
-        if (empty($userCurrentLang) && !empty($user)) {
-            $userCurrentLang = UserLanguage::where('user_id', $user->id)->first();
-        }
-        $uLang = $userCurrentLang ? $userCurrentLang->id : 0;
+        $user = app('user');
+        $userCurrentLang = app('userCurrentLang');
 
         $data['pageHeading'] = $this->getUserPageHeading($userCurrentLang);
 
-        $enLangId = UserLanguage::where('user_id', $user->id)->where('code', 'en')->value('id') ?? $uLang;
+        $data['how_work_steps'] = HowitWorkSection::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->get()->map(function ($step) {
+            $step->title = preg_replace('/\$\s*\d+(?:[.,]\d+)?/', '₹1000', (string) $step->title);
+            $step->text = preg_replace('/\$\s*\d+(?:[.,]\d+)?/', '₹1000', (string) $step->text);
+            return $step;
+        });
 
-        $data['how_work_steps'] = HowitWorkSection::where([['language_id', $uLang], ['user_id', $user->id]])->get();
-        if ($data['how_work_steps']->isEmpty() && $enLangId) {
-            $data['how_work_steps'] = HowitWorkSection::where([['language_id', $enLangId], ['user_id', $user->id]])->get();
-        }
+        $data['aboutInfo'] = AboutUs::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->first();
+        $data['aboutFeatures'] = AboutUsFeatures::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->get();
 
-        $data['aboutInfo'] = AboutUs::where([['language_id', $uLang], ['user_id', $user->id]])->first();
-        if (empty($data['aboutInfo']) && $enLangId) {
-            $data['aboutInfo'] = AboutUs::where([['language_id', $enLangId], ['user_id', $user->id]])->first();
-        }
+        $data['counterSection'] = CounterSection::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->first();
+        $data['counterInformations'] = CounterInformation::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->get();
 
-        $data['aboutFeatures'] = AboutUsFeatures::where([['language_id', $uLang], ['user_id', $user->id]])->get();
-        if ($data['aboutFeatures']->isEmpty() && $enLangId) {
-            $data['aboutFeatures'] = AboutUsFeatures::where([['language_id', $enLangId], ['user_id', $user->id]])->get();
-        }
+        $data['testimonial_info'] = UserSection::where([['user_id', $user->id], ['language_id', $userCurrentLang->id]])->first();
 
-        $data['counterSection'] = CounterSection::where([['language_id', $uLang], ['user_id', $user->id]])->first();
-        if (empty($data['counterSection']) && $enLangId) {
-            $data['counterSection'] = CounterSection::where([['language_id', $enLangId], ['user_id', $user->id]])->first();
-        }
+        $data['testimonials'] = Testimonial::where([['user_id', $user->id], ['language_id', $userCurrentLang->id]])->get();
+        $data['uLang'] = $userCurrentLang->id;
 
-        $data['counterInformations'] = CounterInformation::where([['language_id', $uLang], ['user_id', $user->id]])->get();
-        if ($data['counterInformations']->isEmpty() && $enLangId) {
-            $data['counterInformations'] = CounterInformation::where([['language_id', $enLangId], ['user_id', $user->id]])->get();
-        }
-
-        $data['testimonial_info'] = UserSection::where([['user_id', $user->id], ['language_id', $uLang]])->first();
-        if (empty($data['testimonial_info']) && $enLangId) {
-            $data['testimonial_info'] = UserSection::where([['user_id', $user->id], ['language_id', $enLangId]])->first();
-        }
-
-        $data['testimonials'] = Testimonial::where([['user_id', $user->id], ['language_id', $uLang]])->get();
-        if ($data['testimonials']->isEmpty() && $enLangId) {
-            $data['testimonials'] = Testimonial::where([['user_id', $user->id], ['language_id', $enLangId]])->get();
-        }
-        $data['uLang'] = $uLang;
-
-        $data['seo'] = SEO::where('language_id', $uLang)->where('user_id', $user->id)
+        $data['seo'] = SEO::where('language_id', $userCurrentLang->id)->where('user_id', $user->id)
             ->select('about_page_meta_keywords', 'about_page_meta_description')
             ->first();
 
@@ -1047,17 +1007,12 @@ class HomeController extends Controller
                 ->get();
         }
 
-        $data['user'] = $user;
-        $data['userBs'] = app()->bound('userBs') ? app('userBs') : ($user->basic_setting ?? null);
-        $data['userCurrentLang'] = $userCurrentLang;
-        $data['keywords'] = \App\Http\Helpers\Common::get_keywords();
-
         return themeView('about', $data);
     }
 
     public function removeMaintenance($domain = null, $token = null)
     {
-        if (is_null($token) && !is_null($domain)) {
+        if (is_null($token)) {
             $token = $domain;
         }
         Session::put('user-bypass-token', $token);
@@ -1066,21 +1021,11 @@ class HomeController extends Controller
 
     public function tenantPolicyPage($domain = null, $slug = null)
     {
-        if (is_null($slug) && !is_null($domain)) {
+        if (is_null($slug)) {
             $slug = $domain;
         }
-        $user = app()->bound('user') ? app('user') : getUser();
-        if (empty($user) || !is_object($user) || empty($user->id)) {
-            $user = getUser();
-        }
-        if (empty($user)) {
-            return redirect()->route('front.index');
-        }
-
-        $userCurrentLang = app()->bound('userCurrentLang') ? app('userCurrentLang') : null;
-        if (empty($userCurrentLang) && !empty($user)) {
-            $userCurrentLang = UserLanguage::where('user_id', $user->id)->first();
-        }
+        $user = app('user');
+        $userCurrentLang = app('userCurrentLang');
         $id = $user->id;
 
         $slugMap = [
@@ -1115,11 +1060,6 @@ class HomeController extends Controller
         }
 
         $data['pageHeading'] = $data['title'];
-        $data['user'] = $user;
-        $data['userBs'] = app()->bound('userBs') ? app('userBs') : ($user->basic_setting ?? null);
-        $data['userCurrentLang'] = $userCurrentLang;
-        $data['userCurrentCurr'] = app()->bound('userCurrency') ? app('userCurrency') : null;
-        $data['keywords'] = \App\Http\Helpers\Common::get_keywords();
 
         return themeView('custom-page', $data);
     }

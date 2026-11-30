@@ -39,14 +39,53 @@ use Illuminate\Validation\Rule;
 
 class ItemController extends Controller
 {
+    private const ALLOWED_SLIDER_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'];
+
+    /**
+     * Validate Dropzone slider image filenames submitted via `image[]` against allowed extensions.
+     */
+    public static function validateSliderImageFilenames(array $images): ?string
+    {
+        foreach ($images as $img) {
+            if (!is_string($img) || trim($img) === '') {
+                continue;
+            }
+            $ext = strtolower(pathinfo(trim($img), PATHINFO_EXTENSION));
+            if ($ext === '' || !in_array($ext, self::ALLOWED_SLIDER_IMAGE_EXTENSIONS, true)) {
+                return 'Only jpeg, png, jpg, webp, gif, svg files are allowed.';
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Build a validation closure enforcing allowed extensions on slider `image[]` inputs.
+     */
+    private function makeSliderImageExtensionRule(Request $request): callable
+    {
+        return function ($attribute, $value, $fail) use ($request) {
+            $images = $request->input('image', []);
+            if (!is_array($images) || empty($images)) {
+                return;
+            }
+            $error = self::validateSliderImageFilenames($images);
+            if ($error !== null) {
+                $fail(__($error));
+            }
+        };
+    }
+
     public function index(Request $request)
     {
-        $lang = Language::where('code', $request->language)->where('user_id', Auth::guard('web')->user()->id)->first();
+        $reqLang = $request->language;
+        if ($reqLang === 'ar') { $reqLang = 'en'; }
+        $lang = Language::where('code', $reqLang)->where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         if (empty($lang)) {
-            $lang = Language::where([['user_id', Auth::guard('web')->user()->id], ['is_default', 1]])->first();
+            $lang = Language::where([['user_id', Auth::guard('web')->user()->id], ['is_default', 1]])->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         }
         if (empty($lang)) {
-            $lang = Language::where('user_id', Auth::guard('web')->user()->id)->first();
+            $lang = Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         }
         $lang_id = $lang ? $lang->id : null;
         $current_package = UserPermissionHelper::currentPackagePermission(Auth::guard('web')->user()->id);
@@ -55,6 +94,16 @@ class ItemController extends Controller
         $title = null;
         if ($request->filled('title')) {
             $title = $request->title;
+        }
+
+        $matchingCatIds = [];
+        if ($request->filled('category_id')) {
+            $selCat = UserItemCategory::find($request->category_id);
+            if ($selCat && !empty($selCat->unique_id)) {
+                $matchingCatIds = UserItemCategory::where('unique_id', $selCat->unique_id)->pluck('id')->toArray();
+            } else {
+                $matchingCatIds = [$request->category_id];
+            }
         }
 
         $data['items'] = $lang_id ? DB::table('user_items')->where('user_items.user_id', Auth::guard('web')->user()->id)
@@ -66,6 +115,9 @@ class ItemController extends Controller
             ->where('user_item_categories.language_id', '=', $lang_id)
             ->when($title, function ($query) use ($title) {
                 return $query->where('user_item_contents.title', 'LIKE', '%' . $title . '%');
+            })
+            ->when(!empty($matchingCatIds), function ($query) use ($matchingCatIds) {
+                return $query->whereIn('user_item_contents.category_id', $matchingCatIds);
             })
             ->paginate(10) : new \Illuminate\Pagination\LengthAwarePaginator([], 0, 10);
         $data['lang_id'] = $lang_id;
@@ -84,8 +136,14 @@ class ItemController extends Controller
 
     public function create(Request $request)
     {
-        $data['lang'] = Language::where('code', $request->language)->where('user_id', Auth::guard('web')->user()->id)->first();
-        $data['languages'] = Language::where('user_id', Auth::guard('web')->user()->id)->get();
+        $reqLang = $request->language;
+        if ($reqLang === 'ar') { $reqLang = 'en'; }
+        $data['lang'] = Language::where('code', $reqLang)->where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
+        if (empty($data['lang'])) {
+            $data['lang'] = Language::where([['user_id', Auth::guard('web')->user()->id], ['is_default', 1]])->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first()
+                ?? Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
+        }
+        $data['languages'] = Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
         $data['currency'] = UserCurrency::where('user_id', Auth::guard('web')->user()->id)->where('is_default', 1)->first();
 
         $data['categories'] = UserItemCategory::where('language_id', $data['lang']->id)
@@ -118,7 +176,7 @@ class ItemController extends Controller
             $validator->getMessageBag()->add('error', 'true');
             return response()->json(['errors' => $validator->errors(), 'id' => 'slider']);
         }
-        $product = UserItem::findOrFail($id);
+        $product = UserItem::where('id', $id)->where('user_id', Auth::guard('web')->user()->id)->firstOrFail();
         if ($request->hasFile('file')) {
             $dir = public_path('assets/front/img/product/featured/');
             @unlink($dir . $product->feature_image);
@@ -135,196 +193,158 @@ class ItemController extends Controller
 
     public function store(Request $request)
     {
-        try {
-            $user = Auth::guard('web')->user() ?: Auth::user();
-            if (!$user) {
-                return Response::json([
-                    'errors' => ['auth' => [__('User session expired. Please refresh and log in again.')]]
-                ], 401);
-            }
-            $user_id = $user->id;
+    
+ 
+        $current_package = UserPermissionHelper::currentPackagePermission(Auth::guard('web')->user()->id);
+        $item_limit = $current_package->product_limit;
 
-            $current_package = UserPermissionHelper::currentPackagePermission($user_id);
-            if ($current_package && !is_null($current_package->product_limit)) {
-                $item_limit = (int) $current_package->product_limit;
-                $total_item = UserItem::where('user_id', $user_id)->count();
-                if ($item_limit > 0 && $total_item >= $item_limit) {
-                    return Response::json([
-                        'errors' => ['limit' => [__('Item Limit Exceeded. Upgrade your plan to add more items.')]]
-                    ], 400);
-                }
-            }
+        $total_item = UserItem::where('user_id', Auth::guard('web')->user()->id)->count();
+        $total_item = $total_item + 1;
 
-            $languages = Language::where('user_id', $user_id)->get();
-            if ($languages->isEmpty()) {
-                $languages = Language::whereNull('user_id')->get();
-            }
-            $defaulLang = Language::where([['user_id', $user_id], ['is_default', 1]])->first() 
-                ?? $languages->first();
+        if ($item_limit < $total_item) {
+            Session::flash('warning', __('Item Limit Exceeded'));
+            return 'success';
+        }
 
-            $messages = [];
-            $rules = [];
-
-            $sliderImgURLs = $request->has('image') && is_array($request->image) ? $request->image : [];
-            $allowedExtensions = array('jpg', 'jpeg', 'png', 'svg', 'webp', 'jfif', 'avif');
-            $sliderImgExts = [];
-            if (!empty($sliderImgURLs)) {
-                foreach ($sliderImgURLs as $sliderImgURL) {
-                    $n = strrpos((string)$sliderImgURL, ".");
-                    $extension = ($n === false) ? "" : substr((string)$sliderImgURL, $n + 1);
-                    array_push($sliderImgExts, strtolower($extension));
-                }
-            }
-
-            $rules['image'] = [
-                'nullable',
-                function ($attribute, $value, $fail) use ($allowedExtensions, $sliderImgExts) {
-                    if (!empty($sliderImgExts)) {
-                        foreach ($sliderImgExts as $sliderImgExt) {
-                            if (!in_array(strtolower($sliderImgExt), $allowedExtensions)) {
-                                $fail(__('Only jpeg, png, svg, jpg, webp files are allowed'));
-                                break;
-                            }
-                        }
-                    }
-                }
+        $languages = Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
+        $defaulLang = Language::where([['user_id', Auth::guard('web')->user()->id], ['is_default', 1]])->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first()
+            ?? Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
+        $messages = [];
+        $rules = [];
+        $rules['image'] = [
+            'required',
+            $this->makeSliderImageExtensionRule($request),
+        ];
+        // $rules['thumbnail'] = 'required';
+        $rules['thumbnail'] = 'required_without:ai_generated_image';
+        // if product type is 'physical'
+        if ($request->type == 'physical') {
+            $rules['stock'] = 'required';
+            $rules['sku'] = [
+                'required',
+                Rule::unique('user_items', 'sku')->where(function ($query) {
+                    return $query->where('user_id', Auth::guard('web')->user()->id);
+                })
             ];
+        }
+        $rules['status'] = 'required';
+        // pplimorp
+        $rules['current_price'] = 'required|numeric|min:0.01';
+        $rules['previous_price'] = 'nullable|numeric|min:0.01';
+        $rules['category'] = 'required';
+        $messages['image.required'] = __('The slider Image is required') . '.';
 
-            $hasThumbnail = $request->hasFile('thumbnail') || $request->hasFile('thumbnail-image') || $request->filled('thumbnail') || $request->filled('ai_generated_image') || (!empty($sliderImgURLs));
-            if (!$hasThumbnail) {
-                $rules['thumbnail'] = 'required';
-            }
+        $catUIds = [];
+        $catUIds = UserItemCategory::where('id', $request->category)
+            ->pluck('unique_id')->toArray();
 
-            if ($request->type == 'physical') {
-                $rules['stock'] = 'required';
-                $rules['sku'] = [
+        $categoryLangIds = UserItemCategory::whereIn('unique_id', $catUIds)->pluck('language_id')->toArray();
+
+        foreach ($languages as $language) {
+            $code = $language->code;
+            if (
+                $language->is_default == 1 ||
+                $request->input($code . '_title') ||
+                $request->input($code . '_label_id') ||
+                $request->input($code . '_summary') ||
+                $request->input($code . '_description') ||
+                $request->input($code . '_meta_keywords') ||
+                $request->input($code . '_meta_description')
+            ) {
+                $rules[$code . '_title'] = [
                     'required',
-                    Rule::unique('user_items', 'sku')->where(function ($query) use ($user_id) {
-                        return $query->where('user_id', $user_id);
-                    })
-                ];
-            }
-            $rules['status'] = 'required';
-            $rules['current_price'] = 'required|numeric|min:0.01';
-            $rules['previous_price'] = 'nullable|numeric|min:0.01';
-            $rules['category'] = 'required';
-            $messages['image.required'] = __('The slider Image is required') . '.';
-
-            $catUIds = UserItemCategory::where('id', $request->category)
-                ->pluck('unique_id')->toArray();
-
-            $categoryLangIds = UserItemCategory::whereIn('unique_id', $catUIds)->pluck('language_id')->toArray();
-
-            foreach ($languages as $language) {
-                $code = $language->code;
-                if (
-                    $language->is_default == 1 ||
-                    $request->input($code . '_title') ||
-                    $request->input($code . '_label_id') ||
-                    $request->input($code . '_summary') ||
-                    $request->input($code . '_description') ||
-                    $request->input($code . '_meta_keywords') ||
-                    $request->input($code . '_meta_description')
-                ) {
-                    if ($language->is_default == 1 && !in_array($language->id, $categoryLangIds)) {
-                        $rules['category'] = 'required';
-                        $messages['category.required'] = __('Please add') . ' ' . $language->name . ' ' . __('content for this category.');
-                    }
-                    $rules[$code . '_title'] = [
-                        'required',
-                        'max:255',
-                        function ($attribute, $value, $fail) use ($language, $request, $code, $user_id) {
-                            $slug = make_slug((string)$request[$code . '_title']);
-                            $ics = UserItemContent::where('language_id', $language->id)->where('user_id', $user_id)->get();
-                            foreach ($ics as $key => $ic) {
-                                if (strtolower($slug) == strtolower($ic->slug)) {
-                                    $fail(__('The title field must be unique for') . ' ' . $language->name . ' ' . __('language'));
+                    'max:255',
+                    function ($attribute, $value, $fail) use ($language, $request, $code) {
+                        $titleVal = $request->input($code . '_title');
+                        if (!empty($titleVal)) {
+                            $slug = make_slug($titleVal);
+                            if (!empty($slug)) {
+                                $ics = UserItemContent::where('language_id', $language->id)->where('user_id', Auth::guard('web')->user()->id)->get();
+                                foreach ($ics as $key => $ic) {
+                                    if (!empty($ic->slug) && strtolower($slug) == strtolower($ic->slug)) {
+                                        $fail(__('The title field must be unique for') . ' ' . $language->name . ' ' . __('language'));
+                                    }
                                 }
                             }
                         }
-                    ];
-                    $rules[$code . '_summary'] = 'required';
-                    $rules[$code . '_description'] = 'required';
-                }
-                $messages[$language->code . '_title.required'] = __('The title field is required for') . ' ' . $language->name . ' ' . __('language');
-                $messages[$language->code . '_summary.required'] = __('The summary field is required for') . ' ' . $language->name . ' ' . __('language');
-                $messages[$language->code . '_description.required'] = __('The description field is required for') . ' ' . $language->name . ' ' . __('language');
+                    }
+                ];
+                $rules[$code . '_summary'] = 'required';
+                $rules[$code . '_description'] = 'required';
             }
+            $messages[$language->code . '_title.required'] = __('The title field is required for') . ' ' . $language->name . ' ' . __('language');
+            $messages[$language->code . '_summary.required'] = __('The summary field is required for') . ' ' . $language->name . ' ' . __('language');
+            $messages[$language->code . '_description.required'] = __('The description field is required for') . ' ' . $language->name . ' ' . __('language');
+        }
 
-            if ($request->type == 'digital') {
-                $rules['file_type'] = 'required';
-                if ($request->has('file_type') && $request->file_type == 'upload') {
-                    $rules['download_file'] = 'required|mimes:zip';
-                } elseif ($request->has('file_type') && $request->file_type == 'link') {
-                    $rules['download_link'] = 'required';
-                }
+        // if product type is 'digital'
+        if ($request->type == 'digital') {
+            $rules['file_type'] = 'required';
+            // if 'file upload' is chosen
+            if ($request->has('file_type') && $request->file_type == 'upload') {
+                $rules['download_file'] = 'required|mimes:zip';
+            } elseif ($request->has('file_type') && $request->file_type == 'link') {
+                $rules['download_link'] = 'required';
             }
+        }
 
-            $validator = Validator::make($request->all(), $rules, $messages);
+        $validator = Validator::make($request->all(), $rules, $messages);
 
-            if ($validator->fails()) {
-                return Response::json([
-                    'errors' => $validator->getMessageBag()->toArray()
-                ], 400);
+        if ($validator->fails()) {
+            return Response::json([
+                'errors' => $validator->getMessageBag()->toArray()
+            ], 400);
+        }
+
+        // if the type is digital && 'upload file' method is selected, then store the downloadable file
+        if ($request->type == 'digital' && $request->file_type == 'upload') {
+            if ($request->hasFile('download_file')) {
+                $digitalFile = $request->file('download_file');
+                $filename = time() . '-' . uniqid() . "." . $digitalFile->extension();
+                $directory = storage_path('/digital_products');
+                @mkdir($directory, 0775, true);
+                $digitalFile->move($directory, $filename);
             }
+        }
 
-            if ($request->type == 'digital' && $request->file_type == 'upload') {
-                if ($request->hasFile('download_file')) {
-                    $digitalFile = $request->file('download_file');
-                    $filename = time() . '-' . uniqid() . "." . $digitalFile->extension();
-                    $directory = storage_path('/digital_products');
-                    @mkdir($directory, 0775, true);
-                    $digitalFile->move($directory, $filename);
-                }
+        try {
+            $user_currency = UserCurrency::where('is_default', 1)->where('user_id', Auth::guard('web')->user()->id)->first();
+            if (empty($user_currency)) {
+                $user_currency = UserCurrency::where('user_id', Auth::guard('web')->user()->id)->first();
             }
-
-            $user_currency = UserCurrency::where('is_default', 1)->where('user_id', $user_id)->first()
-                ?? UserCurrency::where('user_id', $user_id)->first();
-            if (!$user_currency) {
+            if (empty($user_currency)) {
                 $user_currency = UserCurrency::create([
-                    'user_id' => $user_id,
-                    'name' => 'INR',
+                    'user_id' => Auth::guard('web')->user()->id,
+                    'text' => 'INR',
                     'symbol' => '₹',
                     'value' => '1',
                     'is_default' => 1,
+                    'text_position' => 'left',
+                    'symbol_position' => 'left',
                 ]);
             }
-            $currency_id = $user_currency ? $user_currency->id : null;
+            $currency_id = $user_currency->id;
 
             $thumbnail_name = null;
             $item = new UserItem();
-            $thumbnailFile = $request->file('thumbnail') ?: $request->file('thumbnail-image');
-            if (!empty($thumbnailFile)) {
+            $thumbnail = $request->file('thumbnail');
+            if ($request->hasFile('thumbnail')) {
                 $dir = public_path('assets/front/img/user/items/thumbnail/');
-                @mkdir($dir, 0775, true);
-                try {
-                    $thumbnail_name = Uploader::upload_picture($dir, $thumbnailFile);
-                } catch (\Throwable $e) {
-                    try {
-                        $thumbnail_name = uniqid() . '.webp';
-                        $image = Image::make($thumbnailFile->getRealPath());
-                        $image->resize(255, 255);
-                        $image->save($dir . $thumbnail_name);
-                    } catch (\Throwable $ex) {
-                        $thumbnail_name = null;
-                    }
-                }
+                $thumbnail_name = Uploader::upload_webp($dir, $thumbnail, uniqid(), 600, 600, 82);
             } elseif (!empty($request->ai_generated_image)) {
                 $thumbnail_name = moveAiStorageImageToPublicAssets(
                     $request->ai_generated_image,
                     public_path('assets/front/img/user/items/thumbnail/')
                 );
-            } elseif (!empty($sliderImgURLs) && count($sliderImgURLs) > 0) {
-                $thumbnail_name = $sliderImgURLs[0];
             }
 
             $sliderDir = public_path('assets/front/img/user/items/slider-images/');
             @mkdir($sliderDir, 0775, true);
-            $item->user_id = $user_id;
-            $item->stock = $request->stock ?? 0;
+            $item->user_id = Auth::guard('web')->user()->id;
+            $item->stock = $request->stock;
             $item->sku = $request->sku;
             $item->thumbnail = $thumbnail_name;
-            $item->status = $request->status ?? 1;
+            $item->status = $request->status;
             $item->current_price = $request->current_price;
             $item->previous_price = $request->previous_price;
             $item->currency_id = $currency_id;
@@ -333,27 +353,21 @@ class ItemController extends Controller
             $item->download_link = $request->download_link;
             $item->background_color = $request->background_color;
             $item->save();
-
             if (!empty($request->image) && is_array($request->image)) {
                 foreach ($request->image as $value) {
-                    UserItemImage::create([
-                        'item_id' => $item->id,
-                        'image' => $value,
-                    ]);
+                    if (!empty($value)) {
+                        UserItemImage::create([
+                            'item_id' => $item->id,
+                            'image' => $value,
+                        ]);
+                    }
                 }
-            } elseif (!empty($thumbnail_name)) {
-                UserItemImage::create([
-                    'item_id' => $item->id,
-                    'image' => $thumbnail_name,
-                ]);
             }
-
-            $catUnique_id = UserItemCategory::where('id', $request->category)
-                ->pluck('unique_id')->first();
-            $subcatUnique_id = !empty($request->subcategory) ? UserItemSubCategory::where('id', $request->subcategory)
-                ->pluck('unique_id')->first() : null;
-
-            $defaultTitle = $request->input(($defaulLang ? $defaulLang->code : 'en') . '_title') ?? 'Product Title';
+            // store varations as json
+            $selectedCategory = UserItemCategory::where('id', $request->category)->first();
+            $catUnique_id = $selectedCategory ? $selectedCategory->unique_id : null;
+            $selectedSubCategory = !empty($request->subcategory) ? UserItemSubCategory::where('id', $request->subcategory)->first() : null;
+            $subcatUnique_id = $selectedSubCategory ? $selectedSubCategory->unique_id : null;
 
             foreach ($languages as $language) {
                 $code = $language->code;
@@ -366,55 +380,90 @@ class ItemController extends Controller
                     $request->input($code . '_meta_keywords') ||
                     $request->input($code . '_meta_description')
                 ) {
-                    $categoryId = UserItemCategory::where([['language_id', $language->id], ['unique_id', $catUnique_id]])->pluck('id')->first();
-                    if (empty($categoryId)) {
-                        $categoryId = $request->category;
+                    $categoryId = null;
+                    if ($selectedCategory) {
+                        $categoryObj = UserItemCategory::where([['language_id', $language->id], ['unique_id', $catUnique_id]])->first();
+                        if (!$categoryObj) {
+                            $categoryObj = new UserItemCategory();
+                            $categoryObj->unique_id = $selectedCategory->unique_id;
+                            $categoryObj->user_id = Auth::guard('web')->user()->id;
+                            $categoryObj->language_id = $language->id;
+                            $categoryObj->name = $selectedCategory->name;
+                            $categoryObj->slug = make_slug($selectedCategory->name);
+                            $categoryObj->color = $selectedCategory->color;
+                            $categoryObj->image = $selectedCategory->image;
+                            $categoryObj->category_background_image = $selectedCategory->category_background_image;
+                            $categoryObj->status = $selectedCategory->status;
+                            $categoryObj->serial_number = $selectedCategory->serial_number;
+                            $categoryObj->save();
+                        }
+                        $categoryId = $categoryObj->id;
                     }
-                    $subcategoryId = !empty($subcatUnique_id) ? UserItemSubCategory::where([['language_id', $language->id], ['unique_id', $subcatUnique_id]])->pluck('id')->first() : null;
+
+                    $subcategoryId = null;
+                    if ($selectedSubCategory) {
+                        $subCategoryObj = UserItemSubCategory::where([['language_id', $language->id], ['unique_id', $subcatUnique_id]])->first();
+                        if (!$subCategoryObj) {
+                            $subCategoryObj = new UserItemSubCategory();
+                            $subCategoryObj->unique_id = $selectedSubCategory->unique_id;
+                            $subCategoryObj->user_id = Auth::guard('web')->user()->id;
+                            $subCategoryObj->language_id = $language->id;
+                            $subCategoryObj->category_id = $categoryId;
+                            $subCategoryObj->name = $selectedSubCategory->name;
+                            $subCategoryObj->slug = make_slug($selectedSubCategory->name);
+                            $subCategoryObj->status = $selectedSubCategory->status;
+                            $subCategoryObj->serial_number = $selectedSubCategory->serial_number;
+                            $subCategoryObj->save();
+                        }
+                        $subcategoryId = $subCategoryObj->id;
+                    }
 
                     $adContent = new UserItemContent();
                     $adContent->item_id = $item->id;
-                    $adContent->user_id = $user_id;
+                    $adContent->user_id = Auth::guard('web')->user()->id;
                     $adContent->language_id = $language->id;
                     $adContent->category_id = $categoryId;
                     $adContent->subcategory_id = $subcategoryId;
-                    $adContent->label_id = $request[$code . '_label_id'] ?? null;
-
-                    $titleVal = $request->input($code . '_title') ?: $defaultTitle;
-                    $adContent->title = $titleVal;
-                    $adContent->slug = make_slug($titleVal);
-
-                    $summaryVal = (string)($request->input($code . '_summary') ?? '');
-                    $descVal = (string)($request->input($code . '_description') ?? '');
-                    $adContent->summary = class_exists('\Mews\Purifier\Facades\Purifier') ? Purifier::clean($summaryVal, 'youtube') : $summaryVal;
-                    $adContent->description = class_exists('\Mews\Purifier\Facades\Purifier') ? Purifier::clean($descVal, 'youtube') : $descVal;
+                    $adContent->label_id = $request->input($code . '_label_id');
+                    $titleInput = $request->input($code . '_title');
+                    $adContent->title = $titleInput;
+                    $adContent->slug = !empty($titleInput) ? make_slug($titleInput) : '';
+                    $adContent->summary = Purifier::clean($request->input($code . '_summary', ''), 'youtube');
+                    $adContent->description = Purifier::clean($request->input($code . '_description', ''), 'youtube');
                     $adContent->meta_keywords = $request->input($code . '_meta_keywords');
                     $adContent->meta_description = $request->input($code . '_meta_description');
                     $adContent->save();
                 }
             }
-
             Session::flash('success', __('Created successfully'));
             return 'success';
         } catch (\Throwable $e) {
-            \Log::error('Item store failure: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
+            \Log::error('Item store error: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
             return Response::json([
-                'errors' => ['error' => [$e->getMessage()]]
-            ], 400);
+                'errors' => [
+                    'system_error' => [$e->getMessage()]
+                ]
+            ], 500);
         }
     }
     public function edit(Request $request, $id)
     {
-        $currentLang = Language::where('code', $request->language)->pluck('id')->firstOrFail();
         $user_id = Auth::guard('web')->user()->id;
-        $data['languages'] = Language::where('user_id', $user_id)->get();
+        $reqLang = $request->language;
+        if ($reqLang === 'ar') { $reqLang = 'en'; }
+        $lang = Language::where('code', $reqLang)->where('user_id', $user_id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
+        if (empty($lang)) {
+            $lang = Language::where([['user_id', $user_id], ['is_default', 1]])->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first()
+                ?? Language::where('user_id', $user_id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
+        }
+        $currentLang = $lang ? $lang->id : 0;
+        $data['languages'] = Language::where('user_id', $user_id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
         $data['item'] = UserItem::where([['id', $id], ['user_id', $user_id]])->firstOrFail();
 
         $data['title'] = UserItemContent::where([['item_id', $data['item']->id], ['language_id', $currentLang]])->pluck('title')->first();
 
         $current_package = UserPermissionHelper::currentPackagePermission($user_id);
         $item_limit = $current_package->product_limit;
-        $lang = Language::where('code', $request->language)->where('user_id', $user_id)->first();
         $data['lang'] = $lang;
         $total_item = UserItem::where('user_id', $user_id)->count();
         if ($total_item > $item_limit) {
@@ -429,7 +478,8 @@ class ItemController extends Controller
 
     public function update(Request $request)
     {
-        $item = UserItem::findOrFail($request->item_id);
+        $item = UserItem::where('id', $request->item_id)->where('user_id', Auth::guard('web')->user()->id)->firstOrFail();
+        $rules = [];
         // if product type is 'physical'
         if ($item->type == 'physical') {
             $rules['stock'] = 'required';
@@ -440,28 +490,11 @@ class ItemController extends Controller
                 })->ignore($item->id)
             ];
         }
-        $allowedExtensions = array('jpg', 'jpeg', 'png', 'svg', 'webp', 'jfif', 'avif', 'JPG', 'JPEG', 'PNG', 'WEBP', 'SVG');
-        $sliderImgURLs = array_key_exists("image", $request->all()) && is_array($request->image) && count($request->image) > 0 ? $request->image : [];
-        $sliderImgExts = [];
-        // get all the slider images extension
-        if (!empty($sliderImgURLs)) {
-            foreach ($sliderImgURLs as $sliderImgURL) {
-                $n = strrpos($sliderImgURL, ".");
-                $extension = ($n === false) ? "" : substr($sliderImgURL, $n + 1);
-                array_push($sliderImgExts, strtolower($extension));
-            }
+        $sliderImages = $request->input('image', []);
+        if (is_array($sliderImages) && count($sliderImages) > 0) {
+            $rules['image'] = $this->makeSliderImageExtensionRule($request);
         }
-        if (array_key_exists("image", $request->all()) && is_array($request->image) && count($request->image) > 0) {
-            $rules['image'] = function ($attribute, $value, $fail) use ($allowedExtensions, $sliderImgExts) {
-                foreach ($sliderImgExts as $sliderImgExt) {
-                    if (!in_array($sliderImgExt, array_map('strtolower', $allowedExtensions))) {
-                        $fail(__('Only jpeg, png, svg, jpg, webp, jfif, avif files are allowed'));
-                        break;
-                    }
-                }
-            };
-        }
-        $languages = Language::where('user_id', Auth::guard('web')->user()->id)->get();
+        $languages = Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
         $messages = [];
         $rules['current_price'] = 'required|numeric|min:0.01';
         $rules['previous_price'] = 'nullable|numeric|min:0.01';
@@ -485,20 +518,20 @@ class ItemController extends Controller
                 $request->input($code . '_meta_keywords') ||
                 $request->input($code . '_meta_description')
             ) {
-                //check category is exist for every input langauge
-                if (!in_array($language->id, $categoryLangIds)) {
-                    $rules[$code . '_category'] = 'required';
-                    $messages[$code . '_category.required'] = __('Please add') . ' ' . $language->name . ' ' . __('content for this category before submitting content in this language.');
-                }
                 $rules[$code . '_title'] = [
                     'required',
                     'max:255',
                     function ($attribute, $value, $fail) use ($language, $request, $code) {
-                        $slug = make_slug($request[$code . '_title']);
-                        $ics = UserItemContent::where('language_id', $language->id)->where('user_id', Auth::guard('web')->user()->id)->where('item_id', '<>', $request->item_id)->get();
-                        foreach ($ics as $key => $ic) {
-                            if (strtolower($slug) == strtolower($ic->slug)) {
-                                $fail(__('The title field must be unique for') . ' ' . $language->name . ' ' . __('language'));
+                        $titleVal = $request->input($code . '_title');
+                        if (!empty($titleVal)) {
+                            $slug = make_slug($titleVal);
+                            if (!empty($slug)) {
+                                $ics = UserItemContent::where('language_id', $language->id)->where('user_id', Auth::guard('web')->user()->id)->where('item_id', '<>', $request->item_id)->get();
+                                foreach ($ics as $key => $ic) {
+                                    if (!empty($ic->slug) && strtolower($slug) == strtolower($ic->slug)) {
+                                        $fail(__('The title field must be unique for') . ' ' . $language->name . ' ' . __('language'));
+                                    }
+                                }
                             }
                         }
                     }
@@ -527,18 +560,11 @@ class ItemController extends Controller
             }
         }
         $validator = Validator::make($request->all(), $rules, $messages);
+
         if ($validator->fails()) {
             return Response::json([
                 'errors' => $validator->getMessageBag()->toArray()
             ], 400);
-        }
-
-        if (!empty($sliderImgURLs)) {
-            foreach ($sliderImgURLs as $sliderImgURL) {
-                $n = strrpos($sliderImgURL, ".");
-                $extension = ($n === false) ? "" : substr($sliderImgURL, $n + 1);
-                array_push($sliderImgExts, $extension);
-            }
         }
 
         // if the type is digital && 'upload file' method is selected, then store the downloadable file
@@ -560,16 +586,11 @@ class ItemController extends Controller
 
         $thumbnail = $request->file('thumbnail');
         if ($request->hasFile('thumbnail')) {
-
             $dir = public_path('assets/front/img/user/items/thumbnail/');
-            @unlink($dir . $item->thumbnail);
-
-            $thumbnail_name = uniqid() . '.webp';
-            $image = Image::make($thumbnail->getRealPath());
-
-            @mkdir($dir, 0775, true);
-            $image->resize(255, 255);
-            $image->save($dir . $thumbnail_name);
+            if (!empty($item->thumbnail) && file_exists($dir . $item->thumbnail)) {
+                @unlink($dir . $item->thumbnail);
+            }
+            $thumbnail_name = Uploader::upload_webp($dir, $thumbnail, uniqid(), 600, 600, 82);
         }
 
         $item->stock = $request->stock;
@@ -579,38 +600,65 @@ class ItemController extends Controller
         $item->current_price = $request->current_price;
         $item->previous_price = $request->previous_price;
         $item->type = $request->type;
-        $item->download_file = isset($filename) ? $filename : $item->download_file;
+        $item->download_file = $filename ?? null;
         $item->download_link = $request->download_link;
         $item->background_color = $request->background_color;
         $item->save();
         if (!empty($request->image) && is_array($request->image)) {
-            $existingSliderImages = UserItemImage::where('item_id', $item->id)->pluck('image')->toArray();
             foreach ($request->image as $value) {
-                if (!in_array($value, $existingSliderImages)) {
+                if (!empty($value)) {
                     UserItemImage::create([
                         'item_id' => $item->id,
                         'image' => $value,
                     ]);
-                    $existingSliderImages[] = $value;
                 }
             }
         }
-        if ($item->sliders()->count() == 0 && !empty($item->thumbnail)) {
-            UserItemImage::create([
-                'item_id' => $item->id,
-                'image' => $item->thumbnail,
-            ]);
-        }
 
-        $catUnique_id = UserItemCategory::where('id', $request->category)
-            ->pluck('unique_id')->first();
-        $subcatUnique_id = UserItemSubCategory::where('id', $request->subcategory)
-            ->pluck('unique_id')->first();
+        $selectedCategory = UserItemCategory::where('id', $request->category)->first();
+        $catUnique_id = $selectedCategory ? $selectedCategory->unique_id : null;
+        $selectedSubCategory = !empty($request->subcategory) ? UserItemSubCategory::where('id', $request->subcategory)->first() : null;
+        $subcatUnique_id = $selectedSubCategory ? $selectedSubCategory->unique_id : null;
 
         foreach ($languages as $language) {
             $code = $language->code;
-            $categoryId = UserItemCategory::where([['language_id', $language->id], ['unique_id', $catUnique_id]])->pluck('id')->first();
-            $subcategoryId = UserItemSubCategory::where([['unique_id', $subcatUnique_id], ['language_id', $language->id]])->pluck('id')->first();
+            $categoryId = null;
+            if ($selectedCategory) {
+                $categoryObj = UserItemCategory::where([['language_id', $language->id], ['unique_id', $catUnique_id]])->first();
+                if (!$categoryObj) {
+                    $categoryObj = new UserItemCategory();
+                    $categoryObj->unique_id = $selectedCategory->unique_id;
+                    $categoryObj->user_id = Auth::guard('web')->user()->id;
+                    $categoryObj->language_id = $language->id;
+                    $categoryObj->name = $selectedCategory->name;
+                    $categoryObj->slug = make_slug($selectedCategory->name);
+                    $categoryObj->color = $selectedCategory->color;
+                    $categoryObj->image = $selectedCategory->image;
+                    $categoryObj->category_background_image = $selectedCategory->category_background_image;
+                    $categoryObj->status = $selectedCategory->status;
+                    $categoryObj->serial_number = $selectedCategory->serial_number;
+                    $categoryObj->save();
+                }
+                $categoryId = $categoryObj->id;
+            }
+
+            $subcategoryId = null;
+            if ($selectedSubCategory) {
+                $subCategoryObj = UserItemSubCategory::where([['language_id', $language->id], ['unique_id', $subcatUnique_id]])->first();
+                if (!$subCategoryObj) {
+                    $subCategoryObj = new UserItemSubCategory();
+                    $subCategoryObj->unique_id = $selectedSubCategory->unique_id;
+                    $subCategoryObj->user_id = Auth::guard('web')->user()->id;
+                    $subCategoryObj->language_id = $language->id;
+                    $subCategoryObj->category_id = $categoryId;
+                    $subCategoryObj->name = $selectedSubCategory->name;
+                    $subCategoryObj->slug = make_slug($selectedSubCategory->name);
+                    $subCategoryObj->status = $selectedSubCategory->status;
+                    $subCategoryObj->serial_number = $selectedSubCategory->serial_number;
+                    $subCategoryObj->save();
+                }
+                $subcategoryId = $subCategoryObj->id;
+            }
 
 
             $adContent = UserItemContent::where('item_id', $request->item_id)
@@ -633,13 +681,14 @@ class ItemController extends Controller
             ) {
                 $adContent->category_id = $categoryId;
                 $adContent->subcategory_id = $subcategoryId;
-                $adContent->label_id = $request[$code . '_label_id'];
-                $adContent->title = $request[$code . '_title'];
-                $adContent->slug = make_slug($request[$code . '_title']);
-                $adContent->summary = Purifier::clean($request[$code . '_summary'], 'youtube');
-                $adContent->description = Purifier::clean($request[$code . '_description'], 'youtube');
-                $adContent->meta_keywords = $request[$code . '_meta_keywords'];
-                $adContent->meta_description = $request[$code . '_meta_description'];
+                $adContent->label_id = $request->input($code . '_label_id');
+                $titleInput = $request->input($code . '_title');
+                $adContent->title = $titleInput;
+                $adContent->slug = !empty($titleInput) ? make_slug($titleInput) : '';
+                $adContent->summary = Purifier::clean($request->input($code . '_summary', ''), 'youtube');
+                $adContent->description = Purifier::clean($request->input($code . '_description', ''), 'youtube');
+                $adContent->meta_keywords = $request->input($code . '_meta_keywords');
+                $adContent->meta_description = $request->input($code . '_meta_description');
                 $adContent->save();
             }
         }
@@ -649,7 +698,7 @@ class ItemController extends Controller
     public function feature(Request $request)
     {
 
-        $item = UserItem::findOrFail($request->item_id);
+        $item = UserItem::where('id', $request->item_id)->where('user_id', Auth::guard('web')->user()->id)->firstOrFail();
         $item->is_feature = $request->is_feature;
         $item->save();
 
@@ -658,7 +707,7 @@ class ItemController extends Controller
     }
     public function specialOffer(Request $request)
     {
-        $item = UserItem::findOrFail($request->item_id);
+        $item = UserItem::where('id', $request->item_id)->where('user_id', Auth::guard('web')->user()->id)->firstOrFail();
         $item->secial_offer = $request->secial_offer;
         $item->save();
         if ($request->secial_offer == 1) {
@@ -672,7 +721,7 @@ class ItemController extends Controller
 
     public function delete(Request $request)
     {
-        $item = UserItem::findOrFail($request->item_id);
+        $item = UserItem::where('id', $request->item_id)->where('user_id', Auth::guard('web')->user()->id)->firstOrFail();
         if (!empty($item->thumbnail)) {
             $otherCount = UserItem::where('thumbnail', $item->thumbnail)->where('id', '!=', $item->id)->count();
             if ($otherCount == 0 && file_exists(public_path('assets/front/img/user/items/thumbnail/') . $item->thumbnail)) {
@@ -844,9 +893,8 @@ class ItemController extends Controller
         $messages["*variation_name.*.required"] = __('The variation name is required.');
         $messages["*option_name.*.required"] = __('The variation name is required.');
 
-        // Rules for price and stock
-        $rules['*_price.*'] = 'required|numeric';
-        $messages['*_price.*.required'] = __('The price is required');
+        // Rules for price (optional) and stock
+        $rules['*_price.*'] = 'nullable|numeric';
         $messages['*_price.*.numeric'] = __('The price must be a number');
 
         $rules['*_stock.*'] = 'required|numeric';
@@ -931,9 +979,10 @@ class ItemController extends Controller
 
                     $stock = $stocks[$option_index] ?? null;
                     $option_id = $option_ids[$option_index] ?? null;
+                    $parsedPrice = (isset($price) && is_numeric($price)) ? floatval($price) : 0;
+                    $parsedStock = (isset($stock) && is_numeric($stock)) ? intval($stock) : 0;
 
-
-                    if ($price !== null && $stock !== null) {
+                    if ($stock !== null || $price !== null) {
                         if ($option_id == 'new') {
                             $variantOption = new ProductVariantOption();
                         } else {
@@ -947,8 +996,8 @@ class ItemController extends Controller
                         $variantOption->unique_id = $variation->unique_id;
                         $variantOption->user_id = $user_id;
                         $variantOption->item_id = $item_id;
-                        $variantOption->price = $price ?? 0;
-                        $variantOption->stock = $stock ?? 0;
+                        $variantOption->price = $parsedPrice;
+                        $variantOption->stock = $parsedStock;
                         $variantOption->save();
 
                         $option_name_key = "{$unique_id}_option_name";
@@ -1033,7 +1082,8 @@ class ItemController extends Controller
 
     public function paymentStatus(Request $request)
     {
-        $order = UserOrder::findOrFail($request->order_id);
+        $userId = Auth::guard('web')->user()->id;
+        $order = UserOrder::where('id', $request->order_id)->where('user_id', $userId)->firstOrFail();
         $user = User::where('id', $order->user_id)->firstOrFail();
 
         $dir = public_path('assets/front/invoices/');
@@ -1094,7 +1144,7 @@ class ItemController extends Controller
         }
         $shopsettings->user_id = Auth::guard('web')->user()->id;
         $shopsettings->item_rating_system = $request->item_rating_system;
-        $shopsettings->disqus_comment_system = $request->disqus_comment_system;
+        $shopsettings->disqus_comment_system = $request->has('disqus_comment_system') ? $request->disqus_comment_system : ($shopsettings->disqus_comment_system ?? 0);
         $shopsettings->catalog_mode = $request->catalog_mode;
         $shopsettings->time_format = $request->time_format;
         $user_id = Auth::guard('web')->user()->id;
@@ -1124,130 +1174,127 @@ class ItemController extends Controller
     // }
     public function slider(Request $request)
     {
-        try {
-            $dir = public_path('assets/front/img/user/items/slider-images');
-            @mkdir($dir, 0775, true);
+        $filename = null;
 
-            // Normal Dropzone file upload
-            if ($request->hasFile('file')) {
-                // Use 'extensions' rule (no php_fileinfo needed) instead of 'mimes'
-                $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'svg', 'jfif', 'avif'];
-                $uploadedExt = strtolower($request->file('file')->getClientOriginalExtension());
-                if (!in_array($uploadedExt, $allowedExts)) {
-                    return response()->json([
-                        'status' => 'error',
-                        'errors' => ['file' => ['Only jpg, jpeg, png, webp, svg, jfif, avif files are allowed.']]
-                    ], 422);
-                }
-                $validator = Validator::make($request->all(), [
-                    'file' => 'required|file|max:10240',
-                ]);
-                if ($validator->fails()) {
-                    return response()->json([
-                        'status' => 'error',
-                        'errors' => $validator->errors()
-                    ], 422);
-                }
-
-                $filename = Uploader::upload_picture($dir, $request->file('file'));
-                return response()->json([
-                    'status'  => 'success',
-                    'file_id' => $filename,
-                    'url'     => asset('assets/front/img/user/items/slider-images/' . $filename),
-                ]);
-            }
-
-            // AI image_url upload
-            if ($request->filled('image_url')) {
-                $url = trim((string) $request->input('image_url'));
-
-                $validator = Validator::make(['image_url' => $url], [
-                    'image_url' => [
-                        'required',
-                        'max:2000',
-                        function ($attribute, $value, $fail) {
-                            $val = trim((string) $value);
-                            $isUrl = filter_var($val, FILTER_VALIDATE_URL) !== false;
-                            $isStoragePath = str_starts_with($val, '/storage/');
-                            if (!$isUrl && !$isStoragePath) {
-                                $fail(__('The image url format is invalid.'));
-                            }
+        // file OR image_url
+        $validator = Validator::make($request->all(), [
+            'file'      => [
+                'required_without:image_url',
+                function ($attribute, $value, $fail) use ($request) {
+                    if ($request->hasFile('file')) {
+                        $file = $request->file('file');
+                        $ext = strtolower($file->getClientOriginalExtension());
+                        if (!in_array($ext, self::ALLOWED_SLIDER_IMAGE_EXTENSIONS, true)) {
+                            return $fail(__('Only jpeg, png, jpg, webp, gif, svg files are allowed.'));
                         }
-                    ],
-                ]);
-                if ($validator->fails()) {
-                    return response()->json([
-                        'status' => 'error',
-                        'errors' => $validator->errors()
-                    ], 422);
-                }
-
-                if (str_starts_with($url, '/storage/')) {
-                    $relative = substr($url, strlen('/storage/'));
-                    $source = storage_path('app/public/' . $relative);
-                    if (!file_exists($source)) {
-                        $source = public_path(ltrim($url, '/'));
                     }
-                    $imgData = @file_get_contents($source);
-                } else {
-                    $imgData = @file_get_contents($url);
                 }
-
-                if ($imgData === false) {
-                    return response()->json([
-                        'status' => 'error',
-                        'errors' => ['image_url' => [__('Failed to download image from URL.')]]
-                    ], 422);
-                }
-
-                // detect extension
-                $ext = 'jpg';
-                try {
-                    $finfo = new \finfo(FILEINFO_MIME_TYPE);
-                    $mime = $finfo->buffer($imgData);
-                    if ($mime === 'image/png') $ext = 'png';
-                    elseif ($mime === 'image/jpeg') $ext = 'jpg';
-                    elseif ($mime === 'image/webp') $ext = 'webp';
-                    else {
-                        return response()->json([
-                            'status' => 'error',
-                            'errors' => ['image_url' => [__('Only jpg/jpeg/png images are allowed.')]]
-                        ], 422);
+            ],
+            'image_url' => [
+                'required_without:file',
+                'max:2000',
+                function ($attribute, $value, $fail) {
+                    $val = trim((string) $value);
+                    if ($val === '') {
+                        return;
                     }
-                } catch (\Throwable $e) {
-                    $ext = 'jpg';
+
+                    $isUrl = filter_var($val, FILTER_VALIDATE_URL) !== false;
+                    $isStoragePath = str_starts_with($val, '/storage/');
+
+                    if (!$isUrl && !$isStoragePath) {
+                        $fail(__('The image url format is invalid.'));
+                    }
                 }
+            ],
+        ], [
+            'file.required_without' => __('The file field is required.'),
+            'image_url.required_without' => __('The image url field is required.'),
+        ]);
 
-                $filename = uniqid() . '.' . $ext;
-                file_put_contents($dir . '/' . $filename, $imgData);
-
-                return response()->json([
-                    'status'  => 'success',
-                    'file_id' => $filename,
-                    'url'     => asset('assets/front/img/user/items/slider-images/' . $filename),
-                ]);
-            }
-
-            // Neither file nor image_url provided
+        if ($validator->fails()) {
             return response()->json([
                 'status' => 'error',
-                'errors' => ['file' => [__('Please provide a file or image URL.')]]
+                'errors' => $validator->errors()
             ], 422);
-
-        } catch (\Throwable $e) {
-            \Log::error('Slider upload error: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
-            return response()->json([
-                'status'  => 'error',
-                'errors'  => ['file' => ['Upload failed: ' . $e->getMessage()]]
-            ], 500);
         }
-    }
 
+        $dir = public_path('assets/front/img/user/items/slider-images');
+        @mkdir($dir, 0775, true);
+
+        //  Normal Dropzone upload
+        if ($request->hasFile('file')) {
+            $filename = Uploader::upload_webp($dir, $request->file('file'), uniqid(), null, null, 82);
+
+            return response()->json([
+                'status' => 'success',
+                'file_id' => $filename,
+                'url' => asset('assets/front/img/user/items/slider-images/' . $filename),
+            ]);
+        }
+
+        //  AI URL upload
+        $url = trim((string) $request->input('image_url'));
+        $imgData = null;
+
+        if (str_starts_with($url, '/storage/')) {
+            $relative = ltrim(substr($url, strlen('/storage/')), '/\\');
+            $storageRoot = realpath(storage_path('app/public'));
+            $publicRoot = realpath(public_path());
+            $candidateStorage = $storageRoot ? realpath($storageRoot . DIRECTORY_SEPARATOR . $relative) : false;
+            $candidatePublic = $publicRoot ? realpath(public_path(ltrim($url, '/\\'))) : false;
+
+            if ($candidateStorage && $storageRoot && str_starts_with($candidateStorage, $storageRoot . DIRECTORY_SEPARATOR) && is_file($candidateStorage)) {
+                $imgData = @file_get_contents($candidateStorage);
+            } elseif ($candidatePublic && $publicRoot && str_starts_with($candidatePublic, $publicRoot . DIRECTORY_SEPARATOR) && is_file($candidatePublic)) {
+                $imgData = @file_get_contents($candidatePublic);
+            }
+        } else {
+            $imgData = $this->fetchExternalImageBytes($url);
+        }
+
+        if ($imgData === null || $imgData === false || $imgData === '') {
+            return response()->json([
+                'status' => 'error',
+                'errors' => ['image_url' => [__('Failed to download image from URL.')]]
+            ], 422);
+        }
+
+        $ext = $this->detectSafeRasterImageExtension($imgData);
+        if ($ext === null) {
+            return response()->json([
+                'status' => 'error',
+                'errors' => ['image_url' => [__('Only jpg/jpeg/png/webp/gif images are allowed.')]]
+            ], 422);
+        }
+
+        $destWebp = $dir . '/' . uniqid() . '.webp';
+        $tempSource = tempnam(sys_get_temp_dir(), 'slider_');
+        file_put_contents($tempSource, $imgData);
+        if (Uploader::convertToWebp($tempSource, $destWebp, null, null, 82)) {
+            $filename = basename($destWebp);
+            @unlink($tempSource);
+        } else {
+            @unlink($tempSource);
+            $filename = uniqid() . '.' . $ext;
+            file_put_contents($dir . '/' . $filename, $imgData);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'file_id' => $filename,
+            'url' => asset('assets/front/img/user/items/slider-images/' . $filename),
+        ]);
+    }
 
     public function sliderRemove(Request $request)
     {
-        if (file_exists(public_path('assets/front/img/user/items/slider-images/') . $request->value)) {
-            @unlink(public_path('assets/front/img/user/items/slider-images/') . $request->value);
+        $baseDir = realpath(public_path('assets/front/img/user/items/slider-images'));
+        $rawName = basename((string) $request->value);
+        $target = ($baseDir && $rawName !== '') ? realpath($baseDir . DIRECTORY_SEPARATOR . $rawName) : false;
+
+        if ($target && $baseDir && str_starts_with($target, $baseDir . DIRECTORY_SEPARATOR) && is_file($target)) {
+            @unlink($target);
             return response()->json(['status' => 200, 'message' => 'success']);
         } else {
             return response()->json(['status' => 404, 'message' => 'error']);
@@ -1257,7 +1304,8 @@ class ItemController extends Controller
     public function dbSliderRemove(Request $request)
     {
         $img = UserItemImage::findOrFail($request->id);
-        $imageCount = UserItemImage::where('item_id', $img->item_id)->count();
+        $ownerItem = UserItem::where('id', $img->item_id)->where('user_id', Auth::guard('web')->user()->id)->firstOrFail();
+        $imageCount = UserItemImage::where('item_id', $ownerItem->id)->count();
 
         if ($imageCount > 1) {
             @unlink(public_path('assets/front/img/user/items/slider-images/') . $img->image);
@@ -1290,7 +1338,7 @@ class ItemController extends Controller
             ], 400);
         }
 
-        $item = UserItem::findOrFail($id);
+        $item = UserItem::where('id', $id)->where('user_id', Auth::guard('web')->user()->id)->firstOrFail();
         $item->flash_amount = $request->flash_amount;
         $item->start_date = $request->start_date;
         $item->start_time = $request->start_time;
@@ -1404,8 +1452,13 @@ class ItemController extends Controller
                         $optContent = ProductVariantOptionContent::where('product_variant_option_id', $pOpt->id)->first();
                         $optName = 'Option';
                         if ($optContent) {
-                            $vOC = VariantOptionContent::where('id', $optContent->option_name)->pluck('option_name')->first();
-                            if ($vOC) $optName = $vOC;
+                            $vOC = VariantOptionContent::where('id', $optContent->option_name)->first();
+                            if ($vOC) {
+                                $optName = $vOC->option_name;
+                                if (!empty($vOC->color_code) && !str_contains($optName, '#')) {
+                                    $optName .= " ({$vOC->color_code})";
+                                }
+                            }
                         }
                         $variantList[] = "{$varName}:{$optName}={$pOpt->price}:{$pOpt->stock}";
                     }
@@ -1485,7 +1538,7 @@ class ItemController extends Controller
                 'IPHONE16-256',
                 'iphone16.jpg',
                 'iphone16.jpg',
-                'Color:Red=999:20 | Color:Green=1049:15 | Color:Blue=1099:15',
+                'Color:Red (#ef4444)=999:20 | Color:Green (#16a34a)=1049:15 | Color:Blue (#2563eb)=1099:15 | Size:Small=999:25 | Size:Large=1049:25',
                 '',
                 '',
                 '1',
@@ -1497,23 +1550,23 @@ class ItemController extends Controller
 
             fputcsv($file, [
                 'physical',
-                'iPhone 17 Pro Max 512GB',
-                'Mobile Phones',
-                'Smartphones',
-                '1199.00',
-                '1299.00',
-                '35',
-                'IPHONE17-512',
-                'iphone17.jpg',
-                'iphone17slide1.jpg,iphone17slide2.jpg',
-                'Color:Natural Titanium=1199:15 | Color:Desert Titanium=1249:20 | Weight:16g=250:50',
+                'Kids Cotton Casual T-Shirt',
+                'Clothing',
+                'Kids Wear',
+                '499.00',
+                '599.00',
+                '40',
+                'KID-TSHIRT-01',
+                'tshirt.jpg',
+                'tshirt1.jpg,tshirt2.jpg',
+                'Color:Chocolate Brown (#3d1c02)=499:20 | Color:Navy Blue (#1e3a8a)=499:20 | Size:11 Years=499:20 | Size:13 Years=499:20',
                 '',
                 '',
                 '1',
-                'Next-generation iPhone 17 Pro Max with ultra zoom camera.',
-                'Revolutionary mobile performance featuring titanium body, advanced optical zoom, and ceramic shield protection.',
-                'iphone 17, apple, smartphone, pro max',
-                'Order iPhone 17 Pro Max online with full warranty.'
+                'Comfortable soft summer kids casual t-shirt.',
+                '100% pure organic cotton fabric, gentle on skin and durable for daily wear.',
+                'kids tshirt, cotton tshirt, kids clothing',
+                'Order comfortable cotton kids t-shirts online.'
             ]);
 
             fclose($file);
@@ -1527,12 +1580,23 @@ class ItemController extends Controller
         $request->validate([
             'csv_file' => [
                 'required',
+                'file',
                 'max:20480',
                 function ($attribute, $value, $fail) {
                     if ($value) {
                         $ext = strtolower($value->getClientOriginalExtension());
-                        if (!in_array($ext, ['csv', 'txt'])) {
+                        if (!in_array($ext, ['csv', 'txt'], true)) {
                             $fail(__('Only CSV files are allowed.'));
+                            return;
+                        }
+                        $mime = strtolower((string) ($value->getMimeType() ?: ''));
+                        if ($mime !== '' && (str_contains($mime, 'php') || str_contains($mime, 'x-executable') || str_contains($mime, 'x-msdownload'))) {
+                            $fail(__('Only CSV files are allowed.'));
+                            return;
+                        }
+                        $head = (string) @file_get_contents($value->getRealPath(), false, null, 0, 1024);
+                        if (preg_match('/<\?(php|=)/i', $head) || str_contains($head, "\0")) {
+                            $fail(__('Invalid CSV file content.'));
                         }
                     }
                 }
@@ -2051,10 +2115,23 @@ class ItemController extends Controller
             $existingOptionCount = VariantOption::where('variant_id', $variant->id)->count();
 
             foreach ($options as $optLocalIndex => $opt) {
-                $optName  = trim($opt['option_name']);
+                $rawOptName = trim($opt['option_name']);
                 $optPrice = floatval($opt['price']);
                 $optStock = intval($opt['stock']);
                 $globalIndex = $existingOptionCount + $optLocalIndex;
+
+                // Check if option contains a hex code, e.g. "Red (#ef4444)" or "#ef4444"
+                $colorCode = null;
+                $optName = $rawOptName;
+                if (preg_match('/#([a-f0-9]{6}|[a-f0-9]{3})\b/i', $rawOptName, $matches)) {
+                    $colorCode = strtolower($matches[0]);
+                    $cleanName = trim(preg_replace('/\s*\(?#([a-f0-9]{6}|[a-f0-9]{3})\)?/i', '', $rawOptName));
+                    if (!empty($cleanName)) {
+                        $optName = $cleanName;
+                    }
+                } elseif (function_exists('getColorHex')) {
+                    $colorCode = getColorHex($rawOptName);
+                }
 
                 // Find the master VariantOption by name — scoped to this variant (case-insensitive)
                 $masterOptContent = VariantOptionContent::where('variant_id', $variant->id)
@@ -2065,24 +2142,48 @@ class ItemController extends Controller
 
                 if (!$masterOptContent) {
                     // Create the master VariantOption and its contents for all languages
-                    $variantOption = VariantOption::create([
+                    $vOptionData = [
                         'user_id'    => $userId,
                         'variant_id' => $variant->id,
-                    ]);
+                    ];
+                    if (!empty($colorCode)) {
+                        $vOptionData['color_code'] = $colorCode;
+                    }
+                    try {
+                        $variantOption = VariantOption::create($vOptionData);
+                    } catch (\Throwable $e) {
+                        unset($vOptionData['color_code']);
+                        $variantOption = VariantOption::create($vOptionData);
+                    }
                     $variantOptionId = $variantOption->id;
 
                     foreach ($languages as $lang) {
-                        VariantOptionContent::create([
+                        $vOptContentData = [
                             'user_id'           => $userId,
                             'variant_id'        => $variant->id,
                             'variant_option_id' => $variantOptionId,
                             'language_id'       => $lang->id,
                             'option_name'       => $optName,
                             'index_key'         => $globalIndex,
-                        ]);
+                        ];
+                        if (!empty($colorCode)) {
+                            $vOptContentData['color_code'] = $colorCode;
+                        }
+                        try {
+                            VariantOptionContent::create($vOptContentData);
+                        } catch (\Throwable $e) {
+                            unset($vOptContentData['color_code']);
+                            VariantOptionContent::create($vOptContentData);
+                        }
                     }
                 } else {
                     $variantOptionId = $masterOptContent->variant_option_id;
+                    if (!empty($colorCode) && empty($masterOptContent->color_code)) {
+                        try {
+                            $masterOptContent->color_code = $colorCode;
+                            $masterOptContent->save();
+                        } catch (\Throwable $e) {}
+                    }
                 }
 
                 // Create the ProductVariantOption (price + stock for this product)
@@ -2118,32 +2219,104 @@ class ItemController extends Controller
         }
     }
 
+    /**
+     * Fetch image bytes over HTTP(S) while blocking private/loopback SSRF targets.
+     */
+    private function fetchExternalImageBytes(string $url): ?string
+    {
+        $parts = parse_url($url);
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        if (!in_array($scheme, ['http', 'https'], true) || $host === '' || !filter_var($url, FILTER_VALIDATE_URL)) {
+            return null;
+        }
+
+        $resolvedIps = @gethostbynamel($host);
+        if (empty($resolvedIps)) {
+            if (filter_var($host, FILTER_VALIDATE_IP)) {
+                $resolvedIps = [$host];
+            } else {
+                return null;
+            }
+        }
+        foreach ($resolvedIps as $ip) {
+            if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                return null;
+            }
+        }
+
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 0);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 4);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
+        curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+        curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)');
+        $imgData = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($httpCode !== 200 || empty($imgData) || !is_string($imgData)) {
+            return null;
+        }
+
+        return $imgData;
+    }
+
+    /**
+     * Verify downloaded bytes match a safe raster image format and return its canonical extension.
+     */
+    private function detectSafeRasterImageExtension(string $bytes): ?string
+    {
+        $allowed = [
+            'image/jpeg' => 'jpg',
+            'image/png'  => 'png',
+            'image/webp' => 'webp',
+            'image/gif'  => 'gif',
+        ];
+        $mime = null;
+        if (class_exists('\finfo')) {
+            $finfo = new \finfo(FILEINFO_MIME_TYPE);
+            $mime = $finfo->buffer($bytes) ?: null;
+        }
+        if ($mime && isset($allowed[$mime])) {
+            return $allowed[$mime];
+        }
+        if (function_exists('getimagesizefromstring')) {
+            $sz = @getimagesizefromstring($bytes);
+            $imgMime = $sz['mime'] ?? null;
+            if ($imgMime && isset($allowed[$imgMime])) {
+                return $allowed[$imgMime];
+            }
+        }
+        return null;
+    }
+
     private function downloadImageFast($url, $destinationDir, $defaultExt = 'jpg')
     {
         try {
-            $ch = curl_init();
-            curl_setopt($ch, CURLOPT_URL, $url);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 4);
-            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
-            curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)');
-            $imgData = curl_exec($ch);
-            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
-
-            if ($httpCode == 200 && !empty($imgData)) {
-                $parsed = parse_url($url, PHP_URL_PATH);
-                $ext = pathinfo($parsed, PATHINFO_EXTENSION);
-                if (empty($ext) || strlen($ext) > 4) {
-                    $ext = $defaultExt;
-                }
-                $filename = uniqid() . '.' . $ext;
-                file_put_contents($destinationDir . $filename, $imgData);
-                return $filename;
+            $imgData = $this->fetchExternalImageBytes((string) $url);
+            if ($imgData === null) {
+                return null;
             }
+            $safeExt = $this->detectSafeRasterImageExtension($imgData);
+            if ($safeExt === null) {
+                return null;
+            }
+
+            $destWebp = $destinationDir . uniqid() . '.webp';
+            $tempSource = tempnam(sys_get_temp_dir(), 'dl_');
+            file_put_contents($tempSource, $imgData);
+            if (Uploader::convertToWebp($tempSource, $destWebp, null, null, 82)) {
+                @unlink($tempSource);
+                return basename($destWebp);
+            }
+            @unlink($tempSource);
+
+            $filename = uniqid() . '.' . $safeExt;
+            file_put_contents($destinationDir . $filename, $imgData);
+            return $filename;
         } catch (\Exception $e) {
             // ignore exception
         }
@@ -2201,24 +2374,88 @@ class ItemController extends Controller
             ], 403);
         }
 
+        if (!$request->hasFile('images')) {
+            // Check if PHP discarded uploaded files because upload_max_filesize was exceeded
+            if (!empty($_FILES['images']['error'])) {
+                $err = is_array($_FILES['images']['error']) ? $_FILES['images']['error'][0] : $_FILES['images']['error'];
+                if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) {
+                    $serverMax = ini_get('upload_max_filesize');
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => __('Uploaded image exceeds server PHP limit (:max). Please upload a smaller image or increase upload_max_filesize in cPanel MultiPHP INI Editor.', ['max' => $serverMax])
+                    ], 422);
+                }
+            }
+
+            return response()->json([
+                'status' => 'error',
+                'message' => __('No image files received. Please select images under 15MB.')
+            ], 422);
+        }
+
         $request->validate([
             'images' => 'required|array|min:1',
-            'images.*' => 'required|file|mimes:jpeg,jpg,png,webp,gif,svg|max:10240'
+            'images.*' => [
+                'required',
+                'file',
+                new \App\Rules\ImageMimeTypeRule(),
+            ]
         ], [
-            'images.required' => __('Please select at least one image file to upload.'),
-            'images.*.mimes' => __('Only JPG, JPEG, PNG, WEBP, GIF, and SVG images are allowed.')
+            'images.required' => __('Please select at least one image file to upload.')
         ]);
 
+        // Validate total combined batch upload size <= 15MB (15360 KB)
+        $files = $request->file('images');
+        $totalBytes = 0;
+        foreach ($files as $file) {
+            if ($file && $file->isValid()) {
+                $totalBytes += $file->getSize();
+            }
+        }
+        $maxBatchBytes = 15 * 1024 * 1024; // 15MB total
+        if ($totalBytes > $maxBatchBytes) {
+            $totalMb = round($totalBytes / (1024 * 1024), 2);
+            return response()->json([
+                'status' => 'error',
+                'message' => __('Total batch upload size cannot exceed 15MB. Selected total size: :size MB. Unable to upload. Please upload a bunch of images less than 15MB.', ['size' => $totalMb])
+            ], 422);
+        }
+
         $thumbDir = public_path('assets/front/img/user/items/thumbnail/');
+        $sliderDir = public_path('assets/front/img/user/items/slider-images/');
         @mkdir($thumbDir, 0775, true);
+        @mkdir($sliderDir, 0775, true);
 
         $uploaded = [];
 
         foreach ($request->file('images') as $file) {
             $originalClientName = $file->getClientOriginalName();
-            $cleanName = strtolower(preg_replace('/[^a-zA-Z0-9_\-\.]/', '_', $originalClientName));
+            $rawBase = pathinfo($originalClientName, PATHINFO_FILENAME);
+            $cleanBase = strtolower(preg_replace('/[^a-zA-Z0-9_\-]/', '_', $rawBase));
+            if (empty($cleanBase)) {
+                $cleanBase = 'item_' . uniqid();
+            }
 
-            $file->move($thumbDir, $cleanName);
+            $mime = strtolower((string) ($file->getMimeType() ?: ''));
+            if ($mime === 'image/gif') {
+                $cleanName = $cleanBase . '.gif';
+                $file->move($thumbDir, $cleanName);
+            } elseif ($mime === 'image/svg+xml') {
+                $svgContent = (string) @file_get_contents($file->getRealPath());
+                if ($svgContent !== '' && !preg_match('/<script\b|<foreignObject\b|javascript:|on[a-z]+\s*=/i', $svgContent)) {
+                    $cleanName = $cleanBase . '.svg';
+                    $file->move($thumbDir, $cleanName);
+                } else {
+                    continue;
+                }
+            } else {
+                $cleanName = Uploader::upload_webp($thumbDir, $file, $cleanBase, null, null, 82);
+            }
+
+            // Sync with slider-images so the uploaded image is available for both thumbnail and slider galleries
+            if (file_exists($thumbDir . $cleanName)) {
+                @copy($thumbDir . $cleanName, $sliderDir . $cleanName);
+            }
 
             $url = asset('assets/front/img/user/items/thumbnail/' . $cleanName);
 
@@ -2291,43 +2528,5 @@ class ItemController extends Controller
             'status' => 'error',
             'message' => __('Invalid image filename.')
         ], 400);
-    }
-
-    public function recurringWarning()
-    {
-        try {
-            if (!\Illuminate\Support\Facades\Schema::hasColumn('users', 'client_warning_first_days')) {
-                \Illuminate\Support\Facades\Schema::table('users', function (\Illuminate\Database\Schema\Blueprint $table) {
-                    $table->string('client_warning_first_days')->nullable()->default('30');
-                    $table->string('client_warning_second_days')->nullable()->default('7');
-                    $table->string('client_warning_daily_days')->nullable()->default('3');
-                    $table->text('client_warning_message')->nullable();
-                    $table->string('client_warning_status')->nullable()->default('1');
-                });
-            }
-        } catch (\Throwable $e) {}
-
-        $user = \Illuminate\Support\Facades\Auth::user();
-        return view('user.recurring_warning', compact('user'));
-    }
-
-    public function updateRecurringWarning(\Illuminate\Http\Request $request)
-    {
-        $validated = $request->validate([
-            'client_warning_first_days'  => 'nullable|integer|min:1|max:365',
-            'client_warning_second_days' => 'nullable|integer|min:1|max:365',
-            'client_warning_daily_days'  => 'nullable|integer|min:1|max:365',
-            'client_warning_message'     => 'nullable|string',
-        ]);
-
-        $validated['client_warning_status'] = $request->has('client_warning_status') ? '1' : '0';
-
-        $user = \Illuminate\Support\Facades\Auth::user();
-        if ($user) {
-            $user->update($validated);
-        }
-
-        \Illuminate\Support\Facades\Session::flash('success', __('Client payment recurring warning settings updated successfully!'));
-        return back();
     }
 }

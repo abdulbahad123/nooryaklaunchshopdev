@@ -38,7 +38,11 @@ class UserCheckoutController extends Controller
 {
     public function checkout(ExtendRequest $request)
     {
-        $offline_payment_gateways = OfflineGateway::all()->pluck('name')->toArray();
+        $offline_payment_gateways = OfflineGateway::where('status', 1)->pluck('name')->toArray();
+        if (round((float) $request->price, 2) > 0 && !UserPermissionHelper::isPaymentMethodEnabled($request->payment_method)) {
+            session()->flash('warning', __('Selected payment method is unavailable or disabled.'));
+            return back()->withInput($request->except(['receipt']));
+        }
         $currentLang = session()->has('lang') ?
             (Language::where('code', session()->get('lang'))->first())
             : (Language::where('is_default', 1)->first());
@@ -342,7 +346,7 @@ class UserCheckoutController extends Controller
             $request['status'] = "0";
             if ($request->hasFile('receipt')) {
                 $directory = public_path("assets/front/img/membership/receipt");
-                $request['receipt_name'] = Uploader::upload_picture($directory, $request->file('receipt'));
+                $request['receipt_name'] = Uploader::upload_receipt($directory, $request->file('receipt'));
             }
             $amount = $request->price;
             $transaction_id = !empty($request->transaction_id) ? $request->transaction_id : (!empty($request->utr_number) ? $request->utr_number : \App\Http\Helpers\UserPermissionHelper::uniqidReal(8));

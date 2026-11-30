@@ -52,11 +52,6 @@ class BannerSectionController extends Controller
                 return response()->json(['status' => 'fail', 'message' => __('The bottom middle position allows a maximum of 1 banners')]);
             }
         }
-        if ($theme === 'fashion') {
-            if ($request->position == 'middle' && $totalBanners >= 3) {
-                return response()->json(['status' => 'fail', 'message' => __('The bottom middle position allows a maximum of 3 banners')]);
-            }
-        }
         if ($theme === 'electronics') {
             if ($request->position == 'top_right' && $totalBanners >= 3) {
                 return response()->json(['status' => 'fail', 'message' => __('The bottom middle position allows a maximum of 3 banners')]);
@@ -94,7 +89,7 @@ class BannerSectionController extends Controller
                 $destDir
             );
         }
-        banner::create($request->except('banner_img', 'user_id', 'ai_generated_banner_img') + [
+        $bannerData = $request->except('banner_img', 'user_id', 'ai_generated_banner_img') + [
             'user_id' => Auth::guard('web')->user()->id,
             'language_id' => $request->user_language_id,
             'banner_img' => $request->image_name,
@@ -105,7 +100,23 @@ class BannerSectionController extends Controller
             'button_text' => $request->btn_text,
             'position' => $request->position,
             'serial_number' => $request->serial_number,
-        ]);
+        ];
+        foreach (['title_color', 'subtitle_color', 'btn_bg_color', 'btn_font_color'] as $cf) {
+            if (!empty($bannerData[$cf])) {
+                $bannerData[$cf] = format_color($bannerData[$cf]);
+            }
+        }
+        try {
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_banners', 'title_color')) {
+                \Illuminate\Support\Facades\Schema::table('user_banners', function ($table) {
+                    $table->string('title_color', 50)->nullable();
+                    $table->string('subtitle_color', 50)->nullable();
+                    $table->string('btn_bg_color', 50)->nullable();
+                    $table->string('btn_font_color', 50)->nullable();
+                });
+            }
+        } catch (\Exception $e) {}
+        banner::create($bannerData);
         Session::flash('success', __('Created successfully'));
         return 'success';
     }
@@ -116,6 +127,7 @@ class BannerSectionController extends Controller
         $banner = Banner::where([['user_id', Auth::guard('web')->user()->id], ['id', $request->banner_id]])->firstOrFail();
 
         $rules = [
+            'banner_img' => 'nullable|mimes:jpeg,jpg,png,webp,gif|max:10240',
             'banner_url' => 'required',
             'serial_number' => 'required'
         ];
@@ -132,9 +144,25 @@ class BannerSectionController extends Controller
         if ($request->hasFile('banner_img')) {
             $request['image_name'] = Uploader::update_picture(public_path('assets/front/img/user/banners'), $request->file('banner_img'), $banner->banner_img);
         }
-        $banner->update($request->except('banner_img') + [
-            'banner_img' => $request->image_name
-        ]);
+        $updateData = $request->except('banner_img') + [
+            'banner_img' => $request['image_name']
+        ];
+        foreach (['title_color', 'subtitle_color', 'btn_bg_color', 'btn_font_color'] as $cf) {
+            if (!empty($updateData[$cf])) {
+                $updateData[$cf] = format_color($updateData[$cf]);
+            }
+        }
+        try {
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_banners', 'title_color')) {
+                \Illuminate\Support\Facades\Schema::table('user_banners', function ($table) {
+                    $table->string('title_color', 50)->nullable();
+                    $table->string('subtitle_color', 50)->nullable();
+                    $table->string('btn_bg_color', 50)->nullable();
+                    $table->string('btn_font_color', 50)->nullable();
+                });
+            }
+        } catch (\Exception $e) {}
+        $banner->update($updateData);
         Session::flash('success', __('Updated Successfully'));
         return 'success';
     }

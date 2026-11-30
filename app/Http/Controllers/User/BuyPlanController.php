@@ -134,7 +134,18 @@ class BuyPlanController extends Controller
         })->unique(function ($item) {
             return strtolower($item->keyword ?? $item->name);
         });
+
+        $razorpayGateway = PaymentGateway::where('keyword', 'razorpay')->first();
+        if ($razorpayGateway && ($razorpayGateway->status == 1 || !empty(json_decode($razorpayGateway->information, true)['key'] ?? null))) {
+            if (!$online->contains('keyword', 'razorpay') && !$online->contains('name', 'Razorpay')) {
+                $online->push($razorpayGateway);
+            }
+        }
+
         $offline = OfflineGateway::where('status', 1)->orderBy('serial_number', 'ASC')->get();
+        if ($offline->isEmpty()) {
+            $offline = OfflineGateway::all();
+        }
         $data['offline'] = $offline;
         $data['payment_methods'] = $online->toBase()->merge($offline->toBase())->unique(function ($item) {
             return strtolower($item->keyword ?? $item->name);
