@@ -769,31 +769,22 @@ class AppServiceProvider extends ServiceProvider
 
                     //for translate tenant dashboard start
                     $userDashboardLang = null;
-                    if (Cookie::has($cookieName)) {
-                        $isLang = UserLanguage::where([['code', Cookie::get($cookieName)], ['user_id', Auth::guard('web')->user()->id]])->exists();
 
-                        if ($isLang == true) {
-                            $userDashboardLang = UserLanguage::where('code', Cookie::get($cookieName))
-                                ->where('user_id', $userId)
-                                ->first();
-                        } else {
-                            $hasDashColUser = \Illuminate\Support\Facades\Schema::hasColumn('user_languages', 'dashboard_default');
-                            $userDashboardLang = $hasDashColUser ? UserLanguage::where([['dashboard_default', 1], ['user_id', Auth::guard('web')->user()->id]])->first() : UserLanguage::where([['is_default', 1], ['user_id', Auth::guard('web')->user()->id]])->first();
-// preserved dashboard_default
-                            if ($userDashboardLang) {
-                                Cookie::queue('userDashboardLang', $userDashboardLang->code, 60 * 24 * 30);
-                            }
-                        }
-                    } else {
-                        $hasDashColUser = \Illuminate\Support\Facades\Schema::hasColumn('user_languages', 'dashboard_default');
-                        $userDashboardLang = $hasDashColUser ? UserLanguage::where('dashboard_default', 1)->where('user_id', $userId)->first() : UserLanguage::where('is_default', 1)->where('user_id', $userId)->first();
+                    if (session()->has('userDashboardLang') && session()->get('userDashboardLang') !== 'ar') {
+                        $userDashboardLang = UserLanguage::where('code', session()->get('userDashboardLang'))->where('user_id', $userId)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
                     }
-
+                    if (empty($userDashboardLang) && Cookie::has('userDashboardLang') && Cookie::get('userDashboardLang') !== 'ar') {
+                        $userDashboardLang = UserLanguage::where('code', Cookie::get('userDashboardLang'))->where('user_id', $userId)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
+                    }
                     if (empty($userDashboardLang)) {
-                        $userDashboardLang = UserLanguage::where('code', 'en')->where('user_id', $userId)->first();
+                        $hasDashColUser = \Illuminate\Support\Facades\Schema::hasColumn('user_languages', 'dashboard_default');
+                        $userDashboardLang = $hasDashColUser ? UserLanguage::where('dashboard_default', 1)->where('user_id', $userId)->first() : null;
                     }
                     if (empty($userDashboardLang)) {
                         $userDashboardLang = UserLanguage::where('is_default', 1)->where('user_id', $userId)->first();
+                    }
+                    if (empty($userDashboardLang)) {
+                        $userDashboardLang = UserLanguage::where('code', 'en')->where('user_id', $userId)->first();
                     }
                     if (empty($userDashboardLang)) {
                         $userDashboardLang = UserLanguage::where('user_id', $userId)->first();
@@ -811,6 +802,8 @@ class AppServiceProvider extends ServiceProvider
 
                     if ($userDashboardLang && isset($userDashboardLang->code)) {
                         Session::put('user_lang', 'user_' . $userDashboardLang->code);
+                        Session::put('user_lang_' . Auth::guard('web')->user()->username, $userDashboardLang->code);
+                        Session::put('userDashboardLang', $userDashboardLang->code);
                         app()->setLocale('user_' . $userDashboardLang->code);
                     }
 
