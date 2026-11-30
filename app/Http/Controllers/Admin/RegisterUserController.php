@@ -2056,7 +2056,11 @@ class RegisterUserController extends Controller
         $userId = $request->user_id;
         $user = User::findOrFail($userId);
         $currMembership = UserPermissionHelper::currMembOrPending($userId);
-        $currPackage = Package::select('title')->findOrFail($currMembership->package_id);
+        if (!$currMembership) {
+            Session::flash('success', __('The current package has been successfully removed'));
+            return back();
+        }
+        $currPackage = Package::select('title')->find($currMembership->package_id);
         $nextMembership = UserPermissionHelper::nextMembership($userId);
         $be = BasicExtended::first();
         $bs = BasicSetting::select('website_title')->first();
@@ -2086,7 +2090,7 @@ class RegisterUserController extends Controller
             $nextMembership->save();
         }
 
-        $this->sendMail(NULL, NULL, $request->payment_method, $user, $bs, $be, 'admin_removed_current_package', NULL, $currPackage->title);
+        $this->sendMail(NULL, NULL, $request->payment_method, $user, $bs, $be, 'admin_removed_current_package', NULL, $currPackage ? $currPackage->title : '');
 
         Session::flash('success', __('The current package has been successfully removed'));
         return back();
