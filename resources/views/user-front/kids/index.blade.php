@@ -5,7 +5,7 @@
 @section('page-title', $keywords['Home'] ?? __('Home'))
 @section('og-meta')
   <!--- For Social Media Share Thumbnail --->
-  <meta property="og:title" content="{{ $user->username ?? '' }}">
+  <meta property="og:title" content="{{ $user->username }}">
   <meta property="og:image" content="{{ !empty($userBs->logo) ? asset('assets/front/img/user/' . $userBs->logo) : '' }}">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1024">
@@ -477,8 +477,15 @@
       <div class="container">
         <div class="image-inner ptb-40 rounded-pill">
           <!-- Background Image -->
+          @php
+            $kidsCtaBgFallback = asset('assets/front/img/subscriber/kids_call_default.jpg');
+            $kidsCtaBgSrc = !empty(@$userSec->action_section_background_image) && file_exists(public_path('assets/front/img/cta/' . $userSec->action_section_background_image))
+                ? asset('assets/front/img/cta/' . $userSec->action_section_background_image)
+                : $kidsCtaBgFallback;
+          @endphp
           <img class="bg-img" src="{{ asset('assets/front/images/placeholder.png') }}"
-            data-src="{{ @$userSec->action_section_background_image ? asset('assets/front/img/cta/' . @$userSec->action_section_background_image) : asset('assets/front/img/subscriber/kids_call_default.jpg') }}"
+            data-src="{{ $kidsCtaBgSrc }}"
+            onerror="this.onerror=null;this.src='{{ $kidsCtaBgFallback }}';"
             alt="Bg-img">
           <div class="row align-items-center justify-content-center text-center">
             <div class="col-lg-6">

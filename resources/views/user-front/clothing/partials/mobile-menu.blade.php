@@ -41,7 +41,7 @@
           <ul class="setting-dropdown">
             @foreach($userLangs as $userLang)
               <li>
-                <a href="{{ getTenantLanguageUrl($userLang->code) }}" class="menu-link">
+                <a href="{{ route('front.user.changeUserLanguage', ['code' => $userLang->code, getParam()]) }}" class="menu-link">
                   {{ convertUtf8($userLang->name) }}
                 </a>
               </li>
@@ -58,7 +58,7 @@
           <ul class="setting-dropdown">
             @foreach($userCurrency as $userCurr)
               <li>
-                <a href="{{ getTenantCurrencyUrl($userCurr->id) }}" class="menu-link">
+                <a href="{{ route('front.user.changeUserCurrency', ['id' => $userCurr->id, getParam()]) }}" class="menu-link">
                   {{ $userCurr->text }}
                 </a>
               </li>

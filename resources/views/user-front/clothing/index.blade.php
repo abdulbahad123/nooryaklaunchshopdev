@@ -4,7 +4,7 @@
 @section('meta-keywords', !empty($seo) ? $seo->home_meta_keywords : '')
 @section('page-title', $keywords['Home'] ?? __('Home'))
 @section('og-meta')
-  <meta property="og:title" content="{{ $user->username ?? '' }}">
+  <meta property="og:title" content="{{ $user->username }}">
   <meta property="og:image" content="{{ !empty($userBs->logo) ? asset('assets/front/img/user/' . $userBs->logo) : '' }}">
 @endsection
 
@@ -74,7 +74,7 @@
        HERO SECTION
   ═══════════════════════════════════════════ --}}
   @if($ubs->hero_section == 1)
-  <section class="header-next" style="padding: 0; margin-bottom: 16px; margin-top: 140px;">
+  <section class="header-next" style="padding: 0; margin-bottom: 15px; margin-top: 140px;">
     <div class="container">
       @php
         $heroSlides = collect();
@@ -525,7 +525,7 @@
       <div class="cl-heading" style="justify-content:center; flex-direction:column; text-align:center; margin-bottom:35px;" data-aos="fade-up">
         <span style="font-size:11px; font-weight:700; letter-spacing:2px; color:#8c7f70; text-transform:uppercase; margin-bottom:8px;">INSTAGRAM</span>
         <h2 style="font-size:1.8rem; font-weight:700; font-family:'Jost', sans-serif; margin-bottom:4px;">FOLLOW OUR JOURNAL</h2>
-        <a href="https://instagram.com" target="_blank" style="font-size:13px; color:#8c7f70; font-weight:500; text-decoration:none;">@ecom builder_store</a>
+        <a href="https://instagram.com" target="_blank" style="font-size:13px; color:#8c7f70; font-weight:500; text-decoration:none;">@launchshop_store</a>
       </div>
       
       @php

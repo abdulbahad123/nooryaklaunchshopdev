@@ -3,7 +3,7 @@
     {{-- Language and Currency Switcher hidden on frontend --}}
     {{--
     <li class="menu-action-item">
-      @if (!empty($userCurrentLang) && $userCurrentLang->id)
+      @if ($userCurrentLang->id)
         <a href="javascript:void(0)">
           <span class="icon"><i class="fal fa-globe"></i></span>{{ convertUtf8($userCurrentLang->name) }}
           <span class="plus-icon"><i class="fal fa-plus"></i></span>
@@ -12,7 +12,7 @@
       <ul class="setting-dropdown">
         @foreach ($userLangs as $userLang)
           <li>
-            <a href="{{ getTenantLanguageUrl($userLang->code) }}"
+            <a href="{{ route('front.user.changeUserLanguage', ['code' => $userLang->code, getParam()]) }}"
               class="menu-link" data-value="{{ $userLang->code }}">{{ convertUtf8($userLang->name) }}</a>
           </li>
         @endforeach
@@ -20,7 +20,7 @@
     </li>
 
     <li class="menu-action-item">
-      @if (!empty($userCurrentCurr) && $userCurrentCurr->id)
+      @if ($userCurrentCurr->id)
       <a href="javascript:void(0)">
           <span class="icon">
             <i>{{ $userCurrentCurr->symbol }}</i>
@@ -31,7 +31,7 @@
       <ul class="setting-dropdown">
         @foreach ($userCurrency as $userCurr)
           <li>
-            <a href="{{ getTenantCurrencyUrl($userCurr->id) }}"
+            <a href="{{ route('front.user.changeUserCurrency', ['id' => $userCurr->id, getParam()]) }}"
               class="menu-link">{{ $userCurr->text }}</a>
           </li>
         @endforeach

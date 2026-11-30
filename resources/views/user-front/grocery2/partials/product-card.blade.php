@@ -8,9 +8,12 @@
   $flash_info = flashAmountStatus($item->id, $item->current_price);
   $product_current_price = $flash_info['amount'];
   $flash_status = $flash_info['status'];
+
+  $prodSlug = @$item->itemContents[0]->slug ?? @$item->itemContents->first()->slug ?? @$item->slug;
+  $prodTitle = @$item->itemContents[0]->title ?? @$item->itemContents->first()->title ?? @$item->title;
 @endphp
 
-@if (!is_null(@$item->itemContents[0]->slug))
+@if (!is_null($prodSlug))
   <div class="col">
     <div class="g2-product-card">
       <!-- Badges -->
@@ -33,17 +36,24 @@
       <!-- Product Image -->
       <div class="g2-product-image">
         @php
-          $imgSrc1 = user_item_image_url($item->thumbnail ?? '', 'thumbnail');
+          $imgSrc1 = str_starts_with($item->thumbnail, 'http') ? $item->thumbnail : asset('assets/front/img/user/items/thumbnail/' . $item->thumbnail);
           $secondImg = $item->sliders->first()->image ?? null;
-          $imgSrc2 = $secondImg ? user_item_image_url($secondImg, 'slider') : null;
-          if ($imgSrc2 === $imgSrc1) {
+          if ($secondImg) {
+              if (str_starts_with($secondImg, 'http')) {
+                  $imgSrc2 = $secondImg;
+              } elseif (str_starts_with($secondImg, 'assets/')) {
+                  $imgSrc2 = asset($secondImg);
+              } else {
+                  $imgSrc2 = asset('assets/front/img/user/items/slider-images/' . $secondImg);
+              }
+          } else {
               $imgSrc2 = null;
           }
         @endphp
-        <a href="{{ route('front.user.productDetails', [getParam(), 'slug' => $item->itemContents[0]->slug]) }}" class="g2-img-link">
-          <img src="{{ $imgSrc1 }}" alt="{{ $item->itemContents[0]->title }}" class="primary-img" onerror="this.onerror=null;this.src='{{ asset('assets/front/images/placeholder.png') }}';">
+        <a href="{{ route('front.user.productDetails', [getParam(), 'slug' => $prodSlug]) }}" class="g2-img-link">
+          <img src="{{ $imgSrc1 }}" alt="{{ $prodTitle }}" class="primary-img">
           @if (!empty($imgSrc2))
-            <img src="{{ $imgSrc2 }}" alt="{{ $item->itemContents[0]->title }}" class="secondary-img" onerror="this.onerror=null;this.src='{{ $imgSrc1 }}';">
+            <img src="{{ $imgSrc2 }}" alt="{{ $prodTitle }}" class="secondary-img" onerror="this.onerror=null;this.src='{{ asset('assets/front/img/user/items/thumbnail/' . $secondImg) }}';">
           @endif
         </a>
         
@@ -67,8 +77,8 @@
 
           <!-- Quick view -->
           <a href="javascript:void(0)" class="g2-action-btn quick-view-link"
-             data-slug="{{ $item->itemContents[0]->slug }}"
-             data-url="{{ route('front.user.productDetails.quickview', ['slug' => $item->itemContents[0]->slug, getParam()]) }}"
+             data-slug="{{ $prodSlug }}"
+             data-url="{{ route('front.user.productDetails.quickview', ['slug' => $prodSlug, getParam()]) }}"
              title="Quick View">
             <i class="fal fa-eye"></i>
           </a>
@@ -82,10 +92,10 @@
 
       <!-- Card Content -->
       <div class="g2-product-info">
-        <span class="g2-prod-category">{{ @$item->itemContents[0]->category->name }}</span>
+        <span class="g2-prod-category">{{ @$item->itemContents[0]->category->name ?? @$item->itemContents->first()?->category?->name ?? @$item->category->name ?? '' }}</span>
         <h3 class="g2-prod-title">
-          <a href="{{ route('front.user.productDetails', [getParam(), 'slug' => $item->itemContents[0]->slug]) }}">
-            {{ $item->itemContents[0]->title }}
+          <a href="{{ route('front.user.productDetails', [getParam(), 'slug' => $prodSlug]) }}">
+            {{ $prodTitle }}
           </a>
         </h3>
 
@@ -138,7 +148,7 @@
             </div>
             
             <button class="btn g2-add-to-cart-btn cart-link"
-                    data-title="{{ $item->itemContents[0]->title }}"
+                    data-title="{{ $prodTitle }}"
                     data-current_price="{{ currency_converter($product_current_price) }}"
                     data-item_id="{{ $item->id }}" 
                     data-language_id="{{ $uLang }}"

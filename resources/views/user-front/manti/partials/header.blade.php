@@ -47,12 +47,12 @@
               {{-- Language Switcher hidden --}}
               {{--
               <li class="menu-item">
-                @if (!empty($userCurrentLang) && !empty($userCurrentLang->id))
+                @if ($userCurrentLang->id)
                   <a href="javascript:void(0)"><i class="fal fa-globe"></i>{{ convertUtf8($userCurrentLang->name) }}</a>
                   <ul class="setting-dropdown">
-                    @foreach ($userLangs ?? [] as $userLang)
+                    @foreach ($userLangs as $userLang)
                       <li>
-                        <a href="{{ getTenantLanguageUrl($userLang->code) }}"
+                        <a href="{{ route('front.user.changeUserLanguage', ['code' => $userLang->code, getParam()]) }}"
                           class="menu-link" data-value="{{ $userLang->code }}">{{ convertUtf8($userLang->name) }}
                         </a>
                       </li>
@@ -64,14 +64,14 @@
 
               {{-- Currency Switcher hidden --}}
               {{-- <li class="menu-item">
-                @if (!empty($userCurrentCurr) && $userCurrentCurr->id)
+                @if ($userCurrentCurr->id)
                   <a href="#">{{ $userCurrentCurr->symbol }}
                     &nbsp;{{ convertUtf8($userCurrentCurr->text) }}</a>
                 @endif
                 <ul class="setting-dropdown">
                   @foreach ($userCurrency as $userCurr)
                     <li>
-                      <a href="{{ getTenantCurrencyUrl($userCurr->id) }}"
+                      <a href="{{ route('front.user.changeUserCurrency', ['id' => $userCurr->id, getParam()]) }}"
                         class="menu-link">{{ $userCurr->text }}</a>
                     </li>
                   @endforeach
@@ -213,7 +213,7 @@
 
             @foreach ($links as $link)
               @php
-                $href = getUserHref($link, $userCurrentLang?->id ?? 0);
+                $href = getUserHref($link, $userCurrentLang->id);
               @endphp
               @if (!array_key_exists('children', $link))
                 <li class="nav-item">
@@ -227,7 +227,7 @@
                   <ul class="submenu">
                     @foreach ($link['children'] as $level2)
                       @php
-                        $l2Href = getUserHref($level2, $userCurrentLang?->id ?? 0);
+                        $l2Href = getUserHref($level2, $userCurrentLang->id);
                       @endphp
                       <li><a href="{{ $l2Href }}" target="{{ $level2['target'] }}">{{ $level2['text'] }}</a>
                       </li>

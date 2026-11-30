@@ -4,7 +4,7 @@
     $it = $entry->item ?? ($entry instanceof \App\Models\User\UserItem ? $entry : null);
     if (empty($it)) return null;
     if (empty($it->itemContents) || count($it->itemContents) == 0) {
-      $fallback = \App\Models\User\ItemContent::where('item_id', $it->id)->get();
+      $fallback = \App\Models\User\UserItemContent::where('item_id', $it->id)->get();
       if ($fallback->isNotEmpty()) {
         $it->setRelation('itemContents', $fallback);
       }
@@ -28,14 +28,13 @@
       @else
         <div class="product-list-slider" id="product-list-slider-2">
           @if (!empty($top_selling))
-            @for ($k = 0; $k < count($top_selling); $k += 4)
+            @for ($k = 0; $k < count($top_selling); $k += 3)
               @php
                 $item0 = $resolveTopSellingItem($top_selling[$k] ?? null);
                 $item1 = $resolveTopSellingItem($top_selling[$k + 1] ?? null);
                 $item2 = $resolveTopSellingItem($top_selling[$k + 2] ?? null);
-                $item3 = $resolveTopSellingItem($top_selling[$k + 3] ?? null);
               @endphp
-              @if ($item0 || $item1 || $item2 || $item3)
+              @if ($item0 || $item1 || $item2)
                 <div>
                       @php
                         $slotItem = $item0;
@@ -339,118 +338,6 @@
                                 title="{{ $keywords['Quick View'] ?? __('Quick View') }}"><i class="fal fa-eye"></i>
                               </a>
 
-                              @php
-                                $customer_id = Auth::guard('customer')->check()
-                                    ? Auth::guard('customer')->user()->id
-                                    : null;
-                                $checkWishList = $customer_id
-                                    ? checkWishList($slotItem->id, $customer_id)
-                                    : false;
-                              @endphp
-                              <a href="#"
-                                class="btn btn-icon {{ $checkWishList ? 'remove-wish active' : 'add-to-wish' }}"
-                                data-bs-toggle="tooltip" data-bs-placement="top"
-                                data-item_id="{{ $slotItem->id }}"
-                                data-href="{{ route('front.user.add.wishlist', ['id' => $slotItem->id, getParam()]) }}"
-                                data-removeurl="{{ route('front.user.remove.wishlist', ['id' => $slotItem->id, getParam()]) }}"
-                                title="{{ $keywords['Add to Wishlist'] ?? __('Add to Wishlist') }}"><i
-                                  class="fal fa-heart"></i>
-                              </a>
-                            </div>
-                          </div>
-                        </div>
-                      @endif
-
-                      @php
-                        $slotItem = $item3;
-                        $slotContent = (!empty($slotItem) && !empty($slotItem->itemContents) && count($slotItem->itemContents) > 0) ? $slotItem->itemContents[0] : null;
-                        $slotQty = $top_selling[$k + 3]->quantity ?? 0;
-                      @endphp
-                      @if ($slotItem && $slotContent && @$slotItem->status == 1)
-                        <div class="product-default product-inline product-inline-3 mt-20">
-                          <figure class="product-img">
-                            <a href="{{ route('front.user.productDetails', [getParam(), 'slug' => $slotContent->slug]) }}"
-                              class="lazy-container ratio ratio-1-1">
-                              <img class="lazyload" src="{{ asset('assets/front/images/placeholder.png') }}"
-                                data-src="{{ asset('assets/front/img/user/items/thumbnail/' . $slotItem->thumbnail) }}"
-                                alt="Product">
-                            </a>
-                          </figure>
-                          <div class="product-details">
-                            <span class="product-category text-sm">
-                              <a href="{{ route('front.user.shop', ['category' => @$slotContent->category->slug ?? '', getParam()]) }}">
-                                {{ @$slotContent->category->name ?? '' }}
-                              </a>
-                            </span>
-                            <h4 class="product-title lc-1 fw-bold">
-                              <a href="{{ route('front.user.productDetails', [getParam(), 'slug' => $slotContent->slug]) }}">
-                                {{ $slotContent->title }}
-                              </a>({{ $slotQty }})
-                            </h4>
-
-                            @if ($shop_settings->item_rating_system == 1)
-                              <div class="d-flex align-items-center">
-                                <div class="product-ratings rate text-xsm">
-                                  <div class="rating" style="width:{{ $slotItem->rating * 20 }}%">
-                                  </div>
-                                </div>
-                                <span class="ratings-total">({{ reviewCount($slotItem->id) }})</span>
-                              </div>
-                            @endif
-
-                            @php
-                              $flash_info = flashAmountStatus(
-                                  $slotItem->id,
-                                  $slotItem->current_price,
-                              );
-                              $product_current_price = $flash_info['amount'];
-                              $flash_status = $flash_info['status'];
-                            @endphp
-
-                            <div class="product-price mt-1 mb-10">
-                              @if ($flash_status == true)
-                                <span class="new-price">
-                                  {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($product_current_price)) }}
-                                </span>
-                                <span class="old-price line_through">
-                                  {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($slotItem->current_price)) }}
-                                </span>
-                              @else
-                                <span class="new-price">
-                                  {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($slotItem->current_price)) }}
-                                </span>
-                                <span class="old-price line_through">
-                                  {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($slotItem->previous_price)) }}
-                                </span>
-                              @endif
-                            </div>
-
-                            <div class="btn-icon-group btn-inline btn-icon-group-sm">
-                              @if ($shop_settings->catalog_mode != 1)
-                                <a class="btn btn-icon radius-0 cart-link cursor-pointer"
-                                  data-title="{{ $slotContent->title }}"
-                                  data-current_price="{{ currency_converter($product_current_price) }}"
-                                  data-item_id="{{ $slotItem->id }}"
-                                  data-language_id="{{ $uLang }}"
-                                  data-totalVari="{{ check_variation($slotItem->id) }}"
-                                  data-variations="{{ check_variation($slotItem->id) > 0 ? 'yes' : null }}"
-                                  data-href="{{ route('front.user.add.cart', ['id' => $slotItem->id, getParam()]) }}"
-                                  data-bs-toggle="tooltip" data-placement="top"
-                                  title="{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}"><i
-                                    class="far fa-shopping-cart "></i></a>
-                              @endif
-
-                              <a href="javascript:void(0)" class="btn btn-icon radius-0 quick-view-link"
-                                data-bs-toggle="tooltip" data-bs-placement="top"
-                                data-slug="{{ $slotContent->slug }}"
-                                data-url="{{ route('front.user.productDetails.quickview', ['slug' => $slotContent->slug, getParam()]) }}"
-                                title="{{ $keywords['Quick View'] ?? __('Quick View') }}"><i class="fal fa-eye"></i>
-                              </a>
-
-                              <a class="btn btn-icon radius-0" data-bs-toggle="tooltip"
-                                onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $slotItem->id, getParam()]) }}')"
-                                data-bs-placement="top" title="{{ $keywords['Compare'] ?? __('Compare') }}"><i
-                                  class="fal fa-random"></i></a>
                               @php
                                 $customer_id = Auth::guard('customer')->check()
                                     ? Auth::guard('customer')->user()->id

@@ -8,25 +8,18 @@ var ffffff = 0;
 var $voptions = '';
 
 function totalPrice(qty) {
-    qty = (qty && !isNaN(parseInt(qty))) ? parseInt(qty) : 1;
+    qty = qty.toString().length > 0 ? qty : 0;
 
     $voptions = $("input.voptions:checked");
     let vprice = 0;
     if ($voptions.length > 0) {
         $voptions.each(function () {
-            let p = parseFloat($(this).data('price'));
-            if (!isNaN(p)) {
-                vprice += p;
-            }
+            vprice = parseFloat(vprice) + parseFloat($(this).data('price'));
         });
     }
 
-    let baseP = (typeof pprice !== 'undefined' && !isNaN(parseFloat(pprice))) ? parseFloat(pprice) : 0;
-    let total = (baseP + vprice) * qty;
-    if (isNaN(total) || total < 0) {
-        total = 0;
-    }
-
+    let total = parseFloat(pprice) + parseFloat(vprice);
+    total = total.toFixed(2) * parseInt(qty);
     if ($("#productPrice").length > 0) {
         $("#productPrice").html(total.toFixed(2));
     }
@@ -44,22 +37,7 @@ function addToCart(url, variant, qty) {
     $(".modal-cart-link i").removeClass('d-none');
     $(".modal-cart-link i").addClass('d-inline-block');
 
-    qty = (qty && !isNaN(parseInt(qty)) && parseInt(qty) > 0) ? parseInt(qty) : 1;
-    let price = totalPrice(qty);
-    if (isNaN(parseFloat(price))) {
-        price = "0.00";
-    }
-
-    // Safety watchdog: remove loader after 6s in case network hangs
-    var loaderTimeout = setTimeout(function () {
-        $(".request-loader").removeClass("show");
-        $(".modal-cart-link").removeClass('disabled');
-    }, 6000);
-
-    let variantParam = (variant && typeof variant === 'object') ? JSON.stringify(variant) : 'null';
-
-    $.get(cartUrl + ',,,' + qty + ',,,' + price + ',,,' + variantParam, function (res) {
-        clearTimeout(loaderTimeout);
+    $.get(cartUrl + ',,,' + qty + ',,,' + totalPrice(qty) + ',,,' + JSON.stringify(variant), function (res) {
         $(".request-loader").removeClass("show");
 
         // button enabled & loader deactivate (only for modal add to cart button)
@@ -79,15 +57,6 @@ function addToCart(url, variant, qty) {
             toastr["error"](res && res.error ? res.error : "Failed to add item to cart. Please try again.");
         }
         $('.request-loader').removeClass('show');
-    }).fail(function () {
-        clearTimeout(loaderTimeout);
-        $(".request-loader").removeClass("show");
-        $(".modal-cart-link").removeClass('disabled');
-        $(".modal-cart-link span").removeClass('d-none');
-        $(".modal-cart-link span").addClass('d-block');
-        $(".modal-cart-link i").removeClass('d-inline-block');
-        $(".modal-cart-link i").addClass('d-none');
-        toastr["error"]("Failed to add item to cart. Please try again.");
     });
 }
 
@@ -158,12 +127,7 @@ $('body').on('click', '.btn-wishlist', function (e) {
                 item_id: item_id,
                 language_id: language_id,
             };
-            var varTimeout = setTimeout(function () {
-                $(".request-loader").removeClass("show");
-            }, 6000);
-
             $.get(variation_url, data, function (result) {
-                clearTimeout(varTimeout);
                 $("#variationModal").modal('show');
                 // set modal title & quantity
                 $("#variationModal .modal-title > span").html(title);
@@ -172,10 +136,6 @@ $('body').on('click', '.btn-wishlist', function (e) {
                 $(".variation-label").removeClass("d-none");
                 $("#variants").html(result);
                 $(".request-loader").removeClass("show");
-            }).fail(function () {
-                clearTimeout(varTimeout);
-                $(".request-loader").removeClass("show");
-                toastr["error"]("Unable to load variations. Please try again.");
             });
             $(".modal-cart-link").attr('data-item_id', item_id);
             $(".modal-cart-link").attr('data-total_variations', $(this).data('totalvari'));
