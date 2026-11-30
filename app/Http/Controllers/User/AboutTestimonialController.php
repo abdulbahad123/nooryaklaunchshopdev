@@ -56,7 +56,7 @@ class AboutTestimonialController extends Controller
     {
         $rules = [
             'user_language_id' => 'required',
-            'image' => 'required_without:ai_generated_image|mimes:jpg,jpeg,png',
+            'image' => ['required_without:ai_generated_image', 'mimes:jpg,jpeg,png,webp,gif', new \App\Rules\ImageMimeTypeRule()],
             'ai_generated_image' => 'nullable|string',
             'name' => 'required',
             'designation' => 'required',
@@ -99,7 +99,7 @@ class AboutTestimonialController extends Controller
     {
         $user_id = Auth::guard('web')->user()->id;
         $rules = [
-            'image' => 'mimes:jpg,jpeg,png',
+            'image' => ['nullable', 'mimes:jpg,jpeg,png,webp,gif', new \App\Rules\ImageMimeTypeRule()],
             'name' => 'required',
             'designation' => 'required',
             'rating' => 'required',

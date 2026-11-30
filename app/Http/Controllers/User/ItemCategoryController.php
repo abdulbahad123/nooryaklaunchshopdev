@@ -202,17 +202,8 @@ class ItemCategoryController extends Controller
         $messages[$defaulLang->code . '_name.required'] = __('The category name field is required for') . ' ' . $defaulLang->name . ' ' . __('language');
 
         if ($request->hasFile('image')) {
-            $rules['image'] = 'mimes:jpeg,png,svg,jpg';
-            $messages = [
-                'image.mimes' => __('Only jpeg,png,svg,jpg files are allowed')
-            ];
-        }
-
-        if ($request->hasFile('image')) {
-            $rules['image'] = 'mimes:jpeg,png,svg,jpg';
-            $messages = [
-                'image.mimes' => __('Only jpeg,png,svg,jpg files are allowed')
-            ];
+            $rules['image'] = ['mimes:jpeg,png,svg,jpg,webp,gif', new \App\Rules\ImageMimeTypeRule()];
+            $messages['image.mimes'] = __('Only jpeg, png, svg, jpg, webp, gif files are allowed');
         }
         $validator = Validator::make($request->all(), $rules, $messages);
 

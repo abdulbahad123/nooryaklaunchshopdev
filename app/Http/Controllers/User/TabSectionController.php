@@ -38,10 +38,8 @@ class TabSectionController extends Controller
         ];
         $messages = [];
         if ($request->hasFile('image')) {
-            $rules['image'] = 'mimes:jpeg,png,svg,jpg';
-            $messages = [
-                'image.mimes' => __('Only jpeg,png,svg,jpg files are allowed')
-            ];
+            $rules['image'] = ['mimes:jpeg,png,svg,jpg,webp,gif', new \App\Rules\ImageMimeTypeRule()];
+            $messages['image.mimes'] = __('Only jpeg, png, svg, jpg, webp, gif files are allowed');
         }
         $validator = Validator::make($request->all(), $rules, $messages);
         if ($validator->fails()) {
@@ -74,17 +72,13 @@ class TabSectionController extends Controller
         ];
 
         if ($request->hasFile('image')) {
-            $rules['image'] = 'mimes:jpeg,png,svg,jpg';
-            $messages = [
-                'image.mimes' => __('Only jpeg,png,svg,jpg files are allowed')
-            ];
+            $rules['image'] = ['mimes:jpeg,png,svg,jpg,webp,gif', new \App\Rules\ImageMimeTypeRule()];
+            $messages['image.mimes'] = __('Only jpeg, png, svg, jpg, webp, gif files are allowed');
         }
 
         if ($request->hasFile('image')) {
-            $rules['image'] = 'mimes:jpeg,png,svg,jpg';
-            $messages = [
-                'image.mimes' => __('Only jpeg,png,svg,jpg files are allowed')
-            ];
+            $rules['image'] = ['mimes:jpeg,png,svg,jpg,webp,gif', new \App\Rules\ImageMimeTypeRule()];
+            $messages['image.mimes'] = __('Only jpeg, png, svg, jpg, webp, gif files are allowed');
         }
         $validator = Validator::make($request->all(), $rules, $messages);
         if ($validator->fails()) {
