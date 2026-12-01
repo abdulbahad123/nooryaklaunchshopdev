@@ -759,10 +759,6 @@ class FrontendController extends Controller
                 'password'   => $smtp['smtp_password'],
                 'timeout'    => 10,
             ];
-            \Illuminate\Support\Facades\Config::set('mail.mailers.smtp', $smtpConfig);
-            \Illuminate\Support\Facades\Config::set('mail.default', 'smtp');
-            \Illuminate\Support\Facades\Mail::purge('smtp');
-
             $fromMail = $smtp['from_mail'];
             $fromName = ($agency && !empty($agency->name)) ? $agency->name : ($smtp['from_name'] ?: 'Website Builder');
 
@@ -778,16 +774,18 @@ class FrontendController extends Controller
             $subject = "Your OTP Verification Code - " . $productName;
             $bodyContent = "<p style=\"font-size:15px;color:#334155;margin:0 0 10px 0;\">Your OTP verification code is <b style=\"font-size:22px;color:#10B981;letter-spacing:1px;\">" . $otp . "</b> for <b>" . htmlspecialchars($productName) . "</b>.</p>"
                 . "<p style=\"font-size:13px;color:#64748b;margin:0;\">Valid for <b>5 minutes</b>. Please do not share it with anyone.</p>";
-            $body = class_exists('\App\Http\Helpers\Common') 
+            $body = class_exists('\App\Http\Helpers\Common')
                 ? \App\Http\Helpers\Common::wrapEmailBody($bodyContent, $subject, null, $wbLogoUrl, $productName)
                 : $bodyContent;
 
             try {
-                \Illuminate\Support\Facades\Mail::send([], [], function ($message) use ($email, $fromMail, $fromName, $subject, $body) {
-                    $message->to($email)
-                            ->from($fromMail, $fromName)
-                            ->subject($subject)
-                            ->html($body, 'text/html');
+                \App\Http\Helpers\BasicMailer::dispatchSmtpWithCertFallback($smtpConfig, function () use ($email, $fromMail, $fromName, $subject, $body) {
+                    \Illuminate\Support\Facades\Mail::send([], [], function ($message) use ($email, $fromMail, $fromName, $subject, $body) {
+                        $message->to($email)
+                                ->from($fromMail, $fromName)
+                                ->subject($subject)
+                                ->html($body, 'text/html');
+                    });
                 });
                 $emailSent = true;
                 \Illuminate\Support\Facades\Log::info("OTP Email successfully sent to {$email} via {$smtp['smtp_host']}");
