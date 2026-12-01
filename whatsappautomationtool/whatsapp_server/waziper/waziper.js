@@ -36,7 +36,46 @@ const {
     DisconnectReason,
     Browsers,
     fetchLatestBaileysVersion,
+    fetchLatestWaWebVersion,
 } = baileys;
+
+let cachedWaWebVersion = null;
+let cachedWaWebVersionTs = 0;
+
+/**
+ * Resolve the live WhatsApp Web protocol version so WhatsApp does not reject
+ * handshakes with 405 Connection Failure when Baileys' bundled version goes stale.
+ */
+async function resolveWaVersion(instance_id, forceRefresh = false) {
+    const now = Date.now();
+    if (!forceRefresh && cachedWaWebVersion && (now - cachedWaWebVersionTs) < 15 * 60 * 1000) {
+        return cachedWaWebVersion;
+    }
+
+    if (typeof fetchLatestWaWebVersion === "function") {
+        try {
+            const webInfo = await fetchLatestWaWebVersion();
+            if (webInfo?.version?.length) {
+                cachedWaWebVersion = webInfo.version;
+                cachedWaWebVersionTs = now;
+                return cachedWaWebVersion;
+            }
+        } catch (err) {
+            logger.warn(`fetchLatestWaWebVersion failed: ${err.message}`, instance_id);
+        }
+    }
+
+    try {
+        const vInfo = await fetchLatestBaileysVersion();
+        if (vInfo?.version?.length) {
+            return vInfo.version;
+        }
+    } catch (vErr) {
+        logger.warn(`Could not fetch latest Baileys version: ${vErr.message}`, instance_id);
+    }
+
+    return [2, 3000, 1056658690];
+}
 
 /* -------------------------------------------------------------------------- */
 /*                                                                    Logger                                                                        */
@@ -297,13 +336,8 @@ const WAZIPER = {
 	    /* -------------------------- LOAD AUTH STATE -------------------------- */
 	    const { state, saveCreds } = await useMultiFileAuthState(sessionPath);
 
-	    let waVersion = [2, 3000, 1043857760];
-	    try {
-	        const vInfo = await fetchLatestBaileysVersion();
-	        if (vInfo && vInfo.version) waVersion = vInfo.version;
-	    } catch (vErr) {
-	        logger.warn(`Could not fetch latest Baileys version: ${vErr.message}`, instance_id);
-	    }
+	    const waVersion = await resolveWaVersion(instance_id);
+	    logger.info(`Using WA Web version: ${waVersion.join(".")}`, instance_id);
 
 	    const WA = makeWASocket({
 	        version: waVersion,
@@ -376,6 +410,7 @@ const WAZIPER = {
 	                case "open":
 	                    WA.status = "open";
 	                    WA.qrcode = null;
+	                    WA._reconnectCount = 0;
 	                    delete new_sessions[instance_id];
 	                    sessions[instance_id] = WA;
 
@@ -439,16 +474,27 @@ const WAZIPER = {
 	                        delete chatbots[instance_id];
 	                        delete bulks[instance_id];
 	                        logger.warn("Logged out waiting for new login", instance_id);
-	                    } else if ([408, 515, 500, 0].includes(code)) {
-                        // Temporary timeout or reset: keep the auth folder and reconnect in place
-	                        logger.info(`Temporary disconnect (${code}) keeping session`, instance_id);
+	                    } else if ([405, 408, 428, 500, 503, 515, 0].includes(code)) {
+                        // 405 means WA Web version needs refresh; force-refresh live WA Web version before reconnecting
+	                        if (code === 405) {
+	                            cachedWaWebVersion = null;
+	                            cachedWaWebVersionTs = 0;
+	                        }
+	                        const retryCount = (WA._reconnectCount || 0) + 1;
+	                        const maxRetries = code === 405 ? 3 : 8;
+	                        if (retryCount > maxRetries) {
+	                            logger.warn(`Max reconnect attempts reached (${code})`, instance_id);
+	                            break;
+	                        }
+	                        logger.info(`Recoverable disconnect (${code}) keeping session (attempt ${retryCount}/${maxRetries})`, instance_id);
 
 	                        if (!WA._reconnecting) {
 	                            WA._reconnecting = true;
 	                            setTimeout(async () => {
 	                                logger.info("Reconnecting existing session...", instance_id);
 	                                try {
-	                                    await WAZIPER.session(instance_id, true);
+	                                    const nextWa = await WAZIPER.session(instance_id, true);
+	                                    if (nextWa) nextWa._reconnectCount = retryCount;
 	                                } catch (err) {
 	                                    logger.warn(`Reconnect failed: ${err.message}`, instance_id);
 	                                }
