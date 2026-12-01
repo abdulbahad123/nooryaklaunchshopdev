@@ -693,7 +693,7 @@ class FrontendController extends Controller
         try {
             Auth::guard('wb_customer')->logout();
         } catch (\Throwable $e) {}
-        session()->forget(['wb_customer_id', 'wb_customer_email', 'tenant_db', 'is_secret_logged_in', 'checkout_otp', 'checkout_otp_email', 'checkout_otp_verified']);
+        session()->forget(['wb_customer_id', 'wb_customer_email', 'tenant_db', 'is_secret_logged_in', 'checkout_otp', 'checkout_otp_session_id', 'checkout_otp_email', 'checkout_otp_phone', 'checkout_otp_verified']);
         return redirect()->route('website-builder.login')->with('success', 'You have been logged out successfully.');
     }
 
@@ -701,7 +701,7 @@ class FrontendController extends Controller
     {
         $request->validate([
             'email' => 'required|email',
-            'phone' => 'nullable|string',
+            'phone' => 'required|string',
         ]);
 
         if (\Illuminate\Support\Facades\Schema::hasTable('wb_customers')) {
@@ -715,112 +715,33 @@ class FrontendController extends Controller
 
         $email = $request->email;
         $phone = $request->phone ?? $request->customer_phone ?? '';
+        $countryCode = $request->input('country_code', '91');
 
-        $otp = rand(100000, 999999);
+        session()->forget(['checkout_otp', 'checkout_otp_session_id', 'checkout_otp_verified']);
+
+        // Send checkout OTP strictly via 2Factor SMS (no WhatsApp or Email OTP)
+        $smsResult = \App\Services\SmsOtpService::sendOtp((string) $phone, (string) $countryCode);
+
+        if (!($smsResult['success'] ?? false) || empty($smsResult['session_id'])) {
+            return response()->json([
+                'success' => false,
+                'channel' => 'sms',
+                'sms_sent' => false,
+                'whatsapp_sent' => false,
+                'email_sent' => false,
+                'message' => $smsResult['message'] ?? 'Unable to send OTP via SMS right now. Please try again.',
+            ]);
+        }
+
         session([
-            'checkout_otp'            => $otp,
+            'checkout_otp_session_id' => $smsResult['session_id'],
             'checkout_otp_email'      => $email,
             'checkout_otp_phone'      => $phone,
             'checkout_otp_expires_at' => now()->addMinutes(10)->timestamp,
         ]);
 
-        \Illuminate\Support\Facades\Log::info("=== CHECKOUT OTP GENERATED FOR {$email} (Phone: {$phone}): {$otp} ===");
-
-        $whatsappSent = false;
-        $emailSent = false;
         $agency = function_exists('getAgencyFromHost') ? getAgencyFromHost() : null;
-        $productName = ($agency && !empty($agency->name)) ? $agency->name : 'Website Builder';
-        $cleanWbPhone = '';
-
-        // 1. Simultaneous Channel 1: WhatsApp Gateway OTP dispatch (Dynamic Whitelabel Credentials)
-        if (!empty($phone)) {
-            try {
-                $cleanWbPhone = \App\Services\WhatsAppNotificationService::formatNumber($phone);
-                $waResult = \App\Services\WhatsAppNotificationService::sendOtp($cleanWbPhone, $otp, $productName, $agency);
-                \Illuminate\Support\Facades\Log::info("WebsiteBuilder sendOtp WhatsApp result for {$cleanWbPhone}: " . json_encode($waResult));
-                if ($waResult['success'] ?? false) {
-                    $whatsappSent = true;
-                    \Illuminate\Support\Facades\Log::info("WhatsApp Gateway OTP sent to {$cleanWbPhone}");
-                }
-            } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::error("WhatsApp OTP Exception: " . $e->getMessage());
-            }
-        }
-
-        // 2. Simultaneous Channel 2: Email OTP dispatch (Always sent simultaneously with WhatsApp)
-        try {
-            $smtp = self::getWbSmtpConfig();
-            $smtpConfig = [
-                'transport'  => 'smtp',
-                'host'       => $smtp['smtp_host'],
-                'port'       => (int)$smtp['smtp_port'],
-                'encryption' => $smtp['encryption'],
-                'username'   => $smtp['smtp_username'],
-                'password'   => $smtp['smtp_password'],
-                'timeout'    => 10,
-            ];
-            $fromMail = $smtp['from_mail'];
-            $fromName = ($agency && !empty($agency->name)) ? $agency->name : ($smtp['from_name'] ?: 'Website Builder');
-
-            $rawWbLogoUrl = asset('assets/landing_page/websitebuilder_logo.png');
-            $wbLogoUrl = str_starts_with($rawWbLogoUrl, 'http://') ? str_replace('http://', 'https://', $rawWbLogoUrl) : $rawWbLogoUrl;
-            if (str_contains($wbLogoUrl, 'localhost') || str_contains($wbLogoUrl, '127.0.0.1')) {
-                $wbLogoUrl = 'https://launchshop.saasreselling.com/assets/landing_page/websitebuilder_logo.png';
-            }
-            if ($agency && !empty($agency->logo)) {
-                $wbLogoUrl = str_starts_with($agency->logo, 'http') ? $agency->logo : asset($agency->logo);
-            }
-
-            $subject = "Your OTP Verification Code - " . $productName;
-            $bodyContent = "<p style=\"font-size:15px;color:#334155;margin:0 0 10px 0;\">Your OTP verification code is <b style=\"font-size:22px;color:#10B981;letter-spacing:1px;\">" . $otp . "</b> for <b>" . htmlspecialchars($productName) . "</b>.</p>"
-                . "<p style=\"font-size:13px;color:#64748b;margin:0;\">Valid for <b>5 minutes</b>. Please do not share it with anyone.</p>";
-            $body = class_exists('\App\Http\Helpers\Common')
-                ? \App\Http\Helpers\Common::wrapEmailBody($bodyContent, $subject, null, $wbLogoUrl, $productName)
-                : $bodyContent;
-
-            try {
-                \App\Http\Helpers\BasicMailer::dispatchSmtpWithCertFallback($smtpConfig, function () use ($email, $fromMail, $fromName, $subject, $body) {
-                    \Illuminate\Support\Facades\Mail::send([], [], function ($message) use ($email, $fromMail, $fromName, $subject, $body) {
-                        $message->to($email)
-                                ->from($fromMail, $fromName)
-                                ->subject($subject)
-                                ->html($body, 'text/html');
-                    });
-                });
-                $emailSent = true;
-                \Illuminate\Support\Facades\Log::info("OTP Email successfully sent to {$email} via {$smtp['smtp_host']}");
-            } catch (\Throwable $mEx) {
-                \Illuminate\Support\Facades\Log::warning("OTP Email SMTP failed, testing native mail(): " . $mEx->getMessage());
-                $headers  = "MIME-Version: 1.0\r\n";
-                $headers .= "Content-type: text/html; charset=UTF-8\r\n";
-                $headers .= "From: {$fromName} <{$fromMail}>\r\n";
-                $headers .= "Reply-To: {$fromMail}\r\n";
-                $headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
-                if (@mail($email, $subject, $body, $headers)) {
-                    $emailSent = true;
-                }
-            }
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error('OTP Email sending failed: ' . $e->getMessage());
-        }
-
-        if ($whatsappSent && $emailSent) {
-            $phoneDisplay = $cleanWbPhone ?: $phone;
-            $statusMsg = "OTP verification code sent successfully to both your WhatsApp (+{$phoneDisplay}) and Email address ({$email})!";
-        } elseif ($whatsappSent) {
-            $phoneDisplay = $cleanWbPhone ?: $phone;
-            $statusMsg = "OTP verification code sent successfully to your WhatsApp number (+{$phoneDisplay})!";
-        } elseif ($emailSent) {
-            $statusMsg = "OTP verification code sent to your Email address ({$email})!";
-        } else {
-            $statusMsg = "OTP verification code generated! Check your email ({$email})";
-        }
-
         $wbActiveSettings = WbLandingSetting::getSettings();
-        $noticeText = !empty($agency->otp_notice_text)
-            ? $agency->otp_notice_text
-            : (!empty($wbActiveSettings->otp_notice_text) ? $wbActiveSettings->otp_notice_text : 'Check Your Whatsapp For Website Builder Verification | Otp Recieve From saasreselling platform');
-
         $noticeImgRaw = !empty($agency->otp_notice_image)
             ? $agency->otp_notice_image
             : (!empty($wbActiveSettings->otp_notice_image) ? $wbActiveSettings->otp_notice_image : null);
@@ -831,13 +752,18 @@ class FrontendController extends Controller
                 : (str_starts_with($noticeImgRaw, 'assets/') ? asset($noticeImgRaw) : asset('assets/front/img/' . $noticeImgRaw));
         }
 
+        $phoneDisplay = $smsResult['phone'] ?: $phone;
+        $statusMsg = "OTP verification code sent via SMS to +{$phoneDisplay}!";
+
         return response()->json([
             'success' => true,
+            'channel' => 'sms',
             'message' => $statusMsg,
-            'notice_text' => $noticeText,
+            'notice_text' => "Check your SMS messages on +{$phoneDisplay} for verification code.",
             'notice_image' => $noticeImgUrl,
-            'whatsapp_sent' => $whatsappSent,
-            'email_sent' => $emailSent
+            'sms_sent' => true,
+            'whatsapp_sent' => false,
+            'email_sent' => false,
         ]);
     }
 
@@ -848,14 +774,12 @@ class FrontendController extends Controller
             'otp'   => 'required|string',
         ]);
 
-        $sessionOtp = session('checkout_otp');
+        $sessionId = session('checkout_otp_session_id');
         $sessionEmail = session('checkout_otp_email');
         $expiresAt = session('checkout_otp_expires_at');
         $inputOtp = trim($request->otp);
 
-
-
-        if (!$sessionOtp || strtolower(trim($sessionEmail)) !== strtolower(trim($request->email))) {
+        if (!$sessionId || strtolower(trim((string) $sessionEmail)) !== strtolower(trim((string) $request->email))) {
             return response()->json(['success' => false, 'message' => 'Please click Send OTP first.'], 422);
         }
 
@@ -863,11 +787,16 @@ class FrontendController extends Controller
             return response()->json(['success' => false, 'message' => 'OTP has expired. Please request a new code.'], 422);
         }
 
-        if ($inputOtp != trim($sessionOtp)) {
-            return response()->json(['success' => false, 'message' => 'Invalid OTP code. Please check and try again.'], 422);
+        $verifyResult = \App\Services\SmsOtpService::verifyOtp((string) $sessionId, $inputOtp);
+        if (!($verifyResult['success'] ?? false)) {
+            return response()->json([
+                'success' => false,
+                'message' => $verifyResult['message'] ?? 'Invalid OTP code. Please check and try again.'
+            ], 422);
         }
 
         session(['checkout_otp_verified' => true]);
+        session()->forget(['checkout_otp', 'checkout_otp_session_id']);
 
         return response()->json([
             'success' => true,
