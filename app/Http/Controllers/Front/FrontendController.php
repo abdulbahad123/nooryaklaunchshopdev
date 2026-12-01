@@ -388,11 +388,113 @@ class FrontendController extends Controller
         Session::put('otp_email', $email);
 
         // Reset verified status since they are initiating a new verification
-        Session::forget(['phone_verified', 'verified_phone', 'verified_email', 'otp_code', 'otp_session_id', 'otp_verify_attempts']);
+        Session::forget(['phone_verified', 'verified_phone', 'verified_email']);
 
-        // Send signup OTP strictly via 2Factor SMS (no WhatsApp or Email OTP)
-        $smsResult = \App\Services\SmsOtpService::sendOtp((string) $request->phone_number, (string) $countryCode);
-        $mobileNo = $smsResult['phone'] ?: ((preg_replace('/[^0-9]/', '', (string) $countryCode) ?: '91') . ltrim(preg_replace('/[^0-9]/', '', (string) $request->phone_number), '0'));
+        // Clean and strip leading zeroes and formatting spaces
+        $rawDigits = preg_replace('/[^0-9]/', '', (string) $request->phone_number);
+        $cleanPhone = ltrim($rawDigits, '0');
+        $cleanCountryCode = preg_replace('/[^0-9]/', '', (string) $countryCode) ?: '91';
+
+        // Construct the full international number for WhatsApp API
+        if (strpos($cleanPhone, $cleanCountryCode) === 0 && strlen($cleanPhone) > 10) {
+            $mobileNo = $cleanPhone;
+        } else {
+            $mobileNo = $cleanCountryCode . $cleanPhone;
+        }
+
+        $otp = rand(100000, 999999);
+        $whatsappSent = false;
+        $agency = function_exists('getAgencyFromHost') ? getAgencyFromHost() : null;
+        $productName = ($agency && !empty($agency->name)) ? $agency->name : 'Ecom Builder';
+
+        // 1. Simultaneous Channel 1: WhatsApp Gateway OTP dispatch (Dynamic Whitelabel Credentials)
+        try {
+            $waResult = \App\Services\WhatsAppNotificationService::sendOtp($mobileNo, $otp, $productName, $agency);
+            Log::info("EcomBuilder sendOtp WhatsApp result for {$mobileNo}: " . json_encode($waResult));
+            if ($waResult['success'] ?? false) {
+                $whatsappSent = true;
+            }
+        } catch (\Throwable $waEx) {
+            Log::error('WhatsApp OTP Gateway exception: ' . $waEx->getMessage());
+        }
+
+        // Always store OTP session so user can verify without restriction
+        Session::put('otp_code', $otp);
+        Session::put('otp_phone', $phone);
+        Session::put('otp_expires_at', time() + 300);
+        Session::put('otp_email', $email);
+
+        // 2. Simultaneous Channel 2: Email OTP dispatch (Always sent simultaneously with WhatsApp)
+        $emailSent = false;
+        try {
+            $be = BE::first();
+            $bs = BS::first();
+            $smtpHost = config('mail.mailers.smtp.host') ?: env('MAIL_HOST', 'mail.saasreselling.com');
+            $smtpUser = config('mail.mailers.smtp.username') ?: env('MAIL_USERNAME', 'admin@saasreselling.com');
+            $smtpPass = config('mail.mailers.smtp.password') ?: env('MAIL_PASSWORD', '');
+            $smtpPort = (int) (config('mail.mailers.smtp.port') ?: env('MAIL_PORT', 465));
+            $smtpEnc  = config('mail.mailers.smtp.encryption') ?: env('MAIL_ENCRYPTION', 'ssl');
+            $fromMail = config('mail.from.address') ?: env('MAIL_FROM_ADDRESS', $smtpUser);
+            $fromName = config('mail.from.name') ?: $productName;
+
+            if ($be && $be->is_smtp == 1) {
+                if (!empty($be->smtp_host) && !str_contains($be->smtp_host, 'metroshop.in') && !str_contains($be->smtp_host, 'nooryak.in')) {
+                    $smtpHost = $be->smtp_host;
+                }
+                if (!empty($be->smtp_username) && !str_contains($be->smtp_username, 'metroshop.in') && !str_contains($be->smtp_username, 'nooryak.in') && !str_contains($be->smtp_username, 'saasreselling.com')) {
+                    $smtpUser = $be->smtp_username;
+                }
+                if (!empty($be->smtp_password) && !str_contains((string) $be->smtp_username, 'nooryak.in') && !str_contains((string) $be->smtp_username, 'saasreselling.com')) {
+                    $smtpPass = $be->smtp_password;
+                }
+                if (!empty($be->smtp_port)) {
+                    $smtpPort = (int) $be->smtp_port;
+                }
+                if (!empty($be->encryption)) {
+                    $smtpEnc = $be->encryption;
+                }
+                if (!empty($be->from_mail) && !str_contains($be->from_mail, 'metroshop.in') && !str_contains($be->from_mail, 'nooryak.in') && !str_contains($be->from_mail, 'saasreselling.com')) {
+                    $fromMail = $be->from_mail;
+                }
+                if (!empty($be->from_name) && empty($agency)) {
+                    $fromName = $be->from_name;
+                }
+            }
+
+            $rawLogoUrl = asset('assets/landing_page/ecombuilderemail.png');
+            $ecomLogoUrl = str_starts_with($rawLogoUrl, 'http://') ? str_replace('http://', 'https://', $rawLogoUrl) : $rawLogoUrl;
+            if (str_contains($ecomLogoUrl, 'localhost') || str_contains($ecomLogoUrl, '127.0.0.1')) {
+                $ecomLogoUrl = 'https://ecombuilder.saasreselling.com/assets/landing_page/ecombuilderemail.png';
+            }
+            if ($agency && !empty($agency->logo)) {
+                $ecomLogoUrl = str_starts_with($agency->logo, 'http') ? $agency->logo : asset($agency->logo);
+            }
+
+            $otpBody = "<p style=\"font-size:15px;color:#334155;margin:0 0 10px 0;\">Your OTP verification code is <b style=\"font-size:22px;color:#ff6f61;letter-spacing:1px;\">" . $otp . "</b> for <b>" . htmlspecialchars($productName) . "</b>.</p>"
+                . "<p style=\"font-size:13px;color:#64748b;margin:0;\">Valid for <b>5 minutes</b>. Please do not share it with anyone.</p>";
+
+            $wrappedBody = class_exists('\App\Http\Helpers\Common') 
+                ? \App\Http\Helpers\Common::wrapEmailBody($otpBody, "OTP Verification Code - " . $productName, null, $ecomLogoUrl, $productName)
+                : $otpBody;
+
+            $mailData = [
+                'smtp_status'   => 1,
+                'smtp_host'     => $smtpHost,
+                'smtp_username' => $smtpUser,
+                'smtp_password' => $smtpPass,
+                'encryption'    => $smtpEnc,
+                'smtp_port'     => $smtpPort,
+                'from_mail'     => $fromMail,
+                'from_name'     => $fromName,
+                'recipient'     => $email,
+                'subject'       => "OTP Verification Code - " . $productName,
+                'body'          => $wrappedBody,
+            ];
+            Config::set('mail.default', 'smtp');
+            $emailSent = (bool) BasicMailer::sendMail($mailData);
+        } catch (\Throwable $mailEx) {
+            Log::error('OTP Email send failed: ' . $mailEx->getMessage());
+        }
 
         // Save / update phone lead in DB for admin visibility
         try {
@@ -402,52 +504,69 @@ class FrontendController extends Controller
             Log::warning('VerifiedPhoneLead save failed: ' . $leadEx->getMessage());
         }
 
-        if (!($smsResult['success'] ?? false) || empty($smsResult['session_id'])) {
+        if ($whatsappSent && $emailSent) {
+            $msg = __('OTP sent successfully.');
+            $channel = 'both';
+        } elseif ($whatsappSent) {
+            $msg = __('OTP sent successfully.');
+            $channel = 'whatsapp';
+        } elseif ($emailSent) {
+            $msg = __('OTP sent successfully.');
+            $channel = 'email';
+        } else {
             return response()->json([
                 'success' => false,
-                'message' => $smsResult['message'] ?? __('Unable to deliver OTP via SMS right now. Please try again.'),
-                'channel' => 'sms',
-                'sms_sent' => false,
+                'message' => __('Unable to deliver OTP via WhatsApp or Email right now. Please check your WhatsApp gateway connection or try again.'),
+                'channel' => 'none',
                 'whatsapp_sent' => false,
                 'email_sent' => false,
             ]);
         }
 
-        Session::put('otp_session_id', $smsResult['session_id']);
-        Session::put('otp_phone', $phone);
-        Session::put('otp_expires_at', time() + 300);
-        Session::put('otp_email', $email);
-
         $reqHost = strtolower(trim((string)(request()->getHost() ?: ($_SERVER['HTTP_HOST'] ?? ''))));
         $isWaBulkHost = str_starts_with($reqHost, 'whatsappbulk.') || str_starts_with($reqHost, 'whatsapp-bulk.') || str_starts_with($reqHost, 'whatsapp.');
-
+        
+        $noticeText = null;
         $noticeImgUrl = null;
+
         if ($isWaBulkHost) {
             $waSetting = \App\Models\LandingPageSetting::first();
+            if ($waSetting && !empty($waSetting->otp_notice_text)) {
+                $noticeText = $waSetting->otp_notice_text;
+            }
             if ($waSetting && !empty($waSetting->otp_notice_image)) {
                 $noticeImgUrl = str_starts_with($waSetting->otp_notice_image, 'http') ? $waSetting->otp_notice_image : asset('assets/front/img/' . $waSetting->otp_notice_image);
             }
         }
-        if (empty($noticeImgUrl)) {
-            $agency = function_exists('getAgencyFromHost') ? getAgencyFromHost() : null;
+
+        if (empty($noticeText)) {
             $bsModel = \App\Models\BasicSetting::first();
+            $noticeText = !empty($agency->otp_notice_text)
+                ? $agency->otp_notice_text
+                : (!empty($bsModel->otp_notice_text)
+                    ? $bsModel->otp_notice_text
+                    : 'Check Your Whatsapp and Email For Ecom Builder Verification | Otp Recieve From Saasreselling');
             $noticeImg = !empty($agency->otp_notice_image)
                 ? $agency->otp_notice_image
                 : (!empty($bsModel->otp_notice_image) ? $bsModel->otp_notice_image : null);
-            $noticeImgUrl = $noticeImg
-                ? (str_starts_with($noticeImg, 'http') ? $noticeImg : asset('assets/front/img/' . $noticeImg))
-                : asset('images/ecom builder_icon.png');
+            if ($noticeImg) {
+                $noticeImgUrl = str_starts_with($noticeImg, 'http') ? $noticeImg : asset('assets/front/img/' . $noticeImg);
+            } else {
+                $noticeImgUrl = asset('images/ecom builder_icon.png');
+            }
+        }
+        if (empty($noticeImgUrl)) {
+            $noticeImgUrl = asset('images/ecom builder_icon.png');
         }
 
         return response()->json([
             'success'       => true,
-            'message'       => $smsResult['message'],
-            'channel'       => 'sms',
-            'notice_text'   => __('Check your SMS messages on +:number for verification code.', ['number' => $mobileNo]),
+            'message'       => $msg,
+            'channel'       => $channel,
+            'notice_text'   => $noticeText,
             'notice_image'  => $noticeImgUrl,
-            'sms_sent'      => true,
-            'whatsapp_sent' => false,
-            'email_sent'    => false,
+            'whatsapp_sent' => $whatsappSent,
+            'email_sent'    => $emailSent
         ]);
     }
 
@@ -461,11 +580,11 @@ class FrontendController extends Controller
         $otp = $request->otp;
         $phone = ltrim($request->phone_number, '0');
 
-        $sessionId = Session::get('otp_session_id');
+        $sessionOtp = Session::get('otp_code');
         $sessionPhone = Session::get('otp_phone');
         $sessionExpiresAt = Session::get('otp_expires_at');
 
-        if (!$sessionId || !$sessionPhone || !$sessionExpiresAt) {
+        if (!$sessionOtp || !$sessionPhone || !$sessionExpiresAt) {
             return response()->json([
                 'success' => false,
                 'message' => __('No OTP request found. Please request a new OTP.')
@@ -482,37 +601,34 @@ class FrontendController extends Controller
         $cleanPhone = preg_replace('/[^0-9]/', '', $phone);
         $cleanSessionPhone = preg_replace('/[^0-9]/', '', $sessionPhone);
 
-        if (strlen($cleanSessionPhone) >= 10 && substr($cleanPhone, -10) === substr($cleanSessionPhone, -10)) {
-            $verifyResult = \App\Services\SmsOtpService::verifyOtp((string) $sessionId, (string) $otp);
-            if ($verifyResult['success'] ?? false) {
-                Session::forget('otp_verify_attempts');
-                Session::put('phone_verified', true);
-                Session::put('verified_phone', $phone);
-                Session::put('verified_email', Session::get('otp_email'));
-                Session::put('phone_verified_at', time());
+        if (hash_equals((string) $sessionOtp, (string) $otp) && strlen($cleanSessionPhone) >= 10 && substr($cleanPhone, -10) === substr($cleanSessionPhone, -10)) {
+            Session::forget('otp_verify_attempts');
+            Session::put('phone_verified', true);
+            Session::put('verified_phone', $phone);
+            Session::put('verified_email', Session::get('otp_email'));
+            Session::put('phone_verified_at', time());
 
-                // Mark lead as verified in DB
-                try {
-                    $cleanPhoneDigits = preg_replace('/[^0-9]/', '', $phone);
-                    \App\Models\VerifiedPhoneLead::where('phone', 'like', '%' . $cleanPhoneDigits)->update([
-                        'is_verified' => true
-                    ]);
-                } catch (\Exception $leadEx) {
-                    Log::warning('VerifiedPhoneLead verify mark failed: ' . $leadEx->getMessage());
-                }
-
-                Session::forget(['otp_code', 'otp_session_id', 'otp_phone', 'otp_expires_at']);
-
-                return response()->json([
-                    'success' => true,
-                    'message' => __('Phone number verified successfully!')
+            // Mark lead as verified in DB
+            try {
+                $cleanPhoneDigits = preg_replace('/[^0-9]/', '', $phone);
+                \App\Models\VerifiedPhoneLead::where('phone', 'like', '%' . $cleanPhoneDigits)->update([
+                    'is_verified' => true
                 ]);
+            } catch (\Exception $leadEx) {
+                Log::warning('VerifiedPhoneLead verify mark failed: ' . $leadEx->getMessage());
             }
+
+            Session::forget(['otp_code', 'otp_phone', 'otp_expires_at']);
+
+            return response()->json([
+                'success' => true,
+                'message' => __('Phone number and email verified successfully!')
+            ]);
         }
 
         $attempts = (int) Session::get('otp_verify_attempts', 0) + 1;
         if ($attempts >= 5) {
-            Session::forget(['otp_code', 'otp_session_id', 'otp_phone', 'otp_expires_at', 'otp_verify_attempts']);
+            Session::forget(['otp_code', 'otp_phone', 'otp_expires_at', 'otp_verify_attempts']);
             return response()->json([
                 'success' => false,
                 'message' => __('Too many failed OTP attempts. Please request a new OTP.')
@@ -522,7 +638,7 @@ class FrontendController extends Controller
 
         return response()->json([
             'success' => false,
-            'message' => isset($verifyResult) ? ($verifyResult['message'] ?? __('Invalid OTP. Please try again.')) : __('Invalid OTP. Please try again.')
+            'message' => __('Invalid OTP. Please try again.')
         ], 400);
     }
 

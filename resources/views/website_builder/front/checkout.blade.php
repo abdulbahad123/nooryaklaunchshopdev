@@ -859,7 +859,13 @@
                                 : (str_starts_with($wbNoticeImageRaw, 'assets/') ? asset($wbNoticeImageRaw) : asset('assets/front/img/' . $wbNoticeImageRaw));
                         }
 
-                        $wbNoticeText = __('Check your SMS messages for verification code.');
+                        $wbNoticeText = !empty($wbAgencyObj->otp_notice_text)
+                            ? $wbAgencyObj->otp_notice_text
+                            : (!empty($wbActiveSettings->otp_notice_text)
+                                ? $wbActiveSettings->otp_notice_text
+                                : (!empty($landingSettings->otp_notice_text)
+                                    ? $landingSettings->otp_notice_text
+                                    : 'Check Your Whatsapp For Website Builder Verification | Otp Recieve From saasreselling platform'));
                       @endphp
                       <img src="{{ $wbNoticeImg }}"
                         alt="Logo" style="max-width: 100%; max-height: 100%; object-fit: contain;">
@@ -1526,12 +1532,6 @@
       fullPhone = cc + phone;
     }
 
-    if(!phone || phone.length < 7) {
-      showInlineError('input_phone', 'Please enter a valid Phone Number to receive SMS OTP.');
-      return;
-    }
-    hideInputError('input_phone');
-
     if(!email || !email.includes('@')) {
       showInlineError('input_email', 'Please enter a valid Email Address before sending OTP.');
       return;
@@ -1547,22 +1547,20 @@
         "Content-Type": "application/json",
         "X-CSRF-TOKEN": "{{ csrf_token() }}"
       },
-      body: JSON.stringify({ email: email, phone: fullPhone, country_code: cc })
+      body: JSON.stringify({ email: email, phone: fullPhone })
     })
     .then(res => res.json())
     .then(data => {
       btn.disabled = false;
       btn.innerHTML = '<i class="fa-solid fa-rotate me-1"></i> Resend OTP';
       if (data.success === false) {
-        var targetField = (data.channel === 'sms' && data.message && data.message.toLowerCase().indexOf('email') === -1) ? 'input_phone' : 'input_email';
-        showInlineError(targetField, data.message || 'Unable to send OTP. Please check your details and try again.');
+        showInlineError('input_email', data.message || 'This email address is already registered. Please log in to your account or use a different email.');
         document.getElementById('otp_container').style.display = 'none';
         return;
       }
 
-      // Hide errors immediately on successful OTP send!
+      // Hide email error immediately on successful OTP send!
       hideInputError('input_email');
-      hideInputError('input_phone');
 
       document.getElementById('otp_container').style.display = 'block';
       document.getElementById('input_otp').value = '';
