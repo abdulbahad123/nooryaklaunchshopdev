@@ -136,14 +136,6 @@ class AdminContactController extends Controller
     public function saveSettings(Request $request)
     {
         $posts = $request->except(['_token']);
-        $sisterDbs = [
-            'nooryak_whatsapp',
-            'nooryak_whatsappbulk',
-            'nooryak_whatautomation',
-            'nooryak_replix_automation',
-            'replix_automation',
-        ];
-        $currentDb = config('database.connections.mysql.database');
 
         foreach ($posts as $name => $value) {
             if (is_array($value)) {
@@ -166,13 +158,6 @@ class AdminContactController extends Controller
             }
             if ($name === 'contact_recaptcha_status') {
                 DB::table('options')->updateOrInsert(['name' => 'auth_google_recaptcha_status'], ['value' => (string)$value]);
-            }
-
-            foreach ($sisterDbs as $sDb) {
-                if ($sDb === $currentDb) continue;
-                try {
-                    DB::statement("INSERT INTO `{$sDb}`.options (name, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [$name, (string)$value]);
-                } catch (\Throwable $e) {}
             }
         }
 

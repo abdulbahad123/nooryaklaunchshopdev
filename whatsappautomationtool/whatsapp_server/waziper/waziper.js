@@ -762,8 +762,9 @@ const WAZIPER = {
 	},
 
     instance: async function (access_token, instance_id, login, res, callback, dbName, teamId) {
-	        if (instance_id && dbName) Common.registerInstanceDb(instance_id, dbName);
-	        let targetDb = dbName || Common.getDbForInstance(instance_id);
+	        const strictDb = Boolean(dbName && String(dbName).trim() !== "");
+	        if (instance_id && strictDb) Common.registerInstanceDb(instance_id, String(dbName).trim());
+	        let targetDb = strictDb ? String(dbName).trim() : Common.getDbForInstance(instance_id);
 	    try {
 	        const time_now = Math.floor(Date.now() / 1000);
 
@@ -781,8 +782,8 @@ const WAZIPER = {
 	        // 1. Try finding team by id_secure in targetDb
 	        if (access_token && String(access_token).trim() !== "") {
 	            team = await Common.db_get("teams", [{ id_secure: String(access_token).trim() }], targetDb);
-	            if (!team) {
-	                // Search across all discovered databases
+	            if (!team && !strictDb) {
+	                // Search across all discovered databases only when no strict DB scope was passed
 	                for (const altDb of Common.getAllDatabases()) {
 	                    if (altDb === targetDb) continue;
 	                    const altTeam = await Common.db_get("teams", [{ id_secure: String(access_token).trim() }], altDb);
@@ -802,7 +803,7 @@ const WAZIPER = {
 	            const tid = teamId ? parseInt(teamId) : (!isNaN(access_token) && access_token !== "" ? parseInt(access_token) : null);
 	            if (tid) {
 	                team = await Common.db_get("teams", [{ id: tid }], targetDb);
-	                if (!team) {
+	                if (!team && !strictDb) {
 	                    for (const altDb of Common.getAllDatabases()) {
 	                        if (altDb === targetDb) continue;
 	                        const altTeam = await Common.db_get("teams", [{ id: tid }], altDb);
@@ -821,7 +822,7 @@ const WAZIPER = {
 	        // 3. Fallback: Check existing session in whatsapp_sessions to find team
 	        if (!team && instance_id) {
 	            let sess = await Common.db_get("whatsapp_sessions", [{ instance_id }], targetDb);
-	            if (!sess) {
+	            if (!sess && !strictDb) {
 	                for (const altDb of Common.getAllDatabases()) {
 	                    sess = await Common.db_get("whatsapp_sessions", [{ instance_id }], altDb);
 	                    if (sess) {
@@ -2199,11 +2200,13 @@ const WAZIPER = {
                         }
 
                         if (relPath) {
+                            const cUser = config.cpanelUser || "saasreselling";
                             const candidates = [
                                 path.resolve(__dirname, "../../Install/public", relPath),
                                 path.resolve(__dirname, "../../public", relPath),
-                                path.resolve("/home/nooryak/public_html/saasreselling.com/Install/public", relPath),
-                                path.resolve("/home/nooryak/public_html/saasreselling.com/public", relPath),
+                                path.resolve(`/home/${cUser}/whatsappbulk.saasreselling.com/Install/public`, relPath),
+                                path.resolve(`/home/${cUser}/public_html/saasreselling.com/Install/public`, relPath),
+                                path.resolve(`/home/${cUser}/public_html/saasreselling.com/public`, relPath),
                                 path.resolve("D:/xamp/htdocs/launchshop_dev/whatsappautomationtool/Install/public", relPath),
                             ];
                             for (const c of candidates) {
@@ -2928,11 +2931,14 @@ const WAZIPER = {
                     : `${cleaned}/cron/email-campaigns`;
             };
 
+            const cUser = config.cpanelUser || "saasreselling";
             const candidateInstallDirs = [
                 path.resolve(__dirname, "../../Install"),
                 path.resolve(__dirname, "../Install"),
-                "/home/nooryak/public_html/tools.saasreselling.in/whatsappautomationtool/Install",
-                "/home/nooryak/public_html/saasreselling.com/Install",
+                `/home/${cUser}/whatsappbulk.saasreselling.com/Install`,
+                `/home/${cUser}/public_html/tools.saasreselling.in/whatsappautomationtool/Install`,
+                `/home/${cUser}/tools.saasreselling.in/whatsappautomationtool/Install`,
+                `/home/${cUser}/public_html/saasreselling.com/Install`,
             ];
 
             for (const dueDb of dueDbs) {

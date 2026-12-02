@@ -120,8 +120,6 @@ const Common = {
   getAllDatabases() {
     const dbs = new Set([
       config.database.database,
-      "nooryak_whatautomation",
-      "nooryak_ps_saasreselling_whatsapp",
       ...discoveredDatabases,
     ]);
     for (const k in instanceDbMap) {
@@ -133,11 +131,19 @@ const Common = {
   async autoDiscoverDatabases() {
     try {
       const defaultPool = getPool(config.database.database);
+      const prefix = (config.cpanelUser || "").trim();
       const rows = await new Promise((resolve) => {
-        defaultPool.query("SHOW DATABASES LIKE 'nooryak_%'", (err, res) => {
-          if (err && config.debug) console.error("[AUTO DISCOVER DB ERR]:", err.message);
-          resolve(res);
-        });
+        if (prefix) {
+          defaultPool.query("SHOW DATABASES LIKE ?", [`${prefix}_%`], (err, res) => {
+            if (err && config.debug) console.error("[AUTO DISCOVER DB ERR]:", err.message);
+            resolve(res);
+          });
+        } else {
+          defaultPool.query("SHOW DATABASES", (err, res) => {
+            if (err && config.debug) console.error("[AUTO DISCOVER DB ERR]:", err.message);
+            resolve(res);
+          });
+        }
       });
       if (rows && rows.length > 0) {
         for (const r of rows) {
@@ -151,7 +157,7 @@ const Common = {
               });
               if (sessions && sessions.length > 0) {
                 for (const s of sessions) {
-                  if (s.instance_id) {
+                  if (s.instance_id && !instanceDbMap[s.instance_id]) {
                     instanceDbMap[s.instance_id] = dbName;
                   }
                 }
@@ -233,8 +239,9 @@ const Common = {
       });
     });
 
-    // Fallback across pools for teams or sessions if not found in primary
-    if ((!res || res.length === 0) && (table === 'teams' || table === 'whatsapp_sessions')) {
+    // Fallback across pools ONLY when no explicit database scope is set for this call
+    const explicitScoped = Boolean((dbName && typeof dbName === "string" && dbName.trim() !== "") || dbStorage.getStore());
+    if (!explicitScoped && (!res || res.length === 0) && (table === 'teams' || table === 'whatsapp_sessions')) {
       const allDbs = Common.getAllDatabases();
       for (const altDb of allDbs) {
         if (altDb === targetDb) continue;

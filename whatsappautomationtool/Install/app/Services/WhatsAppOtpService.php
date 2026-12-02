@@ -21,26 +21,33 @@ class WhatsAppOtpService
     {
         $dbHost = env('SASS_ADMIN_DB_HOST', env('DB_HOST', '127.0.0.1'));
         $dbPort = env('SASS_ADMIN_DB_PORT', env('DB_PORT', '3306'));
-        $cpanelUser = env('CPANEL_USER', 'nooryak');
+        $cpanelUser = trim((string) env('CPANEL_USER', ''));
+        if ($cpanelUser === '') {
+            foreach ([env('DB_DATABASE_MAIN'), config('database.connections.mysql.database'), config('database.connections.mysql.username')] as $cand) {
+                $cand = trim((string) $cand);
+                if ($cand !== '' && str_contains($cand, '_') && !in_array(strtolower($cand), ['root', 'laravel'], true)) {
+                    $cpanelUser = substr($cand, 0, strpos($cand, '_'));
+                    break;
+                }
+            }
+        }
 
         $userPairs = array_values(array_filter([
-            ['user' => 'nooryak_sassadmindbuser', 'pass' => 'MySecretPass123!'],
-            ['user' => env('DB_USERNAME_admin') ?: env('SASS_ADMIN_DB_USER'), 'pass' => env('DB_PASSWORD_admin', '') ?: env('SASS_ADMIN_DB_PASS', '')],
-            ['user' => config('database.connections.mysql.username'), 'pass' => config('database.connections.mysql.password')],
-            ['user' => env('DB_USERNAME'), 'pass' => env('DB_PASSWORD', '')],
-            ['user' => 'root', 'pass' => ''],
+            ['user' => (string) (env('DB_USERNAME_admin') ?: env('SASS_ADMIN_DB_USER', '')), 'pass' => (string) (env('DB_PASSWORD_admin') ?: env('SASS_ADMIN_DB_PASS', ''))],
+            ['user' => (string) config('database.connections.mysql.username'), 'pass' => (string) config('database.connections.mysql.password')],
+            ['user' => (string) env('DB_USERNAME', ''), 'pass' => (string) env('DB_PASSWORD', '')],
         ], function ($item) {
-            return !empty($item['user']) || $item['user'] === '';
+            return trim($item['user']) !== '';
         }));
 
         $dbCandidates = array_values(array_unique(array_filter([
-            "{$cpanelUser}_Sass_admindb",
-            "{$cpanelUser}_sass_admindb",
-            'nooryak_Sass_admindb',
-            'nooryak_sass_admindb',
             env('SASS_ADMIN_DB'),
             env('DB_DATABASE_admin'),
+            $cpanelUser !== '' ? "{$cpanelUser}_saasadmin" : null,
+            $cpanelUser !== '' ? "{$cpanelUser}_saas_admindb" : null,
+            $cpanelUser !== '' ? "{$cpanelUser}_Sass_admindb" : null,
             'sass_admin',
+            'saasadmin',
         ])));
 
         foreach ($dbCandidates as $dbName) {
@@ -115,6 +122,8 @@ class WhatsAppOtpService
             } catch (\Throwable $e) {}
         }
 
+        $mainDbDefault = env('DB_DATABASE_MAIN') ?: env('WHATSAPP_DB') ?: config('database.connections.mysql.database', 'whatautomation');
+
         $config = [
             'is_agency'    => false,
             'agency_id'    => null,
@@ -122,7 +131,7 @@ class WhatsAppOtpService
             'endpoint'     => !empty($globalSettings['whatsapp_gateway_url']) ? $globalSettings['whatsapp_gateway_url'] : env('WHATSAPP_SERVER_URL', self::DEFAULT_ENDPOINT),
             'access_token' => !empty($globalSettings['whatsapp_access_token']) ? $globalSettings['whatsapp_access_token'] : null,
             'instance_id'  => !empty($globalSettings['whatsapp_instance_id']) ? $globalSettings['whatsapp_instance_id'] : null,
-            'db'           => !empty($globalSettings['whatsapp_database']) ? $globalSettings['whatsapp_database'] : config('database.connections.mysql.database', 'replix_automation'),
+            'db'           => !empty($globalSettings['whatsapp_database']) && !in_array($globalSettings['whatsapp_database'], ['nooryak_whatautomation', 'replix_automation'], true) ? $globalSettings['whatsapp_database'] : $mainDbDefault,
             'otp_template' => !empty($globalSettings['whatsapp_otp_template']) ? $globalSettings['whatsapp_otp_template'] : self::DEFAULT_OTP_TEMPLATE,
             'is_active'    => isset($globalSettings['whatsapp_is_active']) ? (int)$globalSettings['whatsapp_is_active'] : 1,
         ];
@@ -146,8 +155,10 @@ class WhatsAppOtpService
             if (!empty($agency->whatsapp_instance_id)) {
                 $config['instance_id'] = trim((string)$agency->whatsapp_instance_id);
             }
-            if (!empty($agency->whatsapp_database)) {
+            if (!empty($agency->whatsapp_database) && !in_array($agency->whatsapp_database, ['nooryak_whatautomation', 'replix_automation'], true)) {
                 $config['db'] = trim((string)$agency->whatsapp_database);
+            } else {
+                $config['db'] = config('database.connections.mysql.database', $mainDbDefault);
             }
             if (!empty($agency->whatsapp_otp_template)) {
                 $config['otp_template'] = $agency->whatsapp_otp_template;
@@ -180,7 +191,7 @@ class WhatsAppOtpService
      */
     public static function resolveLocalCredentials(?string $db = null, ?string $endpoint = null): array
     {
-        $resolvedDb = $db ?: config('database.connections.mysql.database', 'replix_automation');
+        $resolvedDb = $db ?: config('database.connections.mysql.database');
         $endpointBase = rtrim($endpoint ?: self::DEFAULT_ENDPOINT, '/');
 
         // Check node server

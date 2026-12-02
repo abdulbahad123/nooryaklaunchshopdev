@@ -465,6 +465,7 @@ class AppChannelWhatsappUnofficialController extends Controller
         
         $webhookUrl = module_url('webhook/' . $instance_id)
             . '?team_id=' . $teamId
+            . '&db=' . urlencode((string) config('database.connections.mysql.database'))
             . '&key=' . $this->webhookKey($teamId, $instance_id);
 
         $webhook = DB::table('whatsapp_webhook')

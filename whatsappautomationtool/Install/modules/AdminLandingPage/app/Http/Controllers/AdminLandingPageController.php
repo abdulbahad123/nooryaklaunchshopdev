@@ -115,15 +115,6 @@ class AdminLandingPageController extends Controller
             }
         }
 
-        $sisterDbs = [
-            'nooryak_whatsapp',
-            'nooryak_whatsappbulk',
-            'nooryak_whatautomation',
-            'nooryak_replix_automation',
-            'replix_automation',
-        ];
-        $currentDb = config('database.connections.mysql.database');
-
         foreach ($posts as $name => $value) {
             if (is_array($value)) {
                 $value = json_encode($value, JSON_UNESCAPED_UNICODE);
@@ -137,14 +128,6 @@ class AdminLandingPageController extends Controller
                 ['name' => $name],
                 ['value' => (string)$value]
             );
-
-            // Cross-sync to sister WhatsApp DBs if accessible
-            foreach ($sisterDbs as $sDb) {
-                if ($sDb === $currentDb) continue;
-                try {
-                    DB::statement("INSERT INTO `{$sDb}`.options (name, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [$name, (string)$value]);
-                } catch (\Throwable $e) {}
-            }
         }
 
         try {

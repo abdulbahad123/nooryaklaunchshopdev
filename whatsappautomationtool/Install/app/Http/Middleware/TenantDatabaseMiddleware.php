@@ -11,9 +11,98 @@ use Symfony\Component\HttpFoundation\Response;
 class TenantDatabaseMiddleware
 {
     /**
+     * Cache working DB credentials discovered per database.
+     *
+     * @var array<string, array{user: string, pass: string}>
+     */
+    protected array $workingDbCredentials = [];
+
+    /**
+     * Dynamically resolve the active cPanel user / DB prefix from .env / config.
+     */
+    protected function resolveCpanelUser(): string
+    {
+        $configured = trim((string) env('CPANEL_USER', ''));
+        if ($configured !== '') {
+            return $configured;
+        }
+
+        foreach ([
+            env('DB_DATABASE_MAIN'),
+            env('WHATSAPP_DB'),
+            config('database.connections.mysql.database'),
+            config('database.connections.mysql.username'),
+            env('DB_USERNAME'),
+            env('SASS_ADMIN_DB'),
+            env('DB_DATABASE_admin'),
+        ] as $candidate) {
+            $candidate = trim((string) $candidate);
+            if ($candidate === '' || in_array(strtolower($candidate), ['root', 'laravel', 'sass_admin', 'whatautomation'], true)) {
+                continue;
+            }
+            if (str_contains($candidate, '_')) {
+                $prefix = substr($candidate, 0, strpos($candidate, '_'));
+                if ($prefix !== '' && !in_array(strtolower($prefix), ['sass', 'replix'], true)) {
+                    return $prefix;
+                }
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Dynamically resolve the main platform WhatsApp database name (for saasreselling.com / whatsappbulk.<main>).
+     */
+    protected function resolveMainDatabase(): string
+    {
+        foreach ([
+            env('DB_DATABASE_MAIN'),
+            env('WHATSAPP_DB'),
+            config('database.connections.mysql.database'),
+        ] as $candidate) {
+            $val = trim((string) $candidate);
+            if ($val !== '' && !in_array(strtolower($val), ['laravel', 'homestead'], true)) {
+                return $val;
+            }
+        }
+
+        $cpanelUser = $this->resolveCpanelUser();
+        return $cpanelUser !== '' ? "{$cpanelUser}_whatautomation" : 'whatautomation';
+    }
+
+    /**
+     * Build ordered list of MySQL credential pairs to try from .env/config.
+     *
+     * @return list<array{user: string, pass: string}>
+     */
+    protected function candidateDbCredentials(): array
+    {
+        $rawPairs = [
+            ['user' => (string) config('database.connections.mysql.username'), 'pass' => (string) config('database.connections.mysql.password')],
+            ['user' => (string) (env('SASS_ADMIN_DB_USER') ?: env('DB_USERNAME_admin', '')), 'pass' => (string) (env('SASS_ADMIN_DB_PASS') ?: env('DB_PASSWORD_admin', ''))],
+            ['user' => (string) env('DB_USERNAME', ''), 'pass' => (string) env('DB_PASSWORD', '')],
+        ];
+
+        $unique = [];
+        foreach ($rawPairs as $pair) {
+            $u = trim($pair['user']);
+            if ($u === '') {
+                continue;
+            }
+            $key = $u . ':' . $pair['pass'];
+            if (!isset($unique[$key])) {
+                $unique[$key] = ['user' => $u, 'pass' => $pair['pass']];
+            }
+        }
+
+        return array_values($unique);
+    }
+
+    /**
      * Handle multi-tenant database switching for WhatsApp Bulk.
-     * Main domain (e.g. whatsappbulk.saasreselling.com) -> nooryak_whatautomation
-     * Agency domain (e.g. whatsappbulk.saasreselling.in, custom agency domains) -> unique agency DB (e.g. nooryak_ps_saasreselling_whatsapp)
+     * Main domain (e.g. whatsappbulk.saasreselling.com) -> <CPANEL_USER>_whatautomation (DB_DATABASE_MAIN)
+     * Agency domain (e.g. whatsappbulk.saasreselling.in, custom agency domains) -> <CPANEL_USER>_ps_<agency>_whatsapp
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -23,76 +112,83 @@ class TenantDatabaseMiddleware
 
         $cleanHost = preg_replace('/^(whatsappbulk|whatsapp-bulk|whatsapp|wa|app)\./i', '', $normalizedHost);
 
-        // Explicit tenant override via query params (useful for testing or admin impersonation)
+        // Explicit tenant override via query params (useful for testing, cron workers, or admin impersonation)
         $explicitTenant = $request->query('agency') ?? $request->query('tenant') ?? $request->query('agency_slug');
         $explicitDb = $request->query('tenant_db') ?? $request->query('db');
 
-        // Main platform domain detection: strictly use nooryak_whatautomation
-        $isMainPlatform = in_array($cleanHost, [
+        // Main platform domain detection (never include white-label agency domains such as saasreselling.in)
+        $mainAdminHost = strtolower(preg_replace('/^www\./', '', trim((string) env('MAIN_ADMIN_HOST', 'saasreselling.com'))));
+        $mainAdminHost = preg_replace('/^(whatsappbulk|whatsapp-bulk|whatsapp|wa|app)\./i', '', $mainAdminHost);
+        $mainHosts = array_values(array_unique(array_filter([
             'saasreselling.com',
             'whatsappbulk.saasreselling.com',
-        ], true) || in_array($normalizedHost, [
-            'saasreselling.com',
-            'whatsappbulk.saasreselling.com',
-        ], true);
+            $mainAdminHost ?: null,
+            $mainAdminHost ? "whatsappbulk.{$mainAdminHost}" : null,
+        ])));
 
+        $isMainPlatform = in_array($cleanHost, $mainHosts, true) || in_array($normalizedHost, $mainHosts, true);
         $isLocalHost = in_array($normalizedHost, ['localhost', '127.0.0.1'], true);
+        $mainDb = $this->resolveMainDatabase();
 
         if (($isMainPlatform || ($isLocalHost && empty($explicitTenant) && empty($explicitDb))) && empty($explicitTenant) && empty($explicitDb)) {
-            $mainDb = env('DB_DATABASE_MAIN', 'nooryak_whatautomation');
             $this->switchDatabase($mainDb);
             return $next($request);
         }
 
-        // It is an agency domain or explicit tenant
+        // Agency domain or explicit tenant request: MUST resolve and connect to an isolated database
         $targetDb = null;
 
-        if (!empty($explicitDb) && $this->databaseExists($explicitDb)) {
-            $targetDb = $explicitDb;
+        if (!empty($explicitDb)) {
+            if ($this->databaseExists($explicitDb)) {
+                $targetDb = $explicitDb;
+            }
         } else {
-            // 1. Resolve agency from Sass Admin DB
+            $cpanelUser = $this->resolveCpanelUser();
             $agency = $this->resolveAgency($cleanHost, $normalizedHost, $explicitTenant);
 
-            // 2. Build candidate database list in priority order
             $candidates = [];
+            $legacyMainDbs = array_filter([
+                'nooryak_whatautomation',
+                'nooryak_whatsapp',
+                'replix_automation',
+                'whatautomation',
+                $mainDb,
+            ]);
 
             if ($agency) {
-                if (!empty($agency->whatsapp_database) && !in_array($agency->whatsapp_database, ['nooryak_whatautomation', 'replix_automation'])) {
+                if (!empty($agency->whatsapp_database) && !in_array($agency->whatsapp_database, $legacyMainDbs, true)) {
                     $candidates[] = $agency->whatsapp_database;
                 }
 
-                $productDb = $this->findAgencyProductDb((int)$agency->id, 'whatsappbulk');
-                if ($productDb) {
+                $productDb = $this->findAgencyProductDb((int) $agency->id, 'whatsappbulk');
+                if ($productDb && !in_array($productDb, $legacyMainDbs, true)) {
                     $candidates[] = $productDb;
                 }
 
                 $agencySlug = str_replace(['-', ' '], '_', strtolower($agency->slug ?? $agency->name ?? ''));
                 $shortSlug = substr($agencySlug, 0, 16);
-                $cpanelUser = env('CPANEL_USER', 'nooryak');
-
-                $candidates[] = "{$cpanelUser}_ps_{$agencySlug}_whatsapp";
-                $candidates[] = "{$cpanelUser}_ps_{$shortSlug}_whatsapp";
-                $candidates[] = "nooryak_ps_{$agencySlug}_whatsapp";
-                $candidates[] = "nooryak_ps_{$shortSlug}_whatsapp";
-                $candidates[] = "{$cpanelUser}_{$agencySlug}_whatsapp";
+                if ($cpanelUser !== '') {
+                    $candidates[] = "{$cpanelUser}_ps_{$agencySlug}_whatsapp";
+                    $candidates[] = "{$cpanelUser}_ps_{$shortSlug}_whatsapp";
+                    $candidates[] = "{$cpanelUser}_{$agencySlug}_whatsapp";
+                }
                 $candidates[] = "{$agencySlug}_whatsapp";
             }
 
-            // Fallback from cleanHost domain (e.g. saasreselling.in -> saasreselling)
             $subSlug = explode('.', $cleanHost)[0];
             $subSlug = str_replace(['-', ' '], '_', strtolower($subSlug));
             $shortSubSlug = substr($subSlug, 0, 16);
-            $cpanelUser = env('CPANEL_USER', 'nooryak');
 
-            $candidates[] = "{$cpanelUser}_ps_{$subSlug}_whatsapp";
-            $candidates[] = "{$cpanelUser}_ps_{$shortSubSlug}_whatsapp";
-            $candidates[] = "nooryak_ps_{$subSlug}_whatsapp";
-            $candidates[] = "nooryak_ps_{$shortSubSlug}_whatsapp";
+            if ($cpanelUser !== '') {
+                $candidates[] = "{$cpanelUser}_ps_{$subSlug}_whatsapp";
+                $candidates[] = "{$cpanelUser}_ps_{$shortSubSlug}_whatsapp";
+            }
             $candidates[] = "{$subSlug}_whatsapp";
 
-            $candidates = array_values(array_unique(array_filter($candidates)));
+            $candidates = array_values(array_unique(array_filter($candidates, function ($cand) use ($mainDb) {
+                return !empty($cand) && $cand !== $mainDb;
+            })));
 
-            // 3. Find the first valid database that actually exists
             foreach ($candidates as $cand) {
                 if ($this->databaseExists($cand)) {
                     $targetDb = $cand;
@@ -101,16 +197,18 @@ class TenantDatabaseMiddleware
             }
         }
 
-        if ($targetDb) {
-            $this->switchDatabase($targetDb);
+        if ($targetDb && $this->switchDatabase($targetDb)) {
             $this->ensureSchemaProvisioned($targetDb);
-        } else {
-            // Safe fallback to main DB
-            $mainDb = env('DB_DATABASE_MAIN', 'nooryak_whatautomation');
-            $this->switchDatabase($mainDb);
+            return $next($request);
         }
 
-        return $next($request);
+        // Strict isolation: NEVER fall back to the main platform DB for an agency domain!
+        Log::error("TenantDatabaseMiddleware: Isolated WhatsApp DB not found or inaccessible for host '{$normalizedHost}' (explicitDb='" . ($explicitDb ?? '') . "').");
+
+        return response(
+            'Isolated WhatsApp database for this agency is not provisioned or accessible yet. Please run "Import DB" for WhatsApp Bulk in Super Admin.',
+            503
+        );
     }
 
     /**
@@ -119,36 +217,52 @@ class TenantDatabaseMiddleware
     protected function switchDatabase(string $dbName): bool
     {
         $currentDb = config('database.connections.mysql.database');
+        $currentUser = config('database.connections.mysql.username');
+        $currentPass = config('database.connections.mysql.password');
+
         if ($currentDb === $dbName) {
-            return true;
+            try {
+                DB::connection('mysql')->getPdo();
+                return true;
+            } catch (\Throwable $e) {
+                // Fall through to retry with candidate credentials
+            }
+        }
+
+        $credsToTry = [];
+        if (isset($this->workingDbCredentials[$dbName])) {
+            $credsToTry[] = $this->workingDbCredentials[$dbName];
+        }
+        $credsToTry = array_merge($credsToTry, $this->candidateDbCredentials());
+
+        foreach ($credsToTry as $cred) {
+            try {
+                DB::purge('mysql');
+                config([
+                    'database.connections.mysql.database' => $dbName,
+                    'database.connections.mysql.username' => $cred['user'],
+                    'database.connections.mysql.password' => $cred['pass'],
+                ]);
+                DB::reconnect('mysql');
+                DB::connection('mysql')->getPdo();
+                $this->workingDbCredentials[$dbName] = $cred;
+                return true;
+            } catch (\Throwable $e) {
+                // Try next credential pair
+            }
         }
 
         try {
             DB::purge('mysql');
-            config(['database.connections.mysql.database' => $dbName]);
+            config([
+                'database.connections.mysql.database' => $currentDb,
+                'database.connections.mysql.username' => $currentUser,
+                'database.connections.mysql.password' => $currentPass,
+            ]);
             DB::reconnect('mysql');
-            DB::connection('mysql')->getPdo();
-            return true;
-        } catch (\Throwable $e) {
-            // If targeted main DB fails, fallback to replix_automation or current
-            try {
-                if ($dbName === 'nooryak_whatautomation') {
-                    DB::purge('mysql');
-                    config(['database.connections.mysql.database' => 'replix_automation']);
-                    DB::reconnect('mysql');
-                    DB::connection('mysql')->getPdo();
-                    return true;
-                }
-            } catch (\Throwable $ex) {}
+        } catch (\Throwable $restoreEx) {}
 
-            try {
-                DB::purge('mysql');
-                config(['database.connections.mysql.database' => $currentDb]);
-                DB::reconnect('mysql');
-            } catch (\Throwable $restoreEx) {}
-
-            return false;
-        }
+        return false;
     }
 
     /**
@@ -160,35 +274,19 @@ class TenantDatabaseMiddleware
             return false;
         }
 
-        // Try using existing PDO / connection
-        try {
-            $rows = DB::select("SELECT SCHEMA_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = ?", [$dbName]);
-            if (!empty($rows)) {
-                return true;
-            }
-        } catch (\Throwable $e) {}
-
-        // Try direct PDO connection test
         $hosts = array_values(array_unique(array_filter([env('DB_HOST', '127.0.0.1'), '127.0.0.1'])));
         $port = env('DB_PORT', '3306');
-
-        $userPairs = array_values(array_filter([
-            ['user' => (string)config('database.connections.mysql.username'), 'pass' => (string)config('database.connections.mysql.password')],
-            ['user' => env('SASS_ADMIN_DB_USER', env('DB_USERNAME_admin', 'nooryak_sassadmindbuser')), 'pass' => env('SASS_ADMIN_DB_PASS', env('DB_PASSWORD_admin', 'MySecretPass123!'))],
-            ['user' => env('DB_USERNAME', 'root'), 'pass' => env('DB_PASSWORD', '')],
-            ['user' => 'root', 'pass' => ''],
-        ], function ($item) {
-            return !empty($item['user']) || $item['user'] === '';
-        }));
+        $userPairs = $this->candidateDbCredentials();
 
         foreach ($hosts as $h) {
             foreach ($userPairs as $pair) {
                 try {
                     $dsn = "mysql:host={$h};port={$port};dbname={$dbName};charset=utf8mb4";
-                    $pdo = new \PDO($dsn, $pair['user'], $pair['pass'], [
+                    new \PDO($dsn, $pair['user'], $pair['pass'], [
                         \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
-                        \PDO::ATTR_TIMEOUT => 1,
+                        \PDO::ATTR_TIMEOUT => 2,
                     ]);
+                    $this->workingDbCredentials[$dbName] = $pair;
                     return true;
                 } catch (\Throwable $e) {}
             }
@@ -276,25 +374,24 @@ class TenantDatabaseMiddleware
             return $sassPdo;
         }
 
-        $cpanelUser = env('CPANEL_USER', 'nooryak');
+        $cpanelUser = $this->resolveCpanelUser();
         $dbNameCandidates = array_values(array_unique(array_filter([
             env('SASS_ADMIN_DB'),
             env('DB_DATABASE_admin'),
-            "{$cpanelUser}_sass_admindb",
-            "{$cpanelUser}_Sass_admindb",
-            'nooryak_sass_admindb',
-            'nooryak_Sass_admindb',
+            $cpanelUser !== '' ? "{$cpanelUser}_saasadmin" : null,
+            $cpanelUser !== '' ? "{$cpanelUser}_saas_admindb" : null,
+            $cpanelUser !== '' ? "{$cpanelUser}_Sass_admindb" : null,
             'sass_admin',
+            'saasadmin',
             'sass_admindb',
         ])));
 
         $userPairs = array_values(array_filter([
-            ['user' => env('SASS_ADMIN_DB_USER', env('DB_USERNAME_admin', 'nooryak_sassadmindbuser')), 'pass' => env('SASS_ADMIN_DB_PASS', env('DB_PASSWORD_admin', 'MySecretPass123!'))],
-            ['user' => (string)config('database.connections.mysql.username'), 'pass' => (string)config('database.connections.mysql.password')],
-            ['user' => env('DB_USERNAME', 'root'), 'pass' => env('DB_PASSWORD', '')],
-            ['user' => 'root', 'pass' => ''],
+            ['user' => (string) (env('SASS_ADMIN_DB_USER') ?: env('DB_USERNAME_admin', '')), 'pass' => (string) (env('SASS_ADMIN_DB_PASS') ?: env('DB_PASSWORD_admin', ''))],
+            ['user' => (string) config('database.connections.mysql.username'), 'pass' => (string) config('database.connections.mysql.password')],
+            ['user' => (string) env('DB_USERNAME', ''), 'pass' => (string) env('DB_PASSWORD', '')],
         ], function ($item) {
-            return !empty($item['user']) || $item['user'] === '';
+            return trim($item['user']) !== '';
         }));
 
         $hosts = array_values(array_unique(array_filter([env('DB_HOST', '127.0.0.1'), '127.0.0.1'])));
@@ -307,7 +404,7 @@ class TenantDatabaseMiddleware
                         $dsn = "mysql:host={$h};port={$port};dbname={$db};charset=utf8mb4";
                         $pdo = new \PDO($dsn, $pair['user'], $pair['pass'], [
                             \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
-                            \PDO::ATTR_TIMEOUT => 1,
+                            \PDO::ATTR_TIMEOUT => 2,
                         ]);
                         $sassPdo = $pdo;
                         return $sassPdo;
@@ -330,8 +427,9 @@ class TenantDatabaseMiddleware
                 return;
             }
 
-            // Database is empty! Auto-import replix_automation.sql template
             $templatePaths = [
+                base_path('database/schema/whatsappbulk_clean_template.sql'),
+                base_path('../database/schema/whatsappbulk_clean_template.sql'),
                 base_path('database/replix_automation.sql'),
                 base_path('../replix_automation.sql'),
                 base_path('../../replix_automation.sql'),
@@ -356,4 +454,3 @@ class TenantDatabaseMiddleware
         }
     }
 }
-

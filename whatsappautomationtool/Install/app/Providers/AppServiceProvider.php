@@ -71,28 +71,42 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // Dynamic Database Resolution for Agencies (e.g. whatsappbulk.saasreselling.in -> tenant db)
-        $host = strtolower(request()->getHost() ?? '');
-        $host = preg_replace('/:\d+$/', '', $host);
-        if (str_starts_with($host, 'whatsappbulk.') || str_starts_with($host, 'whatsapp.')) {
-            $parts = explode('.', $host);
-            if (count($parts) >= 3) {
-                $rootDomain = preg_replace('/^(whatsappbulk|whatsapp)\./i', '', $host);
-                $agencySlug = str_replace('-', '_', strtolower($parts[1]));
+        if (!app()->runningInConsole()) {
+            $host = strtolower(request()->getHost() ?? '');
+            $host = preg_replace('/:\d+$/', '', $host);
+            if (str_starts_with($host, 'whatsappbulk.') || str_starts_with($host, 'whatsapp-bulk.') || str_starts_with($host, 'whatsapp.')) {
+                $parts = explode('.', $host);
+                if (count($parts) >= 3) {
+                    $rootDomain = preg_replace('/^(whatsappbulk|whatsapp-bulk|whatsapp)\./i', '', $host);
+                    $agencySlug = str_replace('-', '_', strtolower($parts[1]));
+                    $mainAdminHost = strtolower(trim((string) env('MAIN_ADMIN_HOST', 'saasreselling.com')));
+                    $excludedHosts = array_filter(['saasreselling.com', 'localhost', '127.0.0.1', $mainAdminHost ?: null]);
 
-                // Only switch DB for agency subdomains, not the main platform domain (saasreselling.com or saasreselling.in)
-                if (!in_array($rootDomain, ['saasreselling.com', 'saasreselling.in', 'localhost', '127.0.0.1']) && !in_array($agencySlug, ['saasreselling', 'saasresellingin', 'saasreselling_in'])) {
-                    $cpanelUser = env('CPANEL_USER', 'nooryak');
-                    $tenantDb = "{$cpanelUser}_ps_{$agencySlug}_whatsapp";
-                    $originalDb = config('database.connections.mysql.database');
-                    try {
-                        config(['database.connections.mysql.database' => $tenantDb]);
-                        DB::purge('mysql');
-                        // Verify connection; if access denied or DB missing, catch and revert
-                        DB::connection()->getPdo();
-                    } catch (\Throwable $e) {
-                        \Log::warning("Tenant DB switch to {$tenantDb} failed: " . $e->getMessage() . ". Reverting to default database.");
-                        config(['database.connections.mysql.database' => $originalDb]);
-                        DB::purge('mysql');
+                    // Only skip early switch on main SuperAdmin domain, NOT white-label agency domains (like saasreselling.in)
+                    if (!in_array($rootDomain, $excludedHosts, true)) {
+                        $cpanelUser = trim((string) env('CPANEL_USER', ''));
+                        if ($cpanelUser === '') {
+                            foreach ([env('DB_DATABASE_MAIN'), config('database.connections.mysql.database'), config('database.connections.mysql.username')] as $cand) {
+                                $cand = trim((string) $cand);
+                                if ($cand !== '' && str_contains($cand, '_') && !in_array(strtolower($cand), ['root', 'laravel'], true)) {
+                                    $cpanelUser = substr($cand, 0, strpos($cand, '_'));
+                                    break;
+                                }
+                            }
+                        }
+                        if ($cpanelUser !== '') {
+                            $tenantDb = "{$cpanelUser}_ps_{$agencySlug}_whatsapp";
+                            $originalDb = config('database.connections.mysql.database');
+                            try {
+                                config(['database.connections.mysql.database' => $tenantDb]);
+                                DB::purge('mysql');
+                                DB::connection()->getPdo();
+                            } catch (\Throwable $e) {
+                                \Log::info("AppServiceProvider early tenant DB notice for {$tenantDb}: " . $e->getMessage());
+                                config(['database.connections.mysql.database' => $originalDb]);
+                                DB::purge('mysql');
+                            }
+                        }
                     }
                 }
             }
