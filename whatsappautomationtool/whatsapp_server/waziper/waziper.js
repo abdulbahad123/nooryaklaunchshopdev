@@ -906,7 +906,7 @@ const WAZIPER = {
 	        sessions[instance_id] = client;
 
 	        logger.ok("Instance initialized successfully", instance_id);
-	        return callback?.(client);
+	        return callback?.(client, team, actualDb);
 	    } catch (err) {
 	        logger.err(`instance() failed: ${err.message}`);
 	        if (res)
@@ -1976,7 +1976,7 @@ const WAZIPER = {
 	    }
 	},
 
-    send_message: async function (instance_id, access_token, req, res) {
+    send_message: async function (instance_id, access_token, req, res, resolvedTeam = null, resolvedDb = null) {
 	    try {
 	        let {
 	            chat_id,
@@ -2013,16 +2013,16 @@ const WAZIPER = {
 	        }
 
 	        /* ======================================================
-	         * 3. AUTH (STRICT DB-SCOPED)
+	         * 3. AUTH (REUSE RESOLVED TEAM OR STRICT DB-SCOPED LOOKUP)
 	         * ====================================================== */
-	        const rawDb = req.query?.db || req.body?.db;
+	        const rawDb = resolvedDb || req.query?.db || req.body?.db;
 	        const strictDb = Boolean(rawDb && String(rawDb).trim() !== "");
 	        const targetDb = strictDb ? String(rawDb).trim() : Common.getDbForInstance(instance_id);
 	        const cleanToken = access_token ? String(access_token).trim() : "";
 	        const reqTeamId = req.query?.team_id || req.body?.team_id;
 
-	        let team = null;
-	        if (cleanToken !== "") {
+	        let team = resolvedTeam || null;
+	        if (!team && cleanToken !== "") {
 	            team = await Common.db_get("teams", [{ id_secure: cleanToken }], targetDb);
 	        }
 	        if (!team && reqTeamId) {
@@ -2039,10 +2039,10 @@ const WAZIPER = {
 	        }
 
 	        if (!team) {
-	            logger.err(`send_message auth failed: db=${targetDb || 'default'}, token=${cleanToken}, team_id=${reqTeamId || ''}`, instance_id);
+	            logger.err(`send_message auth failed: db=${targetDb || 'default'}, token=${cleanToken ? 'set' : 'empty'}, team_id=${reqTeamId || ''}`, instance_id);
 	            return res.json({
 	                status: "error",
-	                message: "Authentication failed invalid access token",
+	                message: `Authentication failed: no matching team in ${targetDb || 'default'} DB.`,
 	            });
 	        }
 

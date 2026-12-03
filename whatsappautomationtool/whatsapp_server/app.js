@@ -119,8 +119,8 @@ WAZIPER.app.post("/send_message", async (req, res) => {
   const db = req.query.db || req.body?.db;
   const team_id = req.query.team_id || req.body?.team_id;
 
-  await WAZIPER.instance(access_token, instance_id, false, res, async (client) => {
-    WAZIPER.send_message(instance_id, access_token, req, res);
+  await WAZIPER.instance(access_token, instance_id, false, res, async (client, resolvedTeam, resolvedDb) => {
+    WAZIPER.send_message(instance_id, access_token, req, res, resolvedTeam, resolvedDb);
   }, db, team_id);
 });
 
