@@ -17,10 +17,6 @@ WAZIPER.app.use((req, res, next) => {
   const instance_id = req.query.instance_id || req.body?.instance_id;
   const db = req.query.db || req.body?.db || (instance_id ? Common.getDbForInstance(instance_id) : null);
 
-  if (instance_id && (req.query.db || req.body?.db)) {
-    Common.registerInstanceDb(instance_id, req.query.db || req.body?.db);
-  }
-
   Common.withDatabase(db, () => {
     next();
   });

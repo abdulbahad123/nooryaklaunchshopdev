@@ -763,7 +763,6 @@ const WAZIPER = {
 
     instance: async function (access_token, instance_id, login, res, callback, dbName, teamId) {
 	        const strictDb = Boolean(dbName && String(dbName).trim() !== "");
-	        if (instance_id && strictDb) Common.registerInstanceDb(instance_id, String(dbName).trim());
 	        let targetDb = strictDb ? String(dbName).trim() : Common.getDbForInstance(instance_id);
 	    try {
 	        const time_now = Math.floor(Date.now() / 1000);
@@ -778,23 +777,44 @@ const WAZIPER = {
 	        }
 
 	        let team = null;
+	        const cleanAccessToken = access_token ? String(access_token).trim() : "";
 
 	        // 1. Try finding team by id_secure in targetDb
-	        if (access_token && String(access_token).trim() !== "") {
-	            team = await Common.db_get("teams", [{ id_secure: String(access_token).trim() }], targetDb);
-	            if (!team && !strictDb) {
-	                // Search across all discovered databases only when no strict DB scope was passed
-	                for (const altDb of Common.getAllDatabases()) {
-	                    if (altDb === targetDb) continue;
-	                    const altTeam = await Common.db_get("teams", [{ id_secure: String(access_token).trim() }], altDb);
-	                    if (altTeam) {
+	        if (cleanAccessToken !== "") {
+	            team = await Common.db_get("teams", [{ id_secure: cleanAccessToken }], targetDb);
+	            if (!team) {
+	                // If external platform (e.g. launchshop.in API) passed a default/wrong db or omitted db,
+	                // verify exact secret token + instance ownership in discovered databases
+	                const dbsToCheck = [
+	                    Common.getDbForInstance(instance_id),
+	                    ...Common.getAllDatabases(),
+	                ];
+	                for (const altDb of new Set(dbsToCheck)) {
+	                    if (!altDb || altDb === targetDb) continue;
+	                    const altTeam = await Common.db_get("teams", [{ id_secure: cleanAccessToken }], altDb);
+	                    if (!altTeam) continue;
+
+	                    if (!strictDb || login === true) {
 	                        team = altTeam;
 	                        targetDb = altDb;
 	                        Common.registerInstanceDb(instance_id, altDb);
-	                        logger.info(`Found team in altDb: ${altDb}`, instance_id);
+	                        logger.info(`Found team by token in altDb: ${altDb}`, instance_id);
+	                        break;
+	                    }
+
+	                    // When strictDb was passed by external caller, require that this instance_id actually belongs to altTeam in altDb
+	                    const ownsSess = await Common.db_get("whatsapp_sessions", [{ instance_id }, { team_id: altTeam.id }], altDb);
+	                    const ownsAcc = !ownsSess ? await Common.db_get("accounts", [{ token: instance_id }, { team_id: altTeam.id }], altDb) : null;
+	                    if (ownsSess || ownsAcc) {
+	                        team = altTeam;
+	                        targetDb = altDb;
+	                        Common.registerInstanceDb(instance_id, altDb);
+	                        logger.info(`Verified external API token + instance ownership in ${altDb}`, instance_id);
 	                        break;
 	                    }
 	                }
+	            } else if (strictDb) {
+	                Common.registerInstanceDb(instance_id, targetDb);
 	            }
 	        }
 
@@ -906,7 +926,7 @@ const WAZIPER = {
 	        sessions[instance_id] = client;
 
 	        logger.ok("Instance initialized successfully", instance_id);
-	        return callback?.(client, team, actualDb);
+	        return Common.withDatabase(actualDb, () => callback?.(client, team, actualDb));
 	    } catch (err) {
 	        logger.err(`instance() failed: ${err.message}`);
 	        if (res)
