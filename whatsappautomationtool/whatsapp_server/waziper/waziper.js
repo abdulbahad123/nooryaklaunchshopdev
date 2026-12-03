@@ -2013,10 +2013,33 @@ const WAZIPER = {
 	        }
 
 	        /* ======================================================
-	         * 3. AUTH
+	         * 3. AUTH (STRICT DB-SCOPED)
 	         * ====================================================== */
-	        const team = await Common.db_get("teams", [{ id_secure: access_token }]);
+	        const rawDb = req.query?.db || req.body?.db;
+	        const strictDb = Boolean(rawDb && String(rawDb).trim() !== "");
+	        const targetDb = strictDb ? String(rawDb).trim() : Common.getDbForInstance(instance_id);
+	        const cleanToken = access_token ? String(access_token).trim() : "";
+	        const reqTeamId = req.query?.team_id || req.body?.team_id;
+
+	        let team = null;
+	        if (cleanToken !== "") {
+	            team = await Common.db_get("teams", [{ id_secure: cleanToken }], targetDb);
+	        }
+	        if (!team && reqTeamId) {
+	            const tid = parseInt(reqTeamId, 10);
+	            if (tid) {
+	                team = await Common.db_get("teams", [{ id: tid }], targetDb);
+	            }
+	        }
+	        if (!team && instance_id) {
+	            const sess = await Common.db_get("whatsapp_sessions", [{ instance_id }], targetDb);
+	            if (sess && sess.team_id) {
+	                team = await Common.db_get("teams", [{ id: sess.team_id }], targetDb);
+	            }
+	        }
+
 	        if (!team) {
+	            logger.err(`send_message auth failed: db=${targetDb || 'default'}, token=${cleanToken}, team_id=${reqTeamId || ''}`, instance_id);
 	            return res.json({
 	                status: "error",
 	                message: "Authentication failed invalid access token",
@@ -2075,13 +2098,9 @@ const WAZIPER = {
 
 	    } catch (err) {
 	        logger.err(`send_message() error: ${err.message}`, instance_id);
-	        /*return res.json({
-	            status: "error",
-	            message: err.message
-	        });*/
 	        return res.json({
 	            status: "error",
-	            message: "Authentication failed invalid access token",
+	            message: err?.message || "Failed to dispatch WhatsApp message"
 	        });
 	    }
 	},

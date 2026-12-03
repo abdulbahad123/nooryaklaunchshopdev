@@ -521,7 +521,11 @@ class AppWhatsAppReportController extends Controller
             return response()->json(['status' => 0, 'message' => __('Team not found.')], 404);
         }
 
-        $accessToken = $team->id_secure ?? '';
+        $accessToken = trim((string) ($team->id_secure ?? ''));
+        if ($accessToken === '') {
+            $accessToken = \Illuminate\Support\Str::random(16);
+            DB::table('teams')->where('id', $team->id)->update(['id_secure' => $accessToken]);
+        }
         $instanceId = trim((string) $request->input('instance_id', ''));
         $number = trim((string) $request->input('number', ''));
         $message = trim((string) $request->input('message', ''));
@@ -591,10 +595,13 @@ class AppWhatsAppReportController extends Controller
             return response()->json(['status' => 0, 'message' => __('Please enter a message or select a media file/URL.')]);
         }
 
+        $dbName = config('database.connections.mysql.database');
         $serverUrl = rtrim((string) get_option('whatsapp_server_url', 'http://localhost:8000'), '/');
-        $endpoint = $serverUrl . '/send_message?access_token=' . urlencode($accessToken) . '&instance_id=' . urlencode($instanceId) . '&db=' . urlencode(config('database.connections.mysql.database'));
+        $endpoint = $serverUrl . '/send_message?access_token=' . urlencode($accessToken) . '&instance_id=' . urlencode($instanceId) . '&team_id=' . urlencode((string) $team->id) . '&db=' . urlencode((string) $dbName);
 
         $payload = [
+            'team_id' => (int) $team->id,
+            'db' => $dbName,
             'number' => $cleanNumber,
             'message' => $message,
             'caption' => $message,
