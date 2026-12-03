@@ -27,9 +27,9 @@ const candidateRoots = Array.from(
 );
 
 const candidateEnvPaths = [
-  path.join(__dirname, ".env"),
   path.join(__dirname, "../Install/.env"),
   path.join(__dirname, "../.env"),
+  path.join(__dirname, ".env"),
   ...candidateRoots.flatMap((u) => [
     `/home/${u}/whatsappbulk.saasreselling.com/Install/.env`,
     `/home/${u}/public_html/whatsappbulk.saasreselling.com/Install/.env`,

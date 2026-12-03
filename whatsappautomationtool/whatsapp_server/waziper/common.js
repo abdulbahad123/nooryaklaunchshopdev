@@ -179,6 +179,7 @@ const Common = {
       pool.query(query, (err, res) => {
         if (err) {
           if (err.code === 'ER_DBACCESS_DENIED_ERROR' || err.code === 'ER_BAD_DB_ERROR') {
+            console.error(`[DB ACCESS/EXIST ERR ${targetDb}]: ${err.code} - ${err.message}`);
             failedDatabases.add(targetDb);
           } else if (config.debug) {
             console.error(`[DB_QUERY ERR ${targetDb}]:`, err.message);
@@ -230,6 +231,7 @@ const Common = {
       pool.query(query, data, (err, res) => {
         if (err) {
           if (err.code === 'ER_DBACCESS_DENIED_ERROR' || err.code === 'ER_BAD_DB_ERROR') {
+            console.error(`[DB ACCESS/EXIST ERR ${targetDb}]: ${err.code} - ${err.message}`);
             failedDatabases.add(targetDb);
           } else if (config.debug) {
             console.error(`[DB_GET ERR ${targetDb}]: ${err.message} (Query: ${query})`);
