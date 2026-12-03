@@ -2059,13 +2059,30 @@ const WAZIPER = {
 	        };
 
 	        /* ======================================================
-	         * 5. CHECK SESSION
+	         * 5. CHECK SESSION & WAIT UP TO 8s FOR OPEN SOCKET
 	         * ====================================================== */
-	        const client = sessions[instance_id];
+	        let client = sessions[instance_id];
 	        if (!client) {
 	            return res.json({
 	                status: "error",
 	                message: "Session not found or disconnected"
+	            });
+	        }
+
+	        if (client.status !== "open") {
+	            for (let i = 0; i < 16; i++) {
+	                await Common.sleep(500);
+	                client = sessions[instance_id];
+	                if (client && client.status === "open") break;
+	                if (client && client.status === "closed") break;
+	            }
+	        }
+
+	        if (!client || client.status !== "open") {
+	            const stateLabel = client?.qrcode ? "awaiting QR scan" : (client?.status || "disconnected");
+	            return res.json({
+	                status: "error",
+	                message: `WhatsApp session (${instance_id}) is not connected (${stateLabel}). Please open Channels and click Reconnect if needed.`
 	            });
 	        }
 
@@ -2080,6 +2097,7 @@ const WAZIPER = {
 	            item,
 	            false,
 	            (result) => {
+	                if (res.headersSent) return;
 	                if (result?.status === 1) {
 	                    return res.json({
 	                        status: "success",
@@ -2126,18 +2144,23 @@ const WAZIPER = {
 
             /* ================= CONTACT & E2EE SESSION PRIMING ================= */
             if (chat_id && chat_id.endsWith("@s.whatsapp.net")) {
+                const withTimeout = (promise, ms) => Promise.race([
+                    promise,
+                    new Promise((_, reject) => setTimeout(() => reject(new Error("Timed out")), ms)),
+                ]);
                 try {
-                    const [contact] = await client.onWhatsApp(chat_id);
+                    const resList = await withTimeout(client.onWhatsApp(chat_id), 4000);
+                    const contact = Array.isArray(resList) ? resList[0] : null;
                     if (contact && contact.exists && contact.jid) {
                         chat_id = contact.jid;
                     }
                 } catch (e) {}
 
                 try {
-                    await client.presenceSubscribe(chat_id);
-                    await client.sendPresenceUpdate("composing", chat_id);
-                    await new Promise((r) => setTimeout(r, 200));
-                    await client.sendPresenceUpdate("paused", chat_id);
+                    await withTimeout(client.presenceSubscribe(chat_id), 2500);
+                    await withTimeout(client.sendPresenceUpdate("composing", chat_id), 1500);
+                    await new Promise((r) => setTimeout(r, 150));
+                    await withTimeout(client.sendPresenceUpdate("paused", chat_id), 1500);
                 } catch (e) {}
             }
 
@@ -2289,9 +2312,13 @@ const WAZIPER = {
             }
 
             /* ================= SEND MESSAGE WITH BULLETPROOF FALLBACK ================= */
+            const sendWithTimeout = (payloadToSend) => Promise.race([
+                client.sendMessage(chat_id, payloadToSend),
+                new Promise((_, reject) => setTimeout(() => reject(new Error("WhatsApp sendMessage timed out after 20s (socket may be reconnecting)")), 20000)),
+            ]);
             let sent;
             try {
-                sent = await client.sendMessage(chat_id, payload);
+                sent = await sendWithTimeout(payload);
             } catch (sendErr) {
                 // If sending as videoMessage failed (e.g. ffmpeg encoding failure in Baileys), fallback to documentMessage
                 if (payload && payload.video) {
@@ -2302,7 +2329,7 @@ const WAZIPER = {
                         fileName: payload.fileName || "video.mp4",
                         caption: payload.caption || ""
                     };
-                    sent = await client.sendMessage(chat_id, fallbackDocPayload);
+                    sent = await sendWithTimeout(fallbackDocPayload);
                 } else {
                     throw sendErr;
                 }
