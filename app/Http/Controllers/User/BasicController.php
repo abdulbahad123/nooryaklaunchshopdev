@@ -47,21 +47,20 @@ class BasicController extends Controller
         }
 
         $user = Auth::guard('web')->user();
-        $data = BasicSetting::where('user_id', $user->id)->first();
-        if ($data) {
-            $data->theme = $request->theme;
-            $data->save();
-        }
+        BasicSetting::where('user_id', $user->id)->update(['theme' => $request->theme]);
 
-        // Automatically seed template catalog for the newly selected theme
+        // Seed only the selected theme's default banners (preserve products, logo, and content)
         try {
-            Artisan::call('template:seed-user', [
-                'user'     => $user->id,
-                '--source' => $request->theme,
-                '--force'  => true,
+            $exitCode = Artisan::call('template:seed-user', [
+                'user'           => $user->id,
+                '--source'       => $request->theme,
+                '--banners-only' => true,
             ]);
+            if ($exitCode !== 0) {
+                \Illuminate\Support\Facades\Log::warning('Theme change banner seeding returned code ' . $exitCode . ' for user ' . $user->id . ': ' . Artisan::output());
+            }
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('Theme change seeding failed for user ' . $user->id . ': ' . $e->getMessage());
+            \Illuminate\Support\Facades\Log::warning('Theme change banner seeding failed for user ' . $user->id . ': ' . $e->getMessage());
         }
 
         Session::flash('success', __('Updated Successfully'));

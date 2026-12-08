@@ -55,7 +55,8 @@ class SeedTemplateCatalogForUser extends Command
                             {user? : Target user id, username, email, or shop_name}
                             {--source= : Template source username}
                             {--list : List recent users to help find the right one}
-                            {--force : Seed even if target already has categories or products}';
+                            {--force : Seed even if target already has categories or products}
+                            {--banners-only : Only replace banners and hero banners from the template source}';
 
     protected $description = 'Seed full template storefront data for an existing user tenant';
 
@@ -77,6 +78,7 @@ class SeedTemplateCatalogForUser extends Command
         }
         $sourceOption = $this->option('source');
         $force = (bool) $this->option('force');
+        $bannersOnly = (bool) $this->option('banners-only');
 
         $targetUser = $this->resolveUser($targetArg);
         if (empty($targetUser)) {
@@ -85,58 +87,58 @@ class SeedTemplateCatalogForUser extends Command
         }
 
         $themeSourceMap = [
-            'electronics'  => 'electi',
-            'electi'       => 'electi',
-            'fashion'      => 'fashclo',
-            'fashclo'      => 'fashclo',
-            'furniture'    => 'furial',
-            'furial'       => 'furial',
-            'grocery'      => 'ecomgrocery',
-            'grocery2'     => 'ecomgrocery',
-            'ecomgrocery'  => 'ecomgrocery',
-            'vegetables'   => 'ecomgrocery',
-            'kids'         => 'kidsfa',
-            'kidsfa'       => 'kidsfa',
-            'manti'        => 'manti',
-            'multipurpose' => 'manti',
-            'pet'          => 'petrashop',
-            'petrashop'    => 'petrashop',
-            'skinflow'     => 'skinflow',
-            'beauty'       => 'skinflow',
-            'jewellery'    => 'jewellery',
-            'clothing'     => 'clothing',
+            'electronics'  => ['electi', 'electronics'],
+            'electi'       => ['electi', 'electronics'],
+            'fashion'      => ['fashclo', 'fashion'],
+            'fashclo'      => ['fashclo', 'fashion'],
+            'furniture'    => ['furial', 'furniture'],
+            'furial'       => ['furial', 'furniture'],
+            'grocery'      => ['grocery', 'ecomgrocery'],
+            'grocery2'     => ['ecomgrocery', 'grocery'],
+            'ecomgrocery'  => ['ecomgrocery', 'grocery'],
+            'vegetables'   => ['grocery', 'ecomgrocery'],
+            'kids'         => ['kidsfa', 'kids'],
+            'kidsfa'       => ['kidsfa', 'kids'],
+            'manti'        => ['manti'],
+            'multipurpose' => ['manti'],
+            'pet'          => ['petrashop', 'pet'],
+            'petrashop'    => ['petrashop', 'pet'],
+            'skinflow'     => ['skinflow'],
+            'beauty'       => ['skinflow'],
+            'jewellery'    => ['jewellery'],
+            'clothing'     => ['clothing'],
         ];
 
-        $templateUser = null;
+        $themeAliasesMap = [
+            'vegetables' => ['vegetables', 'grocery', 'grocery2'],
+            'grocery'    => ['grocery', 'vegetables', 'grocery2'],
+            'grocery2'   => ['grocery2', 'grocery', 'vegetables'],
+        ];
 
-        // Respect an explicit source when provided; otherwise infer from the tenant theme.
-        if (!empty($sourceOption)) {
-            $cleanSource = strtolower(trim($sourceOption));
-            $mappedSource = $themeSourceMap[$cleanSource] ?? $cleanSource;
-            $templateUser = User::where('username', $mappedSource)
-                ->orWhere('username', $cleanSource)
-                ->orWhere('shop_name', 'like', "%{$cleanSource}%")
-                ->first();
-        }
+        $requestedTheme = !empty($sourceOption) && isset($themeSourceMap[strtolower(trim($sourceOption))])
+            ? strtolower(trim($sourceOption))
+            : strtolower(trim((string) UserBasicSetting::where('user_id', $targetUser->id)->value('theme')));
 
-        if (empty($templateUser)) {
-            $theme = UserBasicSetting::where('user_id', $targetUser->id)->value('theme');
+        $templateUser = $this->resolveTemplateUser(
+            $sourceOption,
+            $requestedTheme,
+            $themeSourceMap,
+            $themeAliasesMap,
+            $bannersOnly,
+            (int) $targetUser->id
+        );
 
-            if (!empty($theme)) {
-                $cleanTheme = strtolower(trim($theme));
-                $mappedThemeSource = $themeSourceMap[$cleanTheme] ?? $cleanTheme;
-                $templateUser = User::where('username', $mappedThemeSource)
-                    ->orWhere('username', $cleanTheme)
-                    ->orWhere('shop_name', 'like', "%{$cleanTheme}%")
-                    ->first();
-            }
-        }
-
-        if (empty($templateUser)) {
-            $templateUser = User::whereIn('username', ['ecomgrocery', 'manti', 'electi', 'fashclo', 'furial', 'kidsfa', 'petrashop', 'skinflow', 'jewellery', 'clothing'])
-                ->orWhere('shop_name', 'like', '%Grocery%')
-                ->orWhere('template_serial_number', '>', 0)
-                ->first();
+        if (empty($templateUser) && $bannersOnly) {
+            DB::transaction(function () use ($targetUser) {
+                foreach (['user_hero_sliders', 'user_banners', 'static_hero_sections'] as $table) {
+                    if (\Illuminate\Support\Facades\Schema::hasTable($table)) {
+                        DB::table($table)->where('user_id', $targetUser->id)->delete();
+                    }
+                }
+                BasicExtende::where('user_id', $targetUser->id)->update(['hero_section_background_image' => null]);
+            });
+            $this->warn("No template user found for theme '{$requestedTheme}'; cleared old theme banners to use built-in theme defaults.");
+            return self::SUCCESS;
         }
 
         if (empty($templateUser)) {
@@ -147,6 +149,71 @@ class SeedTemplateCatalogForUser extends Command
         if ((int) $templateUser->id === (int) $targetUser->id) {
             $this->error('Template user and target user cannot be the same.');
             return self::FAILURE;
+        }
+
+        if ($bannersOnly) {
+            $languageMap = $this->buildLanguageMap($templateUser->id, $targetUser->id);
+            $targetDefaultLangId = UserLanguage::where('user_id', $targetUser->id)->where('code', 'en')->value('id')
+                ?? (UserLanguage::where('user_id', $targetUser->id)->where('is_default', 1)->value('id')
+                ?? (UserLanguage::where('user_id', $targetUser->id)->value('id') ?? 1));
+
+            DB::transaction(function () use ($templateUser, $targetUser, $languageMap, $targetDefaultLangId, $requestedTheme) {
+                foreach (['user_hero_sliders', 'user_banners', 'static_hero_sections'] as $table) {
+                    if (\Illuminate\Support\Facades\Schema::hasTable($table)) {
+                        DB::table($table)->where('user_id', $targetUser->id)->delete();
+                    }
+                }
+
+                // Update only hero_section_background_image on existing BasicExtende rows, preserving all other content
+                $sourceBasicExtendes = BasicExtende::where('user_id', $templateUser->id)->get();
+                if ($sourceBasicExtendes->isEmpty()) {
+                    BasicExtende::where('user_id', $targetUser->id)->update(['hero_section_background_image' => null]);
+                } else {
+                    $heroBgFallback = $this->getThemeFallbackAsset($requestedTheme, 'hero');
+                    foreach ($sourceBasicExtendes as $sourceBasicExtende) {
+                        $targetLangId = $this->resolveTargetLangId($sourceBasicExtende->language_id ?? null, $languageMap, $targetDefaultLangId);
+                        if (is_null($targetLangId)) {
+                            continue;
+                        }
+
+                        $newHeroBg = !empty($sourceBasicExtende->hero_section_background_image)
+                            ? $this->duplicateAsset($sourceBasicExtende->hero_section_background_image, 'assets/front/img/hero_slider/', false, $heroBgFallback)
+                            : null;
+
+                        $targets = BasicExtende::where('user_id', $targetUser->id)
+                            ->where('language_id', $targetLangId)
+                            ->get();
+
+                        foreach ($targets as $targetBasicExtende) {
+                            $targetBasicExtende->hero_section_background_image = $newHeroBg;
+                            $this->safeSave($targetBasicExtende);
+                        }
+                    }
+                }
+
+                $this->seedBannersAndHeroSliders($templateUser, $targetUser, $languageMap, $targetDefaultLangId, $requestedTheme);
+
+                // Ensure banner/hero visibility toggles match the selected theme template so seeded banners appear
+                $templateBasicSetting = UserBasicSetting::where('user_id', $templateUser->id)->first();
+                $targetBasicSetting = UserBasicSetting::where('user_id', $targetUser->id)->first();
+                if ($templateBasicSetting && $targetBasicSetting) {
+                    $bannerSectionFields = [
+                        'slider_section', 'hero_section', 'right_banner_section', 'left_banner_section',
+                        'banners_section', 'middle_banner_section', 'bottom_middle_banner_section',
+                        'top_middle_banner_section', 'top_right_banner_section', 'bottom_left_banner_section',
+                        'middle_right_banner_section', 'bottom_right_banner_section',
+                    ];
+                    foreach ($bannerSectionFields as $field) {
+                        if (isset($templateBasicSetting->$field)) {
+                            $targetBasicSetting->$field = $templateBasicSetting->$field;
+                        }
+                    }
+                    $this->safeSave($targetBasicSetting);
+                }
+            });
+
+            $this->info("Template banners seeded successfully for {$targetUser->username} from {$templateUser->username}.");
+            return self::SUCCESS;
         }
 
         $hasItems = UserItem::where('user_id', $targetUser->id)->exists();
@@ -211,7 +278,7 @@ class SeedTemplateCatalogForUser extends Command
         $subcategoriesLimit = (!empty($package) && is_numeric($package->subcategories_limit)) ? (int)$package->subcategories_limit : 999999;
         $productLimit = (!empty($package) && is_numeric($package->product_limit)) ? (int)$package->product_limit : 999999;
 
-        DB::transaction(function () use ($templateUser, $targetUser, $defaultCurrencyId, $languageMap, $targetDefaultLangId, $categoriesLimit, $subcategoriesLimit, $productLimit) {
+        DB::transaction(function () use ($templateUser, $targetUser, $defaultCurrencyId, $languageMap, $targetDefaultLangId, $categoriesLimit, $subcategoriesLimit, $productLimit, $requestedTheme) {
             // Delete target user's existing catalog assets/slider images first to prevent orphaned records or constraints
             if (\Illuminate\Support\Facades\Schema::hasTable('user_items')) {
                 $targetItemIds = DB::table('user_items')->where('user_id', $targetUser->id)->pluck('id')->toArray();
@@ -575,33 +642,7 @@ class SeedTemplateCatalogForUser extends Command
                 $this->safeSave($newBasicExtende);
             }
 
-            if ($this->tableExists((new HeroSlider)->getTable())) {
-                foreach (HeroSlider::where('user_id', $templateUser->id)->get() as $sourceHeroSlider) {
-                    $targetLangId = $this->resolveTargetLangId($sourceHeroSlider->language_id ?? null, $languageMap, $targetDefaultLangId);
-                    if (is_null($targetLangId)) {
-                        continue;
-                    }
-                    $newHeroSlider = $sourceHeroSlider->replicate();
-                    $newHeroSlider->user_id = $targetUser->id;
-                    $newHeroSlider->language_id = $targetLangId;
-                    $newHeroSlider->img = $this->duplicateAsset($sourceHeroSlider->img, 'assets/front/img/hero_slider/');
-                    $this->safeSave($newHeroSlider);
-                }
-            }
-
-            if ($this->tableExists((new Banner)->getTable())) {
-                foreach (Banner::where('user_id', $templateUser->id)->get() as $sourceBanner) {
-                    $targetLangId = $this->resolveTargetLangId($sourceBanner->language_id ?? null, $languageMap, $targetDefaultLangId);
-                    if (is_null($targetLangId)) {
-                        continue;
-                    }
-                    $newBanner = $sourceBanner->replicate();
-                    $newBanner->user_id = $targetUser->id;
-                    $newBanner->language_id = $targetLangId;
-                    $newBanner->banner_img = $this->duplicateAsset($sourceBanner->banner_img, 'assets/front/img/user/banners/');
-                    $this->safeSave($newBanner);
-                }
-            }
+            $this->seedBannersAndHeroSliders($templateUser, $targetUser, $languageMap, $targetDefaultLangId, $requestedTheme);
 
             if ($this->tableExists((new Tab)->getTable())) {
                 foreach (Tab::where('user_id', $templateUser->id)->get() as $sourceTab) {
@@ -772,21 +813,7 @@ class SeedTemplateCatalogForUser extends Command
                 }
             }
 
-            // StaticHeroSection — used by pet and jewellery themes
-            if ($this->tableExists((new StaticHeroSection)->getTable())) {
-                foreach (StaticHeroSection::where('user_id', $templateUser->id)->get() as $source) {
-                    $targetLangId = $this->resolveTargetLangId($source->language_id ?? null, $languageMap, $targetDefaultLangId);
-                    if (is_null($targetLangId)) {
-                        continue;
-                    }
-                    $new = $source->replicate();
-                    $new->user_id = $targetUser->id;
-                    $new->language_id = $targetLangId;
-                    $new->background_image = $this->duplicateAsset($source->background_image, 'assets/front/img/hero_slider/');
-                    $new->hero_image = $this->duplicateAsset($source->hero_image, 'assets/front/img/hero_slider/');
-                    $this->safeSave($new);
-                }
-            }
+            // StaticHeroSection is seeded in seedBannersAndHeroSliders()
 
             // AboutUs — used by the About page
             if ($this->tableExists((new AboutUs)->getTable())) {
@@ -1093,26 +1120,82 @@ class SeedTemplateCatalogForUser extends Command
         return json_encode($mapped);
     }
 
-    private function duplicateAsset($filename, $directory, $isStorageDirectory = false)
+    private function duplicateAsset($filename, $directory, $isStorageDirectory = false, ?string $fallbackRelativePath = null)
     {
         if (empty($filename)) {
             return null;
         }
 
-        $sourcePath = $isStorageDirectory
-            ? rtrim($directory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $filename
-            : public_path(trim($directory, '/\\') . DIRECTORY_SEPARATOR . $filename);
+        if ($isStorageDirectory) {
+            $sourcePath = rtrim($directory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $filename;
+            if (!file_exists($sourcePath)) {
+                return $filename;
+            }
+            $extension = pathinfo($filename, PATHINFO_EXTENSION);
+            $newFilename = uniqid() . ($extension ? '.' . $extension : '');
+            $destinationPath = rtrim($directory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $newFilename;
+            @mkdir(dirname($destinationPath), 0775, true);
+            return @copy($sourcePath, $destinationPath) ? $newFilename : $filename;
+        }
 
-        if (!file_exists($sourcePath)) {
-            // Source file missing on filesystem — return original filename so DB retains image reference
+        $trimmedDir = str_replace('\\', '/', trim($directory, '/\\'));
+        $relPath = $trimmedDir . '/' . $filename;
+
+        $candidateRoots = array_unique(array_filter([
+            public_path(),
+            base_path('public'),
+            !empty($_SERVER['DOCUMENT_ROOT']) ? rtrim($_SERVER['DOCUMENT_ROOT'], '/\\') : null,
+        ]));
+
+        $sourcePath = null;
+        $targetRoot = public_path();
+        foreach ($candidateRoots as $root) {
+            $normRoot = rtrim($root, '/\\');
+            $candidate = $normRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relPath);
+            if (file_exists($candidate)) {
+                $sourcePath = $candidate;
+                $targetRoot = $normRoot;
+                break;
+            }
+            if ($trimmedDir === 'assets/front/img/hero_slider') {
+                $altCandidate = $normRoot . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'front' . DIRECTORY_SEPARATOR . 'img' . DIRECTORY_SEPARATOR . 'hero-section' . DIRECTORY_SEPARATOR . $filename;
+                if (file_exists($altCandidate)) {
+                    $sourcePath = $altCandidate;
+                    $targetRoot = $normRoot;
+                    break;
+                }
+            } elseif ($trimmedDir === 'assets/front/img/hero-section') {
+                $altCandidate = $normRoot . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'front' . DIRECTORY_SEPARATOR . 'img' . DIRECTORY_SEPARATOR . 'hero_slider' . DIRECTORY_SEPARATOR . $filename;
+                if (file_exists($altCandidate)) {
+                    $sourcePath = $altCandidate;
+                    $targetRoot = $normRoot;
+                    break;
+                }
+            }
+        }
+
+        // If the DB filename is missing on disk, fall back to a real built-in theme image
+        if (!$sourcePath && !empty($fallbackRelativePath)) {
+            $trimmedFallback = ltrim(str_replace('\\', '/', $fallbackRelativePath), '/');
+            foreach ($candidateRoots as $root) {
+                $normRoot = rtrim($root, '/\\');
+                $fallbackCandidate = $normRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $trimmedFallback);
+                if (file_exists($fallbackCandidate)) {
+                    $sourcePath = $fallbackCandidate;
+                    $targetRoot = $normRoot;
+                    $filename = basename($trimmedFallback);
+                    break;
+                }
+            }
+        }
+
+        if (!$sourcePath) {
             return $filename;
         }
 
         $extension = pathinfo($filename, PATHINFO_EXTENSION);
         $newFilename = uniqid() . ($extension ? '.' . $extension : '');
-        $destinationPath = $isStorageDirectory
-            ? rtrim($directory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $newFilename
-            : public_path(trim($directory, '/\\') . DIRECTORY_SEPARATOR . $newFilename);
+        $destinationPath = $targetRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $trimmedDir) . DIRECTORY_SEPARATOR . $newFilename;
 
         @mkdir(dirname($destinationPath), 0775, true);
         if (!@copy($sourcePath, $destinationPath)) {
@@ -1120,5 +1203,203 @@ class SeedTemplateCatalogForUser extends Command
         }
 
         return $newFilename;
+    }
+
+    /**
+     * Resolve the best template source user for a given theme/source option.
+     */
+    private function resolveTemplateUser(
+        ?string $sourceOption,
+        string $requestedTheme,
+        array $themeSourceMap,
+        array $themeAliasesMap,
+        bool $bannersOnly,
+        int $targetUserId
+    ): ?User {
+        $candidates = [];
+
+        if (!empty($sourceOption)) {
+            $sourceLower = strtolower(trim($sourceOption));
+            if (isset($themeSourceMap[$sourceLower])) {
+                foreach ((array) $themeSourceMap[$sourceLower] as $uname) {
+                    $candidates[] = $uname;
+                }
+            } else {
+                $candidates[] = $sourceOption;
+            }
+        }
+
+        if (!empty($requestedTheme) && isset($themeSourceMap[$requestedTheme])) {
+            foreach ((array) $themeSourceMap[$requestedTheme] as $uname) {
+                $candidates[] = $uname;
+            }
+        }
+
+        $candidates = array_values(array_unique(array_filter($candidates)));
+        foreach ($candidates as $username) {
+            $user = User::where('username', $username)->first();
+            if ($user && (int) $user->id !== $targetUserId) {
+                if ($bannersOnly && !$this->hasUsableBannerAssets($user) && count($candidates) > 1) {
+                    continue;
+                }
+                return $user;
+            }
+        }
+
+        if (!empty($requestedTheme)) {
+            $themeList = $themeAliasesMap[$requestedTheme] ?? [$requestedTheme];
+            $matched = User::where('id', '!=', $targetUserId)
+                ->where('preview_template', 1)
+                ->whereHas('basic_setting', function ($q) use ($themeList) {
+                    $q->whereIn('theme', $themeList);
+                })
+                ->orderBy('template_serial_number', 'ASC')
+                ->first();
+
+            if ($matched) {
+                return $matched;
+            }
+        }
+
+        $isGroceryTheme = in_array($requestedTheme, ['grocery', 'grocery2', 'vegetables', ''], true);
+        if (!$bannersOnly || $isGroceryTheme) {
+            $fallback = User::where('id', '!=', $targetUserId)
+                ->whereIn('username', ['ecomgrocery', 'manti', 'electi', 'fashclo', 'furial', 'kidsfa', 'petrashop', 'skinflow', 'jewellery', 'clothing'])
+                ->orWhere(function ($q) {
+                    $q->where('shop_name', 'like', '%Grocery%')
+                      ->orWhere('template_serial_number', '>', 0);
+                })
+                ->first();
+            if ($fallback && (int) $fallback->id !== $targetUserId) {
+                return $fallback;
+            }
+        }
+
+        foreach ($candidates as $username) {
+            $user = User::where('username', $username)->first();
+            if ($user && (int) $user->id !== $targetUserId) {
+                return $user;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Check whether a template user has at least one banner or hero image file present on disk.
+     */
+    private function hasUsableBannerAssets(User $templateUser): bool
+    {
+        if ($this->tableExists((new HeroSlider)->getTable())) {
+            foreach (HeroSlider::where('user_id', $templateUser->id)->pluck('img') as $img) {
+                if (!empty($img) && file_exists(public_path('assets/front/img/hero_slider/' . $img))) {
+                    return true;
+                }
+            }
+        }
+        if ($this->tableExists((new Banner)->getTable())) {
+            foreach (Banner::where('user_id', $templateUser->id)->pluck('banner_img') as $img) {
+                if (!empty($img) && file_exists(public_path('assets/front/img/user/banners/' . $img))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Return a guaranteed built-in fallback image path relative to public/ for a theme.
+     */
+    private function getThemeFallbackAsset(string $theme, string $type = 'hero'): string
+    {
+        $heroMap = [
+            'electronics' => 'assets/user-front/images/electri/hero.jpg',
+            'fashion'     => 'assets/user-front/images/fashion/banner/banner-1.jpg',
+            'furniture'   => 'assets/user-front/images/furniture/banner/banner-1.jpg',
+            'kids'        => 'assets/user-front/images/kid/banner/banner-1.jpg',
+            'vegetables'  => 'assets/user-front/images/grocery/banner-1.jpg',
+            'grocery'     => 'assets/user-front/images/grocery/banner-1.jpg',
+            'grocery2'    => 'assets/front/img/hero_slider/ecom_grocery_banner_clean.png',
+            'manti'       => 'assets/user-front/images/manti/hero.jpg',
+            'pet'         => 'assets/user-front/images/pet/hero/hero-bg.jpg',
+            'skinflow'    => 'assets/user-front/images/skinflow/showcase-1.png',
+            'jewellery'   => 'assets/front/img/hero_slider/jewellery_banner1.png',
+            'clothing'    => 'assets/user-front/images/clothing/urban_about_hero.png',
+        ];
+
+        $bannerMap = [
+            'electronics' => 'assets/user-front/images/electri/electi_call_to_action.jpg',
+            'fashion'     => 'assets/user-front/images/fashion/banner/video-banner.jpg',
+            'furniture'   => 'assets/user-front/images/furniture/banner/banner-1.jpg',
+            'kids'        => 'assets/user-front/images/kid/banner/video-banner.jpg',
+            'vegetables'  => 'assets/user-front/images/grocery/video_bg.jpg',
+            'grocery'     => 'assets/user-front/images/grocery/video_bg.jpg',
+            'grocery2'    => 'assets/front/img/hero_slider/ecom_grocery_banner_clean.png',
+            'manti'       => 'assets/user-front/images/manti/newsl-bg-5.jpg',
+            'pet'         => 'assets/user-front/images/pet/hero/hero-img.png',
+            'skinflow'    => 'assets/user-front/images/skinflow/showcase-1.png',
+            'jewellery'   => 'assets/user-front/images/jewellery/promo_banner_cream.png',
+            'clothing'    => 'assets/user-front/images/clothing/urban_about_counter.png',
+        ];
+
+        $map = $type === 'banner' ? $bannerMap : $heroMap;
+        return $map[$theme] ?? $heroMap['grocery'];
+    }
+
+    /**
+     * Replicate hero sliders, banners, and static hero sections from the template user.
+     */
+    private function seedBannersAndHeroSliders($templateUser, $targetUser, array $languageMap, int $targetDefaultLangId, string $requestedTheme = '')
+    {
+        $heroFallback = $this->getThemeFallbackAsset($requestedTheme, 'hero');
+        $bannerFallback = $this->getThemeFallbackAsset($requestedTheme, 'banner');
+
+        if ($this->tableExists((new HeroSlider)->getTable())) {
+            foreach (HeroSlider::where('user_id', $templateUser->id)->get() as $sourceHeroSlider) {
+                $targetLangId = $this->resolveTargetLangId($sourceHeroSlider->language_id ?? null, $languageMap, $targetDefaultLangId);
+                if (is_null($targetLangId)) {
+                    continue;
+                }
+                $newHeroSlider = $sourceHeroSlider->replicate();
+                $newHeroSlider->user_id = $targetUser->id;
+                $newHeroSlider->language_id = $targetLangId;
+                $newHeroSlider->img = $this->duplicateAsset($sourceHeroSlider->img, 'assets/front/img/hero_slider/', false, $heroFallback);
+                $this->safeSave($newHeroSlider);
+            }
+        }
+
+        if ($this->tableExists((new Banner)->getTable())) {
+            foreach (Banner::where('user_id', $templateUser->id)->get() as $sourceBanner) {
+                $targetLangId = $this->resolveTargetLangId($sourceBanner->language_id ?? null, $languageMap, $targetDefaultLangId);
+                if (is_null($targetLangId)) {
+                    continue;
+                }
+                $newBanner = $sourceBanner->replicate();
+                $newBanner->user_id = $targetUser->id;
+                $newBanner->language_id = $targetLangId;
+                $newBanner->banner_img = $this->duplicateAsset($sourceBanner->banner_img, 'assets/front/img/user/banners/', false, $bannerFallback);
+                $this->safeSave($newBanner);
+            }
+        }
+
+        // StaticHeroSection — views load from assets/front/img/hero-section/
+        if ($this->tableExists((new StaticHeroSection)->getTable())) {
+            $staticHeroImgFallback = $requestedTheme === 'pet'
+                ? 'assets/user-front/images/pet/hero/hero-img.png'
+                : $heroFallback;
+
+            foreach (StaticHeroSection::where('user_id', $templateUser->id)->get() as $source) {
+                $targetLangId = $this->resolveTargetLangId($source->language_id ?? null, $languageMap, $targetDefaultLangId);
+                if (is_null($targetLangId)) {
+                    continue;
+                }
+                $new = $source->replicate();
+                $new->user_id = $targetUser->id;
+                $new->language_id = $targetLangId;
+                $new->background_image = $this->duplicateAsset($source->background_image, 'assets/front/img/hero-section/', false, $heroFallback);
+                $new->hero_image = $this->duplicateAsset($source->hero_image, 'assets/front/img/hero-section/', false, $staticHeroImgFallback);
+                $this->safeSave($new);
+            }
+        }
     }
 }
