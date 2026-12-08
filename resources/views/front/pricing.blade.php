@@ -307,7 +307,17 @@
 
       @php
         if (!isset($pricingCta)) {
-            $pricingCta = \App\Models\PageCta::where('page', 'pricing')->first();
+            $pricingCta = null;
+            try {
+                if (class_exists(\App\Models\PageCta::class)) {
+                    \App\Models\PageCta::ensureTableExists();
+                }
+                if (\Illuminate\Support\Facades\Schema::hasTable('page_ctas')) {
+                    $pricingCta = \App\Models\PageCta::where('page', 'pricing')->first();
+                }
+            } catch (\Throwable $e) {
+                $pricingCta = null;
+            }
         }
         $pricingCtaStatus = @$pricingCta->status ?? '1';
         $defaultPackage = \App\Models\Package::where('status', '1')->where('featured', '1')->first();

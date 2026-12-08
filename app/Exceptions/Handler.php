@@ -51,6 +51,15 @@ class Handler extends ExceptionHandler
      */
     public function render($request, Throwable $exception)
     {
+        // Gracefully handle oversized POST payloads / file uploads instead of crashing with an error screen
+        if ($exception instanceof \Illuminate\Http\Exceptions\PostTooLargeException) {
+            $msg = __('The uploaded files or form data exceed the server POST size limit. Please use smaller images or increase post_max_size and upload_max_filesize.');
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['status' => 'error', 'message' => $msg], 413);
+            }
+            return redirect()->back()->with('warning', $msg);
+        }
+
         // Do not intercept validation errors or auth exceptions
         if ($exception instanceof \Illuminate\Validation\ValidationException ||
             $exception instanceof \Illuminate\Auth\AuthenticationException) {
