@@ -1423,7 +1423,7 @@ class FrontendController extends Controller
         $customerId = \Illuminate\Support\Facades\Auth::guard('wb_customer')->id() ?? session('wb_customer_id');
         if ($customerId) {
             $setting = \App\Models\WebsiteBuilder\WbAgencySetting::where('customer_id', $customerId)->first();
-            if ($setting) {
+            if ($setting && \App\Models\WebsiteBuilder\WbAgencySetting::normalizeTemplateSlug($setting->template_type) === $theme) {
                 \App\Models\WebsiteBuilder\WbAgencySetting::applyEditableSectionDefaults($setting, $theme, false);
                 return $setting;
             }

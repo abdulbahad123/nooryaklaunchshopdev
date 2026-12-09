@@ -622,12 +622,17 @@
                     'title' => 'Evently Theme',
                     'image' => 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800&auto=format&fit=crop',
                 ],
+                'real_estate' => [
+                    'title' => 'EliteNest Real Estate Theme',
+                    'image' => asset('assets/website_builder/Templates/Real_estate/herobanner_realestate.webp'),
+                ],
             ];
             $currTmplKey = strtolower(trim($templateSlug ?? ''));
             if (in_array($currTmplKey, ['interior', 'interiorcraft', 'interior_template'])) $currTmplKey = 'interior';
             elseif (in_array($currTmplKey, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi'])) $currTmplKey = 'texigo';
             elseif (in_array($currTmplKey, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) $currTmplKey = 'construction';
             elseif (in_array($currTmplKey, ['evently', 'evently_theme', 'event'])) $currTmplKey = 'evently';
+            elseif (in_array($currTmplKey, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $currTmplKey = 'real_estate';
             else $currTmplKey = 'digital_agency';
 
             $currTmpl = $tmplMap[$currTmplKey] ?? $tmplMap['digital_agency'];
@@ -1889,6 +1894,7 @@
       else if (['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi', 'tex'].indexOf(pslug) !== -1) pslug = 'texigo';
       else if (['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'].indexOf(pslug) !== -1) pslug = 'construction';
       else if (['evently', 'evently_theme', 'event', 'events'].indexOf(pslug) !== -1) pslug = 'evently';
+      else if (['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'].indexOf(pslug) !== -1) pslug = 'real_estate';
       else pslug = 'digital_agency';
 
       var tmplTitles = {
@@ -1896,14 +1902,16 @@
         'interior': 'InteriorCRAFT Theme',
         'texigo': 'TaxiGo Mobility Theme',
         'construction': 'BuildCraft Construction Theme',
-        'evently': 'Evently Theme'
+        'evently': 'Evently Theme',
+        'real_estate': 'EliteNest Real Estate Theme'
       };
       var tmplImages = {
         'digital_agency': '{{ asset("assets/website_builder/Templates/Digital_agency/hero_banner.png") }}',
         'interior': 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=800&auto=format&fit=crop',
         'texigo': '{{ asset("assets/website_builder/Templates/Texigo_agency/herobanner_image.png") }}',
         'construction': '{{ asset("assets/website_builder/Templates/Construction_agency/construction_herobanner.png") }}',
-        'evently': 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800&auto=format&fit=crop'
+        'evently': 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800&auto=format&fit=crop',
+        'real_estate': '{{ asset("assets/website_builder/Templates/Real_estate/herobanner_realestate.webp") }}'
       };
 
       selectTemplate(pslug, tmplTitles[pslug] || 'Digital Agency Theme', tmplImages[pslug] || '', true);

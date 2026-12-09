@@ -1648,6 +1648,28 @@ class WbAgencySetting extends Model
             }
             if ($templateType !== 'digital_agency') {
                 $setting->healThemeDefaults($templateType);
+            } else {
+                // Self-heal if digital_agency demo row was ever overwritten with another theme's hero/services
+                $heroImgLow = strtolower((string) ($setting->hero_image ?? ''));
+                $heroTitleLow = strtolower((string) ($setting->hero_title ?? ''));
+                if (str_contains($heroImgLow, 'real_estate') || str_contains($heroImgLow, 'herobanner_realestate') || str_contains($heroTitleLow, 'perfect property')) {
+                    $setting->site_title = $fresh->site_title;
+                    $setting->hero_badge = $fresh->hero_badge;
+                    $setting->hero_title = $fresh->hero_title;
+                    $setting->hero_subtitle = $fresh->hero_subtitle;
+                    $setting->hero_image = $fresh->hero_image;
+                    $setting->primary_btn_text = $fresh->primary_btn_text;
+                    $setting->primary_btn_url = $fresh->primary_btn_url;
+                    $setting->secondary_btn_text = $fresh->secondary_btn_text;
+                    $setting->secondary_btn_url = $fresh->secondary_btn_url;
+                    $setting->stats_data = $fresh->stats_data;
+                    $setting->services_badge = $fresh->services_badge;
+                    $setting->services_title = $fresh->services_title;
+                    $setting->services_subtitle = $fresh->services_subtitle;
+                    $setting->services_data = $fresh->services_data;
+                    $setting->testimonials_data = $fresh->testimonials_data;
+                    try { $setting->save(); } catch (\Throwable $e) {}
+                }
             }
         }
         return $setting;
