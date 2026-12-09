@@ -391,7 +391,7 @@
             <div class="card h-100 border-0 p-4 position-relative" style="background: #F8FAFC; border-radius: 18px;">
               <div class="fs-1 fw-bold text-success opacity-50 mb-1" style="color: #10B981; line-height: 1;">“</div>
               <p class="text-slate-700 fst-italic mb-4 flex-grow-1" style="font-size: 14px; line-height: 1.6;">
-                {{ $t['comment'] }}
+                {{ $t['comment'] ?? ($t['text'] ?? ($t['quote'] ?? '')) }}
               </p>
               <div class="mb-3 text-warning">
                 @for($s=0; $s<($t['rating'] ?? 5); $s++)

@@ -117,32 +117,28 @@
         <hr class="my-3">
         <h6 class="fw-bold mb-2 text-muted small text-uppercase">Header Navigation Labels</h6>
         <div class="row g-2">
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-4">
                 <label class="form-label small mb-1">Nav #1 (Home)</label>
                 <input type="text" name="real_estate_data[nav_home]" class="form-control form-control-sm" value="{{ $re['nav_home'] ?? 'Home' }}">
             </div>
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-4">
                 <label class="form-label small mb-1">Nav #2 (Properties)</label>
                 <input type="text" name="real_estate_data[nav_properties]" class="form-control form-control-sm" value="{{ $re['nav_properties'] ?? 'Properties' }}">
             </div>
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-4">
                 <label class="form-label small mb-1">Nav #3 (Land)</label>
                 <input type="text" name="real_estate_data[nav_land]" class="form-control form-control-sm" value="{{ $re['nav_land'] ?? 'Land' }}">
             </div>
-            <div class="col-6 col-md-3">
-                <label class="form-label small mb-1">Nav #4 (Commercial)</label>
-                <input type="text" name="real_estate_data[nav_commercial]" class="form-control form-control-sm" value="{{ $re['nav_commercial'] ?? 'Commercial' }}">
-            </div>
             <div class="col-6 col-md-4">
-                <label class="form-label small mb-1">Nav #5 (Services)</label>
+                <label class="form-label small mb-1">Nav #4 (Services)</label>
                 <input type="text" name="real_estate_data[nav_services]" class="form-control form-control-sm" value="{{ $re['nav_services'] ?? 'Our Services' }}">
             </div>
             <div class="col-6 col-md-4">
-                <label class="form-label small mb-1">Nav #6 (About)</label>
+                <label class="form-label small mb-1">Nav #5 (About)</label>
                 <input type="text" name="real_estate_data[nav_about]" class="form-control form-control-sm" value="{{ $re['nav_about'] ?? 'About Us' }}">
             </div>
             <div class="col-6 col-md-4">
-                <label class="form-label small mb-1">Nav #7 (Contact)</label>
+                <label class="form-label small mb-1">Nav #6 (Contact)</label>
                 <input type="text" name="real_estate_data[nav_contact]" class="form-control form-control-sm" value="{{ $re['nav_contact'] ?? 'Contact' }}">
             </div>
         </div>

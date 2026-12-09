@@ -68,7 +68,6 @@
             <a href="{{ $homeUrl }}" class="re-nav-link {{ request()->routeIs('website-builder.templates.real_estate', 'website-builder.subdomain.site') ? 'active' : '' }}">{{ $navHome }}</a>
             <a href="{{ $portfolioUrl }}?filter=Properties" class="re-nav-link {{ request()->routeIs('*portfolio*') && request('filter') !== 'Land' ? 'active' : '' }}">{{ $navProperties }}</a>
             <a href="{{ $portfolioUrl }}?filter=Land" class="re-nav-link {{ request('filter') === 'Land' ? 'active' : '' }}">{{ $navLand }}</a>
-            <a href="{{ $portfolioUrl }}?filter=Commercial" class="re-nav-link {{ request('filter') === 'Commercial' ? 'active' : '' }}">{{ $navCommercial }}</a>
             <a href="{{ $servicesUrl }}" class="re-nav-link {{ request()->routeIs('*services*') ? 'active' : '' }}">{{ $navServices }}</a>
             <a href="{{ $aboutUrl }}" class="re-nav-link {{ request()->routeIs('*about*') ? 'active' : '' }}">{{ $navAbout }}</a>
             <a href="{{ $contactUrl }}" class="re-nav-link {{ request()->routeIs('*contact*') ? 'active' : '' }}">{{ $navContact }}</a>
@@ -93,7 +92,6 @@
         <a href="{{ $homeUrl }}" class="{{ request()->routeIs('website-builder.templates.real_estate', 'website-builder.subdomain.site') ? 'active' : '' }}">{{ $navHome }}</a>
         <a href="{{ $portfolioUrl }}?filter=Properties">{{ $navProperties }}</a>
         <a href="{{ $portfolioUrl }}?filter=Land">{{ $navLand }} &amp; Plots</a>
-        <a href="{{ $portfolioUrl }}?filter=Commercial">{{ $navCommercial }}</a>
         <a href="{{ $servicesUrl }}">{{ $navServices }}</a>
         <a href="{{ $aboutUrl }}">{{ $navAbout }}</a>
         <a href="{{ $blogsUrl }}">Insights &amp; Blogs</a>
@@ -136,8 +134,8 @@
 <footer class="re-footer">
     <div class="re-container">
         <div class="re-footer-grid">
-            <div>
-                <a href="{{ $homeUrl }}" class="re-brand" style="margin-bottom:12px;">
+            <div class="re-footer-brand">
+                <a href="{{ $homeUrl }}" class="re-brand">
                     @if(!empty($agency->footer_logo))
                         <img src="{{ asset($agency->footer_logo) }}" alt="{{ $brandFull }}" class="re-brand-img">
                     @else
@@ -148,10 +146,10 @@
                         </span>
                     @endif
                 </a>
-                <p style="font-size:13px;color:#cbd5e1;margin:8px 0 0;">{{ $footerTagline }}</p>
+                <p class="re-footer-tagline">{{ $footerTagline }}</p>
             </div>
 
-            <div>
+            <div class="re-footer-quick">
                 <h5>{{ $footerQuickTitle }}</h5>
                 <ul>
                     <li><a href="{{ $homeUrl }}">{{ $navHome }}</a></li>
@@ -163,7 +161,7 @@
                 </ul>
             </div>
 
-            <div>
+            <div class="re-footer-services">
                 <h5>{{ $footerServicesTitle }}</h5>
                 <ul>
                     @foreach(array_slice($footerServicesList, 0, 6) as $fSrv)
@@ -172,7 +170,7 @@
                 </ul>
             </div>
 
-            <div>
+            <div class="re-footer-contact">
                 <h5>Contact Us</h5>
                 <div class="re-footer-contact-row">
                     <i class="fa-solid fa-phone-volume"></i>
@@ -188,7 +186,7 @@
                 </div>
             </div>
 
-            <div>
+            <div class="re-footer-social">
                 <h5>Follow Us</h5>
                 <div class="re-social-row">
                     <a href="{{ $social['facebook'] ?? '#' }}" target="_blank" class="re-social-btn" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
@@ -211,18 +209,40 @@
 </footer>
 
 @if(!empty($agency->enable_whatsapp_btn) && !empty($agency->whatsapp_number))
-    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $agency->whatsapp_number) }}" target="_blank" aria-label="WhatsApp"
-       style="position:fixed;bottom:20px;left:20px;z-index:990;width:48px;height:48px;border-radius:50%;background:#22c55e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 8px 22px rgba(0,0,0,0.28);text-decoration:none;">
+    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $agency->whatsapp_number) }}" target="_blank" aria-label="WhatsApp" class="re-float-wa">
         <i class="fa-brands fa-whatsapp"></i>
     </a>
 @endif
 
 @if(!empty($agency->enable_call_btn) && !empty($agency->call_phone_number))
-    <a href="tel:{{ preg_replace('/[^0-9+]/', '', $agency->call_phone_number) }}" aria-label="Call"
-       style="position:fixed;bottom:20px;right:20px;z-index:990;width:48px;height:48px;border-radius:50%;background:#0b1c34;border:1px solid #e7b657;color:#e7b657;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 8px 22px rgba(0,0,0,0.28);text-decoration:none;">
+    <a href="tel:{{ preg_replace('/[^0-9+]/', '', $agency->call_phone_number) }}" aria-label="Call" class="re-float-call">
         <i class="fa-solid fa-phone"></i>
     </a>
 @endif
+
+<!-- Mobile Sticky Bottom Nav Bar (based on Real Estate Nav Links) -->
+<nav class="re-bottom-nav" aria-label="Mobile Bottom Navigation">
+    <a href="{{ $homeUrl }}" class="re-bnav-item {{ request()->routeIs('website-builder.templates.real_estate', 'website-builder.subdomain.site') ? 'active' : '' }}">
+        <i class="fa-solid fa-house"></i>
+        <span>{{ $navHome }}</span>
+    </a>
+    <a href="{{ $portfolioUrl }}?filter=Properties" class="re-bnav-item {{ request()->routeIs('*portfolio*') && request('filter') !== 'Land' ? 'active' : '' }}">
+        <i class="fa-solid fa-building"></i>
+        <span>{{ $navProperties }}</span>
+    </a>
+    <a href="{{ $portfolioUrl }}?filter=Land" class="re-bnav-item {{ request('filter') === 'Land' ? 'active' : '' }}">
+        <i class="fa-solid fa-tree"></i>
+        <span>{{ $navLand }}</span>
+    </a>
+    <a href="{{ $servicesUrl }}" class="re-bnav-item {{ request()->routeIs('*services*') ? 'active' : '' }}">
+        <i class="fa-solid fa-briefcase"></i>
+        <span>{{ $navServices }}</span>
+    </a>
+    <a href="{{ $contactUrl }}" class="re-bnav-item {{ request()->routeIs('*contact*') ? 'active' : '' }}">
+        <i class="fa-solid fa-headset"></i>
+        <span>{{ $navContact }}</span>
+    </a>
+</nav>
 
 @stack('scripts')
 </body>

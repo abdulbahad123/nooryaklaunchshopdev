@@ -208,7 +208,7 @@
       $activeDemoTmpl = session('demo_template', $agency->template_type ?? 'digital_agency');
     @endphp
 
-    @if(Auth::guard('wb_customer')->check() || session('is_secret_logged_in'))
+    @if(!session('wb_demo_admin') && (Auth::guard('wb_customer')->check() || session('is_secret_logged_in')))
       <!-- REAL / SUPER ADMIN SINGLE TEMPLATE BADGE -->
       @php
         $tmplNameMap = [
@@ -412,7 +412,11 @@
           @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
         </a>
         @php
-          $resolvedRealEstateCheck = \App\Http\Controllers\WebsiteBuilder\AgencyAdminController::normalizeTemplateSlug($currTmplSlug ?? ($agency->template_type ?? session('demo_template', 'digital_agency')));
+          $resolvedRealEstateCheck = \App\Http\Controllers\WebsiteBuilder\AgencyAdminController::normalizeTemplateSlug(
+              session('wb_demo_admin')
+                  ? session('demo_template', 'digital_agency')
+                  : ($currTmplSlug ?? ($agency->template_type ?? session('demo_template', 'digital_agency')))
+          );
           $isRealEstateTheme = ($resolvedRealEstateCheck === 'real_estate');
         @endphp
         @if($isRealEstateTheme)

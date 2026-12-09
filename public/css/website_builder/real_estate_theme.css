@@ -199,6 +199,11 @@ body.re-body {
   color: #fff !important;
   font-weight: 600 !important;
 }
+.re-mobile-drawer a.re-btn-gold {
+  color: #081529 !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+}
 
 /* ============================================================
    HERO SECTION + FLOATING STATS BAR
@@ -666,18 +671,18 @@ body.re-body {
   display: grid;
   grid-template-columns: 1.55fr 1fr;
   gap: 20px;
-  align-items: stretch;
+  align-items: start;
 }
 .re-why-card {
   position: relative;
   border-radius: 18px;
   background: linear-gradient(120deg, #081529 0%, #0d2244 65%, #163056 100%);
   color: #fff;
-  padding: 32px 30px;
+  padding: 22px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 18px;
   overflow: hidden;
   box-shadow: 0 14px 34px rgba(8, 21, 41, 0.22);
 }
@@ -685,43 +690,55 @@ body.re-body {
   content: '';
   position: absolute;
   inset: auto 0 0 0;
-  height: 85px;
-  background: linear-gradient(180deg, transparent, rgba(231, 182, 87, 0.14));
+  height: 55px;
+  background: linear-gradient(180deg, transparent, rgba(231, 182, 87, 0.12));
   pointer-events: none;
 }
-.re-why-left { max-width: 290px; position: relative; z-index: 2; }
+.re-why-left { max-width: 220px; flex-shrink: 0; position: relative; z-index: 2; }
 .re-why-title {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 700;
-  margin: 0 0 10px;
+  line-height: 1.15;
+  margin: 0 0 8px;
   color: #fff;
 }
 .re-why-desc {
-  font-size: 14px;
+  font-size: 13px;
   color: #cbd5e1;
-  line-height: 1.55;
-  margin: 0 0 20px;
+  line-height: 1.45;
+  margin: 0 0 14px;
 }
 .re-why-pillars {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 14px;
   flex: 1;
+  min-width: 0;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
   position: relative;
   z-index: 2;
+  padding-bottom: 4px;
 }
+.re-why-pillars::-webkit-scrollbar { display: none; }
 .re-why-pillar {
+  flex: 0 0 120px;
+  scroll-snap-align: start;
   text-align: center;
-  padding: 10px 6px;
+  padding: 10px 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(231, 182, 87, 0.16);
+  border-radius: 12px;
 }
 .re-why-pillar-icon {
-  font-size: 34px;
+  font-size: 26px;
   color: var(--re-gold);
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .re-why-pillar-title {
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 600;
   color: #f8fafc;
   line-height: 1.3;
@@ -1017,6 +1034,23 @@ body.re-body {
   color: #fff;
 }
 
+/* Floating Buttons + Mobile Bottom Nav */
+.re-float-wa {
+  position: fixed; bottom: 20px; left: 20px; z-index: 990;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: #22c55e; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28); text-decoration: none;
+}
+.re-float-call {
+  position: fixed; bottom: 20px; right: 20px; z-index: 990;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: #0b1c34; border: 1px solid #e7b657; color: #e7b657;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28); text-decoration: none;
+}
+.re-bottom-nav { display: none; }
+
 /* ============================================================
    RESPONSIVE BREAKPOINTS (Tablet & Mobile Reference Match)
    ============================================================ */
@@ -1100,8 +1134,10 @@ body.re-body {
   .re-card-title { font-size: 14.5px; }
   .re-card-price { font-size: 16px; }
   .re-card-specs { font-size: 11.5px; flex-wrap: wrap; gap: 6px; }
-  .re-why-card { flex-direction: column; align-items: flex-start; padding: 22px 16px; }
-  .re-why-pillars { grid-template-columns: repeat(2, 1fr); width: 100%; gap: 10px; }
+  .re-why-card { flex-direction: column; align-items: flex-start; padding: 20px 16px; gap: 14px; }
+  .re-why-left { max-width: 100%; }
+  .re-why-pillars { width: 100%; gap: 10px; }
+  .re-why-pillar { flex: 0 0 112px; }
   .re-testi-grid {
     display: flex;
     overflow-x: auto;
@@ -1114,8 +1150,53 @@ body.re-body {
   .re-testi-card { flex: 0 0 100%; min-width: 100%; scroll-snap-align: start; }
   .re-cta-inner { flex-direction: column; text-align: center; }
   .re-cta-left { flex-direction: column; }
-  .re-footer-grid { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .re-footer-grid { grid-template-columns: 1fr 1fr; gap: 20px 16px; }
+  .re-footer-brand {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .re-footer-tagline { margin: 0 !important; font-size: 12px !important; text-align: right; }
+  .re-footer-contact,
+  .re-footer-social { grid-column: 1 / -1; }
   .re-footer-bottom { flex-direction: column; text-align: center; }
+  body.re-body { padding-bottom: 84px; }
+  .re-float-wa, .re-float-call { bottom: 78px; width: 42px; height: 42px; font-size: 18px; }
+  .re-float-wa { left: 14px; }
+  .re-float-call { right: 14px; }
+  .re-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    bottom: 10px;
+    left: 12px;
+    right: 12px;
+    z-index: 995;
+    background: linear-gradient(135deg, #0b1c34, #06101f);
+    border: 1px solid rgba(231, 182, 87, 0.35);
+    border-top: 2px solid #e7b657;
+    border-radius: 18px;
+    padding: 8px 4px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+  }
+  .re-bnav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-decoration: none;
+    color: #cbd5e1;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .re-bnav-item i { font-size: 16px; }
+  .re-bnav-item.active { color: #e7b657; }
 }
 
 @media (max-width: 390px) {
