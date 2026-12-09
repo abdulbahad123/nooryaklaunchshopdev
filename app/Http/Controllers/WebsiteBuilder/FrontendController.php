@@ -141,7 +141,24 @@ class FrontendController extends Controller
                     ]
                 );
 
-                WbTemplate::whereIn('slug', ['digital_agency', 'interior', 'texigo', 'construction', 'evently'])->where('price', '>', 0)->update(['price' => 0.00, 'is_free' => true]);
+                WbTemplate::firstOrCreate(
+                    ['slug' => 'real_estate'],
+                    [
+                        'name'          => 'EliteNest Real Estate',
+                        'slug'          => 'real_estate',
+                        'category'      => 'Real Estate & Property',
+                        'description'   => 'Luxury real estate & land brokerage template with property & plot carousels, site visit booking, and navy-gold editorial aesthetic.',
+                        'preview_image' => asset('assets/website_builder/Templates/Real_estate/hero_villa.jpg'),
+                        'demo_url'      => route('website-builder.templates.real_estate'),
+                        'price'         => 0.00,
+                        'is_free'       => true,
+                        'is_featured'   => true,
+                        'is_active'     => true,
+                        'sort_order'    => 6,
+                    ]
+                );
+
+                WbTemplate::whereIn('slug', ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate'])->where('price', '>', 0)->update(['price' => 0.00, 'is_free' => true]);
             }
         } catch (\Throwable $e) {
             // fail-safe fallback
@@ -205,6 +222,7 @@ class FrontendController extends Controller
         elseif (in_array($rawPurchasedTmpl, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi'])) $purchasedSlug = 'texigo';
         elseif (in_array($rawPurchasedTmpl, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) $purchasedSlug = 'construction';
         elseif (in_array($rawPurchasedTmpl, ['evently', 'evently_theme', 'event'])) $purchasedSlug = 'evently';
+        elseif (in_array($rawPurchasedTmpl, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $purchasedSlug = 'real_estate';
         else $purchasedSlug = 'digital_agency';
 
         $purchasedName = [
@@ -213,6 +231,7 @@ class FrontendController extends Controller
             'texigo'         => 'TaxiGo Mobility',
             'construction'   => 'BuildCraft Construction',
             'evently'        => 'Evently',
+            'real_estate'    => 'EliteNest Real Estate',
         ][$purchasedSlug] ?? 'Digital Agency';
 
         try {
@@ -256,6 +275,8 @@ class FrontendController extends Controller
                             $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createConstructionDefaultInstance($customer->id);
                         } elseif ($purchasedSlug === 'evently') {
                             $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createEventlyDefaultInstance($customer->id);
+                        } elseif ($purchasedSlug === 'real_estate') {
+                            $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance($customer->id);
                         } else {
                             $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createDefaultInstance($customer->id);
                         }
@@ -349,7 +370,7 @@ class FrontendController extends Controller
             return redirect()->route('website-builder.admin.login')->with('error', 'Admin authorization required to access demo template admin panel.');
         }
 
-        if (!in_array($template, ['digital_agency', 'interior', 'texigo', 'construction', 'evently'])) {
+        if (!in_array($template, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate'])) {
             $template = 'digital_agency';
         }
 
@@ -365,6 +386,7 @@ class FrontendController extends Controller
             'texigo'         => 'TaxiGo Mobility',
             'construction'   => 'BuildCraft Construction',
             'evently'        => 'Evently',
+            'real_estate'    => 'EliteNest Real Estate',
         ];
 
         $templateName = $templateNames[$template] ?? 'Demo';
@@ -644,6 +666,7 @@ class FrontendController extends Controller
         elseif (in_array($rawTmpl, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi'])) $templateSlug = 'texigo';
         elseif (in_array($rawTmpl, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) $templateSlug = 'construction';
         elseif (in_array($rawTmpl, ['evently', 'evently_theme', 'event'])) $templateSlug = 'evently';
+        elseif (in_array($rawTmpl, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $templateSlug = 'real_estate';
         else $templateSlug = 'digital_agency';
 
         session(['selected_template' => $templateSlug]);
@@ -1080,6 +1103,7 @@ class FrontendController extends Controller
         elseif (in_array($rawTmpl, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi'])) $templateSlug = 'texigo';
         elseif (in_array($rawTmpl, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) $templateSlug = 'construction';
         elseif (in_array($rawTmpl, ['evently', 'evently_theme', 'event'])) $templateSlug = 'evently';
+        elseif (in_array($rawTmpl, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $templateSlug = 'real_estate';
         else $templateSlug = 'digital_agency';
 
         // Fail-safe: if customer already has an existing agency setting or subdomain or purchase with non-default theme
@@ -1090,6 +1114,7 @@ class FrontendController extends Controller
                 $templateSlug = $existingCust->agencySetting->template_type;
             } elseif (!empty($subdomain)) {
                 if (str_contains($subLow, 'evently') || str_contains($subLow, 'event')) $templateSlug = 'evently';
+                elseif (str_contains($subLow, 'real_estate') || str_contains($subLow, 'realestate') || str_contains($subLow, 'elitenest')) $templateSlug = 'real_estate';
                 elseif (str_contains($subLow, 'interior')) $templateSlug = 'interior';
                 elseif (str_contains($subLow, 'texigo') || str_contains($subLow, 'taxi')) $templateSlug = 'texigo';
                 elseif (str_contains($subLow, 'construction') || str_contains($subLow, 'build')) $templateSlug = 'construction';
@@ -1103,6 +1128,7 @@ class FrontendController extends Controller
             'texigo'         => 'TaxiGo Mobility',
             'construction'   => 'BuildCraft Construction',
             'evently'        => 'Evently',
+            'real_estate'    => 'EliteNest Real Estate',
         ];
         $templateName = $templateNames[$templateSlug] ?? 'Digital Agency';
 
@@ -1154,6 +1180,8 @@ class FrontendController extends Controller
                             $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createConstructionDefaultInstance($customer->id);
                         } elseif ($templateSlug === 'evently') {
                             $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createEventlyDefaultInstance($customer->id);
+                        } elseif ($templateSlug === 'real_estate') {
+                            $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance($customer->id);
                         } else {
                             $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createDefaultInstance($customer->id);
                         }
@@ -1608,6 +1636,200 @@ class FrontendController extends Controller
         return view('website_builder.evently_theme.contact', compact('interior', 'agency'));
     }
 
+    // =========================================================
+    // REAL ESTATE (ELITENEST) THEME METHODS
+    // =========================================================
+
+    public function realEstateTemplate()
+    {
+        session(['selected_template' => 'real_estate']);
+        $agency = $this->resolveFrontendAgencySetting('real_estate');
+        $interior = $agency;
+        return view('website_builder.real_estate_theme.index', compact('agency', 'interior'));
+    }
+
+    public function realEstateAbout()
+    {
+        $agency = $this->resolveFrontendAgencySetting('real_estate');
+        $interior = $agency;
+        return view('website_builder.real_estate_theme.about', compact('agency', 'interior'));
+    }
+
+    public function realEstateServices()
+    {
+        $agency = $this->resolveFrontendAgencySetting('real_estate');
+        $interior = $agency;
+        return view('website_builder.real_estate_theme.services', compact('agency', 'interior'));
+    }
+
+    public function realEstatePortfolio()
+    {
+        $agency = $this->resolveFrontendAgencySetting('real_estate');
+        $interior = $agency;
+        return view('website_builder.real_estate_theme.portfolio', compact('agency', 'interior'));
+    }
+
+    public function realEstateContact()
+    {
+        $agency = $this->resolveFrontendAgencySetting('real_estate');
+        $interior = $agency;
+        return view('website_builder.real_estate_theme.contact', compact('agency', 'interior'));
+    }
+
+    public function realEstateBlogs()
+    {
+        $agency = $this->resolveFrontendAgencySetting('real_estate');
+        $interior = $agency;
+        return view('website_builder.real_estate_theme.blogs', compact('agency', 'interior'));
+    }
+
+    public function realEstateBlogDetail($id)
+    {
+        $agency = $this->resolveFrontendAgencySetting('real_estate');
+        $interior = $agency;
+        $blogs = $agency->blogs_data ?? [];
+        $blog = null;
+        foreach ($blogs as $bi => $b) {
+            if ((isset($b['id']) && $b['id'] == $id) || ($bi + 1) == $id) {
+                $blog = $b;
+                break;
+            }
+        }
+        if (!$blog && isset($blogs[$id - 1])) {
+            $blog = $blogs[$id - 1];
+        }
+        if (!$blog && !empty($blogs)) {
+            $blog = $blogs[0];
+        }
+        return view('website_builder.real_estate_theme.blog_detail', compact('agency', 'interior', 'blog'));
+    }
+
+    public function realEstateBookVisit(Request $request)
+    {
+        $validated = $request->validate([
+            'name'       => 'required|string|max:255',
+            'email'      => 'required|email|max:255',
+            'phone'      => 'nullable|string|max:50',
+            'property'   => 'required|string|max:255',
+            'visit_date' => 'required|string|max:100',
+            'notes'      => 'nullable|string|max:1000',
+        ]);
+
+        $subdomain = trim((string) $request->input('subdomain', ''));
+        $customer = null;
+        $agencySetting = null;
+
+        if ($subdomain !== '') {
+            [$customer, $agencySetting] = $this->resolveCustomerAndAgency($subdomain);
+        } elseif (session('wb_customer_id')) {
+            $customer = \App\Models\WebsiteBuilder\WbCustomer::find(session('wb_customer_id'));
+            $agencySetting = \App\Models\WebsiteBuilder\WbAgencySetting::where('customer_id', session('wb_customer_id'))->first();
+        }
+
+        if (!$agencySetting) {
+            $agencySetting = \App\Models\WebsiteBuilder\WbAgencySetting::where('template_type', 'real_estate')->first()
+                ?? new \App\Models\WebsiteBuilder\WbAgencySetting();
+        }
+
+        $property = trim((string) $validated['property']);
+        $visitDate = trim((string) $validated['visit_date']);
+        $phone = trim((string) ($validated['phone'] ?? 'Not Provided'));
+        $notes = trim((string) ($validated['notes'] ?? ''));
+
+        $subject = "Site Visit Booking: {$property} ({$visitDate})";
+        $messageLines = [
+            "Property / Plot: {$property}",
+            "Preferred Visit Date: {$visitDate}",
+            "Client Name: {$validated['name']}",
+            "Client Email: {$validated['email']}",
+            "Client Phone: {$phone}",
+        ];
+        if ($notes !== '') {
+            $messageLines[] = "Notes: {$notes}";
+        }
+        $formattedMessage = implode("\n", $messageLines);
+
+        try {
+            \App\Models\WebsiteBuilder\WbAgencyInquiry::ensureTableExists();
+            \App\Models\WebsiteBuilder\WbAgencyInquiry::create([
+                'customer_id' => $customer ? $customer->id : ($agencySetting->customer_id ?? null),
+                'name'        => $validated['name'],
+                'email'       => $validated['email'],
+                'phone'       => $phone,
+                'subject'     => $subject,
+                'message'     => $formattedMessage,
+                'is_read'     => false,
+            ]);
+
+            $receiverEmail = trim((string) ($agencySetting->contact_receiver_email ?: ($agencySetting->email ?: ($customer->email ?? ''))));
+            $backupConfig = config('mail.mailers.smtp');
+            $agencyHost = (!empty($agencySetting->smtp_host) && !str_contains($agencySetting->smtp_host, 'metroshop.in')) ? $agencySetting->smtp_host : env('MAIL_HOST', 'mail.saasreselling.com');
+            $agencyPort = !empty($agencySetting->smtp_port) ? $agencySetting->smtp_port : env('MAIL_PORT', 465);
+            $agencyUser = (!empty($agencySetting->smtp_username) && !str_contains($agencySetting->smtp_username, 'metroshop.in')) ? $agencySetting->smtp_username : env('MAIL_USERNAME', 'admin@saasreselling.com');
+            $agencyPass = !empty($agencySetting->smtp_password) ? $agencySetting->smtp_password : env('MAIL_PASSWORD', 'Admin@nooryak');
+            $agencyEnc  = !empty($agencySetting->smtp_encryption) ? $agencySetting->smtp_encryption : env('MAIL_ENCRYPTION', 'ssl');
+            $siteTitle  = $agencySetting->site_title ?? 'EliteNest Real Estate';
+
+            config([
+                'mail.mailers.smtp.host' => $agencyHost,
+                'mail.mailers.smtp.port' => $agencyPort,
+                'mail.mailers.smtp.username' => $agencyUser,
+                'mail.mailers.smtp.password' => $agencyPass,
+                'mail.mailers.smtp.encryption' => $agencyEnc,
+                'mail.from.address' => $agencyUser,
+                'mail.from.name' => $siteTitle,
+            ]);
+
+            if (!empty($receiverEmail) && filter_var($receiverEmail, FILTER_VALIDATE_EMAIL)) {
+                try {
+                    \Illuminate\Support\Facades\Mail::raw(
+                        "New Site Visit Booking on {$siteTitle}\n\n{$formattedMessage}\n",
+                        function ($m) use ($receiverEmail, $validated, $subject, $agencyUser, $siteTitle) {
+                            $m->to($receiverEmail)
+                              ->replyTo($validated['email'], $validated['name'])
+                              ->from($agencyUser, $siteTitle)
+                              ->subject($subject);
+                        }
+                    );
+                } catch (\Throwable $mailErr) {
+                    \Illuminate\Support\Facades\Log::warning('RealEstate Site Visit agency email error: ' . $mailErr->getMessage());
+                }
+            }
+
+            if (filter_var($validated['email'], FILTER_VALIDATE_EMAIL)) {
+                try {
+                    \Illuminate\Support\Facades\Mail::raw(
+                        "Hello {$validated['name']},\n\nThank you for scheduling a site visit with {$siteTitle}!\n\nBooking Details:\n{$formattedMessage}\n\nOur property advisor will confirm your appointment shortly.\n\nRegards,\n{$siteTitle}",
+                        function ($m) use ($validated, $agencyUser, $siteTitle, $property) {
+                            $m->to($validated['email'], $validated['name'])
+                              ->from($agencyUser, $siteTitle)
+                              ->subject("Site Visit Confirmation: {$property} - {$siteTitle}");
+                        }
+                    );
+                } catch (\Throwable $mailErr) {
+                    \Illuminate\Support\Facades\Log::warning('RealEstate Site Visit client email error: ' . $mailErr->getMessage());
+                }
+            }
+
+            config(['mail.mailers.smtp' => $backupConfig]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('RealEstate BookVisit error: ' . $e->getMessage());
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => 'Could not complete booking. Please try again.'], 500);
+            }
+            return back()->with('error', 'Could not complete booking. Please try again.');
+        }
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Your site visit has been scheduled! Our property advisor will contact you shortly.',
+            ]);
+        }
+
+        return back()->with('visit_success', 'Your site visit has been scheduled! Our property advisor will contact you shortly.');
+    }
+
     public function texigoBlogs()
     {
         $agency = \App\Models\WebsiteBuilder\WbAgencySetting::getTexigoDefaults();
@@ -1745,6 +1967,11 @@ class FrontendController extends Controller
                 $demoMap = [
                     'evently'           => 'evently',
                     'evently_theme'     => 'evently',
+                    'real_estate'       => 'real_estate',
+                    'realestate'        => 'real_estate',
+                    'real-estate'       => 'real_estate',
+                    'elitenest'         => 'real_estate',
+                    'real_estate_theme' => 'real_estate',
                     'interior'          => 'interior',
                     'interiorcraft'     => 'interior',
                     'interior_template' => 'interior',
@@ -1839,6 +2066,7 @@ class FrontendController extends Controller
 
             if (!empty($targetTheme)) {
                 if (in_array($targetTheme, ['evently', 'evently_theme', 'event', 'events'])) $targetTheme = 'evently';
+                elseif (in_array($targetTheme, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $targetTheme = 'real_estate';
                 elseif (in_array($targetTheme, ['interior', 'interiorcraft', 'interior_template'])) $targetTheme = 'interior';
                 elseif (in_array($targetTheme, ['texigo', 'taxigo', 'texigo_agency', 'taxi', 'tex'])) $targetTheme = 'texigo';
                 elseif (in_array($targetTheme, ['construction', 'buildcraft', 'construction_agency', 'build', 'construction_theme'])) $targetTheme = 'construction';
@@ -2112,6 +2340,7 @@ class FrontendController extends Controller
         if (!$targetTemplate && !empty($subdomain)) {
             $subLow = strtolower(trim($subdomain));
             if (in_array($subLow, ['evently', 'evently_theme', 'event', 'events']) || str_contains($subLow, 'evently')) $targetTemplate = 'evently';
+            elseif (in_array($subLow, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency']) || str_contains($subLow, 'real_estate') || str_contains($subLow, 'realestate') || str_contains($subLow, 'elitenest')) $targetTemplate = 'real_estate';
             elseif (in_array($subLow, ['interior', 'interiorcraft', 'interior_template']) || str_contains($subLow, 'interior')) $targetTemplate = 'interior';
             elseif (in_array($subLow, ['texigo', 'taxigo', 'texigo_agency', 'taxi']) || str_contains($subLow, 'texigo') || str_contains($subLow, 'taxigo')) $targetTemplate = 'texigo';
             elseif (in_array($subLow, ['construction', 'buildcraft', 'construction_agency']) || str_contains($subLow, 'construction') || str_contains($subLow, 'buildcraft')) $targetTemplate = 'construction';
@@ -2184,6 +2413,11 @@ class FrontendController extends Controller
             return view('website_builder.evently_theme.index', compact('interior', 'agency', 'customer', 'subdomain'));
         }
 
+        if (in_array($tmplType, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) {
+            $interior = $agency;
+            return view('website_builder.real_estate_theme.index', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
+
         if (in_array($tmplType, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) {
             return view('website_builder.construction_theme.index', compact('agency', 'customer', 'subdomain'));
         }
@@ -2222,6 +2456,10 @@ class FrontendController extends Controller
             $interior = $agency;
             return view('website_builder.evently_theme.about', compact('interior', 'agency', 'customer', 'subdomain'));
         }
+        if (in_array($ttype, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) {
+            $interior = $agency;
+            return view('website_builder.real_estate_theme.about', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
         if (in_array($ttype, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) {
             return view('website_builder.construction_theme.about', compact('agency', 'customer', 'subdomain'));
         }
@@ -2256,6 +2494,10 @@ class FrontendController extends Controller
         if (in_array($ttype, ['evently', 'evently_theme', 'event'])) {
             $interior = $agency;
             return view('website_builder.evently_theme.contact', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
+        if (in_array($ttype, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) {
+            $interior = $agency;
+            return view('website_builder.real_estate_theme.contact', compact('interior', 'agency', 'customer', 'subdomain'));
         }
         if (in_array($ttype, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) {
             return view('website_builder.construction_theme.contact', compact('agency', 'customer', 'subdomain'));
@@ -2293,6 +2535,10 @@ class FrontendController extends Controller
         if (in_array($ttype, ['evently', 'evently_theme', 'event'])) {
             $interior = $agency;
             return view('website_builder.evently_theme.portfolio', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
+        if (in_array($ttype, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) {
+            $interior = $agency;
+            return view('website_builder.real_estate_theme.portfolio', compact('interior', 'agency', 'customer', 'subdomain'));
         }
         if (in_array($ttype, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) {
             return view('website_builder.construction_theme.portfolio', compact('agency', 'customer', 'subdomain'));
@@ -2347,6 +2593,10 @@ class FrontendController extends Controller
             $interior = $agency;
             return view('website_builder.evently_theme.services', compact('interior', 'agency', 'customer', 'subdomain'));
         }
+        if (in_array($ttype, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) {
+            $interior = $agency;
+            return view('website_builder.real_estate_theme.services', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
         if (in_array($ttype, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi'])) {
             return view('website_builder.texigo_theme.services', compact('agency', 'customer', 'subdomain'));
         }
@@ -2385,6 +2635,10 @@ class FrontendController extends Controller
         }
         if (in_array($ttype, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) {
             return view('website_builder.construction_theme.blogs', compact('agency', 'customer', 'subdomain'));
+        }
+        if (in_array($ttype, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) {
+            $interior = $agency;
+            return view('website_builder.real_estate_theme.blogs', compact('interior', 'agency', 'customer', 'subdomain'));
         }
         if (in_array($ttype, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi'])) {
             return view('website_builder.texigo_theme.blogs', compact('agency', 'customer', 'subdomain'));
@@ -2430,6 +2684,8 @@ class FrontendController extends Controller
                 $dummy = \App\Models\WebsiteBuilder\WbAgencySetting::createConstructionDefaultInstance();
             } elseif ($ttype === 'evently') {
                 $dummy = \App\Models\WebsiteBuilder\WbAgencySetting::createEventlyDefaultInstance();
+            } elseif ($ttype === 'real_estate') {
+                $dummy = \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance();
             } else {
                 $dummy = \App\Models\WebsiteBuilder\WbAgencySetting::createDefaultInstance();
             }
@@ -2458,6 +2714,10 @@ class FrontendController extends Controller
         }
         if (in_array($ttype, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) {
             return view('website_builder.construction_theme.blog_detail', compact('agency', 'customer', 'subdomain', 'blog'));
+        }
+        if (in_array($ttype, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) {
+            $interior = $agency;
+            return view('website_builder.real_estate_theme.blog_detail', compact('interior', 'agency', 'customer', 'subdomain', 'blog'));
         }
         if (in_array($ttype, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi'])) {
             return view('website_builder.texigo_theme.blog_detail', compact('agency', 'customer', 'subdomain', 'blog'));
@@ -2894,11 +3154,13 @@ class FrontendController extends Controller
             $demoTemplate = 'construction';
         } elseif (str_contains($currentRoute, 'templates.evently')) {
             $demoTemplate = 'evently';
+        } elseif (str_contains($currentRoute, 'templates.real_estate')) {
+            $demoTemplate = 'real_estate';
         } elseif (str_contains($currentRoute, 'templates.digital_agency')) {
             $demoTemplate = 'digital_agency';
         } else {
             $segment = request()->segment(2);
-            $demoTemplate = in_array($segment, ['interior', 'texigo', 'construction', 'evently', 'digital_agency']) ? $segment : session('demo_template', 'digital_agency');
+            $demoTemplate = in_array($segment, ['interior', 'texigo', 'construction', 'evently', 'real_estate', 'real-estate', 'digital_agency']) ? ($segment === 'real-estate' ? 'real_estate' : $segment) : session('demo_template', 'digital_agency');
         }
 
         $agency = \App\Models\WebsiteBuilder\WbAgencySetting::getDemoDefaults($demoTemplate);
@@ -2914,6 +3176,7 @@ class FrontendController extends Controller
             'texigo'         => 'website_builder.texigo_theme.policy',
             'construction'   => 'website_builder.construction_theme.policy',
             'evently'        => 'website_builder.evently_theme.policy',
+            'real_estate'    => 'website_builder.real_estate_theme.policy',
             'digital_agency' => 'website_builder.agency_template.policy',
         ];
         $view = $templateViewMap[$demoTemplate] ?? 'website_builder.agency_template.policy';
@@ -2926,7 +3189,7 @@ class FrontendController extends Controller
         [$customer, $agency] = $this->resolveCustomerAndAgency($subdomain);
         if ($suspendedView = $this->checkCustomerSubscription($customer, $subdomain)) { return $suspendedView; }
         if (!$agency) {
-            if (in_array($subdomain, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'demo'])) {
+            if (in_array($subdomain, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'demo'])) {
                 $tmpl = ($subdomain === 'demo') ? 'digital_agency' : $subdomain;
                 $agency = \App\Models\WebsiteBuilder\WbAgencySetting::getDemoDefaults($tmpl);
             } else {
@@ -2937,13 +3200,14 @@ class FrontendController extends Controller
 
         $interior = $agency;
         $evData = $agency;
-        $tmpl = $customer->template_slug ?? $agency->template_slug ?? $agency->template_type ?? (in_array($subdomain, ['digital_agency', 'interior', 'texigo', 'construction', 'evently']) ? $subdomain : 'digital_agency');
+        $tmpl = $customer->template_slug ?? $agency->template_slug ?? $agency->template_type ?? (in_array($subdomain, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate']) ? $subdomain : 'digital_agency');
 
         $templateViewMap = [
             'interior'       => 'website_builder.interior_template.policy',
             'texigo'         => 'website_builder.texigo_theme.policy',
             'construction'   => 'website_builder.construction_theme.policy',
             'evently'        => 'website_builder.evently_theme.policy',
+            'real_estate'    => 'website_builder.real_estate_theme.policy',
             'digital_agency' => 'website_builder.agency_template.policy',
         ];
         $view = $templateViewMap[$tmpl] ?? 'website_builder.agency_template.policy';
@@ -3031,6 +3295,7 @@ class FrontendController extends Controller
             elseif (in_array($rawT, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi'])) $tslug = 'texigo';
             elseif (in_array($rawT, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) $tslug = 'construction';
             elseif (in_array($rawT, ['evently', 'evently_theme', 'event'])) $tslug = 'evently';
+            elseif (in_array($rawT, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $tslug = 'real_estate';
 
             // Dynamic theme assignment without hardcoded emails
 
@@ -3061,6 +3326,8 @@ class FrontendController extends Controller
                         $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createConstructionDefaultInstance($customer->id);
                     } elseif ($tslug === 'evently') {
                         $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createEventlyDefaultInstance($customer->id);
+                    } elseif ($tslug === 'real_estate') {
+                        $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance($customer->id);
                     } else {
                         $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createDefaultInstance($customer->id);
                     }

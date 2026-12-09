@@ -1,0 +1,209 @@
+@php
+    $agency = $agency ?? ($interior ?? \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance());
+    $sub = $subdomain ?? null;
+
+    $homeUrl = $sub ? route('website-builder.subdomain.site', ['subdomain' => $sub]) : route('website-builder.templates.real_estate');
+    $aboutUrl = $sub ? route('website-builder.subdomain.about', ['subdomain' => $sub]) : route('website-builder.templates.real_estate.about');
+    $servicesUrl = $sub ? route('website-builder.subdomain.services', ['subdomain' => $sub]) : route('website-builder.templates.real_estate.services');
+    $portfolioUrl = $sub ? route('website-builder.subdomain.portfolio', ['subdomain' => $sub]) : route('website-builder.templates.real_estate.portfolio');
+    $contactUrl = $sub ? route('website-builder.subdomain.contact', ['subdomain' => $sub]) : route('website-builder.templates.real_estate.contact');
+    $blogsUrl = $sub ? route('website-builder.subdomain.blogs', ['subdomain' => $sub]) : route('website-builder.templates.real_estate.blogs');
+    $privacyUrl = $sub ? route('website-builder.subdomain.policy', ['subdomain' => $sub, 'slug' => 'privacy-policy']) : route('website-builder.templates.real_estate.policy', ['slug' => 'privacy-policy']);
+    $termsUrl = $sub ? route('website-builder.subdomain.policy', ['subdomain' => $sub, 'slug' => 'terms-conditions']) : route('website-builder.templates.real_estate.policy', ['slug' => 'terms-conditions']);
+
+    $brandFull = trim((string) ($agency->site_title ?? 'EliteNest Real Estate'));
+    $brandParts = preg_split('/\s+/', $brandFull, 2);
+    $brandName = $brandParts[0] ?? 'EliteNest';
+    $brandSub = $brandParts[1] ?? 'Real Estate';
+
+    $phone = $agency->phone ?? '+91 98765 43210';
+    $email = $agency->email ?? 'hello@elitenest.com';
+    $address = $agency->address ?? '123 Real Estate Ave, New York, NY';
+    $social = is_array($agency->social_links ?? null) ? $agency->social_links : [];
+@endphp
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', $brandFull . ' — Luxury Properties & Land')</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/website_builder/real_estate_theme.css') }}?v={{ filemtime(public_path('css/website_builder/real_estate_theme.css')) }}">
+    @stack('styles')
+</head>
+<body class="re-body">
+
+<header class="re-header">
+    <div class="re-container re-header-inner">
+        <a href="{{ $homeUrl }}" class="re-brand">
+            @if(!empty($agency->header_logo))
+                <img src="{{ asset($agency->header_logo) }}" alt="{{ $brandFull }}" class="re-brand-img">
+            @else
+                <span class="re-brand-icon"><i class="fa-solid fa-house-chimney"></i></span>
+                <span class="re-brand-text">
+                    <span class="re-brand-title">{{ $brandName }}</span>
+                    <span class="re-brand-sub">{{ $brandSub }}</span>
+                </span>
+            @endif
+        </a>
+
+        <nav class="re-nav" aria-label="Main Navigation">
+            <a href="{{ $homeUrl }}" class="re-nav-link {{ request()->routeIs('website-builder.templates.real_estate', 'website-builder.subdomain.site') ? 'active' : '' }}">Home</a>
+            <a href="{{ $portfolioUrl }}?filter=Properties" class="re-nav-link {{ request()->routeIs('*portfolio*') && request('filter') !== 'Land' ? 'active' : '' }}">Properties <i class="fa-solid fa-chevron-down" style="font-size:10px;opacity:.75;"></i></a>
+            <a href="{{ $portfolioUrl }}?filter=Land" class="re-nav-link {{ request('filter') === 'Land' ? 'active' : '' }}">Land <i class="fa-solid fa-chevron-down" style="font-size:10px;opacity:.75;"></i></a>
+            <a href="{{ $portfolioUrl }}?filter=Commercial" class="re-nav-link {{ request('filter') === 'Commercial' ? 'active' : '' }}">Commercial <i class="fa-solid fa-chevron-down" style="font-size:10px;opacity:.75;"></i></a>
+            <a href="{{ $servicesUrl }}" class="re-nav-link {{ request()->routeIs('*services*') ? 'active' : '' }}">Our Services <i class="fa-solid fa-chevron-down" style="font-size:10px;opacity:.75;"></i></a>
+            <a href="{{ $aboutUrl }}" class="re-nav-link {{ request()->routeIs('*about*') ? 'active' : '' }}">About Us</a>
+            <a href="{{ $contactUrl }}" class="re-nav-link {{ request()->routeIs('*contact*') ? 'active' : '' }}">Contact</a>
+        </nav>
+
+        <div class="re-header-actions">
+            <button type="button" class="re-mobile-toggle" onclick="document.getElementById('reMobileNav').classList.toggle('open')" aria-label="Toggle Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}" class="re-phone-link">
+                <i class="fa-solid fa-phone-volume"></i>
+                <span>{{ $phone }}</span>
+            </a>
+            <a href="{{ $homeUrl }}#schedule-visit" class="re-btn-gold">
+                <i class="fa-regular fa-calendar-check"></i>
+                <span>Book a Visit</span>
+            </a>
+        </div>
+    </div>
+
+    <div id="reMobileNav" class="re-mobile-drawer">
+        <a href="{{ $homeUrl }}" class="{{ request()->routeIs('website-builder.templates.real_estate', 'website-builder.subdomain.site') ? 'active' : '' }}">Home</a>
+        <a href="{{ $portfolioUrl }}?filter=Properties">Properties</a>
+        <a href="{{ $portfolioUrl }}?filter=Land">Land &amp; Plots</a>
+        <a href="{{ $portfolioUrl }}?filter=Commercial">Commercial</a>
+        <a href="{{ $servicesUrl }}">Our Services</a>
+        <a href="{{ $aboutUrl }}">About Us</a>
+        <a href="{{ $blogsUrl }}">Insights &amp; Blogs</a>
+        <a href="{{ $contactUrl }}">Contact</a>
+    </div>
+</header>
+
+<main>
+    @yield('content')
+</main>
+
+<!-- Bottom CTA Band -->
+<section class="re-cta-band">
+    <div class="re-container re-cta-inner">
+        <div class="re-cta-left">
+            <span class="re-cta-icon"><i class="fa-solid fa-house-chimney"></i></span>
+            <div>
+                <h3 class="re-cta-title">{{ $agency->cta_banner_title ?? 'Ready to Find Your Dream Home or Land?' }}</h3>
+                <p class="re-cta-sub">{{ $agency->cta_banner_subtitle ?? 'Get expert advice and the best deals in the market.' }}</p>
+            </div>
+        </div>
+        <a href="{{ $contactUrl }}" class="re-btn-gold">
+            <span>{{ $agency->cta_banner_btn_text ?? 'Contact Us' }}</span>
+            <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+</section>
+
+<!-- Dark Navy Footer -->
+<footer class="re-footer">
+    <div class="re-container">
+        <div class="re-footer-grid">
+            <div>
+                <a href="{{ $homeUrl }}" class="re-brand" style="margin-bottom:12px;">
+                    @if(!empty($agency->footer_logo))
+                        <img src="{{ asset($agency->footer_logo) }}" alt="{{ $brandFull }}" class="re-brand-img">
+                    @else
+                        <span class="re-brand-icon"><i class="fa-solid fa-house-chimney"></i></span>
+                        <span class="re-brand-text">
+                            <span class="re-brand-title">{{ $brandName }}</span>
+                            <span class="re-brand-sub">{{ $brandSub }}</span>
+                        </span>
+                    @endif
+                </a>
+                <p style="font-size:13px;color:#cbd5e1;margin:8px 0 0;">Build. Invest. Grow.</p>
+            </div>
+
+            <div>
+                <h5>Quick Links</h5>
+                <ul>
+                    <li><a href="{{ $homeUrl }}">Home</a></li>
+                    <li><a href="{{ $portfolioUrl }}?filter=Properties">Properties</a></li>
+                    <li><a href="{{ $portfolioUrl }}?filter=Land">Land</a></li>
+                    <li><a href="{{ $servicesUrl }}">Our Services</a></li>
+                    <li><a href="{{ $aboutUrl }}">About Us</a></li>
+                    <li><a href="{{ $contactUrl }}">Contact</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h5>Our Services</h5>
+                <ul>
+                    <li><a href="{{ $servicesUrl }}">Buy Property</a></li>
+                    <li><a href="{{ $servicesUrl }}">Sell Property</a></li>
+                    <li><a href="{{ $servicesUrl }}">Rent Property</a></li>
+                    <li><a href="{{ $servicesUrl }}">Land Acquisition</a></li>
+                    <li><a href="{{ $servicesUrl }}">Investment Advisory</a></li>
+                    <li><a href="{{ $servicesUrl }}">Property Management</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h5>Contact Us</h5>
+                <div class="re-footer-contact-row">
+                    <i class="fa-solid fa-phone-volume"></i>
+                    <span>{{ $phone }}</span>
+                </div>
+                <div class="re-footer-contact-row">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span>{{ $email }}</span>
+                </div>
+                <div class="re-footer-contact-row">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>{{ $address }}</span>
+                </div>
+            </div>
+
+            <div>
+                <h5>Follow Us</h5>
+                <div class="re-social-row">
+                    <a href="{{ $social['facebook'] ?? '#' }}" target="_blank" class="re-social-btn" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="{{ $social['instagram'] ?? '#' }}" target="_blank" class="re-social-btn" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="{{ $social['linkedin'] ?? '#' }}" target="_blank" class="re-social-btn" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                    <a href="{{ $social['youtube'] ?? '#' }}" target="_blank" class="re-social-btn" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="re-footer-bottom">
+            <div>{{ $agency->footer_text ?? '© ' . date('Y') . ' ' . $brandFull . '. All Rights Reserved.' }}</div>
+            <div>
+                <a href="{{ $privacyUrl }}">Privacy Policy</a>
+                <span style="margin:0 8px;opacity:.5;">|</span>
+                <a href="{{ $termsUrl }}">Terms &amp; Conditions</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+@if(!empty($agency->enable_whatsapp_btn) && !empty($agency->whatsapp_number))
+    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $agency->whatsapp_number) }}" target="_blank" aria-label="WhatsApp"
+       style="position:fixed;bottom:20px;left:20px;z-index:990;width:48px;height:48px;border-radius:50%;background:#22c55e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 8px 22px rgba(0,0,0,0.28);text-decoration:none;">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+@endif
+
+@if(!empty($agency->enable_call_btn) && !empty($agency->call_phone_number))
+    <a href="tel:{{ preg_replace('/[^0-9+]/', '', $agency->call_phone_number) }}" aria-label="Call"
+       style="position:fixed;bottom:20px;right:20px;z-index:990;width:48px;height:48px;border-radius:50%;background:#0b1c34;border:1px solid #e7b657;color:#e7b657;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 8px 22px rgba(0,0,0,0.28);text-decoration:none;">
+        <i class="fa-solid fa-phone"></i>
+    </a>
+@endif
+
+@stack('scripts')
+</body>
+</html>

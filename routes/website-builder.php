@@ -71,6 +71,16 @@ $wbRoutesGroup = function () {
     Route::get('/templates/evently/contact', [FrontendController::class, 'eventlyContact'])->name('templates.evently.contact');
     Route::get('/templates/evently/blogs', [FrontendController::class, 'eventlyBlogs'])->name('templates.evently.blogs');
     Route::get('/templates/evently/blog/{id}', [FrontendController::class, 'eventlyBlogDetail'])->name('templates.evently.blog');
+
+    // Real Estate (EliteNest) Demo Template
+    Route::get('/templates/real-estate', [FrontendController::class, 'realEstateTemplate'])->name('templates.real_estate');
+    Route::get('/templates/real-estate/about', [FrontendController::class, 'realEstateAbout'])->name('templates.real_estate.about');
+    Route::get('/templates/real-estate/services', [FrontendController::class, 'realEstateServices'])->name('templates.real_estate.services');
+    Route::get('/templates/real-estate/portfolio', [FrontendController::class, 'realEstatePortfolio'])->name('templates.real_estate.portfolio');
+    Route::get('/templates/real-estate/contact', [FrontendController::class, 'realEstateContact'])->name('templates.real_estate.contact');
+    Route::get('/templates/real-estate/blogs', [FrontendController::class, 'realEstateBlogs'])->name('templates.real_estate.blogs');
+    Route::get('/templates/real-estate/blog/{id}', [FrontendController::class, 'realEstateBlogDetail'])->name('templates.real_estate.blog');
+    Route::post('/templates/real-estate/book-visit', [FrontendController::class, 'realEstateBookVisit'])->name('templates.real_estate.book_visit');
     Route::post('/templates/purchase', [FrontendController::class, 'processTemplatePurchase'])->name('templates.purchase');
 
     // Backward Compatibility Redirects & Route Aliases
@@ -110,6 +120,7 @@ $wbRoutesGroup = function () {
     Route::get('/agency-admin/footer-cta', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'footerCtaPage'])->name('agency-admin.footer-cta');
     Route::get('/agency-admin/counter', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'counterPage'])->name('agency-admin.counter');
     Route::get('/agency-admin/events', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'eventsPage'])->name('agency-admin.events');
+    Route::get('/agency-admin/real-estate', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'realEstatePage'])->name('agency-admin.real_estate');
     Route::get('/agency-admin/testimonials', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'testimonialsPage'])->name('agency-admin.testimonials');
     Route::get('/agency-admin/portfolio', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'portfolioPage'])->name('agency-admin.portfolio');
     Route::post('/agency-admin/portfolio', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'updatePortfolio'])->name('agency-admin.portfolio.update');
@@ -254,6 +265,7 @@ $wbRoutesGroup = function () {
     Route::get('/templates/texigo/policy/{slug}', [FrontendController::class, 'agencyPolicy'])->name('templates.texigo.policy');
     Route::get('/templates/construction/policy/{slug}', [FrontendController::class, 'agencyPolicy'])->name('templates.construction.policy');
     Route::get('/templates/evently/policy/{slug}', [FrontendController::class, 'agencyPolicy'])->name('templates.evently.policy');
+    Route::get('/templates/real-estate/policy/{slug}', [FrontendController::class, 'agencyPolicy'])->name('templates.real_estate.policy');
     Route::get('/{subdomain}/policy/{slug}', [FrontendController::class, 'viewSubdomainPolicy'])->name('subdomain.policy');
 };
 

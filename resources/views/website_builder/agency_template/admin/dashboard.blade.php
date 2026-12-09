@@ -154,6 +154,68 @@
 </div>
 @endif
 
+@if($activeSlug === 'real_estate')
+<div class="card card-editor p-4 mb-4" style="border-left: 4px solid #E7B657;">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+      <h5 class="fw-bold mb-1">
+        <i class="fa-solid fa-calendar-check text-warning me-2"></i>Real Estate Site Visit Bookings
+        <span class="badge bg-dark text-warning ms-2" style="font-size:11px;">{{ $siteVisitBookingsCount ?? 0 }} Total</span>
+      </h5>
+      <p class="text-muted small mb-0">Property &amp; land site visit appointments submitted from your EliteNest "Schedule a Site Visit" form (with automated email copy).</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ route('website-builder.agency-admin.real_estate') }}" class="btn btn-sm btn-warning fw-bold text-dark"><i class="fa-solid fa-house-chimney me-1"></i> Manage Properties &amp; Land</a>
+      <a href="{{ route('website-builder.agency-admin.inquiries') }}" class="btn btn-sm btn-outline-primary fw-bold">View All Inquiries →</a>
+    </div>
+  </div>
+
+  @if(isset($siteVisitBookings) && count($siteVisitBookings) > 0)
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light small text-uppercase">
+          <tr>
+            <th>Booked On</th>
+            <th>Client</th>
+            <th>Email &amp; Phone</th>
+            <th>Property &amp; Visit Date</th>
+            <th>Details</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach($siteVisitBookings as $sv)
+            <tr>
+              <td class="small text-muted fw-semibold">{{ $sv->created_at ? $sv->created_at->format('M d, Y h:i A') : '' }}</td>
+              <td class="fw-bold text-slate-900">{{ $sv->name }}</td>
+              <td class="small">
+                <div><a href="mailto:{{ $sv->email }}" class="text-decoration-none">{{ $sv->email }}</a></div>
+                <div class="text-muted">{{ $sv->phone ?? 'N/A' }}</div>
+              </td>
+              <td><span class="badge bg-dark text-warning fw-bold">{{ $sv->subject }}</span></td>
+              <td class="small text-slate-700" style="white-space: pre-line; max-width: 280px;">{{ $sv->message }}</td>
+              <td>
+                <form action="{{ route('website-builder.agency-admin.inquiries.delete', $sv->id) }}" method="POST" onsubmit="return confirm('Delete this site visit booking?');">
+                  @csrf
+                  @method('DELETE')
+                  <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @else
+    <div class="text-center py-4 bg-light rounded-3">
+      <i class="fa-solid fa-calendar-check text-warning fs-2 mb-2"></i>
+      <h6 class="fw-bold text-muted mb-1">No site visit bookings yet.</h6>
+      <p class="small text-muted mb-0">When visitors submit the "Schedule a Site Visit" form on your Real Estate site, bookings will appear right here.</p>
+    </div>
+  @endif
+</div>
+@endif
+
 <!-- USER SUBMITTED CONTACT INQUIRIES TABLE (User Task 2 Match) -->
 <div class="card card-editor p-4">
   <div class="d-flex justify-content-between align-items-center mb-3">

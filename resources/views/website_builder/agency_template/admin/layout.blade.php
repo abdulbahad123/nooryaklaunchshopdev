@@ -180,6 +180,7 @@
           'texigo'         => 'TaxiGo',
           'construction'   => 'BuildCraft Construction',
           'evently'        => 'Evently',
+          'real_estate'    => 'EliteNest Real Estate',
         ];
         if (session('wb_demo_admin')) {
           $currDemoSlug = session('demo_template', $agency->template_type ?? 'digital_agency');
@@ -216,6 +217,7 @@
           'texigo'         => 'TaxiGo Mobility',
           'construction'   => 'BuildCraft Construction',
           'evently'        => 'Evently',
+          'real_estate'    => 'EliteNest Real Estate',
         ];
         $currTmplSlug = $agency->template_type ?? null;
         if (empty($currTmplSlug) || $currTmplSlug === 'digital_agency') {
@@ -233,7 +235,7 @@
             $currTmplSlug = session('demo_template', 'digital_agency');
         }
         $currTmplName = $tmplNameMap[$currTmplSlug] ?? ucfirst(str_replace('_', ' ', $currTmplSlug));
-        $badgeBg = ($currTmplSlug === 'evently') ? '#6C3CE1' : (($currTmplSlug === 'texigo') ? '#D97706' : (($currTmplSlug === 'interior') ? '#059669' : (($currTmplSlug === 'construction') ? '#DC2626' : '#2563EB')));
+        $badgeBg = ($currTmplSlug === 'evently') ? '#6C3CE1' : (($currTmplSlug === 'real_estate') ? '#0B1D38' : (($currTmplSlug === 'texigo') ? '#D97706' : (($currTmplSlug === 'interior') ? '#059669' : (($currTmplSlug === 'construction') ? '#DC2626' : '#2563EB'))));
       @endphp
       <div class="mb-3 p-2 rounded-3" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);">
         <div class="text-white-50 small mb-1 px-1 fw-bold" style="font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase;">
@@ -274,6 +276,11 @@
              class="badge text-decoration-none p-2 text-start d-flex align-items-center justify-content-between {{ $activeDemoTmpl === 'evently' ? 'text-white fw-bold' : 'bg-dark text-white-50' }}" style="font-size: 11.5px; font-weight: 600; {{ $activeDemoTmpl === 'evently' ? 'background: #6C3CE1 !important;' : '' }}">
             <span><i class="fa-solid fa-gem me-1"></i> Evently</span>
             @if($activeDemoTmpl === 'evently')<i class="fa-solid fa-check text-white"></i>@endif
+          </a>
+          <a href="{{ route('website-builder.demo-admin', ['template' => 'real_estate']) }}" 
+             class="badge text-decoration-none p-2 text-start d-flex align-items-center justify-content-between {{ $activeDemoTmpl === 'real_estate' ? 'text-white fw-bold' : 'bg-dark text-white-50' }}" style="font-size: 11.5px; font-weight: 600; {{ $activeDemoTmpl === 'real_estate' ? 'background: #0B1D38 !important; border: 1px solid #E7B657;' : '' }}">
+            <span><i class="fa-solid fa-house-chimney me-1 text-warning"></i> EliteNest Real Estate</span>
+            @if($activeDemoTmpl === 'real_estate')<i class="fa-solid fa-check text-warning"></i>@endif
           </a>
         </div>
       </div>
@@ -404,6 +411,16 @@
           Upcoming Events
           @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
         </a>
+        @php
+          $resolvedRealEstateCheck = \App\Http\Controllers\WebsiteBuilder\AgencyAdminController::normalizeTemplateSlug($currTmplSlug ?? ($agency->template_type ?? session('demo_template', 'digital_agency')));
+          $isRealEstateTheme = ($resolvedRealEstateCheck === 'real_estate');
+        @endphp
+        @if($isRealEstateTheme)
+        <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.real_estate') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.real_estate') ? 'active' : '' }}">
+          <i class="fa-solid fa-house-chimney me-1 text-warning"></i> Properties &amp; Land
+          @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
+        </a>
+        @endif
         <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.testimonials') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.testimonials') ? 'active' : '' }}">
           Testimonials
           @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif

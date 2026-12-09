@@ -64,6 +64,7 @@ class WbAgencySetting extends Model
         'footer_logo',
         'fare_calculator_data',
         'construction_data',
+        'real_estate_data',
         'services_badge',
         'services_title',
         'services_subtitle',
@@ -434,6 +435,16 @@ class WbAgencySetting extends Model
         $this->setJsonArrayAttribute('construction_data', $value);
     }
 
+    public function getRealEstateDataAttribute($value): array
+    {
+        return self::safeJsonDecodeArray($value ?? ($this->attributes['real_estate_data'] ?? null));
+    }
+
+    public function setRealEstateDataAttribute($value): void
+    {
+        $this->setJsonArrayAttribute('real_estate_data', $value);
+    }
+
     public function getTrustBarDataAttribute($value): array
     {
         return self::safeJsonDecodeArray($value ?? ($this->attributes['trust_bar_data'] ?? null));
@@ -558,7 +569,7 @@ class WbAgencySetting extends Model
         'event_highlight_desc', 'event_highlight_btn_text', 'event_highlight_btn_url', 'event_highlight_image',
         'event_highlight_attendees',
         'stats_data', 'about_hero_image', 'hero_image',
-        'fare_calculator_data', 'google_map_api_key', 'google_maps_api_key',
+        'fare_calculator_data', 'real_estate_data', 'google_map_api_key', 'google_maps_api_key',
         'smtp_host', 'smtp_port', 'smtp_username', 'smtp_password', 'smtp_encryption',
         'contact_receiver_email', 'contact_receiver_subject',
         'recaptcha_site_key', 'recaptcha_secret_key',
@@ -781,6 +792,9 @@ class WbAgencySetting extends Model
                     }
                     if (!\Illuminate\Support\Facades\Schema::hasColumn('wb_agency_settings', 'construction_data')) {
                         $table->json('construction_data')->nullable();
+                    }
+                    if (!\Illuminate\Support\Facades\Schema::hasColumn('wb_agency_settings', 'real_estate_data')) {
+                        $table->json('real_estate_data')->nullable();
                     }
                     if (!\Illuminate\Support\Facades\Schema::hasColumn('wb_agency_settings', 'services_badge')) {
                         $table->string('services_badge')->nullable();
@@ -1211,6 +1225,9 @@ class WbAgencySetting extends Model
         if (in_array($s, ['evently', 'evently_theme', 'event', 'events'], true) || str_contains($s, 'evently')) {
             return 'evently';
         }
+        if (in_array($s, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'], true) || str_contains($s, 'real_estate') || str_contains($s, 'realestate') || str_contains($s, 'elitenest')) {
+            return 'real_estate';
+        }
         return 'digital_agency';
     }
 
@@ -1222,6 +1239,7 @@ class WbAgencySetting extends Model
             'texigo' => ['texigo', 'taxigo', 'TaxiGo Mobility', 'taxigo mobility', 'texigo_agency', 'texigo_theme', 'taxi', 'tex'],
             'construction' => ['construction', 'buildcraft', 'BuildCraft Construction', 'buildcraft construction', 'construction_agency', 'construction_theme', 'build'],
             'evently' => ['evently', 'Evently', 'evently_theme', 'event', 'events'],
+            'real_estate' => ['real_estate', 'realestate', 'real-estate', 'EliteNest Real Estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'],
             'digital_agency' => ['digital_agency', 'Digital Agency', 'digital agency', 'agency', 'design_agency', 'agency_template'],
         ];
         return $map[$type] ?? [$type];
@@ -1539,6 +1557,21 @@ class WbAgencySetting extends Model
         if ($theme === 'construction' && empty($this->construction_data)) {
             $this->construction_data = $dummy->construction_data;
             $dirty = true;
+        }
+        if ($theme === 'real_estate') {
+            if (empty($this->real_estate_data)) {
+                $this->real_estate_data = $dummy->real_estate_data;
+                $dirty = true;
+            }
+            if (empty($this->why_bullets_data) || $this->why_bullets_data === 'null' || $this->why_bullets_data === '[]') {
+                $this->why_bullets_data = $dummy->why_bullets_data;
+                $dirty = true;
+            }
+            if (empty($this->why_title)) {
+                $this->why_title = $dummy->why_title;
+                $this->why_desc = $dummy->why_desc;
+                $dirty = true;
+            }
         }
         if ($theme === 'evently') {
             if (empty($this->why_bullets_data) || $this->why_bullets_data === 'null' || $this->why_bullets_data === '[]') {
@@ -3086,8 +3119,261 @@ class WbAgencySetting extends Model
             return self::createConstructionDefaultInstance($customerId);
         } elseif (in_array($templateType, ['evently', 'evently_theme', 'event', 'events'])) {
             return self::createEventlyDefaultInstance($customerId);
+        } elseif (in_array($templateType, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) {
+            return self::createRealEstateDefaultInstance($customerId);
         }
         return self::createDefaultInstance($customerId);
+    }
+
+    public static function createRealEstateDefaultInstance($customerId = null): self
+    {
+        $setting = new self();
+        $setting->customer_id = $customerId;
+        $setting->template_type = 'real_estate';
+        $setting->site_title = 'EliteNest Real Estate';
+        $setting->email = 'hello@elitenest.com';
+        $setting->phone = '+91 98765 43210';
+        $setting->address = '123 Real Estate Ave, New York, NY';
+        $setting->working_hours = 'Mon - Sat: 9:00 AM - 7:00 PM';
+        $setting->hero_badge = 'Dream • Invest • Grow';
+        $setting->hero_title = "Find Your\nPerfect Property";
+        $setting->hero_subtitle = 'Premium Properties & Land for a Better Tomorrow';
+        $setting->hero_image = 'assets/website_builder/Templates/Real_estate/hero_villa.jpg';
+        $setting->primary_btn_text = 'Explore Properties';
+        $setting->primary_btn_url = '#properties';
+        $setting->secondary_btn_text = 'Watch Video';
+        $setting->secondary_btn_url = '#watch-video';
+
+        $setting->services_badge = 'Our Services';
+        $setting->services_title = 'Comprehensive Real Estate Solutions';
+        $setting->services_subtitle = 'From buying to investing, we are here to guide you at every step.';
+
+        $setting->about_hero_title = 'About EliteNest Real Estate';
+        $setting->about_hero_subtitle = 'Trusted by thousands of families and investors for transparent, high-value property & land acquisitions.';
+        $setting->about_hero_image = 'assets/website_builder/Templates/Real_estate/hero_villa.jpg';
+        $setting->story_title = 'Build. Invest. Grow with Confidence.';
+        $setting->story_text = 'For over 15 years, EliteNest Real Estate has helped discerning buyers, families, and institutional investors discover luxury residences, high-yield apartments, and prime land parcels with full legal clarity and dedicated advisory.';
+        $setting->mission_title = 'Our Mission';
+        $setting->mission_text = 'Deliver verified residential properties and investment-grade land plots with complete pricing transparency and zero hidden fees.';
+        $setting->vision_title = 'Our Vision';
+        $setting->vision_text = 'To be the most trusted real estate partner connecting dreamers with enduring architectural value.';
+        $setting->values_title = 'Our Core Values';
+        $setting->values_text = 'Integrity, Legal Clarity, Client-First Advisory, and Long-Term Appreciation.';
+
+        $setting->portfolio_badge = 'Exclusive Listings';
+        $setting->portfolio_title = 'Properties & Land Portfolio';
+        $setting->portfolio_subtitle = 'Explore handpicked luxury villas, urban apartments, family homes, and investment-ready land plots.';
+        $setting->portfolio_hero_image = 'assets/website_builder/Templates/Real_estate/property_villa.jpg';
+
+        $setting->why_eyebrow = 'Why EliteNest';
+        $setting->why_script_text = 'Your Dream Our Priority';
+        $setting->why_title = 'Why Choose EliteNest?';
+        $setting->why_desc = 'Your trusted real estate partner for over 15 years.';
+        $setting->why_bullets_data = [
+            ['icon' => 'fa-shield-halved', 'title' => 'Trusted & Secure'],
+            ['icon' => 'fa-handshake', 'title' => 'Transparent Process'],
+            ['icon' => 'fa-gem', 'title' => 'Premium Properties'],
+            ['icon' => 'fa-headset', 'title' => 'Dedicated Support'],
+        ];
+
+        $setting->testimonials_badge = 'Testimonials';
+        $setting->testimonials_title = 'What Our Clients Say';
+        $setting->testimonials_subtitle = 'Verified experiences from homeowners and land investors.';
+
+        $setting->cta_banner_badge = 'Start Your Journey';
+        $setting->cta_banner_title = 'Ready to Find Your Dream Home or Land?';
+        $setting->cta_banner_subtitle = 'Get expert advice and the best deals in the market.';
+        $setting->cta_banner_btn_text = 'Contact Us';
+        $setting->cta_banner_btn_url = '#schedule-visit';
+
+        $setting->contact_title = 'Connect With Our Property Advisors';
+        $setting->contact_subtitle = 'Schedule a private tour or request a legal & valuation consultation for any property or land parcel.';
+        $setting->footer_text = '© 2025 EliteNest Real Estate. All Rights Reserved.';
+
+        $setting->stats_data = [
+            ['number' => '15+', 'label' => 'Years of Experience', 'icon' => 'fa-award'],
+            ['number' => '5,000+', 'label' => 'Happy Customers', 'icon' => 'fa-users'],
+            ['number' => '8,500+', 'label' => 'Properties Sold', 'icon' => 'fa-city'],
+            ['number' => '4.9/5', 'label' => 'Customer Rating', 'icon' => 'fa-star'],
+        ];
+
+        $setting->services_data = [
+            ['title' => 'Property Buying & Selling', 'description' => 'Find your dream home with ease.', 'icon' => 'fa-house-chimney'],
+            ['title' => 'Rental Services', 'description' => 'Get the best rental options.', 'icon' => 'fa-key'],
+            ['title' => 'Land & Plot Sales', 'description' => 'Invest in prime land for a brighter future.', 'icon' => 'fa-map-location-dot'],
+            ['title' => 'Investment Advisory', 'description' => 'Smart investment guidance.', 'icon' => 'fa-chart-line'],
+            ['title' => 'Property Management', 'description' => 'Hassle-free management services.', 'icon' => 'fa-gear'],
+            ['title' => 'Legal Assistance', 'description' => 'Complete legal support for peace of mind.', 'icon' => 'fa-scale-balanced'],
+        ];
+
+        $setting->real_estate_data = [
+            'hero_script_text' => 'Your Dream Our Priority',
+            'video_url' => 'https://www.youtube.com/embed/ysz5S6PUM-U',
+            'properties_title' => 'Featured Properties',
+            'properties_subtitle' => 'Luxury homes, modern apartments and more...',
+            'land_title' => 'Featured Land & Plots',
+            'land_subtitle' => 'Prime land for your future projects...',
+            'visit_card_title' => 'Schedule a Site Visit',
+            'visit_card_subtitle' => 'Book a visit to explore your dream property.',
+            'properties' => [
+                [
+                    'title' => 'Luxury Villa with Pool',
+                    'location' => 'Beverly Hills, CA',
+                    'price' => '$2,500,000',
+                    'badge' => 'For Sale',
+                    'beds' => '5 Beds',
+                    'baths' => '4 Baths',
+                    'sqft' => '4,500 sqft',
+                    'rooms_count' => '5',
+                    'category' => 'Villa',
+                    'image' => 'assets/website_builder/Templates/Real_estate/property_villa.jpg',
+                ],
+                [
+                    'title' => 'Modern Apartment',
+                    'location' => 'New York, NY',
+                    'price' => '$850,000',
+                    'badge' => 'For Sale',
+                    'beds' => '3 Beds',
+                    'baths' => '2 Baths',
+                    'sqft' => '1,800 sqft',
+                    'rooms_count' => '3',
+                    'category' => 'Apartment',
+                    'image' => 'assets/website_builder/Templates/Real_estate/property_apartment.jpg',
+                ],
+                [
+                    'title' => 'Elegant Family Home',
+                    'location' => 'Austin, TX',
+                    'price' => '$3,500/mo',
+                    'badge' => 'For Rent',
+                    'beds' => '4 Beds',
+                    'baths' => '3 Baths',
+                    'sqft' => '2,800 sqft',
+                    'rooms_count' => '4',
+                    'category' => 'Family Home',
+                    'image' => 'assets/website_builder/Templates/Real_estate/property_home.jpg',
+                ],
+                [
+                    'title' => 'Skyline Glass Residence',
+                    'location' => 'Miami, FL',
+                    'price' => '$1,950,000',
+                    'badge' => 'For Sale',
+                    'beds' => '4 Beds',
+                    'baths' => '4 Baths',
+                    'sqft' => '3,600 sqft',
+                    'rooms_count' => '4',
+                    'category' => 'Luxury Home',
+                    'image' => 'assets/website_builder/Templates/Real_estate/hero_villa.jpg',
+                ],
+            ],
+            'lands' => [
+                [
+                    'title' => 'Residential Land Plot',
+                    'location' => 'Green Valley, TX',
+                    'price' => '$450,000',
+                    'badge' => 'For Sale',
+                    'area' => '2 Acres',
+                    'category' => 'Residential Land',
+                    'image' => 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg',
+                ],
+                [
+                    'title' => 'Investment Land',
+                    'location' => 'Kensington, TX',
+                    'price' => '$750,000',
+                    'badge' => 'For Sale',
+                    'area' => '5 Acres',
+                    'category' => 'Commercial Land',
+                    'image' => 'assets/website_builder/Templates/Real_estate/land_plot_2.jpg',
+                ],
+                [
+                    'title' => 'Prime Highway Acreage',
+                    'location' => 'Dallas, TX',
+                    'price' => '$1,100,000',
+                    'badge' => 'For Sale',
+                    'area' => '4.5 Acres',
+                    'category' => 'Investment Land',
+                    'image' => 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg',
+                ],
+            ],
+        ];
+
+        $setting->portfolio_data = [
+            ['title' => 'Luxury Villa with Pool', 'category' => 'Properties', 'description' => 'Beverly Hills, CA • $2,500,000 • 5 Beds, 4 Baths, 4,500 sqft', 'image' => 'assets/website_builder/Templates/Real_estate/property_villa.jpg'],
+            ['title' => 'Modern Apartment', 'category' => 'Properties', 'description' => 'New York, NY • $850,000 • 3 Beds, 2 Baths, 1,800 sqft', 'image' => 'assets/website_builder/Templates/Real_estate/property_apartment.jpg'],
+            ['title' => 'Elegant Family Home', 'category' => 'Rentals', 'description' => 'Austin, TX • $3,500/mo • 4 Beds, 3 Baths, 2,800 sqft', 'image' => 'assets/website_builder/Templates/Real_estate/property_home.jpg'],
+            ['title' => 'Residential Land Plot', 'category' => 'Land & Plots', 'description' => 'Green Valley, TX • $450,000 • 2 Acres Clear Title', 'image' => 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg'],
+            ['title' => 'Investment Land', 'category' => 'Land & Plots', 'description' => 'Kensington, TX • $750,000 • 5 Acres Highway Frontage', 'image' => 'assets/website_builder/Templates/Real_estate/land_plot_2.jpg'],
+        ];
+
+        $setting->testimonials_data = [
+            [
+                'name' => 'Priya Sharma',
+                'role' => 'Homeowner',
+                'text' => 'EliteNest made my home buying journey so easy and stress-free. Highly recommended!',
+                'rating' => 5,
+                'avatar' => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&auto=format&fit=crop',
+            ],
+            [
+                'name' => 'Rahul Mehta',
+                'role' => 'Property Investor',
+                'text' => 'Excellent service and great support throughout the process.',
+                'rating' => 5,
+                'avatar' => 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&auto=format&fit=crop',
+            ],
+            [
+                'name' => 'Sneha Kapoor',
+                'role' => 'Villa Buyer',
+                'text' => 'Professional, reliable and trustworthy. I found my dream home!',
+                'rating' => 5,
+                'avatar' => 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&auto=format&fit=crop',
+            ],
+        ];
+
+        $setting->blogs_data = [
+            [
+                'id' => 1,
+                'title' => 'Top 5 Growth Corridors for Residential Land Investment in 2025',
+                'category' => 'Investment Guide',
+                'date' => 'May 12, 2025',
+                'author' => 'EliteNest Research Team',
+                'image' => 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg',
+                'excerpt' => 'Discover how infrastructure expansion and clear-title zoning drive superior appreciation for residential land buyers.',
+                'content' => 'Selecting high-appreciation land starts with verifying highway connectivity, municipal zoning approvals, and upcoming commercial hubs. Our legal & advisory teams perform 30-point title checks on every plot listed at EliteNest.',
+            ],
+            [
+                'id' => 2,
+                'title' => 'Luxury Villa Checklist: Features That Hold Long-Term Resale Value',
+                'category' => 'Luxury Homes',
+                'date' => 'May 05, 2025',
+                'author' => 'Vikram Nair',
+                'image' => 'assets/website_builder/Templates/Real_estate/property_villa.jpg',
+                'excerpt' => 'From natural daylighting and smart home automation to resort-style outdoor pools, see what top buyers prioritize.',
+                'content' => 'Modern luxury buyers look beyond square footage toward indoor-outdoor flow, energy efficiency, and neighborhood privacy. Learn how EliteNest curates architectural residences built for enduring value.',
+            ],
+            [
+                'id' => 3,
+                'title' => 'Understanding Legal Title Verification Before Booking a Plot',
+                'category' => 'Legal Advisory',
+                'date' => 'April 26, 2025',
+                'author' => 'Legal Desk',
+                'image' => 'assets/website_builder/Templates/Real_estate/property_apartment.jpg',
+                'excerpt' => 'A step-by-step overview of encumbrance checks, land conversion certificates, and transparent escrow closing.',
+                'content' => 'Transparent documentation protects your capital. At EliteNest Real Estate, every property and land parcel undergoes independent legal due diligence before ever reaching our featured showcase.',
+            ],
+        ];
+
+        $setting->social_links = [
+            'facebook' => 'https://facebook.com',
+            'instagram' => 'https://instagram.com',
+            'linkedin' => 'https://linkedin.com',
+            'youtube' => 'https://youtube.com',
+        ];
+
+        $setting->enable_call_btn = true;
+        $setting->call_phone_number = '+91 98765 43210';
+        $setting->enable_whatsapp_btn = true;
+        $setting->whatsapp_number = '+919876543210';
+
+        return $setting;
     }
 
     public function applyTemplateDefaults($templateType = 'digital_agency', $force = false): self
@@ -3101,6 +3387,8 @@ class WbAgencySetting extends Model
             $templateType = 'construction';
         } elseif (in_array($templateType, ['evently', 'evently_theme', 'event', 'events'])) {
             $templateType = 'evently';
+        } elseif (in_array($templateType, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) {
+            $templateType = 'real_estate';
         } elseif (in_array($templateType, ['digital_agency', 'agency', 'design_agency', 'agency_template'])) {
             $templateType = 'digital_agency';
         } else {
@@ -3112,6 +3400,7 @@ class WbAgencySetting extends Model
         elseif (in_array($currentType, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi', 'tex'])) $currentType = 'texigo';
         elseif (in_array($currentType, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) $currentType = 'construction';
         elseif (in_array($currentType, ['evently', 'evently_theme', 'event', 'events'])) $currentType = 'evently';
+        elseif (in_array($currentType, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $currentType = 'real_estate';
         elseif (in_array($currentType, ['digital_agency', 'agency', 'design_agency', 'agency_template'])) $currentType = 'digital_agency';
 
         // If not forced, heal theme defaults while strictly preserving user customizations!
@@ -3273,6 +3562,10 @@ class WbAgencySetting extends Model
 
         if (!empty($dummy->construction_data) && (empty($this->construction_data) || $force)) {
             $this->construction_data = $dummy->construction_data;
+        }
+
+        if (!empty($dummy->real_estate_data) && (empty($this->real_estate_data) || $force)) {
+            $this->real_estate_data = $dummy->real_estate_data;
         }
 
         if (!empty($dummy->fare_calculator_data) && (empty($this->fare_calculator_data) || $force)) {

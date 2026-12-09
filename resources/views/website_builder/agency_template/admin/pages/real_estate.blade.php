@@ -1,0 +1,222 @@
+@extends('website_builder.agency_template.admin.layout')
+
+@section('content')
+@php
+    $re = is_array($agency->real_estate_data ?? null) ? $agency->real_estate_data : [];
+    $defaults = \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance()->real_estate_data;
+    $properties = !empty($re['properties']) ? $re['properties'] : ($defaults['properties'] ?? []);
+    $lands = !empty($re['lands']) ? $re['lands'] : ($defaults['lands'] ?? []);
+@endphp
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fa-solid fa-house-chimney text-warning me-2"></i>Real Estate Properties &amp; Land</h3>
+        <p class="text-muted small mb-0">Manage Featured Properties, Featured Land &amp; Plots, and Site Visit form settings for your EliteNest Real Estate site.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ $liveUrl ?? route('website-builder.templates.real_estate') }}" target="_blank" class="btn btn-outline-dark btn-sm fw-bold">
+            <i class="fa-solid fa-eye me-1"></i> Preview Site
+        </a>
+    </div>
+</div>
+
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fa-solid fa-circle-check me-2"></i>{{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+
+<form action="{{ route('website-builder.agency-admin.update') }}" method="POST" enctype="multipart/form-data">
+    @csrf
+    <input type="hidden" name="real_estate_data_present" value="1">
+
+    <!-- Section Headings & Video -->
+    <div class="card card-editor p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="fa-solid fa-sliders text-primary me-2"></i>Showcase Headings &amp; Walkthrough Video</h5>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Hero Script Accent</label>
+                <input type="text" name="real_estate_data[hero_script_text]" class="form-control" value="{{ $re['hero_script_text'] ?? 'Your Dream Our Priority' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Walkthrough Video Embed URL</label>
+                <input type="text" name="real_estate_data[video_url]" class="form-control" value="{{ $re['video_url'] ?? 'https://www.youtube.com/embed/ysz5S6PUM-U' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Site Visit Card Title</label>
+                <input type="text" name="real_estate_data[visit_card_title]" class="form-control" value="{{ $re['visit_card_title'] ?? 'Schedule a Site Visit' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold small">Properties Section Heading</label>
+                <input type="text" name="real_estate_data[properties_title]" class="form-control" value="{{ $re['properties_title'] ?? 'Featured Properties' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold small">Land Section Heading</label>
+                <input type="text" name="real_estate_data[land_title]" class="form-control" value="{{ $re['land_title'] ?? 'Featured Land & Plots' }}">
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Properties -->
+    <div class="card card-editor p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="fa-solid fa-building text-primary me-2"></i>Featured Properties</h5>
+            <button type="button" class="btn btn-sm btn-warning fw-bold text-dark" onclick="addReProperty()">
+                <i class="fa-solid fa-plus me-1"></i> Add Property
+            </button>
+        </div>
+
+        <div id="rePropertiesWrap" class="row g-3">
+            @foreach($properties as $pi => $prop)
+                <div class="col-md-6 re-prop-box">
+                    <div class="border rounded-3 p-3 bg-light h-100 position-relative">
+                        <button type="button" class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-2" onclick="this.closest('.re-prop-box').remove()" title="Remove">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                        <h6 class="fw-bold text-dark mb-3">Property #<span class="re-p-idx">{{ $pi + 1 }}</span></h6>
+                        <div class="row g-2">
+                            <div class="col-8">
+                                <label class="form-label small fw-semibold mb-1">Title</label>
+                                <input type="text" name="real_estate_data[properties][{{ $pi }}][title]" class="form-control form-control-sm" value="{{ $prop['title'] ?? '' }}" required>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold mb-1">Badge</label>
+                                <input type="text" name="real_estate_data[properties][{{ $pi }}][badge]" class="form-control form-control-sm" value="{{ $prop['badge'] ?? 'For Sale' }}">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold mb-1">Location</label>
+                                <input type="text" name="real_estate_data[properties][{{ $pi }}][location]" class="form-control form-control-sm" value="{{ $prop['location'] ?? '' }}">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold mb-1">Price</label>
+                                <input type="text" name="real_estate_data[properties][{{ $pi }}][price]" class="form-control form-control-sm" value="{{ $prop['price'] ?? '' }}">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold mb-1">Beds</label>
+                                <input type="text" name="real_estate_data[properties][{{ $pi }}][beds]" class="form-control form-control-sm" value="{{ $prop['beds'] ?? '4 Beds' }}">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold mb-1">Baths</label>
+                                <input type="text" name="real_estate_data[properties][{{ $pi }}][baths]" class="form-control form-control-sm" value="{{ $prop['baths'] ?? '3 Baths' }}">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold mb-1">Area (Sqft)</label>
+                                <input type="text" name="real_estate_data[properties][{{ $pi }}][sqft]" class="form-control form-control-sm" value="{{ $prop['sqft'] ?? '2,800 sqft' }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold mb-1">Image Path / URL or Upload</label>
+                                <input type="text" name="real_estate_data[properties][{{ $pi }}][image]" class="form-control form-control-sm mb-1" value="{{ $prop['image'] ?? '' }}">
+                                <input type="file" name="real_estate_property_images[{{ $pi }}]" class="form-control form-control-sm" accept="image/*">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+
+    <!-- Featured Land & Plots -->
+    <div class="card card-editor p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="fa-solid fa-tree text-success me-2"></i>Featured Land &amp; Plots</h5>
+            <button type="button" class="btn btn-sm btn-success fw-bold" onclick="addReLand()">
+                <i class="fa-solid fa-plus me-1"></i> Add Land Plot
+            </button>
+        </div>
+
+        <div id="reLandsWrap" class="row g-3">
+            @foreach($lands as $li => $land)
+                <div class="col-md-6 re-land-box">
+                    <div class="border rounded-3 p-3 bg-light h-100 position-relative">
+                        <button type="button" class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-2" onclick="this.closest('.re-land-box').remove()" title="Remove">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                        <h6 class="fw-bold text-dark mb-3">Land Plot #<span class="re-l-idx">{{ $li + 1 }}</span></h6>
+                        <div class="row g-2">
+                            <div class="col-8">
+                                <label class="form-label small fw-semibold mb-1">Title</label>
+                                <input type="text" name="real_estate_data[lands][{{ $li }}][title]" class="form-control form-control-sm" value="{{ $land['title'] ?? '' }}" required>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold mb-1">Badge</label>
+                                <input type="text" name="real_estate_data[lands][{{ $li }}][badge]" class="form-control form-control-sm" value="{{ $land['badge'] ?? 'For Sale' }}">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold mb-1">Location</label>
+                                <input type="text" name="real_estate_data[lands][{{ $li }}][location]" class="form-control form-control-sm" value="{{ $land['location'] ?? '' }}">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold mb-1">Price</label>
+                                <input type="text" name="real_estate_data[lands][{{ $li }}][price]" class="form-control form-control-sm" value="{{ $land['price'] ?? '' }}">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold mb-1">Area</label>
+                                <input type="text" name="real_estate_data[lands][{{ $li }}][area]" class="form-control form-control-sm" value="{{ $land['area'] ?? '2 Acres' }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold mb-1">Image Path / URL or Upload</label>
+                                <input type="text" name="real_estate_data[lands][{{ $li }}][image]" class="form-control form-control-sm mb-1" value="{{ $land['image'] ?? '' }}">
+                                <input type="file" name="real_estate_land_images[{{ $li }}]" class="form-control form-control-sm" accept="image/*">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+
+    <div class="text-end mb-5">
+        <button type="submit" class="btn btn-primary px-4 py-2 fw-bold">
+            <i class="fa-solid fa-floppy-disk me-2"></i> Save Real Estate Listings
+        </button>
+    </div>
+</form>
+
+<script>
+let rePropCount = {{ count($properties) }};
+let reLandCount = {{ count($lands) }};
+
+function addReProperty() {
+    const idx = rePropCount++;
+    const html = `
+    <div class="col-md-6 re-prop-box">
+      <div class="border rounded-3 p-3 bg-light h-100 position-relative">
+        <button type="button" class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-2" onclick="this.closest('.re-prop-box').remove()"><i class="fa-solid fa-trash"></i></button>
+        <h6 class="fw-bold text-dark mb-3">Property #${idx + 1}</h6>
+        <div class="row g-2">
+          <div class="col-8"><label class="form-label small fw-semibold mb-1">Title</label><input type="text" name="real_estate_data[properties][${idx}][title]" class="form-control form-control-sm" value="New Luxury Residence" required></div>
+          <div class="col-4"><label class="form-label small fw-semibold mb-1">Badge</label><input type="text" name="real_estate_data[properties][${idx}][badge]" class="form-control form-control-sm" value="For Sale"></div>
+          <div class="col-6"><label class="form-label small fw-semibold mb-1">Location</label><input type="text" name="real_estate_data[properties][${idx}][location]" class="form-control form-control-sm" value="Beverly Hills, CA"></div>
+          <div class="col-6"><label class="form-label small fw-semibold mb-1">Price</label><input type="text" name="real_estate_data[properties][${idx}][price]" class="form-control form-control-sm" value="$1,200,000"></div>
+          <div class="col-4"><label class="form-label small fw-semibold mb-1">Beds</label><input type="text" name="real_estate_data[properties][${idx}][beds]" class="form-control form-control-sm" value="4 Beds"></div>
+          <div class="col-4"><label class="form-label small fw-semibold mb-1">Baths</label><input type="text" name="real_estate_data[properties][${idx}][baths]" class="form-control form-control-sm" value="3 Baths"></div>
+          <div class="col-4"><label class="form-label small fw-semibold mb-1">Area</label><input type="text" name="real_estate_data[properties][${idx}][sqft]" class="form-control form-control-sm" value="2,600 sqft"></div>
+          <div class="col-12"><label class="form-label small fw-semibold mb-1">Image Path / URL or Upload</label><input type="text" name="real_estate_data[properties][${idx}][image]" class="form-control form-control-sm mb-1" value="assets/website_builder/Templates/Real_estate/property_villa.jpg"><input type="file" name="real_estate_property_images[${idx}]" class="form-control form-control-sm" accept="image/*"></div>
+        </div>
+      </div>
+    </div>`;
+    document.getElementById('rePropertiesWrap').insertAdjacentHTML('beforeend', html);
+}
+
+function addReLand() {
+    const idx = reLandCount++;
+    const html = `
+    <div class="col-md-6 re-land-box">
+      <div class="border rounded-3 p-3 bg-light h-100 position-relative">
+        <button type="button" class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-2" onclick="this.closest('.re-land-box').remove()"><i class="fa-solid fa-trash"></i></button>
+        <h6 class="fw-bold text-dark mb-3">Land Plot #${idx + 1}</h6>
+        <div class="row g-2">
+          <div class="col-8"><label class="form-label small fw-semibold mb-1">Title</label><input type="text" name="real_estate_data[lands][${idx}][title]" class="form-control form-control-sm" value="Prime Investment Plot" required></div>
+          <div class="col-4"><label class="form-label small fw-semibold mb-1">Badge</label><input type="text" name="real_estate_data[lands][${idx}][badge]" class="form-control form-control-sm" value="For Sale"></div>
+          <div class="col-4"><label class="form-label small fw-semibold mb-1">Location</label><input type="text" name="real_estate_data[lands][${idx}][location]" class="form-control form-control-sm" value="Austin, TX"></div>
+          <div class="col-4"><label class="form-label small fw-semibold mb-1">Price</label><input type="text" name="real_estate_data[lands][${idx}][price]" class="form-control form-control-sm" value="$550,000"></div>
+          <div class="col-4"><label class="form-label small fw-semibold mb-1">Area</label><input type="text" name="real_estate_data[lands][${idx}][area]" class="form-control form-control-sm" value="3 Acres"></div>
+          <div class="col-12"><label class="form-label small fw-semibold mb-1">Image Path / URL or Upload</label><input type="text" name="real_estate_data[lands][${idx}][image]" class="form-control form-control-sm mb-1" value="assets/website_builder/Templates/Real_estate/land_plot_1.jpg"><input type="file" name="real_estate_land_images[${idx}]" class="form-control form-control-sm" accept="image/*"></div>
+        </div>
+      </div>
+    </div>`;
+    document.getElementById('reLandsWrap').insertAdjacentHTML('beforeend', html);
+}
+</script>
+@endsection

@@ -1,0 +1,402 @@
+@extends('website_builder.real_estate_theme.layout')
+
+@section('content')
+@php
+    $agency = $agency ?? ($interior ?? \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance());
+    $re = is_array($agency->real_estate_data ?? null) ? $agency->real_estate_data : [];
+    if (empty($re['properties']) || empty($re['lands'])) {
+        $dummyRe = \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance()->real_estate_data;
+        if (empty($re['properties'])) $re['properties'] = $dummyRe['properties'] ?? [];
+        if (empty($re['lands'])) $re['lands'] = $dummyRe['lands'] ?? [];
+    }
+    $properties = $re['properties'] ?? [];
+    $lands = $re['lands'] ?? [];
+    $stats = !empty($agency->stats_data) ? $agency->stats_data : \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance()->stats_data;
+    $services = !empty($agency->services_data) ? $agency->services_data : \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance()->services_data;
+    $whyBullets = !empty($agency->why_bullets_data) ? $agency->why_bullets_data : \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance()->why_bullets_data;
+    $testimonials = !empty($agency->testimonials_data) ? $agency->testimonials_data : \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance()->testimonials_data;
+
+    $heroImg = !empty($agency->hero_image) ? asset($agency->hero_image) : asset('assets/website_builder/Templates/Real_estate/hero_villa.jpg');
+    $rawTitle = trim((string) ($agency->hero_title ?? "Find Your\nPerfect Property"));
+    $titleLines = preg_split("/\r\n|\n|\r/", $rawTitle, 2);
+    $line1 = $titleLines[0] ?? 'Find Your';
+    $line2 = $titleLines[1] ?? 'Perfect Property';
+
+    $sub = $subdomain ?? null;
+    $portfolioUrl = $sub ? route('website-builder.subdomain.portfolio', ['subdomain' => $sub]) : route('website-builder.templates.real_estate.portfolio');
+    $aboutUrl = $sub ? route('website-builder.subdomain.about', ['subdomain' => $sub]) : route('website-builder.templates.real_estate.about');
+    $servicesUrl = $sub ? route('website-builder.subdomain.services', ['subdomain' => $sub]) : route('website-builder.templates.real_estate.services');
+@endphp
+
+<!-- 1. HERO SECTION -->
+<section class="re-hero" style="background-image:url('{{ $heroImg }}');">
+    <div class="re-container re-hero-inner">
+        <div class="re-hero-content">
+            <div class="re-hero-eyebrow">{{ $agency->hero_badge ?? 'Dream • Invest • Grow' }}</div>
+            <h1 class="re-hero-title">
+                {{ $line1 }}
+                <span class="re-gold-line">{{ $line2 }}</span>
+            </h1>
+            <p class="re-hero-subtitle">{{ $agency->hero_subtitle ?? 'Premium Properties & Land for a Better Tomorrow' }}</p>
+            <div class="re-hero-btns">
+                <a href="{{ $agency->primary_btn_url ?? '#properties' }}" class="re-btn-gold">
+                    <span>{{ $agency->primary_btn_text ?? 'Explore Properties' }}</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+                <button type="button" class="re-btn-video" onclick="document.getElementById('reVideoModal').classList.add('open')">
+                    <span class="re-btn-video-circle"><i class="fa-solid fa-play"></i></span>
+                    <span>{{ $agency->secondary_btn_text ?? 'Watch Video' }}</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="re-hero-script">
+            {!! nl2br(e(str_replace('Our Priority', "\nOur Priority", $re['hero_script_text'] ?? 'Your Dream Our Priority'))) !!}
+        </div>
+    </div>
+</section>
+
+<!-- 2. FLOATING DARK NAVY STATS BAR -->
+<section class="re-stats-wrap">
+    <div class="re-container">
+        <div class="re-stats-bar">
+            @foreach(array_slice($stats, 0, 4) as $st)
+                <div class="re-stat-item">
+                    <span class="re-stat-icon"><i class="fa-solid {{ $st['icon'] ?? 'fa-award' }}"></i></span>
+                    <div>
+                        <div class="re-stat-num">{{ $st['number'] ?? '15+' }}</div>
+                        <div class="re-stat-label">{{ $st['label'] ?? '' }}</div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+<!-- 3. OUR SERVICES (6 Cream Cards) -->
+<section class="re-services-sec" id="services">
+    <div class="re-container">
+        <div class="re-sec-header">
+            <div class="re-eyebrow-lines">{{ $agency->services_badge ?? 'Our Services' }}</div>
+            <h2 class="re-sec-title">{{ $agency->services_title ?? 'Comprehensive Real Estate Solutions' }}</h2>
+            <p class="re-sec-sub">{{ $agency->services_subtitle ?? 'From buying to investing, we are here to guide you at every step.' }}</p>
+        </div>
+
+        <div class="re-services-grid">
+            @foreach(array_slice($services, 0, 6) as $srv)
+                <div class="re-service-card">
+                    <div>
+                        <div class="re-service-icon"><i class="fa-solid {{ $srv['icon'] ?? 'fa-house-chimney' }}"></i></div>
+                        <h3 class="re-service-title">{{ $srv['title'] ?? 'Service' }}</h3>
+                        <p class="re-service-desc">{{ $srv['description'] ?? '' }}</p>
+                    </div>
+                    <a href="{{ $servicesUrl }}" class="re-service-arrow" aria-label="{{ $srv['title'] ?? 'Learn more' }}">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+<!-- 4. FEATURED PROPERTIES (Left Dark Navy) & FEATURED LAND (Right Cream) -->
+<section class="re-showcase-sec" id="properties">
+    <div class="re-container">
+        <div class="re-showcase-split">
+            <!-- Left Dark Navy: Featured Properties -->
+            <div class="re-panel-navy">
+                <div class="re-panel-head">
+                    <div class="re-panel-title-wrap">
+                        <span class="re-panel-badge-icon"><i class="fa-solid fa-house-chimney"></i></span>
+                        <div>
+                            <h3 class="re-panel-title">{{ $re['properties_title'] ?? 'Featured Properties' }}</h3>
+                            <p class="re-panel-sub">{{ $re['properties_subtitle'] ?? 'Luxury homes, modern apartments and more...' }}</p>
+                        </div>
+                    </div>
+                    <a href="{{ $portfolioUrl }}?filter=Properties" class="re-btn-gold" style="padding:7px 14px;font-size:12px;">
+                        <span>View All Properties</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="re-carousel-box">
+                    <button type="button" class="re-slide-arrow prev" onclick="reSlideTrack('rePropsTrack', -1)" aria-label="Previous property">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <div class="re-carousel-track" id="rePropsTrack">
+                        @foreach($properties as $prop)
+                            @php
+                                $pImg = !empty($prop['image'])
+                                    ? (str_starts_with($prop['image'], 'http') ? $prop['image'] : asset($prop['image']))
+                                    : asset('assets/website_builder/Templates/Real_estate/property_villa.jpg');
+                            @endphp
+                            <article class="re-prop-card">
+                                <div class="re-card-media">
+                                    <img src="{{ $pImg }}" alt="{{ $prop['title'] ?? 'Property' }}">
+                                    <span class="re-badge-status">{{ $prop['badge'] ?? 'For Sale' }}</span>
+                                    <button type="button" class="re-fav-btn" onclick="this.classList.toggle('liked')" aria-label="Wishlist">
+                                        <i class="fa-regular fa-heart"></i>
+                                    </button>
+                                </div>
+                                <div class="re-card-body">
+                                    <h4 class="re-card-title">{{ $prop['title'] ?? 'Luxury Villa' }}</h4>
+                                    <p class="re-card-loc"><i class="fa-solid fa-location-dot"></i> {{ $prop['location'] ?? 'Beverly Hills, CA' }}</p>
+                                    <div class="re-card-price-row">
+                                        <span class="re-card-rooms"><i class="fa-solid fa-bed"></i> {{ $prop['rooms_count'] ?? '4' }}</span>
+                                        <span class="re-card-price">{{ $prop['price'] ?? '$2,500,000' }}</span>
+                                    </div>
+                                    <div class="re-card-specs">
+                                        <span><i class="fa-solid fa-bed"></i> {{ $prop['beds'] ?? '5 Beds' }}</span>
+                                        <span><i class="fa-solid fa-bath"></i> {{ $prop['baths'] ?? '4 Baths' }}</span>
+                                        <span><i class="fa-solid fa-ruler-combined"></i> {{ $prop['sqft'] ?? '4,500 sqft' }}</span>
+                                    </div>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                    <button type="button" class="re-slide-arrow next" onclick="reSlideTrack('rePropsTrack', 1)" aria-label="Next property">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <div class="re-dots">
+                    <span class="re-dot active"></span>
+                    <span class="re-dot"></span>
+                    <span class="re-dot"></span>
+                </div>
+            </div>
+
+            <!-- Right Warm Cream: Featured Land & Plots -->
+            <div class="re-panel-cream" id="land">
+                <div class="re-panel-head">
+                    <div class="re-panel-title-wrap">
+                        <span class="re-panel-badge-icon"><i class="fa-solid fa-tree"></i></span>
+                        <div>
+                            <h3 class="re-panel-title">{{ $re['land_title'] ?? 'Featured Land & Plots' }}</h3>
+                            <p class="re-panel-sub">{{ $re['land_subtitle'] ?? 'Prime land for your future projects...' }}</p>
+                        </div>
+                    </div>
+                    <a href="{{ $portfolioUrl }}?filter=Land" class="re-btn-gold" style="padding:7px 14px;font-size:12px;">
+                        <span>View All Land</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="re-carousel-box">
+                    <button type="button" class="re-slide-arrow prev" onclick="reSlideTrack('reLandTrack', -1)" aria-label="Previous land">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <div class="re-carousel-track" id="reLandTrack">
+                        @foreach($lands as $land)
+                            @php
+                                $lImg = !empty($land['image'])
+                                    ? (str_starts_with($land['image'], 'http') ? $land['image'] : asset($land['image']))
+                                    : asset('assets/website_builder/Templates/Real_estate/land_plot_1.jpg');
+                            @endphp
+                            <article class="re-land-card">
+                                <div class="re-card-media">
+                                    <img src="{{ $lImg }}" alt="{{ $land['title'] ?? 'Land Plot' }}">
+                                    <span class="re-badge-status">{{ $land['badge'] ?? 'For Sale' }}</span>
+                                    <button type="button" class="re-fav-btn" onclick="this.classList.toggle('liked')" aria-label="Wishlist">
+                                        <i class="fa-regular fa-heart"></i>
+                                    </button>
+                                </div>
+                                <div class="re-card-body">
+                                    <h4 class="re-card-title">{{ $land['title'] ?? 'Residential Land Plot' }}</h4>
+                                    <p class="re-card-loc"><i class="fa-solid fa-location-dot"></i> {{ $land['location'] ?? 'Green Valley, TX' }}</p>
+                                    <div class="re-card-price-row" style="margin-bottom:6px;">
+                                        <span class="re-card-price">{{ $land['price'] ?? '$450,000' }}</span>
+                                    </div>
+                                    <div class="re-card-specs">
+                                        <span><i class="fa-solid fa-vector-square"></i> {{ $land['area'] ?? '2 Acres' }}</span>
+                                    </div>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                    <button type="button" class="re-slide-arrow next" onclick="reSlideTrack('reLandTrack', 1)" aria-label="Next land">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <div class="re-dots">
+                    <span class="re-dot active"></span>
+                    <span class="re-dot"></span>
+                    <span class="re-dot"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 5. WHY CHOOSE ELITENEST + SCHEDULE A SITE VISIT -->
+<section class="re-why-visit-sec" id="schedule-visit">
+    <div class="re-container">
+        <div class="re-why-visit-grid">
+            <div class="re-why-card">
+                <div class="re-why-left">
+                    <h3 class="re-why-title">{{ $agency->why_title ?? 'Why Choose EliteNest?' }}</h3>
+                    <p class="re-why-desc">{{ $agency->why_desc ?? 'Your trusted real estate partner for over 15 years.' }}</p>
+                    <a href="{{ $aboutUrl }}" class="re-btn-gold">
+                        <span>Learn More</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="re-why-pillars">
+                    @foreach(array_slice($whyBullets, 0, 4) as $wb)
+                        <div class="re-why-pillar">
+                            <div class="re-why-pillar-icon"><i class="fa-solid {{ $wb['icon'] ?? 'fa-shield-halved' }}"></i></div>
+                            <div class="re-why-pillar-title">{{ $wb['title'] ?? '' }}</div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="re-visit-card">
+                <div class="re-visit-head">
+                    <span class="re-visit-icon-box"><i class="fa-regular fa-calendar-check"></i></span>
+                    <div>
+                        <h3 class="re-visit-title">{{ $re['visit_card_title'] ?? 'Schedule a Site Visit' }}</h3>
+                        <p class="re-visit-sub">{{ $re['visit_card_subtitle'] ?? 'Book a visit to explore your dream property.' }}</p>
+                    </div>
+                </div>
+
+                <div id="reVisitAlert" style="display:none;padding:10px 12px;border-radius:8px;font-size:12.5px;margin-bottom:10px;"></div>
+
+                <form id="reSiteVisitForm" action="{{ route('website-builder.templates.real_estate.book_visit') }}" method="POST">
+                    @csrf
+                    @if(!empty($subdomain))
+                        <input type="hidden" name="subdomain" value="{{ $subdomain }}">
+                    @endif
+                    <div class="re-form-field">
+                        <i class="fa-regular fa-user re-f-icon"></i>
+                        <input type="text" name="name" class="re-input" placeholder="Your Name" required>
+                    </div>
+                    <div class="re-form-field">
+                        <i class="fa-regular fa-envelope re-f-icon"></i>
+                        <input type="email" name="email" class="re-input" placeholder="Your Email" required>
+                    </div>
+                    <div class="re-form-field">
+                        <i class="fa-solid fa-building re-f-icon"></i>
+                        <select name="property" class="re-input" required>
+                            <option value="">Select Property</option>
+                            @foreach($properties as $prop)
+                                <option value="{{ $prop['title'] ?? 'Property' }} ({{ $prop['location'] ?? '' }})">{{ $prop['title'] ?? 'Property' }} — {{ $prop['price'] ?? '' }}</option>
+                            @endforeach
+                            @foreach($lands as $land)
+                                <option value="{{ $land['title'] ?? 'Land Plot' }} ({{ $land['location'] ?? '' }})">{{ $land['title'] ?? 'Land Plot' }} — {{ $land['price'] ?? '' }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="re-form-field">
+                        <i class="fa-regular fa-calendar re-f-icon"></i>
+                        <input type="date" name="visit_date" class="re-input" min="{{ date('Y-m-d') }}" required>
+                    </div>
+                    <button type="submit" class="re-btn-navy" id="reVisitBtn">
+                        <span>Book Appointment</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6. TESTIMONIALS -->
+<section class="re-testimonials-sec" id="testimonials">
+    <div class="re-container">
+        <div class="re-sec-header" style="margin-bottom:20px;">
+            <div class="re-eyebrow-lines">{{ $agency->testimonials_badge ?? 'Testimonials' }}</div>
+            <h2 class="re-sec-title">{{ $agency->testimonials_title ?? 'What Our Clients Say' }}</h2>
+        </div>
+
+        <div class="re-testi-wrap">
+            <div class="re-testi-grid">
+                @foreach(array_slice($testimonials, 0, 3) as $t)
+                    <div class="re-testi-card">
+                        <img src="{{ !empty($t['avatar']) ? (str_starts_with($t['avatar'], 'http') ? $t['avatar'] : asset($t['avatar'])) : 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=180&auto=format&fit=crop' }}"
+                             alt="{{ $t['name'] ?? 'Client' }}" class="re-testi-avatar">
+                        <div>
+                            <p class="re-testi-quote">"{{ $t['text'] ?? ($t['quote'] ?? '') }}"</p>
+                            <div class="re-testi-meta">
+                                <span class="re-testi-name">{{ $t['name'] ?? 'Client' }}</span>
+                                <span class="re-testi-stars">★★★★★</span>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Watch Video Modal -->
+<div id="reVideoModal" class="re-modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="re-modal-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.1);">
+            <strong class="re-serif" style="font-size:17px;">Property Walkthrough Tour</strong>
+            <button type="button" onclick="document.getElementById('reVideoModal').classList.remove('open')" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">&times;</button>
+        </div>
+        <div style="position:relative;padding-top:56.25%;">
+            <iframe src="{{ $re['video_url'] ?? 'https://www.youtube.com/embed/ysz5S6PUM-U' }}" title="Property Tour"
+                    style="position:absolute;inset:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+function reSlideTrack(trackId, dir) {
+    const el = document.getElementById(trackId);
+    if (!el) return;
+    const step = Math.max(240, Math.round(el.clientWidth * 0.72));
+    el.scrollBy({ left: dir * step, behavior: 'smooth' });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('reSiteVisitForm');
+    const alertBox = document.getElementById('reVisitAlert');
+    const btn = document.getElementById('reVisitBtn');
+    if (!form) return;
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (btn) { btn.disabled = true; btn.innerHTML = '<span>Scheduling...</span>'; }
+        fetch(form.action, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: new FormData(form)
+        })
+        .then(r => r.json())
+        .then(res => {
+            alertBox.style.display = 'block';
+            if (res.success) {
+                alertBox.style.background = '#dcfce7';
+                alertBox.style.color = '#166534';
+                alertBox.textContent = res.message;
+                form.reset();
+            } else {
+                alertBox.style.background = '#fee2e2';
+                alertBox.style.color = '#991b1b';
+                alertBox.textContent = res.message || 'Please check your details and try again.';
+            }
+        })
+        .catch(() => {
+            alertBox.style.display = 'block';
+            alertBox.style.background = '#fee2e2';
+            alertBox.style.color = '#991b1b';
+            alertBox.textContent = 'Unable to schedule right now. Please try again.';
+        })
+        .finally(() => {
+            if (btn) { btn.disabled = false; btn.innerHTML = '<span>Book Appointment</span><i class="fa-solid fa-arrow-right"></i>'; }
+        });
+    });
+});
+</script>
+@endpush

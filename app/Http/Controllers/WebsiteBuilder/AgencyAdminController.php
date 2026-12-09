@@ -38,6 +38,9 @@ class AgencyAdminController extends Controller
         if (in_array($s, ['evently', 'evently_theme', 'event', 'events'], true) || str_contains($s, 'evently')) {
             return 'evently';
         }
+        if (in_array($s, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'], true) || str_contains($s, 'real_estate') || str_contains($s, 'realestate') || str_contains($s, 'elitenest')) {
+            return 'real_estate';
+        }
         return 'digital_agency';
     }
 
@@ -210,6 +213,8 @@ class AgencyAdminController extends Controller
         $recentInquiries = [];
         $rideBookingsCount = 0;
         $rideBookings = [];
+        $siteVisitBookingsCount = 0;
+        $siteVisitBookings = [];
 
         try {
             if (Schema::hasTable('wb_agency_inquiries')) {
@@ -223,12 +228,14 @@ class AgencyAdminController extends Controller
                 $recentInquiries = (clone $baseQuery)->latest()->take(5)->get();
                 $rideBookingsCount = (clone $baseQuery)->where('subject', 'like', 'Ride Booking:%')->count();
                 $rideBookings = (clone $baseQuery)->where('subject', 'like', 'Ride Booking:%')->latest()->take(8)->get();
+                $siteVisitBookingsCount = (clone $baseQuery)->where('subject', 'like', 'Site Visit Booking:%')->count();
+                $siteVisitBookings = (clone $baseQuery)->where('subject', 'like', 'Site Visit Booking:%')->latest()->take(8)->get();
             }
         } catch (\Throwable $e) {
             // handle fallback
         }
 
-        return view('website_builder.agency_template.admin.dashboard', compact('agency', 'customer', 'liveUrl', 'inquiriesCount', 'recentInquiries', 'rideBookingsCount', 'rideBookings'));
+        return view('website_builder.agency_template.admin.dashboard', compact('agency', 'customer', 'liveUrl', 'inquiriesCount', 'recentInquiries', 'rideBookingsCount', 'rideBookings', 'siteVisitBookingsCount', 'siteVisitBookings'));
     }
 
     public function homePage()
@@ -293,6 +300,14 @@ class AgencyAdminController extends Controller
         $customer = $this->getAuthenticatedCustomer();
         $liveUrl = $this->getLiveUrl($customer);
         return view('website_builder.agency_template.admin.pages.events', compact('agency', 'customer', 'liveUrl'));
+    }
+
+    public function realEstatePage()
+    {
+        $agency = $this->getAgencySetting();
+        $customer = $this->getAuthenticatedCustomer();
+        $liveUrl = $this->getLiveUrl($customer);
+        return view('website_builder.agency_template.admin.pages.real_estate', compact('agency', 'customer', 'liveUrl'));
     }
 
     public function testimonialsPage()
@@ -782,6 +797,50 @@ class AgencyAdminController extends Controller
             $curSocial['_custom_fields']['fare_calculator_data'] = $calcData;
             $setting->social_links = $curSocial;
         }
+        if ($request->has('real_estate_data') || $request->has('real_estate_data_present')) {
+            $existingRe = WbAgencySetting::safeJsonDecodeArray($setting->real_estate_data);
+            $reInput = $request->input('real_estate_data', []);
+            if (!is_array($reInput)) {
+                $reInput = [];
+            }
+            $mergedRe = array_merge($existingRe, $reInput);
+
+            if (isset($reInput['properties']) && is_array($reInput['properties'])) {
+                $props = array_values($reInput['properties']);
+                if ($request->hasFile('real_estate_property_images')) {
+                    foreach ($request->file('real_estate_property_images') as $idx => $file) {
+                        if ($file && $file->isValid() && isset($props[$idx])) {
+                            $fileName = 're_prop_' . time() . '_' . $idx . '.' . $file->getClientOriginalExtension();
+                            $file->move(public_path('uploads/website_builder'), $fileName);
+                            $props[$idx]['image'] = 'uploads/website_builder/' . $fileName;
+                        }
+                    }
+                }
+                $mergedRe['properties'] = $props;
+            }
+
+            if (isset($reInput['lands']) && is_array($reInput['lands'])) {
+                $lands = array_values($reInput['lands']);
+                if ($request->hasFile('real_estate_land_images')) {
+                    foreach ($request->file('real_estate_land_images') as $idx => $file) {
+                        if ($file && $file->isValid() && isset($lands[$idx])) {
+                            $fileName = 're_land_' . time() . '_' . $idx . '.' . $file->getClientOriginalExtension();
+                            $file->move(public_path('uploads/website_builder'), $fileName);
+                            $lands[$idx]['image'] = 'uploads/website_builder/' . $fileName;
+                        }
+                    }
+                }
+                $mergedRe['lands'] = $lands;
+            }
+
+            $setting->real_estate_data = $mergedRe;
+            $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+            if (!isset($curSocial['_custom_fields']) || !is_array($curSocial['_custom_fields'])) {
+                $curSocial['_custom_fields'] = [];
+            }
+            $curSocial['_custom_fields']['real_estate_data'] = $mergedRe;
+            $setting->social_links = $curSocial;
+        }
         if ($request->has('services_data') || $request->has('services_data_present')) {
             $rawServicesData = array_values($request->input('services_data', []));
             $customer = $this->getAuthenticatedCustomer();
@@ -963,6 +1022,9 @@ class AgencyAdminController extends Controller
                 }
                 if (in_array('fare_calculator_data', $dbCols, true) && isset($setting->fare_calculator_data)) {
                     $directUpdates['fare_calculator_data'] = is_string($setting->fare_calculator_data) ? $setting->fare_calculator_data : json_encode($setting->fare_calculator_data);
+                }
+                if (in_array('real_estate_data', $dbCols, true) && isset($setting->real_estate_data)) {
+                    $directUpdates['real_estate_data'] = is_string($setting->real_estate_data) ? $setting->real_estate_data : json_encode($setting->real_estate_data);
                 }
                 if (!empty($directUpdates)) {
                     \Illuminate\Support\Facades\DB::table('wb_agency_settings')->where('id', $setting->id)->update($directUpdates);
