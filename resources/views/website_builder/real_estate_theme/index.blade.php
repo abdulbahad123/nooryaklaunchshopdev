@@ -16,7 +16,11 @@
     $whyBullets = !empty($agency->why_bullets_data) ? $agency->why_bullets_data : \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance()->why_bullets_data;
     $testimonials = !empty($agency->testimonials_data) ? $agency->testimonials_data : \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance()->testimonials_data;
 
-    $heroImg = !empty($agency->hero_image) ? asset($agency->hero_image) : asset('assets/website_builder/Templates/Real_estate/hero_villa.jpg');
+    $rawHeroImg = trim((string) ($agency->hero_image ?? ''));
+    if (empty($rawHeroImg) || $rawHeroImg === 'assets/website_builder/Templates/Real_estate/hero_villa.jpg') {
+        $rawHeroImg = 'assets/website_builder/Templates/Real_estate/herobanner_realestate.webp';
+    }
+    $heroImg = str_starts_with($rawHeroImg, 'http') ? $rawHeroImg : asset($rawHeroImg);
     $rawTitle = trim((string) ($agency->hero_title ?? "Find Your\nPerfect Property"));
     $titleLines = preg_split("/\r\n|\n|\r/", $rawTitle, 2);
     $line1 = $titleLines[0] ?? 'Find Your';

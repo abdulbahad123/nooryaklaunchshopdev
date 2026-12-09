@@ -1559,6 +1559,10 @@ class WbAgencySetting extends Model
             $dirty = true;
         }
         if ($theme === 'real_estate') {
+            if (empty($this->hero_image) || $this->hero_image === 'assets/website_builder/Templates/Real_estate/hero_villa.jpg') {
+                $this->hero_image = 'assets/website_builder/Templates/Real_estate/herobanner_realestate.webp';
+                $dirty = true;
+            }
             if (empty($this->real_estate_data)) {
                 $this->real_estate_data = $dummy->real_estate_data;
                 $dirty = true;
@@ -3138,7 +3142,7 @@ class WbAgencySetting extends Model
         $setting->hero_badge = 'Dream • Invest • Grow';
         $setting->hero_title = "Find Your\nPerfect Property";
         $setting->hero_subtitle = 'Premium Properties & Land for a Better Tomorrow';
-        $setting->hero_image = 'assets/website_builder/Templates/Real_estate/hero_villa.jpg';
+        $setting->hero_image = 'assets/website_builder/Templates/Real_estate/herobanner_realestate.webp';
         $setting->primary_btn_text = 'Explore Properties';
         $setting->primary_btn_url = '#properties';
         $setting->secondary_btn_text = 'Watch Video';

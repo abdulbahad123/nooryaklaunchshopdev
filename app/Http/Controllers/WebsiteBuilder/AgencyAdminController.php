@@ -150,6 +150,7 @@ class AgencyAdminController extends Controller
                 'texigo'       => route('website-builder.templates.texigo'),
                 'construction' => route('website-builder.templates.construction'),
                 'evently'      => route('website-builder.templates.evently'),
+                'real_estate'  => route('website-builder.templates.real_estate'),
                 'digital_agency' => route('website-builder.templates.digital_agency'),
             ];
             return $demoRouteMap[$demoTmpl] ?? route('website-builder.templates.digital_agency');
@@ -1212,7 +1213,7 @@ class AgencyAdminController extends Controller
         $agency->blogs_data    = $blogsData;
         if ($isDemo) {
             $agency->template_type = $demoTemplate;
-        } elseif ($request->filled('template_type') && in_array($request->input('template_type'), ['digital_agency', 'interior', 'texigo', 'construction', 'evently'])) {
+        } elseif ($request->filled('template_type') && in_array($request->input('template_type'), ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate'])) {
             $agency->template_type = $request->input('template_type');
         }
         try {

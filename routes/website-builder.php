@@ -81,6 +81,7 @@ $wbRoutesGroup = function () {
     Route::get('/templates/real-estate/blogs', [FrontendController::class, 'realEstateBlogs'])->name('templates.real_estate.blogs');
     Route::get('/templates/real-estate/blog/{id}', [FrontendController::class, 'realEstateBlogDetail'])->name('templates.real_estate.blog');
     Route::post('/templates/real-estate/book-visit', [FrontendController::class, 'realEstateBookVisit'])->name('templates.real_estate.book_visit');
+    Route::post('/templates/real-estate/contact', [FrontendController::class, 'agencyContactSubmit'])->name('templates.real_estate.contact.submit');
     Route::post('/templates/purchase', [FrontendController::class, 'processTemplatePurchase'])->name('templates.purchase');
 
     // Backward Compatibility Redirects & Route Aliases

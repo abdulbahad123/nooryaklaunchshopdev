@@ -79,9 +79,22 @@ class TemplateController extends Controller
                         'is_active'     => true,
                         'sort_order'    => 5,
                     ],
+                    [
+                        'slug'          => 'real_estate',
+                        'name'          => 'EliteNest Real Estate',
+                        'category'      => 'Real Estate & Property',
+                        'description'   => 'Luxury real estate & land brokerage template with property & plot carousels, site visit booking, and navy-gold editorial aesthetic.',
+                        'preview_image' => 'assets/website_builder/Templates/Real_estate/hero_villa.jpg',
+                        'demo_url'      => route('website-builder.templates.real_estate'),
+                        'price'         => 0.00,
+                        'is_free'       => true,
+                        'is_featured'   => true,
+                        'is_active'     => true,
+                        'sort_order'    => 6,
+                    ],
                 ];
 
-                $officialSlugs = ['digital_agency', 'interior', 'texigo', 'construction', 'evently'];
+                $officialSlugs = ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate'];
 
                 // Automatically purge obsolete dummy/starter templates across all agency tenant databases
                 WbTemplate::whereNotIn('slug', $officialSlugs)->delete();

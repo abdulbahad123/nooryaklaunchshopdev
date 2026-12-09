@@ -53,10 +53,10 @@
 
         <nav class="re-nav" aria-label="Main Navigation">
             <a href="{{ $homeUrl }}" class="re-nav-link {{ request()->routeIs('website-builder.templates.real_estate', 'website-builder.subdomain.site') ? 'active' : '' }}">Home</a>
-            <a href="{{ $portfolioUrl }}?filter=Properties" class="re-nav-link {{ request()->routeIs('*portfolio*') && request('filter') !== 'Land' ? 'active' : '' }}">Properties <i class="fa-solid fa-chevron-down" style="font-size:10px;opacity:.75;"></i></a>
-            <a href="{{ $portfolioUrl }}?filter=Land" class="re-nav-link {{ request('filter') === 'Land' ? 'active' : '' }}">Land <i class="fa-solid fa-chevron-down" style="font-size:10px;opacity:.75;"></i></a>
-            <a href="{{ $portfolioUrl }}?filter=Commercial" class="re-nav-link {{ request('filter') === 'Commercial' ? 'active' : '' }}">Commercial <i class="fa-solid fa-chevron-down" style="font-size:10px;opacity:.75;"></i></a>
-            <a href="{{ $servicesUrl }}" class="re-nav-link {{ request()->routeIs('*services*') ? 'active' : '' }}">Our Services <i class="fa-solid fa-chevron-down" style="font-size:10px;opacity:.75;"></i></a>
+            <a href="{{ $portfolioUrl }}?filter=Properties" class="re-nav-link {{ request()->routeIs('*portfolio*') && request('filter') !== 'Land' ? 'active' : '' }}">Properties</a>
+            <a href="{{ $portfolioUrl }}?filter=Land" class="re-nav-link {{ request('filter') === 'Land' ? 'active' : '' }}">Land</a>
+            <a href="{{ $portfolioUrl }}?filter=Commercial" class="re-nav-link {{ request('filter') === 'Commercial' ? 'active' : '' }}">Commercial</a>
+            <a href="{{ $servicesUrl }}" class="re-nav-link {{ request()->routeIs('*services*') ? 'active' : '' }}">Our Services</a>
             <a href="{{ $aboutUrl }}" class="re-nav-link {{ request()->routeIs('*about*') ? 'active' : '' }}">About Us</a>
             <a href="{{ $contactUrl }}" class="re-nav-link {{ request()->routeIs('*contact*') ? 'active' : '' }}">Contact</a>
         </nav>

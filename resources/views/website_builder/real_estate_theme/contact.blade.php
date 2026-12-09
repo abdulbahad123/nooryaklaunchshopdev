@@ -33,7 +33,7 @@
                     <div style="background:#dcfce7;color:#166534;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:14px;">{{ session('success') }}</div>
                 @endif
 
-                <form action="{{ route('website-builder.agency.contact.submit') }}" method="POST">
+                <form action="{{ route('website-builder.templates.real_estate.contact.submit') }}" method="POST">
                     @csrf
                     @if(!empty($subdomain))
                         <input type="hidden" name="subdomain" value="{{ $subdomain }}">
