@@ -16,7 +16,10 @@
 
 <!-- ===== ABOUT HERO SECTION (MATCHING TAXIGO ABOUT REF IMAGE 1) ===== -->
 @php
-  $heroBannerBg = asset('assets/website_builder/Templates/Construction_agency/construction_herobanner.png');
+  $rawAboutHero = !empty($agency->about_hero_image) ? $agency->about_hero_image : (!empty($agency->hero_image) ? $agency->hero_image : null);
+  $heroBannerBg = $rawAboutHero
+    ? (str_starts_with($rawAboutHero, 'http') ? $rawAboutHero : asset($rawAboutHero))
+    : asset('assets/website_builder/Templates/Construction_agency/construction_herobanner.png');
 @endphp
 
 <section class="cn-hero" style="background: url('{{ $heroBannerBg }}') no-repeat center right / cover; min-height: 520px; position: relative;">

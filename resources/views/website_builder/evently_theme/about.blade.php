@@ -15,7 +15,13 @@
 @endphp
 
 <!-- ===== ABOUT HERO BANNER ===== -->
-<section class="ev-page-hero">
+@php
+  $rawAboutHero = !empty($evData->about_hero_image) ? $evData->about_hero_image : (!empty($evData->hero_image) ? $evData->hero_image : null);
+  $aboutHeroBgUrl = $rawAboutHero
+    ? (str_starts_with($rawAboutHero, 'http') ? $rawAboutHero : asset($rawAboutHero))
+    : null;
+@endphp
+<section class="ev-page-hero" style="{{ $aboutHeroBgUrl ? 'background: linear-gradient(rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.78)), url(\'' . $aboutHeroBgUrl . '\') center/cover no-repeat;' : '' }}">
   <div class="ev-container">
     <div class="ev-page-hero-content">
       <div class="ev-page-hero-badge">

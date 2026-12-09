@@ -227,8 +227,21 @@
           </div>
 
           <!-- Vehicle Type Selector -->
-          <label class="form-label fw-bold text-dark small mb-2">Select Vehicle Type</label>
-          <div class="row g-2" id="txVehicleCardsContainer">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <label class="form-label fw-bold text-dark small mb-0">Select Vehicle Type</label>
+            @if(count($calcVehicles) > 4)
+              <div class="d-flex align-items-center gap-1">
+                <button type="button" onclick="slideTexigoVehicles(-1)" class="btn btn-sm btn-outline-dark rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; padding: 0;" aria-label="Previous vehicles">
+                  <i class="fa-solid fa-chevron-left" style="font-size: 11px;"></i>
+                </button>
+                <button type="button" onclick="slideTexigoVehicles(1)" class="btn btn-sm btn-outline-dark rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; padding: 0;" aria-label="Next vehicles">
+                  <i class="fa-solid fa-chevron-right" style="font-size: 11px;"></i>
+                </button>
+              </div>
+            @endif
+          </div>
+          @php $isVehicleSlider = count($calcVehicles) > 4; @endphp
+          <div class="{{ $isVehicleSlider ? 'd-flex flex-nowrap overflow-auto pb-2 tx-vehicle-slider-track' : 'row g-2' }}" id="txVehicleCardsContainer" style="{{ $isVehicleSlider ? 'gap: 10px; scroll-behavior: smooth; scrollbar-width: none;' : '' }}">
             @foreach($calcVehicles as $idx => $v)
               @php
                 $vRate = $v['rate'] ?? $v['price_per_km'] ?? 20;
@@ -238,8 +251,8 @@
                 $vName = $v['name'] ?? 'Vehicle';
                 $vIcon = $v['icon'] ?? 'fa-car';
               @endphp
-              <div class="col-6 col-md-3">
-                <div class="tx-vehicle-select-card {{ $idx === 0 ? 'active' : '' }}" 
+              <div class="{{ $isVehicleSlider ? 'tx-vehicle-slide-item' : 'col-6 col-md-3' }}" style="{{ $isVehicleSlider ? 'flex: 0 0 calc(25% - 8px); min-width: 145px;' : '' }}">
+                <div class="tx-vehicle-select-card h-100 {{ $idx === 0 ? 'active' : '' }}" 
                      data-id="{{ $vName }}" 
                      data-name="{{ $vName }}" 
                      data-rate="{{ $vRate }}" 
@@ -249,8 +262,8 @@
                     <i class="fa-solid {{ $vIcon }} fs-5 text-dark"></i>
                     <span class="badge rounded-pill bg-warning text-dark fw-bold" style="font-size: 10px;">₹{{ $vRate }}/km</span>
                   </div>
-                  <div class="fw-bold text-dark" style="font-size: 13.5px;">{{ $vName }}</div>
-                  <div class="text-muted" style="font-size: 10.5px;">{{ $vSeats }} · {{ $vBags }}</div>
+                  <div class="fw-bold text-dark text-truncate" style="font-size: 13.5px;">{{ $vName }}</div>
+                  <div class="text-muted text-truncate" style="font-size: 10.5px;">{{ $vSeats }} · {{ $vBags }}</div>
                 </div>
               </div>
             @endforeach
@@ -877,6 +890,13 @@ document.addEventListener('DOMContentLoaded', function() {
     } catch (e) {
       // Quiet fallback to manual KM calculation
     }
+  };
+
+  window.slideTexigoVehicles = function(dir) {
+    const track = document.getElementById('txVehicleCardsContainer');
+    if (!track) return;
+    const step = Math.max(track.clientWidth * 0.75, 220);
+    track.scrollBy({ left: dir * step, behavior: 'smooth' });
   };
 
   window.calculateFare = function() {

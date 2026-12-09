@@ -15,7 +15,10 @@
 
 <!-- ===== ABOUT HERO SECTION ===== -->
 @php
-  $heroBannerBg = asset('assets/website_builder/Templates/Texigo_agency/herobanner_image.png');
+  $rawAboutHero = !empty($agency->about_hero_image) ? $agency->about_hero_image : (!empty($agency->hero_image) ? $agency->hero_image : null);
+  $heroBannerBg = $rawAboutHero
+    ? (str_starts_with($rawAboutHero, 'http') ? $rawAboutHero : asset($rawAboutHero))
+    : asset('assets/website_builder/Templates/Texigo_agency/herobanner_image.png');
 @endphp
 
 <section class="tx-hero" style="background: url('{{ $heroBannerBg }}') no-repeat center right / cover; min-height: 520px; position: relative;">

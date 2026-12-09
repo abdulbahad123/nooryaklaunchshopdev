@@ -636,6 +636,11 @@
   function addVehicleType() {
     const container = document.getElementById('vehiclesContainer');
     if (!container) return;
+    const currentCount = container.querySelectorAll('.vehicle-card-item').length;
+    if (currentCount >= 20) {
+      alert('Vehicle types limit reached! You can add a maximum of 20 vehicle types.');
+      return;
+    }
     const col = document.createElement('div');
     col.className = 'col-md-6 vehicle-card-item';
     col.innerHTML = `
