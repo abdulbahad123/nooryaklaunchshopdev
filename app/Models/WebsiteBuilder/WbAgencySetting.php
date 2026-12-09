@@ -3134,6 +3134,11 @@ class WbAgencySetting extends Model
         }
     }
 
+    public static function getRealEstateDefaults(): self
+    {
+        return self::getDemoDefaults('real_estate');
+    }
+
     public static function resolveDummyInstance($templateType, $customerId = null): self
     {
         $templateType = strtolower(trim($templateType));
@@ -3245,7 +3250,7 @@ class WbAgencySetting extends Model
                 [
                     'title' => 'Luxury Villa with Pool',
                     'location' => 'Beverly Hills, CA',
-                    'price' => '$2,500,000',
+                    'price' => '₹2,50,00,000',
                     'badge' => 'For Sale',
                     'beds' => '5 Beds',
                     'baths' => '4 Baths',
@@ -3257,7 +3262,7 @@ class WbAgencySetting extends Model
                 [
                     'title' => 'Modern Apartment',
                     'location' => 'New York, NY',
-                    'price' => '$850,000',
+                    'price' => '₹85,00,000',
                     'badge' => 'For Sale',
                     'beds' => '3 Beds',
                     'baths' => '2 Baths',
@@ -3269,7 +3274,7 @@ class WbAgencySetting extends Model
                 [
                     'title' => 'Elegant Family Home',
                     'location' => 'Austin, TX',
-                    'price' => '$3,500/mo',
+                    'price' => '₹35,000/mo',
                     'badge' => 'For Rent',
                     'beds' => '4 Beds',
                     'baths' => '3 Baths',
@@ -3281,7 +3286,7 @@ class WbAgencySetting extends Model
                 [
                     'title' => 'Skyline Glass Residence',
                     'location' => 'Miami, FL',
-                    'price' => '$1,950,000',
+                    'price' => '₹1,95,00,000',
                     'badge' => 'For Sale',
                     'beds' => '4 Beds',
                     'baths' => '4 Baths',
@@ -3293,7 +3298,7 @@ class WbAgencySetting extends Model
                 [
                     'title' => 'Oceanfront Penthouse',
                     'location' => 'San Diego, CA',
-                    'price' => '$3,100,000',
+                    'price' => '₹3,10,00,000',
                     'badge' => 'For Sale',
                     'beds' => '5 Beds',
                     'baths' => '5 Baths',
@@ -3305,7 +3310,7 @@ class WbAgencySetting extends Model
                 [
                     'title' => 'Sunset Ridge Manor',
                     'location' => 'Scottsdale, AZ',
-                    'price' => '$1,680,000',
+                    'price' => '₹1,68,00,000',
                     'badge' => 'For Sale',
                     'beds' => '4 Beds',
                     'baths' => '3 Baths',
@@ -3319,7 +3324,7 @@ class WbAgencySetting extends Model
                 [
                     'title' => 'Residential Land Plot',
                     'location' => 'Green Valley, TX',
-                    'price' => '$450,000',
+                    'price' => '₹45,00,000',
                     'badge' => 'For Sale',
                     'area' => '2 Acres',
                     'category' => 'Residential Land',
@@ -3328,7 +3333,7 @@ class WbAgencySetting extends Model
                 [
                     'title' => 'Investment Land',
                     'location' => 'Kensington, TX',
-                    'price' => '$750,000',
+                    'price' => '₹75,00,000',
                     'badge' => 'For Sale',
                     'area' => '5 Acres',
                     'category' => 'Commercial Land',
@@ -3337,7 +3342,7 @@ class WbAgencySetting extends Model
                 [
                     'title' => 'Prime Highway Acreage',
                     'location' => 'Dallas, TX',
-                    'price' => '$1,100,000',
+                    'price' => '₹1,10,00,000',
                     'badge' => 'For Sale',
                     'area' => '4.5 Acres',
                     'category' => 'Investment Land',
@@ -3346,7 +3351,7 @@ class WbAgencySetting extends Model
                 [
                     'title' => 'Lakeside Villa Plot',
                     'location' => 'Lakeway, TX',
-                    'price' => '$620,000',
+                    'price' => '₹62,00,000',
                     'badge' => 'For Sale',
                     'area' => '3 Acres',
                     'category' => 'Residential Land',
@@ -3355,7 +3360,7 @@ class WbAgencySetting extends Model
                 [
                     'title' => 'Commercial Tech Park Plot',
                     'location' => 'Plano, TX',
-                    'price' => '$1,450,000',
+                    'price' => '₹1,45,00,000',
                     'badge' => 'For Sale',
                     'area' => '6 Acres',
                     'category' => 'Commercial Land',
@@ -3364,7 +3369,7 @@ class WbAgencySetting extends Model
                 [
                     'title' => 'Greenfield Farm Estate',
                     'location' => 'Round Rock, TX',
-                    'price' => '$890,000',
+                    'price' => '₹89,00,000',
                     'badge' => 'For Sale',
                     'area' => '8 Acres',
                     'category' => 'Investment Land',
@@ -3374,11 +3379,11 @@ class WbAgencySetting extends Model
         ];
 
         $setting->portfolio_data = [
-            ['title' => 'Luxury Villa with Pool', 'category' => 'Properties', 'description' => 'Beverly Hills, CA • $2,500,000 • 5 Beds, 4 Baths, 4,500 sqft', 'image' => 'assets/website_builder/Templates/Real_estate/property_villa.jpg'],
-            ['title' => 'Modern Apartment', 'category' => 'Properties', 'description' => 'New York, NY • $850,000 • 3 Beds, 2 Baths, 1,800 sqft', 'image' => 'assets/website_builder/Templates/Real_estate/property_apartment.jpg'],
-            ['title' => 'Elegant Family Home', 'category' => 'Rentals', 'description' => 'Austin, TX • $3,500/mo • 4 Beds, 3 Baths, 2,800 sqft', 'image' => 'assets/website_builder/Templates/Real_estate/property_home.jpg'],
-            ['title' => 'Residential Land Plot', 'category' => 'Land & Plots', 'description' => 'Green Valley, TX • $450,000 • 2 Acres Clear Title', 'image' => 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg'],
-            ['title' => 'Investment Land', 'category' => 'Land & Plots', 'description' => 'Kensington, TX • $750,000 • 5 Acres Highway Frontage', 'image' => 'assets/website_builder/Templates/Real_estate/land_plot_2.jpg'],
+            ['title' => 'Luxury Villa with Pool', 'category' => 'Properties', 'description' => 'Beverly Hills, CA • ₹2,50,00,000 • 5 Beds, 4 Baths, 4,500 sqft', 'image' => 'assets/website_builder/Templates/Real_estate/property_villa.jpg'],
+            ['title' => 'Modern Apartment', 'category' => 'Properties', 'description' => 'New York, NY • ₹85,00,000 • 3 Beds, 2 Baths, 1,800 sqft', 'image' => 'assets/website_builder/Templates/Real_estate/property_apartment.jpg'],
+            ['title' => 'Elegant Family Home', 'category' => 'Rentals', 'description' => 'Austin, TX • ₹35,000/mo • 4 Beds, 3 Baths, 2,800 sqft', 'image' => 'assets/website_builder/Templates/Real_estate/property_home.jpg'],
+            ['title' => 'Residential Land Plot', 'category' => 'Land & Plots', 'description' => 'Green Valley, TX • ₹45,00,000 • 2 Acres Clear Title', 'image' => 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg'],
+            ['title' => 'Investment Land', 'category' => 'Land & Plots', 'description' => 'Kensington, TX • ₹75,00,000 • 5 Acres Highway Frontage', 'image' => 'assets/website_builder/Templates/Real_estate/land_plot_2.jpg'],
         ];
 
         $setting->testimonials_data = [

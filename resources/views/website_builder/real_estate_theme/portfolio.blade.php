@@ -49,7 +49,7 @@
                         <p class="re-card-loc"><i class="fa-solid fa-location-dot"></i> {{ $prop['location'] ?? '' }}</p>
                         <div class="re-card-price-row">
                             <span class="re-card-rooms"><i class="fa-solid fa-bed"></i> {{ $prop['rooms_count'] ?? '4' }}</span>
-                            <span class="re-card-price">{{ $prop['price'] ?? '' }}</span>
+                            <span class="re-card-price">{{ preg_replace('/^\$/', '₹', (string)($prop['price'] ?? '')) }}</span>
                         </div>
                         <div class="re-card-specs" style="margin-bottom:12px;">
                             <span><i class="fa-solid fa-bed"></i> {{ $prop['beds'] ?? '' }}</span>
@@ -75,7 +75,7 @@
                         <p class="re-card-loc"><i class="fa-solid fa-location-dot"></i> {{ $land['location'] ?? '' }}</p>
                         <div class="re-card-price-row">
                             <span class="re-card-rooms"><i class="fa-solid fa-tree"></i> Plot</span>
-                            <span class="re-card-price">{{ $land['price'] ?? '' }}</span>
+                            <span class="re-card-price">{{ preg_replace('/^\$/', '₹', (string)($land['price'] ?? '')) }}</span>
                         </div>
                         <div class="re-card-specs" style="margin-bottom:12px;">
                             <span><i class="fa-solid fa-vector-square"></i> {{ $land['area'] ?? '' }}</span>

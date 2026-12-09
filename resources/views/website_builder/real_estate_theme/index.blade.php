@@ -147,7 +147,7 @@
                                     <p class="re-card-loc"><i class="fa-solid fa-location-dot"></i> {{ $prop['location'] ?? 'Beverly Hills, CA' }}</p>
                                     <div class="re-card-price-row">
                                         <span class="re-card-rooms"><i class="fa-solid fa-bed"></i> {{ $prop['rooms_count'] ?? '4' }}</span>
-                                        <span class="re-card-price">{{ $prop['price'] ?? '$2,500,000' }}</span>
+                                        <span class="re-card-price">{{ preg_replace('/^\$/', '₹', (string)($prop['price'] ?? '₹2,50,00,000')) }}</span>
                                     </div>
                                     <div class="re-card-specs">
                                         <span><i class="fa-solid fa-bed"></i> {{ $prop['beds'] ?? '5 Beds' }}</span>
@@ -209,7 +209,7 @@
                                     <h4 class="re-card-title">{{ $land['title'] ?? 'Residential Land Plot' }}</h4>
                                     <p class="re-card-loc"><i class="fa-solid fa-location-dot"></i> {{ $land['location'] ?? 'Green Valley, TX' }}</p>
                                     <div class="re-card-price-row" style="margin-bottom:6px;">
-                                        <span class="re-card-price">{{ $land['price'] ?? '$450,000' }}</span>
+                                        <span class="re-card-price">{{ preg_replace('/^\$/', '₹', (string)($land['price'] ?? '₹45,00,000')) }}</span>
                                     </div>
                                     <div class="re-card-specs">
                                         <span><i class="fa-solid fa-vector-square"></i> {{ $land['area'] ?? '2 Acres' }}</span>
@@ -295,10 +295,10 @@
                         <select name="property" class="re-input" required>
                             <option value="">Select Property</option>
                             @foreach($properties as $prop)
-                                <option value="{{ $prop['title'] ?? 'Property' }} ({{ $prop['location'] ?? '' }})">{{ $prop['title'] ?? 'Property' }} — {{ $prop['price'] ?? '' }}</option>
+                                <option value="{{ $prop['title'] ?? 'Property' }} ({{ $prop['location'] ?? '' }})">{{ $prop['title'] ?? 'Property' }} — {{ preg_replace('/^\$/', '₹', (string)($prop['price'] ?? '')) }}</option>
                             @endforeach
                             @foreach($lands as $land)
-                                <option value="{{ $land['title'] ?? 'Land Plot' }} ({{ $land['location'] ?? '' }})">{{ $land['title'] ?? 'Land Plot' }} — {{ $land['price'] ?? '' }}</option>
+                                <option value="{{ $land['title'] ?? 'Land Plot' }} ({{ $land['location'] ?? '' }})">{{ $land['title'] ?? 'Land Plot' }} — {{ preg_replace('/^\$/', '₹', (string)($land['price'] ?? '')) }}</option>
                             @endforeach
                         </select>
                     </div>

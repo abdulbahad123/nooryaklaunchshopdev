@@ -2361,6 +2361,7 @@ class FrontendController extends Controller
         elseif (in_array($targetTemplate, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi', 'tex'])) $targetTemplate = 'texigo';
         elseif (in_array($targetTemplate, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) $targetTemplate = 'construction';
         elseif (in_array($targetTemplate, ['evently', 'evently_theme', 'event', 'events'])) $targetTemplate = 'evently';
+        elseif (in_array($targetTemplate, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $targetTemplate = 'real_estate';
         else $targetTemplate = 'digital_agency';
 
         // Apply and persist target template to agency settings database
@@ -2370,6 +2371,7 @@ class FrontendController extends Controller
             elseif (in_array($currentAgencyType, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi', 'tex'])) $currentAgencyType = 'texigo';
             elseif (in_array($currentAgencyType, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) $currentAgencyType = 'construction';
             elseif (in_array($currentAgencyType, ['evently', 'evently_theme', 'event', 'events'])) $currentAgencyType = 'evently';
+            elseif (in_array($currentAgencyType, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $currentAgencyType = 'real_estate';
             elseif (in_array($currentAgencyType, ['digital_agency', 'agency', 'design_agency', 'agency_template'])) $currentAgencyType = 'digital_agency';
 
             if ($currentAgencyType !== $targetTemplate) {
