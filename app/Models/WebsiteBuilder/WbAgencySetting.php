@@ -316,7 +316,15 @@ class WbAgencySetting extends Model
 
     public function getFareCalculatorDataAttribute($value): array
     {
-        return self::safeJsonDecodeArray($value ?? ($this->attributes['fare_calculator_data'] ?? null));
+        $decoded = self::safeJsonDecodeArray($value ?? ($this->attributes['fare_calculator_data'] ?? null));
+        if (empty($decoded)) {
+            $rawSocial = parent::getAttribute('social_links');
+            $social = self::safeJsonDecodeArray($rawSocial);
+            if (!empty($social['_custom_fields']['fare_calculator_data'])) {
+                $decoded = self::safeJsonDecodeArray($social['_custom_fields']['fare_calculator_data']);
+            }
+        }
+        return $decoded;
     }
 
     public function setFareCalculatorDataAttribute($value): void
@@ -550,6 +558,7 @@ class WbAgencySetting extends Model
         'event_highlight_desc', 'event_highlight_btn_text', 'event_highlight_btn_url', 'event_highlight_image',
         'event_highlight_attendees',
         'stats_data', 'about_hero_image', 'hero_image',
+        'fare_calculator_data', 'google_map_api_key', 'google_maps_api_key',
         'smtp_host', 'smtp_port', 'smtp_username', 'smtp_password', 'smtp_encryption',
         'contact_receiver_email', 'contact_receiver_subject',
         'recaptcha_site_key', 'recaptcha_secret_key',
@@ -1005,6 +1014,9 @@ class WbAgencySetting extends Model
             'events_data' => 'json',
             'footer_quick_links' => 'json',
             'footer_legal_links' => 'json',
+            'fare_calculator_data' => 'json',
+            'google_map_api_key' => 'string',
+            'google_maps_api_key' => 'string',
             'recaptcha_site_key' => 'string',
             'recaptcha_secret_key' => 'string',
             'smtp_host' => 'string',

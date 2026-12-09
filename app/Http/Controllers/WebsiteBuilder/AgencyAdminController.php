@@ -753,6 +753,9 @@ class AgencyAdminController extends Controller
             }
             if (isset($calcData['vehicles']) && is_array($calcData['vehicles'])) {
                 $calcData['vehicles'] = array_values($calcData['vehicles']);
+                if (count($calcData['vehicles']) > 20) {
+                    return redirect()->back()->withInput()->with('error', 'Vehicle types limit exceeded! You can add a maximum of 20 vehicle types.');
+                }
             }
             $submittedKey = trim(
                 $request->input('google_map_api_key')
@@ -761,9 +764,7 @@ class AgencyAdminController extends Controller
             );
             $calcData['google_map_api_key'] = $submittedKey;
             $calcData['google_maps_api_key'] = $submittedKey;
-            if (\Illuminate\Support\Facades\Schema::hasColumn('wb_agency_settings', 'fare_calculator_data')) {
-                $setting->fare_calculator_data = $calcData;
-            }
+            $setting->fare_calculator_data = $calcData;
             if (\Illuminate\Support\Facades\Schema::hasColumn('wb_agency_settings', 'google_map_api_key')) {
                 $setting->google_map_api_key = $submittedKey;
             }

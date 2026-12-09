@@ -558,20 +558,20 @@
           </div>
           <div class="mb-2">
             <label class="form-label small fw-semibold mb-1">FontAwesome Icon Class</label>
-            <input type="text" class="form-control form-control-sm" name="services_data[\${serviceCounter}][icon]" value="fa-chart-line">
+            <input type="text" class="form-control form-control-sm" name="services_data[${serviceCounter}][icon]" value="fa-chart-line">
           </div>
           <div class="mb-2">
             <label class="form-label small fw-semibold mb-1">Title</label>
-            <input type="text" class="form-control form-control-sm" name="services_data[\${serviceCounter}][title]" value="New Service Title">
+            <input type="text" class="form-control form-control-sm" name="services_data[${serviceCounter}][title]" value="New Service Title">
           </div>
           <div class="mb-2">
             <label class="form-label small fw-semibold mb-1">Description</label>
-            <textarea class="form-control form-control-sm" name="services_data[\${serviceCounter}][desc]" rows="2">Custom service description details go here.</textarea>
+            <textarea class="form-control form-control-sm" name="services_data[${serviceCounter}][desc]" rows="2">Custom service description details go here.</textarea>
           </div>
           <div class="mb-2">
             <label class="form-label small fw-semibold mb-1">Upload Service Image</label>
-            <input type="file" class="form-control form-control-sm" name="services_data[\${serviceCounter}][image_file]" accept="image/*">
-            <input type="hidden" name="services_data[\${serviceCounter}][image]" value="">
+            <input type="file" class="form-control form-control-sm" name="services_data[${serviceCounter}][image_file]" accept="image/*">
+            <input type="hidden" name="services_data[${serviceCounter}][image]" value="">
           </div>
         </div>
         <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-2" onclick="removeService(this)">
@@ -714,15 +714,15 @@
           </div>
           <div class="mb-2">
             <label class="form-label small fw-semibold mb-1">Number / Count</label>
-            <input type="text" class="form-control form-control-sm fw-bold" name="stats_data[\${homeCounterIndex}][number]" value="100+">
+            <input type="text" class="form-control form-control-sm fw-bold" name="stats_data[${homeCounterIndex}][number]" value="100+">
           </div>
           <div class="mb-2">
             <label class="form-label small fw-semibold mb-1">Label / Title</label>
-            <input type="text" class="form-control form-control-sm" name="stats_data[\${homeCounterIndex}][label]" value="Happy Clients">
+            <input type="text" class="form-control form-control-sm" name="stats_data[${homeCounterIndex}][label]" value="Happy Clients">
           </div>
           <div class="mb-2">
             <label class="form-label small fw-semibold mb-1">Icon Class</label>
-            <input type="text" class="form-control form-control-sm" name="stats_data[\${homeCounterIndex}][icon]" value="fa-users">
+            <input type="text" class="form-control form-control-sm" name="stats_data[${homeCounterIndex}][icon]" value="fa-users">
           </div>
         </div>
         <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-2" onclick="removeHomeCounterItem(this)">
