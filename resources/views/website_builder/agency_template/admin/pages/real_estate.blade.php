@@ -31,9 +31,9 @@
     @csrf
     <input type="hidden" name="real_estate_data_present" value="1">
 
-    <!-- Section Headings & Video -->
+    <!-- Section Headings, Buttons & Header/Footer Labels -->
     <div class="card card-editor p-4 mb-4">
-        <h5 class="fw-bold mb-3"><i class="fa-solid fa-sliders text-primary me-2"></i>Showcase Headings &amp; Walkthrough Video</h5>
+        <h5 class="fw-bold mb-3"><i class="fa-solid fa-sliders text-primary me-2"></i>Showcase Headings, Buttons, Header &amp; Footer Labels</h5>
         <div class="row g-3">
             <div class="col-md-4">
                 <label class="form-label fw-semibold small">Hero Script Accent</label>
@@ -44,16 +44,106 @@
                 <input type="text" name="real_estate_data[video_url]" class="form-control" value="{{ $re['video_url'] ?? 'https://www.youtube.com/embed/ysz5S6PUM-U' }}">
             </div>
             <div class="col-md-4">
-                <label class="form-label fw-semibold small">Site Visit Card Title</label>
-                <input type="text" name="real_estate_data[visit_card_title]" class="form-control" value="{{ $re['visit_card_title'] ?? 'Schedule a Site Visit' }}">
+                <label class="form-label fw-semibold small">Header CTA Button Text</label>
+                <input type="text" name="real_estate_data[header_cta_text]" class="form-control" value="{{ $re['header_cta_text'] ?? 'Book a Visit' }}">
             </div>
-            <div class="col-md-6">
+
+            <div class="col-md-4">
                 <label class="form-label fw-semibold small">Properties Section Heading</label>
                 <input type="text" name="real_estate_data[properties_title]" class="form-control" value="{{ $re['properties_title'] ?? 'Featured Properties' }}">
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Properties Section Subtitle</label>
+                <input type="text" name="real_estate_data[properties_subtitle]" class="form-control" value="{{ $re['properties_subtitle'] ?? 'Luxury homes, modern apartments and more...' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Properties Button Text</label>
+                <input type="text" name="real_estate_data[properties_btn_text]" class="form-control" value="{{ $re['properties_btn_text'] ?? 'View All Properties' }}">
+            </div>
+
+            <div class="col-md-4">
                 <label class="form-label fw-semibold small">Land Section Heading</label>
                 <input type="text" name="real_estate_data[land_title]" class="form-control" value="{{ $re['land_title'] ?? 'Featured Land & Plots' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Land Section Subtitle</label>
+                <input type="text" name="real_estate_data[land_subtitle]" class="form-control" value="{{ $re['land_subtitle'] ?? 'Prime land for your future projects...' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Land Button Text</label>
+                <input type="text" name="real_estate_data[land_btn_text]" class="form-control" value="{{ $re['land_btn_text'] ?? 'View All Land' }}">
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Why Choose Button Text</label>
+                <input type="text" name="real_estate_data[why_btn_text]" class="form-control" value="{{ $re['why_btn_text'] ?? 'Learn More' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Site Visit Tab / Card Title</label>
+                <input type="text" name="real_estate_data[visit_card_title]" class="form-control" value="{{ $re['visit_card_title'] ?? 'Schedule a Site Visit' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Site Visit Card Subtitle</label>
+                <input type="text" name="real_estate_data[visit_card_subtitle]" class="form-control" value="{{ $re['visit_card_subtitle'] ?? 'Book a visit or send an enquiry to explore your dream property.' }}">
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Site Visit Submit Button</label>
+                <input type="text" name="real_estate_data[visit_btn_text]" class="form-control" value="{{ $re['visit_btn_text'] ?? 'Book Appointment' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Enquiry Tab Label</label>
+                <input type="text" name="real_estate_data[enquiry_tab_label]" class="form-control" value="{{ $re['enquiry_tab_label'] ?? 'Send Enquiry' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Enquiry Submit Button</label>
+                <input type="text" name="real_estate_data[enquiry_btn_text]" class="form-control" value="{{ $re['enquiry_btn_text'] ?? 'Submit Enquiry' }}">
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Footer Tagline</label>
+                <input type="text" name="real_estate_data[footer_tagline]" class="form-control" value="{{ $re['footer_tagline'] ?? 'Build. Invest. Grow.' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Footer Quick Links Heading</label>
+                <input type="text" name="real_estate_data[footer_quick_title]" class="form-control" value="{{ $re['footer_quick_title'] ?? 'Quick Links' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Footer Services Heading</label>
+                <input type="text" name="real_estate_data[footer_services_title]" class="form-control" value="{{ $re['footer_services_title'] ?? 'Our Services' }}">
+            </div>
+        </div>
+
+        <hr class="my-3">
+        <h6 class="fw-bold mb-2 text-muted small text-uppercase">Header Navigation Labels</h6>
+        <div class="row g-2">
+            <div class="col-6 col-md-3">
+                <label class="form-label small mb-1">Nav #1 (Home)</label>
+                <input type="text" name="real_estate_data[nav_home]" class="form-control form-control-sm" value="{{ $re['nav_home'] ?? 'Home' }}">
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small mb-1">Nav #2 (Properties)</label>
+                <input type="text" name="real_estate_data[nav_properties]" class="form-control form-control-sm" value="{{ $re['nav_properties'] ?? 'Properties' }}">
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small mb-1">Nav #3 (Land)</label>
+                <input type="text" name="real_estate_data[nav_land]" class="form-control form-control-sm" value="{{ $re['nav_land'] ?? 'Land' }}">
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small mb-1">Nav #4 (Commercial)</label>
+                <input type="text" name="real_estate_data[nav_commercial]" class="form-control form-control-sm" value="{{ $re['nav_commercial'] ?? 'Commercial' }}">
+            </div>
+            <div class="col-6 col-md-4">
+                <label class="form-label small mb-1">Nav #5 (Services)</label>
+                <input type="text" name="real_estate_data[nav_services]" class="form-control form-control-sm" value="{{ $re['nav_services'] ?? 'Our Services' }}">
+            </div>
+            <div class="col-6 col-md-4">
+                <label class="form-label small mb-1">Nav #6 (About)</label>
+                <input type="text" name="real_estate_data[nav_about]" class="form-control form-control-sm" value="{{ $re['nav_about'] ?? 'About Us' }}">
+            </div>
+            <div class="col-6 col-md-4">
+                <label class="form-label small mb-1">Nav #7 (Contact)</label>
+                <input type="text" name="real_estate_data[nav_contact]" class="form-control form-control-sm" value="{{ $re['nav_contact'] ?? 'Contact' }}">
             </div>
         </div>
     </div>

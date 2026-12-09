@@ -2877,6 +2877,13 @@ class FrontendController extends Controller
             \Illuminate\Support\Facades\Log::error('Agency Contact Submit Error: ' . $e->getMessage());
         }
 
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Thank you! Your inquiry has been submitted successfully.',
+            ]);
+        }
+
         return redirect()->back()->with('success', 'Thank you! Your message has been submitted successfully.');
     }
 

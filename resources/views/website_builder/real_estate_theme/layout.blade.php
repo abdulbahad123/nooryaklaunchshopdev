@@ -20,6 +20,19 @@
     $email = $agency->email ?? 'hello@elitenest.com';
     $address = $agency->address ?? '123 Real Estate Ave, New York, NY';
     $social = is_array($agency->social_links ?? null) ? $agency->social_links : [];
+    $re = is_array($agency->real_estate_data ?? null) ? $agency->real_estate_data : [];
+    $navHome = $re['nav_home'] ?? 'Home';
+    $navProperties = $re['nav_properties'] ?? 'Properties';
+    $navLand = $re['nav_land'] ?? 'Land';
+    $navCommercial = $re['nav_commercial'] ?? 'Commercial';
+    $navServices = $re['nav_services'] ?? 'Our Services';
+    $navAbout = $re['nav_about'] ?? 'About Us';
+    $navContact = $re['nav_contact'] ?? 'Contact';
+    $headerCtaText = $re['header_cta_text'] ?? 'Book a Visit';
+    $footerTagline = $re['footer_tagline'] ?? 'Build. Invest. Grow.';
+    $footerQuickTitle = $re['footer_quick_title'] ?? 'Quick Links';
+    $footerServicesTitle = $re['footer_services_title'] ?? 'Our Services';
+    $footerServicesList = !empty($agency->services_data) ? $agency->services_data : \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance()->services_data;
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -52,13 +65,13 @@
         </a>
 
         <nav class="re-nav" aria-label="Main Navigation">
-            <a href="{{ $homeUrl }}" class="re-nav-link {{ request()->routeIs('website-builder.templates.real_estate', 'website-builder.subdomain.site') ? 'active' : '' }}">Home</a>
-            <a href="{{ $portfolioUrl }}?filter=Properties" class="re-nav-link {{ request()->routeIs('*portfolio*') && request('filter') !== 'Land' ? 'active' : '' }}">Properties</a>
-            <a href="{{ $portfolioUrl }}?filter=Land" class="re-nav-link {{ request('filter') === 'Land' ? 'active' : '' }}">Land</a>
-            <a href="{{ $portfolioUrl }}?filter=Commercial" class="re-nav-link {{ request('filter') === 'Commercial' ? 'active' : '' }}">Commercial</a>
-            <a href="{{ $servicesUrl }}" class="re-nav-link {{ request()->routeIs('*services*') ? 'active' : '' }}">Our Services</a>
-            <a href="{{ $aboutUrl }}" class="re-nav-link {{ request()->routeIs('*about*') ? 'active' : '' }}">About Us</a>
-            <a href="{{ $contactUrl }}" class="re-nav-link {{ request()->routeIs('*contact*') ? 'active' : '' }}">Contact</a>
+            <a href="{{ $homeUrl }}" class="re-nav-link {{ request()->routeIs('website-builder.templates.real_estate', 'website-builder.subdomain.site') ? 'active' : '' }}">{{ $navHome }}</a>
+            <a href="{{ $portfolioUrl }}?filter=Properties" class="re-nav-link {{ request()->routeIs('*portfolio*') && request('filter') !== 'Land' ? 'active' : '' }}">{{ $navProperties }}</a>
+            <a href="{{ $portfolioUrl }}?filter=Land" class="re-nav-link {{ request('filter') === 'Land' ? 'active' : '' }}">{{ $navLand }}</a>
+            <a href="{{ $portfolioUrl }}?filter=Commercial" class="re-nav-link {{ request('filter') === 'Commercial' ? 'active' : '' }}">{{ $navCommercial }}</a>
+            <a href="{{ $servicesUrl }}" class="re-nav-link {{ request()->routeIs('*services*') ? 'active' : '' }}">{{ $navServices }}</a>
+            <a href="{{ $aboutUrl }}" class="re-nav-link {{ request()->routeIs('*about*') ? 'active' : '' }}">{{ $navAbout }}</a>
+            <a href="{{ $contactUrl }}" class="re-nav-link {{ request()->routeIs('*contact*') ? 'active' : '' }}">{{ $navContact }}</a>
         </nav>
 
         <div class="re-header-actions">
@@ -71,20 +84,20 @@
             </a>
             <a href="{{ $homeUrl }}#schedule-visit" class="re-btn-gold">
                 <i class="fa-regular fa-calendar-check"></i>
-                <span>Book a Visit</span>
+                <span>{{ $headerCtaText }}</span>
             </a>
         </div>
     </div>
 
     <div id="reMobileNav" class="re-mobile-drawer">
-        <a href="{{ $homeUrl }}" class="{{ request()->routeIs('website-builder.templates.real_estate', 'website-builder.subdomain.site') ? 'active' : '' }}">Home</a>
-        <a href="{{ $portfolioUrl }}?filter=Properties">Properties</a>
-        <a href="{{ $portfolioUrl }}?filter=Land">Land &amp; Plots</a>
-        <a href="{{ $portfolioUrl }}?filter=Commercial">Commercial</a>
-        <a href="{{ $servicesUrl }}">Our Services</a>
-        <a href="{{ $aboutUrl }}">About Us</a>
+        <a href="{{ $homeUrl }}" class="{{ request()->routeIs('website-builder.templates.real_estate', 'website-builder.subdomain.site') ? 'active' : '' }}">{{ $navHome }}</a>
+        <a href="{{ $portfolioUrl }}?filter=Properties">{{ $navProperties }}</a>
+        <a href="{{ $portfolioUrl }}?filter=Land">{{ $navLand }} &amp; Plots</a>
+        <a href="{{ $portfolioUrl }}?filter=Commercial">{{ $navCommercial }}</a>
+        <a href="{{ $servicesUrl }}">{{ $navServices }}</a>
+        <a href="{{ $aboutUrl }}">{{ $navAbout }}</a>
         <a href="{{ $blogsUrl }}">Insights &amp; Blogs</a>
-        <a href="{{ $contactUrl }}">Contact</a>
+        <a href="{{ $contactUrl }}">{{ $navContact }}</a>
     </div>
 </header>
 
@@ -125,30 +138,27 @@
                         </span>
                     @endif
                 </a>
-                <p style="font-size:13px;color:#cbd5e1;margin:8px 0 0;">Build. Invest. Grow.</p>
+                <p style="font-size:13px;color:#cbd5e1;margin:8px 0 0;">{{ $footerTagline }}</p>
             </div>
 
             <div>
-                <h5>Quick Links</h5>
+                <h5>{{ $footerQuickTitle }}</h5>
                 <ul>
-                    <li><a href="{{ $homeUrl }}">Home</a></li>
-                    <li><a href="{{ $portfolioUrl }}?filter=Properties">Properties</a></li>
-                    <li><a href="{{ $portfolioUrl }}?filter=Land">Land</a></li>
-                    <li><a href="{{ $servicesUrl }}">Our Services</a></li>
-                    <li><a href="{{ $aboutUrl }}">About Us</a></li>
-                    <li><a href="{{ $contactUrl }}">Contact</a></li>
+                    <li><a href="{{ $homeUrl }}">{{ $navHome }}</a></li>
+                    <li><a href="{{ $portfolioUrl }}?filter=Properties">{{ $navProperties }}</a></li>
+                    <li><a href="{{ $portfolioUrl }}?filter=Land">{{ $navLand }}</a></li>
+                    <li><a href="{{ $servicesUrl }}">{{ $navServices }}</a></li>
+                    <li><a href="{{ $aboutUrl }}">{{ $navAbout }}</a></li>
+                    <li><a href="{{ $contactUrl }}">{{ $navContact }}</a></li>
                 </ul>
             </div>
 
             <div>
-                <h5>Our Services</h5>
+                <h5>{{ $footerServicesTitle }}</h5>
                 <ul>
-                    <li><a href="{{ $servicesUrl }}">Buy Property</a></li>
-                    <li><a href="{{ $servicesUrl }}">Sell Property</a></li>
-                    <li><a href="{{ $servicesUrl }}">Rent Property</a></li>
-                    <li><a href="{{ $servicesUrl }}">Land Acquisition</a></li>
-                    <li><a href="{{ $servicesUrl }}">Investment Advisory</a></li>
-                    <li><a href="{{ $servicesUrl }}">Property Management</a></li>
+                    @foreach(array_slice($footerServicesList, 0, 6) as $fSrv)
+                        <li><a href="{{ $servicesUrl }}">{{ $fSrv['title'] ?? 'Service' }}</a></li>
+                    @endforeach
                 </ul>
             </div>
 

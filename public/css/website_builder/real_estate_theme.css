@@ -724,7 +724,36 @@ body.re-body {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
+}
+.re-visit-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 12px;
+  background: rgba(11, 28, 52, 0.08);
+  padding: 4px;
+  border-radius: 10px;
+}
+.re-visit-tab-btn {
+  border: none;
+  background: transparent;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.2s ease;
+}
+.re-visit-tab-btn.active {
+  background: #0b1c34;
+  color: #e7b657;
+  box-shadow: 0 3px 10px rgba(8, 21, 41, 0.2);
 }
 .re-visit-icon-box {
   width: 38px;
@@ -997,30 +1026,53 @@ body.re-body {
   .re-mobile-toggle { width: 32px; height: 32px; font-size: 14px; border-radius: 8px; }
   .re-phone-link { font-size: 10.5px; gap: 3px; }
   .re-btn-gold { padding: 6px 9px; font-size: 11px; gap: 4px; }
-  .re-hero { min-height: 390px; padding: 34px 0 74px; }
-  .re-hero-inner { flex-direction: column; position: relative; padding-top: 26px; }
-  .re-hero-content { max-width: 100%; }
-  .re-hero-eyebrow { font-size: 12px; }
-  .re-hero-eyebrow::after { width: 36px; }
-  .re-hero-title { font-size: 32px; }
-  .re-hero-subtitle { font-size: 14px; margin-bottom: 18px; }
+  .re-hero {
+    min-height: 225px;
+    padding: 20px 0 34px;
+    background-size: 100% 100%;
+    background-position: center center;
+  }
+  .re-hero-inner { flex-direction: row; align-items: flex-start; position: relative; padding-top: 4px; }
+  .re-hero-content { max-width: 62%; }
+  .re-hero-eyebrow { font-size: 10px; margin-bottom: 5px; gap: 6px; }
+  .re-hero-eyebrow::after { width: 22px; }
+  .re-hero-title { font-size: clamp(19px, 5vw, 24px); margin-bottom: 6px; }
+  .re-hero-subtitle { font-size: 10.5px; margin-bottom: 10px; line-height: 1.35; }
+  .re-hero-btns { gap: 6px; }
+  .re-hero-btns .re-btn-gold { padding: 6px 10px; font-size: 10px; }
+  .re-btn-video { padding: 5px 9px; font-size: 10px; gap: 5px; }
+  .re-btn-video-circle { width: 16px; height: 16px; font-size: 7px; }
   .re-hero-script {
     position: absolute;
-    top: -4px;
+    top: 2px;
     right: 0;
-    font-size: 20px;
+    font-size: 16px;
     white-space: normal;
-    max-width: 135px;
+    max-width: 110px;
     text-align: right;
     transform: rotate(-4deg);
   }
-  .re-stats-wrap { margin-top: -44px; }
+  .re-stats-wrap { margin-top: -18px; }
   .re-stats-bar { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 14px 10px; }
   .re-stat-item { border-right: none; justify-content: flex-start; padding: 4px 6px; gap: 8px; }
   .re-stat-icon { font-size: 20px; }
   .re-stat-num { font-size: 18px; }
   .re-stat-label { font-size: 10.5px; }
-  .re-services-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .re-services-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 10px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 6px;
+  }
+  .re-services-grid::-webkit-scrollbar { display: none; }
+  .re-service-card {
+    flex: 0 0 46%;
+    min-width: 152px;
+    scroll-snap-align: start;
+  }
   .re-panel-navy,
   .re-panel-cream { padding: 16px 12px 14px; }
   .re-panel-head { flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }

@@ -118,7 +118,7 @@
                         </div>
                     </div>
                     <a href="{{ $portfolioUrl }}?filter=Properties" class="re-btn-gold" style="padding:7px 14px;font-size:12px;">
-                        <span>View All Properties</span>
+                        <span>{{ $re['properties_btn_text'] ?? 'View All Properties' }}</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </a>
                 </div>
@@ -181,7 +181,7 @@
                         </div>
                     </div>
                     <a href="{{ $portfolioUrl }}?filter=Land" class="re-btn-gold" style="padding:7px 14px;font-size:12px;">
-                        <span>View All Land</span>
+                        <span>{{ $re['land_btn_text'] ?? 'View All Land' }}</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </a>
                 </div>
@@ -242,7 +242,7 @@
                     <h3 class="re-why-title">{{ $agency->why_title ?? 'Why Choose EliteNest?' }}</h3>
                     <p class="re-why-desc">{{ $agency->why_desc ?? 'Your trusted real estate partner for over 15 years.' }}</p>
                     <a href="{{ $aboutUrl }}" class="re-btn-gold">
-                        <span>Learn More</span>
+                        <span>{{ $re['why_btn_text'] ?? 'Learn More' }}</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </a>
                 </div>
@@ -262,8 +262,17 @@
                     <span class="re-visit-icon-box"><i class="fa-regular fa-calendar-check"></i></span>
                     <div>
                         <h3 class="re-visit-title">{{ $re['visit_card_title'] ?? 'Schedule a Site Visit' }}</h3>
-                        <p class="re-visit-sub">{{ $re['visit_card_subtitle'] ?? 'Book a visit to explore your dream property.' }}</p>
+                        <p class="re-visit-sub">{{ $re['visit_card_subtitle'] ?? 'Book a visit or send an enquiry to explore your dream property.' }}</p>
                     </div>
+                </div>
+
+                <div class="re-visit-tabs">
+                    <button type="button" class="re-visit-tab-btn active" onclick="reSwitchFormTab('visit', this)">
+                        <i class="fa-regular fa-calendar-check"></i> {{ $re['visit_card_title'] ?? 'Schedule a Site Visit' }}
+                    </button>
+                    <button type="button" class="re-visit-tab-btn" onclick="reSwitchFormTab('enquiry', this)">
+                        <i class="fa-regular fa-envelope"></i> {{ $re['enquiry_tab_label'] ?? 'Send Enquiry' }}
+                    </button>
                 </div>
 
                 <div id="reVisitAlert" style="display:none;padding:10px 12px;border-radius:8px;font-size:12.5px;margin-bottom:10px;"></div>
@@ -298,8 +307,38 @@
                         <input type="date" name="visit_date" class="re-input" min="{{ date('Y-m-d') }}" required>
                     </div>
                     <button type="submit" class="re-btn-navy" id="reVisitBtn">
-                        <span>Book Appointment</span>
+                        <span>{{ $re['visit_btn_text'] ?? 'Book Appointment' }}</span>
                         <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <form id="reEnquiryForm" action="{{ route('website-builder.templates.real_estate.contact.submit') }}" method="POST" style="display:none;">
+                    @csrf
+                    @if(!empty($subdomain))
+                        <input type="hidden" name="subdomain" value="{{ $subdomain }}">
+                    @endif
+                    <div class="re-form-field">
+                        <i class="fa-regular fa-user re-f-icon"></i>
+                        <input type="text" name="name" class="re-input" placeholder="Your Name" required>
+                    </div>
+                    <div class="re-form-field">
+                        <i class="fa-regular fa-envelope re-f-icon"></i>
+                        <input type="email" name="email" class="re-input" placeholder="Your Email" required>
+                    </div>
+                    <div class="re-form-field">
+                        <i class="fa-solid fa-phone re-f-icon"></i>
+                        <input type="text" name="phone" class="re-input" placeholder="Phone Number">
+                    </div>
+                    <div class="re-form-field">
+                        <i class="fa-solid fa-tag re-f-icon"></i>
+                        <input type="text" name="subject" class="re-input" placeholder="Property / Enquiry Subject" required>
+                    </div>
+                    <div class="re-form-field" style="margin-bottom:10px;">
+                        <textarea name="message" rows="2" class="re-input" style="height:auto;padding:8px 12px;" placeholder="Tell us your requirements..." required></textarea>
+                    </div>
+                    <button type="submit" class="re-btn-navy" id="reEnquiryBtn">
+                        <span>{{ $re['enquiry_btn_text'] ?? 'Submit Enquiry' }}</span>
+                        <i class="fa-solid fa-paper-plane"></i>
                     </button>
                 </form>
             </div>
@@ -359,15 +398,31 @@ function reSlideTrack(trackId, dir) {
     el.scrollBy({ left: dir * step, behavior: 'smooth' });
 }
 
-document.addEventListener('DOMContentLoaded', function() {
-    const form = document.getElementById('reSiteVisitForm');
+function reSwitchFormTab(tab, btn) {
+    document.querySelectorAll('.re-visit-tab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const visitForm = document.getElementById('reSiteVisitForm');
+    const enqForm = document.getElementById('reEnquiryForm');
     const alertBox = document.getElementById('reVisitAlert');
-    const btn = document.getElementById('reVisitBtn');
+    if (alertBox) alertBox.style.display = 'none';
+    if (tab === 'enquiry') {
+        if (visitForm) visitForm.style.display = 'none';
+        if (enqForm) enqForm.style.display = 'block';
+    } else {
+        if (enqForm) enqForm.style.display = 'none';
+        if (visitForm) visitForm.style.display = 'block';
+    }
+}
+
+function reBindAjaxForm(formId, btnId, defaultBtnHtml) {
+    const form = document.getElementById(formId);
+    const alertBox = document.getElementById('reVisitAlert');
+    const btn = document.getElementById(btnId);
     if (!form) return;
 
     form.addEventListener('submit', function(e) {
         e.preventDefault();
-        if (btn) { btn.disabled = true; btn.innerHTML = '<span>Scheduling...</span>'; }
+        if (btn) { btn.disabled = true; btn.innerHTML = '<span>Submitting...</span>'; }
         fetch(form.action, {
             method: 'POST',
             headers: {
@@ -395,12 +450,17 @@ document.addEventListener('DOMContentLoaded', function() {
             alertBox.style.display = 'block';
             alertBox.style.background = '#fee2e2';
             alertBox.style.color = '#991b1b';
-            alertBox.textContent = 'Unable to schedule right now. Please try again.';
+            alertBox.textContent = 'Unable to submit right now. Please try again.';
         })
         .finally(() => {
-            if (btn) { btn.disabled = false; btn.innerHTML = '<span>Book Appointment</span><i class="fa-solid fa-arrow-right"></i>'; }
+            if (btn) { btn.disabled = false; btn.innerHTML = defaultBtnHtml; }
         });
     });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    reBindAjaxForm('reSiteVisitForm', 'reVisitBtn', '<span>{{ addslashes($re["visit_btn_text"] ?? "Book Appointment") }}</span><i class="fa-solid fa-arrow-right"></i>');
+    reBindAjaxForm('reEnquiryForm', 'reEnquiryBtn', '<span>{{ addslashes($re["enquiry_btn_text"] ?? "Submit Enquiry") }}</span><i class="fa-solid fa-paper-plane"></i>');
 });
 </script>
 @endpush
