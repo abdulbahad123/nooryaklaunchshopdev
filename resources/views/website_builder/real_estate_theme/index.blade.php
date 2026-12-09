@@ -99,11 +99,11 @@
     </div>
 </section>
 
-<!-- 4. FEATURED PROPERTIES (Left Dark Navy) & FEATURED LAND (Right Cream) -->
+<!-- 4. FEATURED PROPERTIES (Full-width Single Row 5-Col Slider) & FEATURED LAND & PLOTS (Full-width Single Row 5-Col Slider Below) -->
 <section class="re-showcase-sec" id="properties">
     <div class="re-container">
-        <div class="re-showcase-split">
-            <!-- Left Dark Navy: Featured Properties -->
+        <div class="re-showcase-stack">
+            <!-- Row 1: Full-width Dark Navy Featured Properties Slider -->
             <div class="re-panel-navy">
                 <div class="re-panel-head">
                     <div class="re-panel-title-wrap">
@@ -166,7 +166,7 @@
                 </div>
             </div>
 
-            <!-- Right Warm Cream: Featured Land & Plots -->
+            <!-- Row 2: Full-width Warm Cream Featured Land & Plots Slider Below -->
             <div class="re-panel-cream" id="land">
                 <div class="re-panel-head">
                     <div class="re-panel-title-wrap">

@@ -1620,6 +1620,7 @@
         $isTexigo       = ($tmpl->slug === 'texigo');
         $isConstruction = ($tmpl->slug === 'construction');
         $isEvently      = ($tmpl->slug === 'evently');
+        $isRealEstate   = in_array($tmpl->slug, ['real_estate', 'realestate', 'real-estate', 'elitenest']);
 
         if ($isConstruction) {
             $demoUrl = route('website-builder.templates.construction');
@@ -1641,6 +1642,11 @@
             $previewImg = 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800&auto=format&fit=crop';
             $badgeText = 'EVENTLY';
             $badgeBg = '#6C3CE1';
+        } elseif ($isRealEstate) {
+            $demoUrl = route('website-builder.templates.real_estate');
+            $previewImg = asset('assets/website_builder/Templates/Real_estate/hero_villa.jpg');
+            $badgeText = 'REAL ESTATE';
+            $badgeBg = '#0B1D38';
         } else {
             $demoUrl = route('website-builder.templates.digital_agency');
             $previewImg = asset('assets/website_builder/Templates/Digital_agency/hero_banner.png');
@@ -1741,6 +1747,21 @@
           </div>
         </div>
       </div>
+      <div class="template-card">
+        <div class="template-thumb">
+          <img src="{{ asset('assets/website_builder/Templates/Real_estate/hero_villa.jpg') }}"
+               alt="EliteNest Real Estate" loading="lazy" style="object-fit: cover; object-position: center;">
+          <span class="template-new-badge" style="background: #0B1D38;">REAL ESTATE</span>
+        </div>
+        <div class="template-body">
+          <div class="template-name">EliteNest Real Estate</div>
+          <div class="template-desc">Luxury real estate &amp; land brokerage template with property &amp; plot carousels, site visit booking, and navy-gold editorial aesthetic.</div>
+          <div class="template-actions" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;">
+            <a href="{{ route('website-builder.templates.real_estate') }}" target="_blank" class="btn-view-demo text-center" style="font-size: 12.5px; padding: 9px 6px; border-radius: 8px; border: 1.5px solid var(--border); color: var(--text-dark); text-decoration: none; font-weight: 600;">View Demo</a>
+            <a href="#pricing" onclick="selectTemplateForPurchase('real_estate', 'EliteNest Real Estate')" class="btn-purchase text-center border-0 text-white text-decoration-none" style="background: #4F46E5; font-size: 13px; font-weight: 700; padding: 9px 12px; border-radius: 8px; display: block; width: 100%;">Select Theme</a>
+          </div>
+        </div>
+      </div>
       @endforelse
 
       <!-- Coming Soon 1 -->
@@ -1758,20 +1779,6 @@
       </div>
 
       <!-- Coming Soon 2 -->
-      <div class="template-card" style="opacity: 0.8;">
-        <div class="template-thumb" style="display: flex; align-items: center; justify-content: center; background: #F3F4F6;">
-            <i class="fa-solid fa-hourglass-half" style="font-size: 40px; color: #9CA3AF;"></i>
-        </div>
-        <div class="template-body">
-          <div class="template-name">Coming Soon</div>
-          <div class="template-desc">A new amazing template is on the way. Stay tuned!</div>
-          <div class="template-actions" style="margin-top: auto;">
-             <button class="btn-purchase text-center border-0 text-white text-decoration-none" style="background: #9CA3AF; font-size: 13px; font-weight: 700; padding: 9px 12px; border-radius: 8px; display: block; width: 100%; cursor: not-allowed;" disabled>Coming Soon</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Coming Soon 3 -->
       <div class="template-card" style="opacity: 0.8;">
         <div class="template-thumb" style="display: flex; align-items: center; justify-content: center; background: #F3F4F6;">
             <i class="fa-solid fa-hourglass-half" style="font-size: 40px; color: #9CA3AF;"></i>

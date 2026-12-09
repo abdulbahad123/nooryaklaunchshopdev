@@ -435,14 +435,13 @@ body.re-body {
 }
 
 /* ============================================================
-   SPLIT SHOWCASE: FEATURED PROPERTIES & FEATURED LAND
+   FULL-WIDTH SHOWCASE ROWS: FEATURED PROPERTIES & FEATURED LAND
    ============================================================ */
-.re-showcase-sec { padding: 12px 0 34px; }
-.re-showcase-split {
-  display: grid;
-  grid-template-columns: 1.42fr 1fr;
-  gap: 18px;
-  align-items: stretch;
+.re-showcase-sec { padding: 12px 0 22px; }
+.re-showcase-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
 }
 .re-panel-navy {
   background: linear-gradient(160deg, #0b1d38 0%, #071326 100%);
@@ -504,8 +503,8 @@ body.re-body {
 .re-carousel-track::-webkit-scrollbar { display: none; }
 
 .re-prop-card {
-  flex: 0 0 calc((100% - 28px) / 3);
-  min-width: 205px;
+  flex: 0 0 calc((100% - 56px) / 5);
+  min-width: 0;
   background: #fff;
   color: #0b1c34;
   border-radius: 12px;
@@ -515,8 +514,8 @@ body.re-body {
   flex-direction: column;
 }
 .re-land-card {
-  flex: 0 0 calc((100% - 14px) / 2);
-  min-width: 210px;
+  flex: 0 0 calc((100% - 56px) / 5);
+  min-width: 0;
   background: #fff;
   color: #0b1c34;
   border-radius: 12px;
@@ -987,7 +986,8 @@ body.re-body {
   .re-nav { display: none; }
   .re-mobile-toggle { display: inline-flex; }
   .re-services-grid { grid-template-columns: repeat(3, 1fr); }
-  .re-showcase-split { grid-template-columns: 1fr; }
+  .re-prop-card,
+  .re-land-card { flex: 0 0 calc((100% - 28px) / 3); }
   .re-why-visit-grid { grid-template-columns: 1fr; }
   .re-footer-grid { grid-template-columns: repeat(2, 1fr); }
 }
@@ -1011,12 +1011,24 @@ body.re-body {
   .re-stat-item { border-right: none; justify-content: flex-start; padding: 6px 8px; }
   .re-stat-num { font-size: 20px; }
   .re-services-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .re-prop-card { flex: 0 0 84%; }
-  .re-land-card { flex: 0 0 84%; }
+  .re-carousel-track { gap: 10px; }
+  .re-prop-card,
+  .re-land-card { flex: 0 0 calc((100% - 10px) / 2); min-width: 0; }
+  .re-card-media { height: 122px; }
+  .re-card-body { padding: 10px; }
+  .re-card-title { font-size: 13px; }
+  .re-card-price { font-size: 14px; }
+  .re-card-specs { font-size: 10px; flex-wrap: wrap; gap: 4px; }
   .re-why-card { flex-direction: column; align-items: flex-start; padding: 24px 18px; }
   .re-why-pillars { grid-template-columns: repeat(2, 1fr); width: 100%; }
   .re-testi-grid { grid-template-columns: 1fr; }
   .re-cta-inner { flex-direction: column; text-align: center; }
   .re-cta-left { flex-direction: column; }
   .re-footer-grid { grid-template-columns: 1fr 1fr; gap: 20px; }
+}
+
+@media (max-width: 420px) {
+  .re-prop-card,
+  .re-land-card { flex: 0 0 100%; }
+  .re-card-media { height: 155px; }
 }
