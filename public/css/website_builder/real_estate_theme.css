@@ -184,6 +184,21 @@ body.re-body {
   background: rgba(231, 182, 87, 0.14);
   color: var(--re-gold);
 }
+.re-drawer-cta {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(231, 182, 87, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.re-drawer-phone {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  color: #fff !important;
+  font-weight: 600 !important;
+}
 
 /* ============================================================
    HERO SECTION + FLOATING STATS BAR
@@ -1023,9 +1038,9 @@ body.re-body {
   .re-brand-title { font-size: 13.5px; }
   .re-brand-sub { font-size: 9.5px; }
   .re-header-actions { gap: 6px; }
-  .re-mobile-toggle { width: 32px; height: 32px; font-size: 14px; border-radius: 8px; }
-  .re-phone-link { font-size: 10.5px; gap: 3px; }
-  .re-btn-gold { padding: 6px 9px; font-size: 11px; gap: 4px; }
+  .re-mobile-toggle { width: 36px; height: 36px; font-size: 16px; border-radius: 9px; }
+  .re-header-actions .re-phone-link,
+  .re-header-actions .re-btn-gold { display: none; }
   .re-hero {
     min-height: 225px;
     padding: 20px 0 34px;
@@ -1069,25 +1084,34 @@ body.re-body {
   }
   .re-services-grid::-webkit-scrollbar { display: none; }
   .re-service-card {
-    flex: 0 0 46%;
-    min-width: 152px;
+    flex: 0 0 100%;
+    min-width: 100%;
     scroll-snap-align: start;
   }
   .re-panel-navy,
-  .re-panel-cream { padding: 16px 12px 14px; }
+  .re-panel-cream { padding: 16px 14px 14px; }
   .re-panel-head { flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
   .re-panel-title { font-size: 17px; }
-  .re-carousel-track { gap: 10px; }
+  .re-carousel-track { gap: 12px; scroll-snap-type: x mandatory; }
   .re-prop-card,
-  .re-land-card { flex: 0 0 calc((100% - 10px) / 2); min-width: 0; }
-  .re-card-media { height: 118px; }
-  .re-card-body { padding: 9px; }
-  .re-card-title { font-size: 12.5px; }
-  .re-card-price { font-size: 13.5px; }
-  .re-card-specs { font-size: 10px; flex-wrap: wrap; gap: 4px; }
+  .re-land-card { flex: 0 0 100%; min-width: 100%; scroll-snap-align: start; }
+  .re-card-media { height: 170px; }
+  .re-card-body { padding: 12px; }
+  .re-card-title { font-size: 14.5px; }
+  .re-card-price { font-size: 16px; }
+  .re-card-specs { font-size: 11.5px; flex-wrap: wrap; gap: 6px; }
   .re-why-card { flex-direction: column; align-items: flex-start; padding: 22px 16px; }
   .re-why-pillars { grid-template-columns: repeat(2, 1fr); width: 100%; gap: 10px; }
-  .re-testi-grid { grid-template-columns: 1fr; }
+  .re-testi-grid {
+    display: flex;
+    overflow-x: auto;
+    gap: 12px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 6px;
+  }
+  .re-testi-grid::-webkit-scrollbar { display: none; }
+  .re-testi-card { flex: 0 0 100%; min-width: 100%; scroll-snap-align: start; }
   .re-cta-inner { flex-direction: column; text-align: center; }
   .re-cta-left { flex-direction: column; }
   .re-footer-grid { grid-template-columns: 1fr 1fr; gap: 18px; }

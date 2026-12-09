@@ -98,6 +98,16 @@
         <a href="{{ $aboutUrl }}">{{ $navAbout }}</a>
         <a href="{{ $blogsUrl }}">Insights &amp; Blogs</a>
         <a href="{{ $contactUrl }}">{{ $navContact }}</a>
+        <div class="re-drawer-cta">
+            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}" class="re-drawer-phone">
+                <i class="fa-solid fa-phone-volume" style="color:#e7b657;"></i>
+                <span>{{ $phone }}</span>
+            </a>
+            <a href="{{ $homeUrl }}#schedule-visit" class="re-btn-gold" style="width:100%;justify-content:center;padding:10px 14px;font-size:13px;" onclick="document.getElementById('reMobileNav').classList.remove('open')">
+                <i class="fa-regular fa-calendar-check"></i>
+                <span>{{ $headerCtaText }}</span>
+            </a>
+        </div>
     </div>
 </header>
 

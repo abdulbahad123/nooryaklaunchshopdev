@@ -110,7 +110,7 @@ class TemplateController extends Controller
         } catch (\Throwable $e) {
         }
 
-        $officialSlugs = ['digital_agency', 'interior', 'texigo', 'construction', 'evently'];
+        $officialSlugs = ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate'];
         $templates = WbTemplate::whereIn('slug', $officialSlugs)->orderBy('sort_order', 'asc')->get();
         $totalCount = $templates->count();
         $activeCount = $templates->where('is_active', true)->count();
