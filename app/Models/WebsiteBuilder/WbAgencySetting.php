@@ -208,7 +208,15 @@ class WbAgencySetting extends Model
 
     public function getStatsDataAttribute($value): array
     {
-        return self::safeJsonDecodeArray($value ?? ($this->attributes['stats_data'] ?? null));
+        $decoded = self::safeJsonDecodeArray($value ?? ($this->attributes['stats_data'] ?? null));
+        if (empty($decoded)) {
+            $rawSocial = parent::getAttribute('social_links');
+            $social = self::safeJsonDecodeArray($rawSocial);
+            if (!empty($social['_custom_fields']['stats_data'])) {
+                $decoded = self::safeJsonDecodeArray($social['_custom_fields']['stats_data']);
+            }
+        }
+        return $decoded;
     }
 
     public function setStatsDataAttribute($value): void
@@ -541,6 +549,10 @@ class WbAgencySetting extends Model
         'event_highlight_badge', 'event_highlight_title', 'event_highlight_location', 'event_highlight_date',
         'event_highlight_desc', 'event_highlight_btn_text', 'event_highlight_btn_url', 'event_highlight_image',
         'event_highlight_attendees',
+        'stats_data', 'about_hero_image', 'hero_image',
+        'smtp_host', 'smtp_port', 'smtp_username', 'smtp_password', 'smtp_encryption',
+        'contact_receiver_email', 'contact_receiver_subject',
+        'recaptcha_site_key', 'recaptcha_secret_key',
     ];
 
     public function getAttribute($key)
@@ -993,6 +1005,15 @@ class WbAgencySetting extends Model
             'events_data' => 'json',
             'footer_quick_links' => 'json',
             'footer_legal_links' => 'json',
+            'recaptcha_site_key' => 'string',
+            'recaptcha_secret_key' => 'string',
+            'smtp_host' => 'string',
+            'smtp_port' => 'string',
+            'smtp_username' => 'string',
+            'smtp_password' => 'string',
+            'smtp_encryption' => 'string',
+            'contact_receiver_email' => 'string',
+            'contact_receiver_subject' => 'string',
             'whatsapp_btn_position' => 'string',
             'whatsapp_default_msg' => 'text',
             'whatsapp_header_title' => 'string',

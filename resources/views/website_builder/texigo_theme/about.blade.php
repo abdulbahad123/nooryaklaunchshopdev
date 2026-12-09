@@ -164,7 +164,7 @@
   <div class="tx-light-stats-bar">
     <div class="row g-0 align-items-center">
       @foreach($stats as $i => $st)
-        <div class="col-6 col-lg-3">
+        <div class="col-6 col-lg">
           <div class="tx-stat-item {{ $i < count($stats)-1 ? 'tx-stat-border' : '' }}">
             <div class="tx-stat-icon">
               <i class="fa-solid {{ $st['icon'] ?? 'fa-car' }}"></i>

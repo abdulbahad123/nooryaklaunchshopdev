@@ -2579,7 +2579,17 @@ class FrontendController extends Controller
                         \Illuminate\Support\Facades\Mail::html($body, function ($message) use ($receiverEmail, $subject) {
                             $message->to($receiverEmail)->subject($subject);
                         });
-                    } catch (\Throwable $e) {}
+                    } catch (\Throwable $e) {
+                        \Illuminate\Support\Facades\Log::warning('Agency SMTP failed, retrying with system SMTP: ' . $e->getMessage());
+                        try {
+                            config(['mail.mailers.smtp' => $backupConfig]);
+                            \Illuminate\Support\Facades\Mail::html($body, function ($message) use ($receiverEmail, $subject) {
+                                $message->to($receiverEmail)->subject($subject);
+                            });
+                        } catch (\Throwable $e2) {
+                            \Illuminate\Support\Facades\Log::error('Fallback SMTP failed (agency contact): ' . $e2->getMessage());
+                        }
+                    }
                 }
 
                 if (!empty($request->email)) {
@@ -2591,7 +2601,14 @@ class FrontendController extends Controller
                         \Illuminate\Support\Facades\Mail::html($userCopyBody, function ($msg) use ($request, $userCopySubject) {
                             $msg->to($request->email)->subject($userCopySubject);
                         });
-                    } catch (\Throwable $e) {}
+                    } catch (\Throwable $e) {
+                        try {
+                            config(['mail.mailers.smtp' => $backupConfig]);
+                            \Illuminate\Support\Facades\Mail::html($userCopyBody, function ($msg) use ($request, $userCopySubject) {
+                                $msg->to($request->email)->subject($userCopySubject);
+                            });
+                        } catch (\Throwable $e2) {}
+                    }
                 }
 
                 config(['mail.mailers.smtp' => $backupConfig]);
@@ -2704,7 +2721,15 @@ class FrontendController extends Controller
                     \Illuminate\Support\Facades\Mail::html($emailDetailsHtml, function ($msg) use ($receiverEmail, $subject) {
                         $msg->to($receiverEmail)->subject("New {$subject}");
                     });
-                } catch (\Throwable $e) {}
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('Texigo booking agency SMTP failed, retrying with system SMTP: ' . $e->getMessage());
+                    try {
+                        config(['mail.mailers.smtp' => $backupConfig]);
+                        \Illuminate\Support\Facades\Mail::html($emailDetailsHtml, function ($msg) use ($receiverEmail, $subject) {
+                            $msg->to($receiverEmail)->subject("New {$subject}");
+                        });
+                    } catch (\Throwable $e2) {}
+                }
             }
 
             try {
@@ -2712,7 +2737,15 @@ class FrontendController extends Controller
                     $msg->to($validated['email'], $validated['name'])
                         ->subject("{$siteTitle} - Confirmation Copy: {$subject}");
                 });
-            } catch (\Throwable $e) {}
+            } catch (\Throwable $e) {
+                try {
+                    config(['mail.mailers.smtp' => $backupConfig]);
+                    \Illuminate\Support\Facades\Mail::html($emailDetailsHtml, function ($msg) use ($validated, $subject, $siteTitle) {
+                        $msg->to($validated['email'], $validated['name'])
+                            ->subject("{$siteTitle} - Confirmation Copy: {$subject}");
+                    });
+                } catch (\Throwable $e2) {}
+            }
 
             config(['mail.mailers.smtp' => $backupConfig]);
 
