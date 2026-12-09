@@ -214,12 +214,10 @@
             </div>
 
             <div class="col-12">
-              <div class="d-flex align-items-center justify-content-between mb-1">
-                <label class="form-label fw-bold text-dark small mb-0">Estimated Distance (KM)</label>
-                <div class="d-flex align-items-center">
-                  <span id="txCalcStatusBadge" class="badge bg-light text-primary border small me-2" style="display:none; font-size:11px;"></span>
-                  <span class="text-muted x-small" style="font-size: 11px;"><i class="fa-solid fa-info-circle me-1"></i>Auto-calculated distance</span>
-                </div>
+              <label class="form-label fw-bold text-dark small mb-1 d-block">Estimated Distance (KM)</label>
+              <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+                <span id="txCalcStatusBadge" class="badge bg-success text-white px-2 py-1" style="display:none; font-size:11px; border-radius:6px;"></span>
+                <span class="text-muted" style="font-size: 11px;"><i class="fa-solid fa-info-circle me-1"></i>Auto-calculated distance</span>
               </div>
               <div class="tx-fare-input-group">
                 <i class="fa-solid fa-route tx-fare-input-icon text-warning"></i>
@@ -261,46 +259,44 @@
 
         <!-- Right: Fare Summary Card -->
         <div class="col-lg-5">
-          <div class="tx-fare-summary-box h-100 d-flex flex-column justify-content-between">
-            <div>
-              <div class="d-flex align-items-center justify-content-between border-bottom border-secondary pb-3 mb-3">
-                <span class="text-uppercase fw-bold text-warning small" style="letter-spacing: 1px;">FARE SUMMARY</span>
-                <span class="badge bg-secondary text-light fw-normal" style="font-size: 11px;">Instant Estimate</span>
-              </div>
-
-              <div class="d-flex justify-content-between align-items-center mb-2 text-white-50 small">
-                <span>Trip Distance</span>
-                <span class="text-white fw-bold" id="txSummaryDistance">15 KM</span>
-              </div>
-
-              <div class="d-flex justify-content-between align-items-center mb-2 text-white-50 small">
-                <span>Selected Vehicle</span>
-                <span class="text-white fw-bold" id="txSummaryVehicle">Sedan</span>
-              </div>
-
-              <div class="d-flex justify-content-between align-items-center mb-2 text-white-50 small">
-                <span>Base Fare</span>
-                <span class="text-white fw-bold" id="txSummaryBase">₹50</span>
-              </div>
-
-              <div class="d-flex justify-content-between align-items-center mb-3 text-white-50 small">
-                <span>Distance Charge</span>
-                <span class="text-white fw-bold" id="txSummaryDistCharge">₹300</span>
-              </div>
-
-              <div class="pt-3 border-top border-secondary d-flex justify-content-between align-items-center">
-                <div>
-                  <div class="text-white-50 small">Total Estimated Fare</div>
-                  <div class="text-warning fw-extrabold display-6 mb-0" id="txSummaryTotal">₹350</div>
-                </div>
-                <i class="fa-solid fa-calculator text-warning fs-1 opacity-25"></i>
-              </div>
+          <div class="tx-fare-summary-box">
+            <div class="d-flex align-items-center justify-content-between border-bottom border-secondary pb-2 mb-3">
+              <span class="text-uppercase fw-bold text-warning small" style="letter-spacing: 1px;">FARE SUMMARY</span>
+              <span class="badge bg-secondary text-light fw-normal" style="font-size: 11px;">Instant Estimate</span>
             </div>
 
-            <div class="pt-4">
-              <a href="{{ $contactUrl }}" id="txBookRideBtn" class="tx-btn tx-btn-yellow w-100 py-3 fw-bold fs-6 text-center text-decoration-none d-block">
+            <div class="d-flex justify-content-between align-items-center mb-2 text-white-50 small">
+              <span>Trip Distance</span>
+              <span class="text-white fw-bold" id="txSummaryDistance">15 KM</span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-2 text-white-50 small">
+              <span>Selected Vehicle</span>
+              <span class="text-white fw-bold" id="txSummaryVehicle">Sedan</span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-2 text-white-50 small">
+              <span>Base Fare</span>
+              <span class="text-white fw-bold" id="txSummaryBase">₹50</span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-2 text-white-50 small">
+              <span>Distance Charge</span>
+              <span class="text-white fw-bold" id="txSummaryDistCharge">₹300</span>
+            </div>
+
+            <div class="pt-2 mt-2 border-top border-secondary d-flex justify-content-between align-items-center">
+              <div>
+                <div class="text-white-50 small">Total Estimated Fare</div>
+                <div class="text-warning fw-extrabold display-6 mb-0" id="txSummaryTotal">₹350</div>
+              </div>
+              <i class="fa-solid fa-calculator text-warning fs-1 opacity-25"></i>
+            </div>
+
+            <div class="pt-3">
+              <button type="button" id="txBookRideBtn" onclick="openTexigoBookRideModal()" class="tx-btn tx-btn-yellow w-100 py-3 fw-bold fs-6 text-center border-0">
                 Book This Ride <i class="fa-solid fa-arrow-right ms-1"></i>
-              </a>
+              </button>
             </div>
           </div>
         </div>
@@ -914,19 +910,80 @@ document.addEventListener('DOMContentLoaded', function() {
     if (summaryDistCharge) summaryDistCharge.innerText = '₹' + Math.round(distCharge);
     if (summaryTotal) summaryTotal.innerText = '₹' + Math.round(totalFare);
 
-    // Update CTA button link
-    const bookBtn = document.getElementById('txBookRideBtn');
-    if (bookBtn) {
-      const baseUrl = "{{ $contactUrl }}";
-      const params = new URLSearchParams({
-        pickup: pickup,
-        drop: drop,
-        distance: dist,
-        vehicle: vName,
-        fare: Math.round(totalFare)
-      });
-      bookBtn.href = baseUrl + '?' + params.toString();
+    // Store latest fare quote for Book This Ride modal
+    window.txLatestQuote = {
+      pickup: pickup,
+      drop: drop,
+      distance: dist,
+      vehicle: vName,
+      fare: Math.round(totalFare),
+      rate: rate,
+      base: Math.round(base)
+    };
+  };
+
+  window.openTexigoBookRideModal = function() {
+    window.calculateFare();
+    const q = window.txLatestQuote || {};
+    document.getElementById('txModalPickupText').innerText = q.pickup || 'Not specified';
+    document.getElementById('txModalDropText').innerText = q.drop || 'Not specified';
+    document.getElementById('txModalVehicleText').innerText = (q.vehicle || 'Sedan') + ' (' + (q.distance || 15) + ' KM)';
+    document.getElementById('txModalFareText').innerText = '₹' + (q.fare || 0);
+
+    document.getElementById('txBookPickupInput').value = q.pickup || '';
+    document.getElementById('txBookDropInput').value = q.drop || '';
+    document.getElementById('txBookDistanceInput').value = q.distance || 15;
+    document.getElementById('txBookVehicleInput').value = q.vehicle || 'Sedan';
+    document.getElementById('txBookFareInput').value = q.fare || 0;
+
+    const alertBox = document.getElementById('txBookRideAlert');
+    if (alertBox) {
+      alertBox.className = 'alert d-none mb-3 small fw-semibold';
+      alertBox.innerHTML = '';
     }
+
+    const modalEl = document.getElementById('txBookRideModal');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+  };
+
+  window.submitTexigoRideBooking = function(e) {
+    e.preventDefault();
+    const form = e.target;
+    const btn = document.getElementById('txBookRideSubmitBtn');
+    const alertBox = document.getElementById('txBookRideAlert');
+    const origHtml = btn.innerHTML;
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i> Confirming Booking...';
+    alertBox.className = 'alert d-none mb-3 small fw-semibold';
+
+    fetch("{{ route('website-builder.templates.texigo.book_ride') }}", {
+      method: 'POST',
+      headers: {
+        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+        'Accept': 'application/json'
+      },
+      body: new FormData(form)
+    })
+    .then(async res => {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.status) {
+        throw new Error(data.message || 'Unable to submit booking. Please check your details.');
+      }
+      alertBox.className = 'alert alert-success mb-3 small fw-semibold';
+      alertBox.innerHTML = '<i class="fa-solid fa-circle-check me-2"></i>' + data.message;
+      form.reset();
+    })
+    .catch(err => {
+      alertBox.className = 'alert alert-danger mb-3 small fw-semibold';
+      alertBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation me-2"></i>' + (err.message || 'Failed to book ride.');
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    });
   };
 
   calculateFare();
@@ -953,4 +1010,79 @@ window.initTexigoGooglePlaces = function() {
 @if(!empty($calcApiKey))
   <script src="https://maps.googleapis.com/maps/api/js?key={{ $calcApiKey }}&libraries=places&callback=initTexigoGooglePlaces" async defer></script>
 @endif
+
+<!-- Book This Ride Modal (Texigo Theme) -->
+<div class="modal fade" id="txBookRideModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+      <div class="modal-header border-0 text-white" style="background: #0D0F12; padding: 20px 24px;">
+        <div>
+          <span class="badge bg-warning text-dark fw-bold mb-1" style="font-size: 10px;">INSTANT RIDE BOOKING</span>
+          <h5 class="modal-title fw-bold mb-0">Confirm Your TaxiGo Ride</h5>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <form id="txBookRideForm" onsubmit="submitTexigoRideBooking(event)">
+        <div class="modal-body p-4">
+          <input type="hidden" name="subdomain" value="{{ $subdomainParam }}">
+          <input type="hidden" name="pickup" id="txBookPickupInput">
+          <input type="hidden" name="drop" id="txBookDropInput">
+          <input type="hidden" name="distance" id="txBookDistanceInput">
+          <input type="hidden" name="vehicle" id="txBookVehicleInput">
+          <input type="hidden" name="fare" id="txBookFareInput">
+
+          <div class="p-3 rounded-3 mb-3 text-white" style="background: #161A20;">
+            <div class="d-flex justify-content-between align-items-center mb-1 small">
+              <span class="text-white-50">Pickup:</span>
+              <span class="fw-semibold text-end" id="txModalPickupText">—</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-1 small">
+              <span class="text-white-50">Drop-off:</span>
+              <span class="fw-semibold text-end" id="txModalDropText">—</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-1 small">
+              <span class="text-white-50">Cab &amp; Distance:</span>
+              <span class="fw-semibold" id="txModalVehicleText">—</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top border-secondary">
+              <span class="text-white-50 small">Estimated Fare</span>
+              <span class="text-warning fw-bold fs-5" id="txModalFareText">₹0</span>
+            </div>
+          </div>
+
+          <div id="txBookRideAlert" class="alert d-none mb-3 small fw-semibold"></div>
+
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label small fw-bold text-dark mb-1">Full Name <span class="text-danger">*</span></label>
+              <input type="text" name="name" class="form-control" placeholder="Enter your full name" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold text-dark mb-1">Email Address <span class="text-danger">*</span></label>
+              <input type="email" name="email" class="form-control" placeholder="you@example.com" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold text-dark mb-1">Phone Number <span class="text-danger">*</span></label>
+              <input type="tel" name="phone" class="form-control" placeholder="+91 9876543210" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold text-dark mb-1">Pickup Date &amp; Time</label>
+              <input type="datetime-local" name="pickup_time" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold text-dark mb-1">Notes (Optional)</label>
+              <input type="text" name="notes" class="form-control" placeholder="Flight no. / luggage info">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-0 px-4 pb-4 pt-0">
+          <button type="submit" id="txBookRideSubmitBtn" class="tx-btn tx-btn-yellow w-100 py-3 fw-bold border-0">
+            Confirm Ride Booking <i class="fa-solid fa-paper-plane ms-1"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 @endsection

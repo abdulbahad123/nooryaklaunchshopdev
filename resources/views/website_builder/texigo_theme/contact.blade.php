@@ -423,10 +423,23 @@
             } catch (\Throwable $e) {
               $submitUrl = route('website-builder.templates.digital_agency.contact.submit');
             }
+            $prefillPickup = request('pickup');
+            $prefillDrop = request('drop');
+            $prefillDist = request('distance');
+            $prefillVehicle = request('vehicle');
+            $prefillFare = request('fare');
+            $hasRidePrefill = !empty($prefillPickup) || !empty($prefillDrop) || !empty($prefillVehicle);
+            $prefillSubject = $hasRidePrefill
+                ? trim('Ride Booking: ' . ($prefillVehicle ?: 'Cab') . (!empty($prefillFare) ? ' (₹' . $prefillFare . ')' : ''))
+                : old('subject');
+            $prefillMessage = $hasRidePrefill
+                ? "Pickup: " . ($prefillPickup ?: 'N/A') . "\nDrop-off: " . ($prefillDrop ?: 'N/A') . "\nDistance: " . ($prefillDist ?: 'N/A') . " KM\nVehicle: " . ($prefillVehicle ?: 'N/A') . "\nEstimated Fare: ₹" . ($prefillFare ?: 'N/A')
+                : old('message');
           @endphp
 
           <form action="{{ $submitUrl }}" method="POST">
             @csrf
+            <input type="hidden" name="subdomain" value="{{ $subdomainParam }}">
             <div class="row g-3">
               <div class="col-md-6">
                 <div class="tx-input-wrap">
@@ -451,14 +464,14 @@
               <div class="col-md-6">
                 <div class="tx-input-wrap">
                   <i class="fa-solid fa-taxi"></i>
-                  <input type="text" name="subject" class="tx-custom-form-input" placeholder="Ride / Service Required" {{ !$isContactFormAllowed ? 'disabled' : '' }}>
+                  <input type="text" name="subject" class="tx-custom-form-input" value="{{ $prefillSubject }}" placeholder="Ride / Service Required" {{ !$isContactFormAllowed ? 'disabled' : '' }}>
                 </div>
               </div>
 
               <div class="col-12">
                 <div class="tx-input-wrap tx-input-wrap-textarea">
                   <i class="fa-regular fa-comment-dots"></i>
-                  <textarea name="message" rows="4" class="tx-custom-form-input" placeholder="Tell us pickup location, destination, and timing..." required {{ !$isContactFormAllowed ? 'disabled' : '' }}></textarea>
+                  <textarea name="message" rows="4" class="tx-custom-form-input" placeholder="Tell us pickup location, destination, and timing..." required {{ !$isContactFormAllowed ? 'disabled' : '' }}>{{ $prefillMessage }}</textarea>
                 </div>
               </div>
 

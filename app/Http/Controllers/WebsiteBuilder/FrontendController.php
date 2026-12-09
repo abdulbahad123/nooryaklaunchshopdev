@@ -2548,7 +2548,8 @@ class FrontendController extends Controller
                 ]);
             }
 
-            if (!empty($agencySetting->contact_receiver_email)) {
+            $receiverEmail = trim((string) ($agencySetting->contact_receiver_email ?: ($agencySetting->email ?: ($customer->email ?? ''))));
+            if ($receiverEmail !== '' || !empty($request->email)) {
                 $backupConfig = config('mail.mailers.smtp');
                 $agencyHost = (!empty($agencySetting->smtp_host) && !str_contains($agencySetting->smtp_host, 'metroshop.in')) ? $agencySetting->smtp_host : env('MAIL_HOST', 'mail.saasreselling.com');
                 $agencyPort = !empty($agencySetting->smtp_port) ? $agencySetting->smtp_port : env('MAIL_PORT', 465);
@@ -2566,17 +2567,20 @@ class FrontendController extends Controller
                     'mail.from.name' => $agencySetting->site_title ?? 'Contact Form',
                 ]);
 
-                $subject = $agencySetting->contact_receiver_subject ?: 'New Lead: Contact Form Submission';
-                $body = "<p><strong>Name: </strong>{$request->name}</p>
-                         <p><strong>Email: </strong>{$request->email}</p>
-                         <p><strong>Phone: </strong>{$request->phone}</p>
-                         <p><strong>Subject: </strong>{$request->subject}</p>
-                         <p><strong>Message: </strong><br/>" . nl2br(e($request->message)) . "</p>";
+                if ($receiverEmail !== '' && filter_var($receiverEmail, FILTER_VALIDATE_EMAIL)) {
+                    $subject = $agencySetting->contact_receiver_subject ?: ('New Lead: ' . ($request->subject ?: 'Contact Form Submission'));
+                    $body = "<p><strong>Name: </strong>" . htmlspecialchars($request->name) . "</p>
+                             <p><strong>Email: </strong>" . htmlspecialchars($request->email) . "</p>
+                             <p><strong>Phone: </strong>" . htmlspecialchars((string) $request->phone) . "</p>
+                             <p><strong>Subject: </strong>" . htmlspecialchars((string) $request->subject) . "</p>
+                             <p><strong>Message: </strong><br/>" . nl2br(e($request->message)) . "</p>";
 
-                \Illuminate\Support\Facades\Mail::html($body, function ($message) use ($agencySetting, $subject) {
-                    $message->to($agencySetting->contact_receiver_email)
-                            ->subject($subject);
-                });
+                    try {
+                        \Illuminate\Support\Facades\Mail::html($body, function ($message) use ($receiverEmail, $subject) {
+                            $message->to($receiverEmail)->subject($subject);
+                        });
+                    } catch (\Throwable $e) {}
+                }
 
                 if (!empty($request->email)) {
                     $userCopySubject = "Thank you for contacting us - " . ($request->subject ?: 'We received your message');
@@ -2597,6 +2601,132 @@ class FrontendController extends Controller
         }
 
         return redirect()->back()->with('success', 'Thank you! Your message has been submitted successfully.');
+    }
+
+    public function texigoBookRide(Request $request)
+    {
+        $validated = $request->validate([
+            'name'        => 'required|string|max:255',
+            'email'       => 'required|email|max:255',
+            'phone'       => 'required|string|max:50',
+            'pickup'      => 'nullable|string|max:255',
+            'drop'        => 'nullable|string|max:255',
+            'distance'    => 'nullable|numeric|min:1',
+            'vehicle'     => 'nullable|string|max:100',
+            'fare'        => 'nullable|numeric|min:0',
+            'pickup_time' => 'nullable|string|max:100',
+            'notes'       => 'nullable|string|max:1000',
+        ]);
+
+        $subdomain = trim((string) $request->input('subdomain', ''));
+        $customer = null;
+        $agencySetting = null;
+
+        if ($subdomain !== '') {
+            [$customer, $agencySetting] = $this->resolveCustomerAndAgency($subdomain);
+        } elseif (session('wb_customer_id')) {
+            $customer = \App\Models\WebsiteBuilder\WbCustomer::find(session('wb_customer_id'));
+            $agencySetting = \App\Models\WebsiteBuilder\WbAgencySetting::where('customer_id', session('wb_customer_id'))->first();
+        }
+
+        if (!$agencySetting) {
+            $agencySetting = \App\Models\WebsiteBuilder\WbAgencySetting::where('template_type', 'texigo')->first()
+                ?? new \App\Models\WebsiteBuilder\WbAgencySetting();
+        }
+
+        $pickup   = trim((string) ($validated['pickup'] ?? 'Not specified'));
+        $drop     = trim((string) ($validated['drop'] ?? 'Not specified'));
+        $distance = (float) ($validated['distance'] ?? 15);
+        $vehicle  = trim((string) ($validated['vehicle'] ?? 'Sedan'));
+        $fare     = (int) round((float) ($validated['fare'] ?? 0));
+        $timeStr  = trim((string) ($validated['pickup_time'] ?? ''));
+        $notes    = trim((string) ($validated['notes'] ?? ''));
+
+        $subject = "Ride Booking: {$vehicle} (₹{$fare})";
+        $messageLines = [
+            "Pickup: {$pickup}",
+            "Drop-off: {$drop}",
+            "Distance: {$distance} KM",
+            "Vehicle: {$vehicle}",
+            "Estimated Fare: ₹{$fare}",
+        ];
+        if ($timeStr !== '') {
+            $messageLines[] = "Pickup Time: {$timeStr}";
+        }
+        if ($notes !== '') {
+            $messageLines[] = "Notes: {$notes}";
+        }
+        $formattedMessage = implode("\n", $messageLines);
+
+        try {
+            \App\Models\WebsiteBuilder\WbAgencyInquiry::ensureTableExists();
+            \App\Models\WebsiteBuilder\WbAgencyInquiry::create([
+                'customer_id' => $customer ? $customer->id : ($agencySetting->customer_id ?? null),
+                'name'        => $validated['name'],
+                'email'       => $validated['email'],
+                'phone'       => $validated['phone'],
+                'subject'     => $subject,
+                'message'     => $formattedMessage,
+                'is_read'     => false,
+            ]);
+
+            $receiverEmail = trim((string) ($agencySetting->contact_receiver_email ?: ($agencySetting->email ?: ($customer->email ?? ''))));
+            $backupConfig = config('mail.mailers.smtp');
+            $agencyHost = (!empty($agencySetting->smtp_host) && !str_contains($agencySetting->smtp_host, 'metroshop.in')) ? $agencySetting->smtp_host : env('MAIL_HOST', 'mail.saasreselling.com');
+            $agencyPort = !empty($agencySetting->smtp_port) ? $agencySetting->smtp_port : env('MAIL_PORT', 465);
+            $agencyUser = (!empty($agencySetting->smtp_username) && !str_contains($agencySetting->smtp_username, 'metroshop.in')) ? $agencySetting->smtp_username : env('MAIL_USERNAME', 'admin@saasreselling.com');
+            $agencyPass = !empty($agencySetting->smtp_password) ? $agencySetting->smtp_password : env('MAIL_PASSWORD', 'Admin@nooryak');
+            $agencyEnc  = !empty($agencySetting->smtp_encryption) ? $agencySetting->smtp_encryption : env('MAIL_ENCRYPTION', 'ssl');
+            $siteTitle  = $agencySetting->site_title ?? 'TaxiGo Mobility';
+
+            config([
+                'mail.mailers.smtp.host' => $agencyHost,
+                'mail.mailers.smtp.port' => $agencyPort,
+                'mail.mailers.smtp.username' => $agencyUser,
+                'mail.mailers.smtp.password' => $agencyPass,
+                'mail.mailers.smtp.encryption' => $agencyEnc ?: null,
+                'mail.from.address' => $agencyUser,
+                'mail.from.name' => $siteTitle,
+            ]);
+
+            $emailDetailsHtml = "<div style='font-family:Arial,sans-serif;max-width:560px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;'>"
+                . "<div style='background:#0D0F12;color:#ffffff;padding:18px 24px;'>"
+                . "<h2 style='margin:0;color:#FFB800;font-size:18px;'>{$siteTitle} - Ride Booking Details</h2>"
+                . "</div><div style='padding:20px 24px;color:#1e293b;font-size:14px;line-height:1.6;'>"
+                . "<p><strong>Customer:</strong> " . htmlspecialchars($validated['name']) . "</p>"
+                . "<p><strong>Email:</strong> " . htmlspecialchars($validated['email']) . " | <strong>Phone:</strong> " . htmlspecialchars($validated['phone']) . "</p>"
+                . "<hr style='border:none;border-top:1px solid #e2e8f0;margin:14px 0;'/>"
+                . "<p>" . nl2br(htmlspecialchars($formattedMessage)) . "</p>"
+                . "</div></div>";
+
+            if ($receiverEmail !== '' && filter_var($receiverEmail, FILTER_VALIDATE_EMAIL)) {
+                try {
+                    \Illuminate\Support\Facades\Mail::html($emailDetailsHtml, function ($msg) use ($receiverEmail, $subject) {
+                        $msg->to($receiverEmail)->subject("New {$subject}");
+                    });
+                } catch (\Throwable $e) {}
+            }
+
+            try {
+                \Illuminate\Support\Facades\Mail::html($emailDetailsHtml, function ($msg) use ($validated, $subject, $siteTitle) {
+                    $msg->to($validated['email'], $validated['name'])
+                        ->subject("{$siteTitle} - Confirmation Copy: {$subject}");
+                });
+            } catch (\Throwable $e) {}
+
+            config(['mail.mailers.smtp' => $backupConfig]);
+
+            return response()->json([
+                'status'  => 1,
+                'message' => 'Ride booking confirmed! It is now visible in your TaxiGo dashboard and a confirmation copy has been sent to your email.',
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Texigo Book Ride Error: ' . $e->getMessage());
+            return response()->json([
+                'status'  => 0,
+                'message' => 'Unable to save ride booking right now. Please try again.',
+            ], 500);
+        }
     }
 
     public function submitPublicContact(Request $request)

@@ -78,8 +78,14 @@ function toggleCustomDates(val) {
               <td class="fw-bold text-slate-900">{{ $inq->name }}</td>
               <td><a href="mailto:{{ $inq->email }}" class="text-decoration-none fw-semibold">{{ $inq->email }}</a></td>
               <td>{{ $inq->phone ?? 'N/A' }}</td>
-              <td><span class="badge bg-light text-dark border">{{ $inq->subject ?? 'General Inquiry' }}</span></td>
-              <td class="small text-slate-700" style="max-width: 300px;">{{ $inq->message }}</td>
+              <td>
+                @if(str_starts_with((string) ($inq->subject ?? ''), 'Ride Booking:'))
+                  <span class="badge bg-warning text-dark fw-bold"><i class="fa-solid fa-taxi me-1"></i>{{ $inq->subject }}</span>
+                @else
+                  <span class="badge bg-light text-dark border">{{ $inq->subject ?? 'General Inquiry' }}</span>
+                @endif
+              </td>
+              <td class="small text-slate-700" style="max-width: 320px; white-space: pre-line;">{{ $inq->message }}</td>
               <td>
                 <form action="{{ route('website-builder.agency-admin.inquiries.delete', $inq->id) }}" method="POST" onsubmit="return confirm('Delete this message?');">
                   @csrf

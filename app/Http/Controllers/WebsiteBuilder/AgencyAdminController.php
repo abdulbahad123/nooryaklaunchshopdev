@@ -208,17 +208,27 @@ class AgencyAdminController extends Controller
         $liveUrl = $this->getLiveUrl($customer);
         $inquiriesCount = 0;
         $recentInquiries = [];
+        $rideBookingsCount = 0;
+        $rideBookings = [];
 
         try {
             if (Schema::hasTable('wb_agency_inquiries')) {
-                $inquiriesCount = WbAgencyInquiry::count();
-                $recentInquiries = WbAgencyInquiry::latest()->take(5)->get();
+                $baseQuery = WbAgencyInquiry::query();
+                if ($customer && !session('wb_demo_admin')) {
+                    $baseQuery->where(function ($q) use ($customer) {
+                        $q->where('customer_id', $customer->id)->orWhereNull('customer_id');
+                    });
+                }
+                $inquiriesCount = (clone $baseQuery)->count();
+                $recentInquiries = (clone $baseQuery)->latest()->take(5)->get();
+                $rideBookingsCount = (clone $baseQuery)->where('subject', 'like', 'Ride Booking:%')->count();
+                $rideBookings = (clone $baseQuery)->where('subject', 'like', 'Ride Booking:%')->latest()->take(8)->get();
             }
         } catch (\Throwable $e) {
             // handle fallback
         }
 
-        return view('website_builder.agency_template.admin.dashboard', compact('agency', 'customer', 'liveUrl', 'inquiriesCount', 'recentInquiries'));
+        return view('website_builder.agency_template.admin.dashboard', compact('agency', 'customer', 'liveUrl', 'inquiriesCount', 'recentInquiries', 'rideBookingsCount', 'rideBookings'));
     }
 
     public function homePage()
@@ -296,9 +306,15 @@ class AgencyAdminController extends Controller
     public function inquiriesPage(Request $request)
     {
         $inquiries = [];
+        $customer = $this->getAuthenticatedCustomer();
         try {
             if (Schema::hasTable('wb_agency_inquiries')) {
                 $query = WbAgencyInquiry::query();
+                if ($customer && !session('wb_demo_admin')) {
+                    $query->where(function ($q) use ($customer) {
+                        $q->where('customer_id', $customer->id)->orWhereNull('customer_id');
+                    });
+                }
                 
                 if ($request->has('date_filter') && !empty($request->date_filter)) {
                     $filter = $request->input('date_filter');

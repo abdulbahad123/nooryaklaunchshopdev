@@ -94,6 +94,66 @@
   </div>
 </div>
 
+@if($activeSlug === 'texigo')
+<!-- TEXIGO RIDE BOOKINGS TABLE (Specific to TaxiGo Theme) -->
+<div class="card card-editor p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h5 class="fw-bold mb-1">
+        <i class="fa-solid fa-taxi text-warning me-2"></i>Texigo Ride Bookings
+        <span class="badge bg-warning text-dark ms-2" style="font-size: 11px;">{{ $rideBookingsCount ?? 0 }} Total</span>
+      </h5>
+      <p class="text-muted small mb-0">Live ride bookings submitted from the TaxiGo Fare Calculator ("Book This Ride").</p>
+    </div>
+    <a href="{{ route('website-builder.agency-admin.inquiries') }}" class="btn btn-sm btn-outline-dark fw-bold">All Bookings &amp; Inquiries →</a>
+  </div>
+
+  @if(isset($rideBookings) && count($rideBookings) > 0)
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light small text-uppercase">
+          <tr>
+            <th>Booked On</th>
+            <th>Passenger</th>
+            <th>Contact</th>
+            <th>Ride &amp; Fare</th>
+            <th>Trip Details</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach($rideBookings as $rb)
+            <tr>
+              <td class="small text-muted fw-semibold">{{ $rb->created_at ? $rb->created_at->format('M d, Y h:i A') : '' }}</td>
+              <td class="fw-bold text-slate-900">{{ $rb->name }}</td>
+              <td class="small">
+                <div><a href="mailto:{{ $rb->email }}" class="text-decoration-none">{{ $rb->email }}</a></div>
+                <div class="text-muted">{{ $rb->phone ?? 'N/A' }}</div>
+              </td>
+              <td><span class="badge bg-warning text-dark fw-bold">{{ $rb->subject }}</span></td>
+              <td class="small text-slate-700" style="white-space: pre-line; max-width: 280px;">{{ $rb->message }}</td>
+              <td>
+                <form action="{{ route('website-builder.agency-admin.inquiries.delete', $rb->id) }}" method="POST" onsubmit="return confirm('Delete this ride booking?');">
+                  @csrf
+                  @method('DELETE')
+                  <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @else
+    <div class="text-center py-4 bg-light rounded-3">
+      <i class="fa-solid fa-taxi text-warning fs-2 mb-2"></i>
+      <h6 class="fw-bold text-muted mb-1">No ride bookings yet.</h6>
+      <p class="small text-muted mb-0">When visitors click "Book This Ride" on your TaxiGo fare calculator, bookings will appear right here.</p>
+    </div>
+  @endif
+</div>
+@endif
+
 <!-- USER SUBMITTED CONTACT INQUIRIES TABLE (User Task 2 Match) -->
 <div class="card card-editor p-4">
   <div class="d-flex justify-content-between align-items-center mb-3">
