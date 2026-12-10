@@ -449,6 +449,66 @@
     </div>
 </section>
 
+<!-- 7. INSIGHTS & BLOGS -->
+@php
+    $reBlogsRaw = !empty($agency->blogs_data) && is_array($agency->blogs_data)
+        ? $agency->blogs_data
+        : (\App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance()->blogs_data ?? []);
+    $reBlogs = array_slice(array_values($reBlogsRaw), 0, 3);
+    $reBlogsPageUrl = $sub
+        ? route('website-builder.subdomain.blogs', ['subdomain' => $sub])
+        : route('website-builder.templates.real_estate.blogs');
+@endphp
+@if(count($reBlogs) > 0)
+<section style="padding:56px 0 64px;background:#faf8f3;" id="blogs">
+    <div class="re-container">
+        <div class="re-sec-header" style="margin-bottom:28px;">
+            <div class="re-eyebrow-lines">{{ $agency->blogs_badge ?? 'Insights & Guides' }}</div>
+            <h2 class="re-sec-title">{{ $agency->blogs_title ?? 'Latest Real Estate Insights' }}</h2>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;">
+            @foreach($reBlogs as $bIdx => $bItem)
+                @php
+                    $bImg = !empty($bItem['image'])
+                        ? (str_starts_with($bItem['image'], 'http') ? $bItem['image'] : asset(ltrim($bItem['image'], '/')))
+                        : asset('assets/website_builder/Templates/Real_estate/property_villa.jpg');
+                    $bUrl = $sub
+                        ? route('website-builder.subdomain.blog', ['subdomain' => $sub, 'id' => $bIdx])
+                        : route('website-builder.templates.real_estate.blog', ['id' => $bIdx]);
+                @endphp
+                <article style="background:#fff;border-radius:16px;overflow:hidden;border:1px solid #ebe3d0;box-shadow:0 8px 24px rgba(11,28,52,0.06);display:flex;flex-direction:column;">
+                    <a href="{{ $bUrl }}" style="display:block;height:195px;overflow:hidden;position:relative;">
+                        <img src="{{ $bImg }}" alt="{{ $bItem['title'] ?? 'Blog' }}" style="width:100%;height:100%;object-fit:cover;transition:transform .35s ease;" onerror="this.src='{{ asset('assets/website_builder/Templates/Real_estate/property_villa.jpg') }}';">
+                        <span style="position:absolute;top:12px;left:12px;background:#0b1c34;color:#e7b657;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;">{{ $bItem['category'] ?? 'Real Estate' }}</span>
+                    </a>
+                    <div style="padding:18px 20px;display:flex;flex-direction:column;flex:1;">
+                        <div style="font-size:12px;color:#64748b;margin-bottom:8px;display:flex;gap:12px;">
+                            <span><i class="fa-regular fa-calendar" style="color:#d8a23d;"></i> {{ $bItem['date'] ?? date('M d, Y') }}</span>
+                            <span><i class="fa-regular fa-user" style="color:#d8a23d;"></i> {{ $bItem['author'] ?? 'Admin' }}</span>
+                        </div>
+                        <h3 style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:#0b1c34;margin:0 0 8px;line-height:1.35;">
+                            <a href="{{ $bUrl }}" style="color:inherit;text-decoration:none;">{{ $bItem['title'] ?? 'Real Estate Market Update' }}</a>
+                        </h3>
+                        <p style="font-size:13.5px;color:#475569;line-height:1.55;margin:0 0 14px;flex:1;">{{ \Illuminate\Support\Str::limit($bItem['excerpt'] ?? ($bItem['content'] ?? ''), 105) }}</p>
+                        <a href="{{ $bUrl }}" style="font-size:13px;font-weight:700;color:#0b1c34;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+                            Read Article <i class="fa-solid fa-arrow-right" style="color:#d8a23d;"></i>
+                        </a>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+
+        <div style="text-align:center;margin-top:26px;">
+            <a href="{{ $reBlogsPageUrl }}" class="re-btn-gold">
+                <span>View All Articles</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+@endif
+
 <!-- Watch Video Modal -->
 <div id="reVideoModal" class="re-modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
     <div class="re-modal-box">

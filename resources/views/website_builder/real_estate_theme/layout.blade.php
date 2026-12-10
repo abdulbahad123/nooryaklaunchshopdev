@@ -29,10 +29,13 @@
     $navAbout = $re['nav_about'] ?? 'About Us';
     $navContact = $re['nav_contact'] ?? 'Contact';
     $headerCtaText = $re['header_cta_text'] ?? 'Book a Visit';
-    $footerTagline = $re['footer_tagline'] ?? 'Build. Invest. Grow.';
+    $footerTagline = !empty($agency->footer_text) ? $agency->footer_text : ($re['footer_tagline'] ?? 'Build. Invest. Grow.');
     $footerQuickTitle = $re['footer_quick_title'] ?? 'Quick Links';
     $footerServicesTitle = $re['footer_services_title'] ?? 'Our Services';
     $footerServicesList = !empty($agency->services_data) ? $agency->services_data : \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance()->services_data;
+    $reLogoType = $agency->logo_type ?? 'image';
+    $reSiteLogo = !empty($agency->site_logo) ? $agency->site_logo : ($agency->header_logo ?? '');
+    $reFooterLogo = !empty($agency->site_logo) ? $agency->site_logo : ($agency->footer_logo ?? '');
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -53,8 +56,8 @@
 <header class="re-header">
     <div class="re-container re-header-inner">
         <a href="{{ $homeUrl }}" class="re-brand">
-            @if(!empty($agency->header_logo))
-                <img src="{{ asset($agency->header_logo) }}" alt="{{ $brandFull }}" class="re-brand-img">
+            @if($reLogoType === 'image' && !empty($reSiteLogo))
+                <img src="{{ str_starts_with($reSiteLogo, 'http') ? $reSiteLogo : asset(ltrim($reSiteLogo, '/')) }}" alt="{{ $brandFull }}" class="re-brand-img">
             @else
                 <span class="re-brand-icon"><i class="fa-solid fa-house-chimney"></i></span>
                 <span class="re-brand-text">
@@ -136,8 +139,8 @@
         <div class="re-footer-grid">
             <div class="re-footer-brand">
                 <a href="{{ $homeUrl }}" class="re-brand">
-                    @if(!empty($agency->footer_logo))
-                        <img src="{{ asset($agency->footer_logo) }}" alt="{{ $brandFull }}" class="re-brand-img">
+                    @if($reLogoType === 'image' && !empty($reFooterLogo))
+                        <img src="{{ str_starts_with($reFooterLogo, 'http') ? $reFooterLogo : asset(ltrim($reFooterLogo, '/')) }}" alt="{{ $brandFull }}" class="re-brand-img">
                     @else
                         <span class="re-brand-icon"><i class="fa-solid fa-house-chimney"></i></span>
                         <span class="re-brand-text">
@@ -152,12 +155,32 @@
             <div class="re-footer-quick">
                 <h5>{{ $footerQuickTitle }}</h5>
                 <ul>
-                    <li><a href="{{ $homeUrl }}">{{ $navHome }}</a></li>
-                    <li><a href="{{ $portfolioUrl }}?filter=Properties">{{ $navProperties }}</a></li>
-                    <li><a href="{{ $portfolioUrl }}?filter=Land">{{ $navLand }}</a></li>
-                    <li><a href="{{ $servicesUrl }}">{{ $navServices }}</a></li>
-                    <li><a href="{{ $aboutUrl }}">{{ $navAbout }}</a></li>
-                    <li><a href="{{ $contactUrl }}">{{ $navContact }}</a></li>
+                    @if(!empty($agency->footer_quick_links) && is_array($agency->footer_quick_links))
+                        @foreach($agency->footer_quick_links as $fql)
+                            @if(is_array($fql) && !empty($fql['title']))
+                                @php
+                                    $qu = strtolower(trim($fql['url'] ?? ''));
+                                    $qHref = $homeUrl;
+                                    if (str_contains($qu, 'land')) $qHref = $portfolioUrl . '?filter=Land';
+                                    elseif (str_contains($qu, 'propert') || str_contains($qu, 'portfolio')) $qHref = $portfolioUrl . '?filter=Properties';
+                                    elseif (str_contains($qu, 'service')) $qHref = $servicesUrl;
+                                    elseif (str_contains($qu, 'about')) $qHref = $aboutUrl;
+                                    elseif (str_contains($qu, 'blog')) $qHref = $blogsUrl;
+                                    elseif (str_contains($qu, 'contact')) $qHref = $contactUrl;
+                                    elseif (str_starts_with($qu, 'http')) $qHref = $fql['url'];
+                                @endphp
+                                <li><a href="{{ $qHref }}">{{ $fql['title'] }}</a></li>
+                            @endif
+                        @endforeach
+                    @else
+                        <li><a href="{{ $homeUrl }}">{{ $navHome }}</a></li>
+                        <li><a href="{{ $portfolioUrl }}?filter=Properties">{{ $navProperties }}</a></li>
+                        <li><a href="{{ $portfolioUrl }}?filter=Land">{{ $navLand }}</a></li>
+                        <li><a href="{{ $servicesUrl }}">{{ $navServices }}</a></li>
+                        <li><a href="{{ $aboutUrl }}">{{ $navAbout }}</a></li>
+                        <li><a href="{{ $blogsUrl }}">Insights &amp; Blogs</a></li>
+                        <li><a href="{{ $contactUrl }}">{{ $navContact }}</a></li>
+                    @endif
                 </ul>
             </div>
 
@@ -198,7 +221,7 @@
         </div>
 
         <div class="re-footer-bottom">
-            <div>{{ $agency->footer_text ?? '© ' . date('Y') . ' ' . $brandFull . '. All Rights Reserved.' }}</div>
+            <div>{{ !empty($agency->footer_copyright) ? $agency->footer_copyright : ('© ' . date('Y') . ' ' . $brandFull . '. All Rights Reserved.') }}</div>
             <div>
                 <a href="{{ $privacyUrl }}">Privacy Policy</a>
                 <span style="margin:0 8px;opacity:.5;">|</span>

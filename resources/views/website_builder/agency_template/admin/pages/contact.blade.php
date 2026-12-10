@@ -44,7 +44,6 @@
   @csrf
   <input type="hidden" name="template_type" value="{{ $agency->template_type ?? session('demo_template', 'digital_agency') }}">
   <input type="hidden" name="contact_bullets_data_present" value="1">
-  <input type="hidden" name="faqs_data_present" value="1">
 
   <!-- CONTACT HEADINGS & BANNER IMAGE -->
   <div class="card card-editor p-4 mb-4">
@@ -142,9 +141,22 @@
   </div>
 
   <!-- FAQS -->
+  <button type="submit" class="btn btn-success btn-lg fw-bold px-5 mb-4">
+    <i class="fa-solid fa-floppy-disk me-2"></i> Save Contact Page
+  </button>
+</form>
+
+  <!-- FAQ LIST TABLE -->
   <div class="card card-editor p-4 mb-4">
-    <h5 class="fw-bold mb-1"><i class="fa-solid fa-circle-question text-success me-2"></i>Frequently Asked Questions (4 Items)</h5>
-    <p class="text-muted small mb-4">Edit questions and answers shown in the contact FAQ accordion.</p>
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <div>
+        <h5 class="fw-bold mb-1"><i class="fa-solid fa-circle-question text-success me-2"></i>Frequently Asked Questions List</h5>
+        <p class="text-muted small mb-0">Click Edit on any FAQ to open its dedicated editor page.</p>
+      </div>
+      <a href="{{ route('website-builder.agency-admin.section_item', ['type' => 'faqs', 'index' => 'new']) }}" class="btn btn-sm btn-success fw-bold px-3 rounded-pill">
+        <i class="fa-solid fa-plus me-1"></i> Add FAQ
+      </a>
+    </div>
 
     @php
       $rawFaqs = $agency->faqs_data ?? null;
@@ -153,7 +165,7 @@
           $rawFaqs = is_string($dec) ? json_decode($dec, true) : $dec;
       }
       $faqsData = (is_array($rawFaqs) && count($rawFaqs) > 0)
-        ? $rawFaqs
+        ? array_values($rawFaqs)
         : [
             ['q' => 'How soon can we start our project?', 'a' => 'Once we understand your requirements, we can typically start within 2–3 business days.'],
             ['q' => 'What information do you need to get started?', 'a' => 'We will need your brand assets, project goals, target audience, and any content guidelines.'],
@@ -162,27 +174,38 @@
           ];
     @endphp
 
-    <div class="row g-3">
-      @foreach($faqsData as $fi => $faq)
-        <div class="col-md-6">
-          <div class="border rounded-3 p-3 bg-light">
-            <div class="fw-bold small text-success mb-2">FAQ {{ $loop->iteration }}</div>
-            <div class="mb-2">
-              <label class="form-label small fw-semibold">Question</label>
-              <input type="text" class="form-control form-control-sm" name="faqs_data[{{ $fi }}][q]" value="{{ $faq['q'] }}">
-            </div>
-            <div>
-              <label class="form-label small fw-semibold">Answer</label>
-              <textarea class="form-control form-control-sm" name="faqs_data[{{ $fi }}][a]" rows="2">{{ $faq['a'] }}</textarea>
-            </div>
-          </div>
-        </div>
-      @endforeach
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="width:55px;">#</th>
+            <th>Question</th>
+            <th>Answer</th>
+            <th style="width:155px;" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @forelse($faqsData as $fi => $faq)
+            <tr>
+              <td class="fw-bold text-muted">{{ $loop->iteration }}</td>
+              <td class="fw-bold text-dark">{{ $faq['q'] ?? ($faq['question'] ?? '') }}</td>
+              <td class="small text-muted">{{ \Illuminate\Support\Str::limit($faq['a'] ?? ($faq['answer'] ?? ''), 70) }}</td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-1">
+                  <a href="{{ route('website-builder.agency-admin.section_item', ['type' => 'faqs', 'index' => $fi]) }}" class="btn btn-sm btn-outline-primary fw-semibold">
+                    <i class="fa-solid fa-pen me-1"></i> Edit
+                  </a>
+                  <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDeleteSectionItem('faqs', {{ $fi }}, 'FAQ')" title="Delete">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          @empty
+            <tr><td colspan="4" class="text-center text-muted py-4">No FAQs added yet. Click <strong>+ Add FAQ</strong>.</td></tr>
+          @endforelse
+        </tbody>
+      </table>
     </div>
   </div>
-
-  <button type="submit" class="btn btn-success btn-lg fw-bold px-5">
-    <i class="fa-solid fa-floppy-disk me-2"></i> Save Contact Page
-  </button>
-</form>
 @endsection

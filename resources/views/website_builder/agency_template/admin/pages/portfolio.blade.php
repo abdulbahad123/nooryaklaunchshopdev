@@ -21,7 +21,6 @@
 <form action="{{ route('website-builder.agency-admin.portfolio.update') }}" method="POST" enctype="multipart/form-data" id="adminSettingsForm">
   @csrf
   <input type="hidden" name="template_type" value="{{ $agency->template_type ?? session('demo_template', 'digital_agency') }}">
-  <input type="hidden" name="portfolio_data_present" value="1">
 
   <!-- PORTFOLIO HERO SECTION CARD -->
   <div class="card card-editor p-4 mb-4">
@@ -59,24 +58,24 @@
         @endif
       </div>
     </div>
+    <div class="mt-3">
+      <button type="submit" class="btn btn-success fw-bold px-4">
+        <i class="fa-solid fa-floppy-disk me-2"></i> Save Portfolio Hero
+      </button>
+    </div>
   </div>
+</form>
 
-  <!-- PORTFOLIO PROJECTS SECTION CARD -->
+  <!-- PORTFOLIO PROJECTS LIST TABLE CARD -->
   <div class="card card-editor p-4 mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
       <div>
-        <h5 class="fw-bold mb-1"><i class="fa-solid fa-grid-2 text-success me-2"></i>Portfolio Projects Gallery</h5>
-        <p class="text-muted small mb-0">Add, edit titles, set category tags (e.g. Web Design, UI/UX Design, Branding, Mobile App), and upload project images.</p>
+        <h5 class="fw-bold mb-1"><i class="fa-solid fa-grid-2 text-success me-2"></i>Portfolio Projects List</h5>
+        <p class="text-muted small mb-0">Click Edit on any project to open its dedicated editor page.</p>
       </div>
-      <div class="d-flex gap-2">
-        <label class="btn btn-sm btn-outline-success fw-bold px-3 rounded-pill mb-0" style="cursor: pointer;">
-          <i class="fa-solid fa-upload me-1"></i> Bulk Upload
-          <input type="file" multiple accept="image/*" class="d-none" onchange="handlePortfolioBulkUpload(event)">
-        </label>
-        <button type="button" class="btn btn-sm btn-success fw-bold px-3 rounded-pill" onclick="addPortfolio()">
-          <i class="fa-solid fa-plus me-1"></i> Add Portfolio Project
-        </button>
-      </div>
+      <a href="{{ route('website-builder.agency-admin.section_item', ['type' => 'portfolio', 'index' => 'new']) }}" class="btn btn-sm btn-success fw-bold px-3 rounded-pill">
+        <i class="fa-solid fa-plus me-1"></i> Add Portfolio Project
+      </a>
     </div>
 
     @php
@@ -85,151 +84,53 @@
           $dec = json_decode($rawPort, true);
           $rawPort = is_string($dec) ? json_decode($dec, true) : $dec;
       }
-      $portfolioData = (is_array($rawPort) && count($rawPort) > 0) ? $rawPort : [];
+      $portfolioData = (is_array($rawPort) && count($rawPort) > 0) ? array_values($rawPort) : [];
       if (empty($portfolioData)) {
         $currTmpl = $agency->template_type ?? session('demo_template', 'digital_agency');
         $dummyTmplAgency = \App\Models\WebsiteBuilder\WbAgencySetting::getDemoDefaults($currTmpl);
-        $portfolioData = is_array($dummyTmplAgency->portfolio_data) ? $dummyTmplAgency->portfolio_data : [];
+        $portfolioData = is_array($dummyTmplAgency->portfolio_data) ? array_values($dummyTmplAgency->portfolio_data) : [];
       }
     @endphp
 
-    <div class="row g-3" id="portfolioContainer">
-      @foreach($portfolioData as $pi => $port)
-        <div class="col-md-4 portfolio-card-item">
-          <div class="border rounded-3 p-3 bg-light position-relative h-100 d-flex flex-column justify-content-between">
-            <div>
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="badge bg-success-subtle text-success border border-success fw-bold">Project #{{ $loop->iteration }}</span>
-                <button type="button" class="btn btn-sm btn-link text-danger p-0 fw-bold" onclick="removePortfolio(this)" title="Remove Project"><i class="fa-solid fa-trash-can"></i></button>
-              </div>
-              
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Project Title *</label>
-                <input type="text" class="form-control form-control-sm" name="portfolio_data[{{ $pi }}][title]" value="{{ $port['title'] ?? '' }}" required>
-              </div>
-
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Category Tag(s)</label>
-                <input type="text" class="form-control form-control-sm" name="portfolio_data[{{ $pi }}][category]" value="{{ $port['category'] ?? 'Web Design' }}" placeholder="e.g. Web Design • UI/UX">
-              </div>
-
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Project Description / Details</label>
-                <textarea class="form-control form-control-sm" name="portfolio_data[{{ $pi }}][desc]" rows="2" placeholder="Brief project overview">{{ $port['desc'] ?? $port['description'] ?? '' }}</textarea>
-              </div>
-
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Button Text</label>
-                <input type="text" class="form-control form-control-sm" name="portfolio_data[{{ $pi }}][btn_text]" value="{{ $port['btn_text'] ?? 'View Project' }}" placeholder="e.g. View Project or Book Ride">
-              </div>
-
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Live Project Link URL</label>
-                <input type="text" class="form-control form-control-sm" name="portfolio_data[{{ $pi }}][link]" value="{{ $port['link'] ?? '#' }}" placeholder="https://example.com or #">
-              </div>
-
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Upload Project Image</label>
-                <input type="file" class="form-control form-control-sm" name="portfolio_data[{{ $pi }}][image_file]" accept="image/*">
-                <input type="hidden" name="portfolio_data[{{ $pi }}][image]" value="{{ $port['image'] ?? 'assets/website_builder/wb_card_agency.png' }}">
-              </div>
-
-              @if(!empty($port['image']))
-                <div class="mt-2 d-flex align-items-center gap-2 p-2 bg-white rounded border">
-                  <span class="small fw-semibold text-muted">Preview:</span>
-                  <img src="{{ str_starts_with($port['image'], 'http') ? $port['image'] : asset($port['image']) }}" onerror="this.src='{{ asset('assets/website_builder/wb_card_agency.png') }}';" style="height: 38px; width: 60px; object-fit: cover; border-radius: 4px;">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="width:55px;">#</th>
+            <th style="width:76px;">Image</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th style="width:155px;" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @forelse($portfolioData as $pi => $port)
+            <tr>
+              <td class="fw-bold text-muted">{{ $loop->iteration }}</td>
+              <td>
+                <img src="{{ str_starts_with($port['image'] ?? '', 'http') ? $port['image'] : asset($port['image'] ?? 'assets/website_builder/wb_card_agency.png') }}" onerror="this.src='{{ asset('assets/website_builder/wb_card_agency.png') }}';" style="height:40px;width:58px;object-fit:cover;border-radius:6px;border:1px solid #e2e8f0;">
+              </td>
+              <td>
+                <div class="fw-bold text-dark">{{ $port['title'] ?? 'Untitled Project' }}</div>
+                <div class="small text-muted">{{ \Illuminate\Support\Str::limit($port['desc'] ?? ($port['description'] ?? ''), 70) }}</div>
+              </td>
+              <td><span class="badge bg-success-subtle text-success border border-success">{{ $port['category'] ?? 'Project' }}</span></td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-1">
+                  <a href="{{ route('website-builder.agency-admin.section_item', ['type' => 'portfolio', 'index' => $pi]) }}" class="btn btn-sm btn-outline-primary fw-semibold">
+                    <i class="fa-solid fa-pen me-1"></i> Edit
+                  </a>
+                  <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDeleteSectionItem('portfolio', {{ $pi }}, 'project')" title="Delete">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
                 </div>
-              @endif
-            </div>
-
-            <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-3" onclick="removePortfolio(this)">
-              <i class="fa-solid fa-trash me-1"></i> Remove Project
-            </button>
-          </div>
-        </div>
-      @endforeach
+              </td>
+            </tr>
+          @empty
+            <tr><td colspan="5" class="text-center text-muted py-4">No projects added yet. Click <strong>+ Add Portfolio Project</strong>.</td></tr>
+          @endforelse
+        </tbody>
+      </table>
     </div>
   </div>
-
-  <button type="submit" class="btn btn-success btn-lg fw-bold px-5">
-    <i class="fa-solid fa-floppy-disk me-2"></i> Save All Portfolio Changes
-  </button>
-</form>
-
-<script>
-  let portfolioCounter = {{ count($portfolioData) }};
-  
-  function handlePortfolioBulkUpload(event) {
-    const files = event.target.files;
-    if (!files || files.length === 0) return;
-    for(let i=0; i<files.length; i++) {
-        addPortfolio(files[i]);
-    }
-    event.target.value = '';
-  }
-
-  function addPortfolio(file = null) {
-    const container = document.getElementById('portfolioContainer');
-    const col = document.createElement('div');
-    col.className = 'col-md-4 portfolio-card-item';
-    
-    let defaultTitle = file ? file.name.split('.').slice(0, -1).join('.') : "New Project Title";
-
-    col.innerHTML = `
-      <div class="border rounded-3 p-3 bg-light position-relative h-100 d-flex flex-column justify-content-between">
-        <div>
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="badge bg-success-subtle text-success border border-success fw-bold">New Project</span>
-            <button type="button" class="btn btn-sm btn-link text-danger p-0 fw-bold" onclick="removePortfolio(this)"><i class="fa-solid fa-trash-can"></i></button>
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Project Title *</label>
-            <input type="text" class="form-control form-control-sm" name="portfolio_data[${portfolioCounter}][title]" value="${defaultTitle}" required>
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Category Tag(s)</label>
-            <input type="text" class="form-control form-control-sm" name="portfolio_data[${portfolioCounter}][category]" value="Web Design • UI/UX">
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Project Description / Details</label>
-            <textarea class="form-control form-control-sm" name="portfolio_data[${portfolioCounter}][desc]" rows="2" placeholder="Brief project overview"></textarea>
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Button Text</label>
-            <input type="text" class="form-control form-control-sm" name="portfolio_data[${portfolioCounter}][btn_text]" value="View Project" placeholder="e.g. View Project or Book Ride">
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Live Project Link URL</label>
-            <input type="text" class="form-control form-control-sm" name="portfolio_data[${portfolioCounter}][link]" value="#" placeholder="https://example.com or #">
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Upload Project Image</label>
-            <input type="file" class="form-control form-control-sm" name="portfolio_data[${portfolioCounter}][image_file]" accept="image/*">
-            <input type="hidden" name="portfolio_data[${portfolioCounter}][image]" value="assets/website_builder/wb_card_agency.png">
-          </div>
-        </div>
-        <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-3" onclick="removePortfolio(this)">
-          <i class="fa-solid fa-trash me-1"></i> Remove Project
-        </button>
-      </div>
-    `;
-    container.appendChild(col);
-    
-    if (file) {
-        const fileInput = col.querySelector('input[type="file"]');
-        const dt = new DataTransfer();
-        dt.items.add(file);
-        fileInput.files = dt.files;
-    }
-
-    portfolioCounter++;
-  }
-
-  function removePortfolio(btn) {
-    const item = btn.closest('.portfolio-card-item');
-    if (item) {
-      item.remove();
-    }
-  }
-</script>
 @endsection

@@ -471,6 +471,225 @@ class AgencyAdminController extends Controller
             ->with('success', ($kind === 'land' ? 'Land plot' : ($kind === 'hero_slide' ? 'Hero slide' : 'Property')) . ' deleted successfully.');
     }
 
+    private function getSectionSchema(string $type): array
+    {
+        $map = [
+            'services' => [
+                'label' => 'Service',
+                'plural' => 'Services',
+                'field' => 'services_data',
+                'back_route' => 'website-builder.agency-admin.services',
+                'image_key' => 'image',
+                'max' => 50,
+            ],
+            'portfolio' => [
+                'label' => 'Project',
+                'plural' => 'Portfolio Projects',
+                'field' => 'portfolio_data',
+                'back_route' => 'website-builder.agency-admin.portfolio',
+                'image_key' => 'image',
+                'max' => 50,
+            ],
+            'counter' => [
+                'label' => 'Counter Item',
+                'plural' => 'Counters',
+                'field' => 'stats_data',
+                'back_route' => 'website-builder.agency-admin.counter',
+                'image_key' => null,
+                'max' => 5,
+            ],
+            'testimonials' => [
+                'label' => 'Testimonial',
+                'plural' => 'Testimonials',
+                'field' => 'testimonials_data',
+                'back_route' => 'website-builder.agency-admin.testimonials',
+                'image_key' => 'avatar',
+                'max' => 50,
+            ],
+            'blogs' => [
+                'label' => 'Blog Post',
+                'plural' => 'Blog Posts',
+                'field' => 'blogs_data',
+                'back_route' => 'website-builder.agency-admin.blogs',
+                'image_key' => 'image',
+                'max' => 50,
+            ],
+            'team' => [
+                'label' => 'Team Member',
+                'plural' => 'Team Members',
+                'field' => 'team_members_data',
+                'back_route' => 'website-builder.agency-admin.about',
+                'image_key' => 'image',
+                'max' => 50,
+            ],
+            'faqs' => [
+                'label' => 'FAQ',
+                'plural' => 'FAQs',
+                'field' => 'faqs_data',
+                'back_route' => 'website-builder.agency-admin.contact',
+                'image_key' => null,
+                'max' => 50,
+            ],
+            'events' => [
+                'label' => 'Event',
+                'plural' => 'Upcoming Events',
+                'field' => 'events_data',
+                'back_route' => 'website-builder.agency-admin.events',
+                'image_key' => 'image',
+                'max' => 50,
+            ],
+            'vehicles' => [
+                'label' => 'Vehicle Type',
+                'plural' => 'Vehicle Types',
+                'field' => 'fare_calculator_data',
+                'subkey' => 'vehicles',
+                'back_route' => 'website-builder.agency-admin.home',
+                'image_key' => null,
+                'max' => 20,
+            ],
+        ];
+        return $map[$type] ?? $map['services'];
+    }
+
+    private function getSectionList($setting, array $schema): array
+    {
+        if (!empty($schema['subkey'])) {
+            $parent = WbAgencySetting::safeJsonDecodeArray($setting->{$schema['field']} ?? null);
+            $raw = $parent[$schema['subkey']] ?? [];
+            return is_array($raw) ? array_values($raw) : [];
+        }
+        $raw = WbAgencySetting::safeJsonDecodeArray($setting->{$schema['field']} ?? null);
+        if (!empty($raw)) {
+            return array_values($raw);
+        }
+        $tmpl = self::normalizeTemplateSlug($setting->template_type ?? session('demo_template', 'digital_agency'));
+        $dummy = null;
+        if ($tmpl === 'interior') $dummy = WbAgencySetting::getInteriorDefaults();
+        elseif ($tmpl === 'texigo') $dummy = WbAgencySetting::getTexigoDefaults();
+        elseif ($tmpl === 'construction') $dummy = WbAgencySetting::getConstructionDefaults();
+        elseif ($tmpl === 'evently') $dummy = WbAgencySetting::getEventlyDefaults();
+        elseif ($tmpl === 'real_estate') $dummy = WbAgencySetting::createRealEstateDefaultInstance();
+        else $dummy = WbAgencySetting::getDemoDefaults();
+
+        $fallback = WbAgencySetting::safeJsonDecodeArray($dummy->{$schema['field']} ?? null);
+        return is_array($fallback) ? array_values($fallback) : [];
+    }
+
+    private function persistSectionList($setting, array $schema, array $list): void
+    {
+        $list = array_values($list);
+        if (!empty($schema['subkey'])) {
+            $parent = WbAgencySetting::safeJsonDecodeArray($setting->{$schema['field']} ?? null);
+            $parent[$schema['subkey']] = $list;
+            $payload = $parent;
+        } else {
+            $payload = $list;
+        }
+        $field = $schema['field'];
+        $setting->{$field} = $payload;
+        $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+        if (!isset($curSocial['_custom_fields']) || !is_array($curSocial['_custom_fields'])) {
+            $curSocial['_custom_fields'] = [];
+        }
+        $curSocial['_custom_fields'][$field] = $payload;
+        $setting->social_links = $curSocial;
+        try {
+            $setting->save();
+        } catch (\Throwable $e) {}
+        if (!empty($setting->id)) {
+            try {
+                $dbCols = WbAgencySetting::freshColumnListing();
+                if (in_array($field, $dbCols, true)) {
+                    \Illuminate\Support\Facades\DB::table('wb_agency_settings')
+                        ->where('id', $setting->id)
+                        ->update([$field => json_encode($payload)]);
+                }
+            } catch (\Throwable $e) {}
+        }
+    }
+
+    public function sectionItemForm(Request $request)
+    {
+        $agency = $this->getAgencySetting();
+        $customer = $this->getAuthenticatedCustomer();
+        $liveUrl = $this->getLiveUrl($customer);
+        $type = $request->query('type', 'services');
+        $schema = $this->getSectionSchema($type);
+        $indexParam = $request->query('index', 'new');
+        $isNew = ($indexParam === 'new' || $indexParam === '');
+        $index = $isNew ? -1 : (int) $indexParam;
+        $list = $this->getSectionList($agency, $schema);
+        $item = (!$isNew && isset($list[$index]) && is_array($list[$index])) ? $list[$index] : [];
+
+        return view('website_builder.agency_template.admin.pages.section_item', compact(
+            'agency', 'customer', 'liveUrl', 'type', 'schema', 'index', 'isNew', 'item'
+        ));
+    }
+
+    public function saveSectionItem(Request $request)
+    {
+        if (session('wb_demo_admin')) {
+            return redirect()->back()->with('error', 'Demo Admin is read-only. Please log in to your customer site to save changes.');
+        }
+        $setting = $this->getAgencySetting();
+        $type = $request->input('type', 'services');
+        $schema = $this->getSectionSchema($type);
+        $isNew = ($request->input('is_new') === '1');
+        $index = (int) $request->input('index', -1);
+
+        $list = $this->getSectionList($setting, $schema);
+        if ($isNew && !empty($schema['max']) && count($list) >= $schema['max']) {
+            return redirect()->route($schema['back_route'])
+                ->with('error', $schema['plural'] . ' limit reached (max ' . $schema['max'] . ').');
+        }
+
+        $item = $request->input('item', []);
+        if (!is_array($item)) $item = [];
+
+        if (!empty($schema['image_key']) && $request->hasFile('item_image_file')) {
+            $file = $request->file('item_image_file');
+            if ($file && $file->isValid()) {
+                $dest = public_path('uploads/website_builder');
+                if (!file_exists($dest)) @mkdir($dest, 0775, true);
+                $ext = $file->getClientOriginalExtension() ?: 'jpg';
+                $fname = 'sec_' . $type . '_' . time() . '_' . rand(100, 999) . '.' . $ext;
+                $file->move($dest, $fname);
+                $item[$schema['image_key']] = 'uploads/website_builder/' . $fname;
+            }
+        }
+
+        if (!$isNew && $index >= 0 && isset($list[$index])) {
+            $list[$index] = array_merge($list[$index], $item);
+        } else {
+            $list[] = $item;
+        }
+
+        $this->persistSectionList($setting, $schema, $list);
+
+        return redirect()->route($schema['back_route'])
+            ->with('success', $schema['label'] . ' saved successfully!');
+    }
+
+    public function deleteSectionItem(Request $request)
+    {
+        if (session('wb_demo_admin')) {
+            return redirect()->back()->with('error', 'Demo Admin is read-only.');
+        }
+        $setting = $this->getAgencySetting();
+        $type = $request->input('type', 'services');
+        $schema = $this->getSectionSchema($type);
+        $index = (int) $request->input('index', -1);
+        $list = $this->getSectionList($setting, $schema);
+
+        if ($index >= 0 && isset($list[$index])) {
+            array_splice($list, $index, 1);
+            $this->persistSectionList($setting, $schema, $list);
+        }
+
+        return redirect()->route($schema['back_route'])
+            ->with('success', $schema['label'] . ' deleted successfully.');
+    }
+
     public function testimonialsPage()
     {
         $agency = $this->getAgencySetting();

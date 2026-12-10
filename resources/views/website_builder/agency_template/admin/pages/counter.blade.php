@@ -23,19 +23,15 @@
   </div>
 @endif
 
-<form action="{{ route('website-builder.agency-admin.update') }}" method="POST" id="adminSettingsForm">
-  @csrf
-  <input type="hidden" name="template_type" value="{{ $agency->template_type ?? session('demo_template', 'digital_agency') }}">
-
   <div class="card card-editor p-4 mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
       <div>
-        <h5 class="fw-bold mb-1"><i class="fa-solid fa-arrow-up-right-dots text-success me-2"></i>Manage Counter & Achievements</h5>
-        <p class="text-muted small mb-0">Add, edit or remove stat counters (e.g. 8+ Years of Experience, 120+ Projects Completed, 98% Satisfaction, 24/7 Support).</p>
+        <h5 class="fw-bold mb-1"><i class="fa-solid fa-arrow-up-right-dots text-success me-2"></i>Counter & Achievements List</h5>
+        <p class="text-muted small mb-0">Click Edit on any counter item to open its dedicated editor page (max 5 items).</p>
       </div>
-      <button type="button" class="btn btn-sm btn-success fw-bold px-3 rounded-pill" onclick="addCounterItem()">
+      <a href="{{ route('website-builder.agency-admin.section_item', ['type' => 'counter', 'index' => 'new']) }}" class="btn btn-sm btn-success fw-bold px-3 rounded-pill">
         <i class="fa-solid fa-plus me-1"></i> Add Counter Item
-      </button>
+      </a>
     </div>
 
     @php
@@ -45,7 +41,7 @@
           $rawStats = is_string($dec) ? json_decode($dec, true) : $dec;
       }
       $statsData = (is_array($rawStats) && count($rawStats) > 0)
-        ? $rawStats
+        ? array_values($rawStats)
         : [
             ['number' => '8+',   'label' => 'Years of Experience', 'icon' => 'fa-building-columns'],
             ['number' => '120+', 'label' => 'Projects Completed',   'icon' => 'fa-envelope'],
@@ -54,82 +50,40 @@
           ];
     @endphp
 
-    <div class="row g-3" id="counterItemsContainer">
-      @foreach($statsData as $ci => $st)
-        <div class="col-md-3 counter-card-item">
-          <div class="border rounded-3 p-3 bg-light position-relative h-100 d-flex flex-column justify-content-between shadow-sm">
-            <div>
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <div class="fw-bold small text-success"><i class="fa-solid fa-hashtag me-1"></i> Counter #{{ $loop->iteration }}</div>
-                <button type="button" class="btn btn-sm btn-link text-danger p-0 fw-bold" onclick="removeCounterItem(this)" title="Remove Counter"><i class="fa-solid fa-trash-can"></i></button>
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Number / Count (e.g. 8+, 120+)</label>
-                <input type="text" class="form-control form-control-sm fw-bold text-dark" name="stats_data[{{ $ci }}][number]" value="{{ $st['number'] ?? ($st['num'] ?? '') }}">
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Stat Label / Title</label>
-                <input type="text" class="form-control form-control-sm" name="stats_data[{{ $ci }}][label]" value="{{ $st['label'] ?? '' }}">
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Icon Class (FontAwesome)</label>
-                <input type="text" class="form-control form-control-sm" name="stats_data[{{ $ci }}][icon]" value="{{ $st['icon'] ?? 'fa-chart-line' }}">
-              </div>
-            </div>
-            <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-2" onclick="removeCounterItem(this)">
-              <i class="fa-solid fa-trash me-1"></i> Remove Item
-            </button>
-          </div>
-        </div>
-      @endforeach
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="width:55px;">#</th>
+            <th>Number / Count</th>
+            <th>Label / Title</th>
+            <th>Icon</th>
+            <th style="width:155px;" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @forelse($statsData as $ci => $st)
+            <tr>
+              <td class="fw-bold text-muted">{{ $loop->iteration }}</td>
+              <td class="fw-bold text-primary fs-6">{{ $st['number'] ?? ($st['num'] ?? '') }}</td>
+              <td class="fw-semibold text-dark">{{ $st['label'] ?? '' }}</td>
+              <td><span class="badge bg-light text-dark border">{{ $st['icon'] ?? 'fa-chart-line' }}</span></td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-1">
+                  <a href="{{ route('website-builder.agency-admin.section_item', ['type' => 'counter', 'index' => $ci]) }}" class="btn btn-sm btn-outline-primary fw-semibold">
+                    <i class="fa-solid fa-pen me-1"></i> Edit
+                  </a>
+                  <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDeleteSectionItem('counter', {{ $ci }}, 'counter item')" title="Delete">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          @empty
+            <tr><td colspan="5" class="text-center text-muted py-4">No counters added yet. Click <strong>+ Add Counter Item</strong>.</td></tr>
+          @endforelse
+        </tbody>
+      </table>
     </div>
   </div>
-
-  <button type="submit" class="btn btn-success btn-lg fw-bold px-5">
-    <i class="fa-solid fa-floppy-disk me-2"></i> Save Counter Section
-  </button>
-</form>
-
-<script>
-  let counterItemIndex = {{ count($statsData) }};
-  function addCounterItem() {
-    const container = document.getElementById('counterItemsContainer');
-    const col = document.createElement('div');
-    col.className = 'col-md-3 counter-card-item';
-    col.innerHTML = `
-      <div class="border rounded-3 p-3 bg-light position-relative h-100 d-flex flex-column justify-content-between shadow-sm">
-        <div>
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <div class="fw-bold small text-success"><i class="fa-solid fa-hashtag me-1"></i> New Counter</div>
-            <button type="button" class="btn btn-sm btn-link text-danger p-0 fw-bold" onclick="removeCounterItem(this)" title="Remove Counter"><i class="fa-solid fa-trash-can"></i></button>
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Number / Count (e.g. 50+)</label>
-            <input type="text" class="form-control form-control-sm fw-bold text-dark" name="stats_data[${counterItemIndex}][number]" value="100+">
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Stat Label / Title</label>
-            <input type="text" class="form-control form-control-sm" name="stats_data[${counterItemIndex}][label]" value="Happy Clients">
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Icon Class (FontAwesome)</label>
-            <input type="text" class="form-control form-control-sm" name="stats_data[${counterItemIndex}][icon]" value="fa-users">
-          </div>
-        </div>
-        <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-2" onclick="removeCounterItem(this)">
-          <i class="fa-solid fa-trash me-1"></i> Remove Item
-        </button>
-      </div>
-    `;
-    container.appendChild(col);
-    counterItemIndex++;
-  }
-
-  function removeCounterItem(btn) {
-    const item = btn.closest('.counter-card-item');
-    if (item) {
-      item.remove();
-    }
-  }
-</script>
 @endsection

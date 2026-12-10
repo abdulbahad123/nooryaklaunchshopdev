@@ -354,7 +354,13 @@
         </p>
 
         <div class="ev-hero-actions">
-          <a href="{{ $evData->primary_btn_url ?? $contactUrl }}" class="ev-btn ev-btn-primary" style="padding: 14px 32px; font-size: 15px;">
+          @php
+            $evHeroBtnUrl = $evData->primary_btn_url ?? $contactUrl;
+            if (empty($evHeroBtnUrl) || str_contains(strtolower((string)$evHeroBtnUrl), 'contact')) {
+              $evHeroBtnUrl = $contactUrl;
+            }
+          @endphp
+          <a href="{{ $evHeroBtnUrl }}" class="ev-btn ev-btn-primary" style="padding: 14px 32px; font-size: 15px;">
             {{ $evData->primary_btn_text ?? 'Plan Your Event' }}
             <i class="fa-solid fa-arrow-right ms-1"></i>
           </a>
@@ -742,6 +748,9 @@
         $hlDesc     = !empty($evData->event_highlight_desc) ? $evData->event_highlight_desc : 'Join industry leaders, innovators, and thinkers for three days of inspiration, networking, and growth.';
         $hlBtnText  = !empty($evData->event_highlight_btn_text) ? $evData->event_highlight_btn_text : 'Register Now';
         $hlBtnUrl   = !empty($evData->event_highlight_btn_url) ? $evData->event_highlight_btn_url : ($contactUrl ?? '#contact');
+        if (str_contains(strtolower((string)$hlBtnUrl), 'contact')) {
+            $hlBtnUrl = $contactUrl;
+        }
         $hlImg      = !empty($evData->event_highlight_image)
           ? (str_starts_with($evData->event_highlight_image, 'http') ? $evData->event_highlight_image : asset(ltrim($evData->event_highlight_image, '/')))
           : asset('assets/website_builder/Templates/Evently/event_speaker_stage.png');

@@ -236,14 +236,15 @@
           return !str_contains($t, 'blog') && !str_contains($u, 'blog');
         }));
 
-        $resolveNavUrl = function($targetUrl) use ($homeUrl, $aboutUrl, $servicesUrl, $contactUrl, $portfolioUrl, $blogUrl) {
+        $resolveNavUrl = function($targetUrl, $titleHint = '') use ($homeUrl, $aboutUrl, $servicesUrl, $contactUrl, $portfolioUrl, $blogUrl) {
           $u = strtolower(trim($targetUrl ?? ''));
+          $t = strtolower(trim($titleHint ?? ''));
+          if ($u === 'contact' || str_contains($u, 'contact') || (($u === '' || $u === '#') && str_contains($t, 'contact'))) return $contactUrl;
+          if ($u === 'about' || str_contains($u, 'about') || (($u === '' || $u === '#') && str_contains($t, 'about'))) return $aboutUrl;
+          if ($u === 'services' || str_contains($u, 'service') || (($u === '' || $u === '#') && str_contains($t, 'service'))) return $servicesUrl;
+          if ($u === 'portfolio' || $u === 'projects' || $u === 'events' || str_contains($u, 'portfolio') || str_contains($u, 'project') || str_contains($u, 'event') || (($u === '' || $u === '#') && (str_contains($t, 'event') || str_contains($t, 'portfolio')))) return $portfolioUrl;
+          if ($u === 'blogs' || $u === 'blog' || str_contains($u, 'blog') || (($u === '' || $u === '#') && str_contains($t, 'blog'))) return $blogUrl;
           if (empty($u) || $u === 'home' || $u === '#') return $homeUrl;
-          if ($u === 'about' || str_contains($u, 'about')) return $aboutUrl;
-          if ($u === 'services' || str_contains($u, 'service')) return $servicesUrl;
-          if ($u === 'portfolio' || $u === 'projects' || $u === 'events' || str_contains($u, 'portfolio') || str_contains($u, 'project') || str_contains($u, 'event')) return $portfolioUrl;
-          if ($u === 'blogs' || $u === 'blog' || str_contains($u, 'blog')) return $blogUrl;
-          if ($u === 'contact' || str_contains($u, 'contact')) return $contactUrl;
           if (str_starts_with($u, 'http') || str_starts_with($u, '/') || str_starts_with($u, '#')) return $targetUrl;
           return $homeUrl;
         };
@@ -254,7 +255,7 @@
             @php
               $urlStr = strtolower($nl['url'] ?? '');
               $titleStr = strtolower($nl['title'] ?? '');
-              $targetHref = $resolveNavUrl($nl['url'] ?? '');
+              $targetHref = $resolveNavUrl($nl['url'] ?? '', $nl['title'] ?? '');
               $isActive = false;
               if (($isAbout && (str_contains($urlStr, 'about') || str_contains($titleStr, 'about'))) ||
                   ($isPortfolio && (str_contains($urlStr, 'portfolio') || str_contains($urlStr, 'project') || str_contains($urlStr, '/events') || str_contains($titleStr, 'portfolio') || str_contains($titleStr, 'project') || str_contains($titleStr, 'event'))) ||
@@ -275,7 +276,7 @@
         <button class="ev-search-btn" type="button" aria-label="Search">
           <i class="fa-solid fa-magnifying-glass"></i>
         </button>
-        <a href="{{ $evData->primary_btn_url ?? $contactUrl }}" class="ev-btn ev-btn-primary" style="padding: 10px 22px; font-size: 13.5px;">
+        <a href="{{ $resolveNavUrl($evData->primary_btn_url ?? $contactUrl, 'contact') }}" class="ev-btn ev-btn-primary" style="padding: 10px 22px; font-size: 13.5px;">
           {{ $evData->primary_btn_text ?? 'Plan Your Event' }} <i class="fa-solid fa-arrow-right"></i>
         </a>
       </div>
@@ -320,7 +321,7 @@
       @endforeach
     </ul>
     <div class="pt-4 border-top">
-      <a href="{{ $evData->primary_btn_url ?? $contactUrl }}" class="ev-btn ev-btn-primary w-100 mb-3 justify-content-center">
+      <a href="{{ $resolveNavUrl($evData->primary_btn_url ?? $contactUrl, 'contact') }}" class="ev-btn ev-btn-primary w-100 mb-3 justify-content-center">
         {{ $evData->primary_btn_text ?? 'Plan Your Event' }} <i class="fa-solid fa-arrow-right"></i>
       </a>
       <div class="text-muted small">
@@ -359,7 +360,7 @@
         </p>
 
         <div class="d-flex align-items-center gap-4 flex-wrap">
-          <a href="{{ !empty($evData->cta_banner_btn_url) ? $evData->cta_banner_btn_url : $contactUrl }}" class="ev-btn ev-btn-primary" style="font-size: 15px; padding: 14px 32px;">
+          <a href="{{ $resolveNavUrl(!empty($evData->cta_banner_btn_url) ? $evData->cta_banner_btn_url : $contactUrl, 'contact') }}" class="ev-btn ev-btn-primary" style="font-size: 15px; padding: 14px 32px;">
             {{ !empty($evData->cta_banner_btn_text) ? $evData->cta_banner_btn_text : 'Get a Free Consultation' }} <i class="fa-solid fa-arrow-right ms-1"></i>
           </a>
 

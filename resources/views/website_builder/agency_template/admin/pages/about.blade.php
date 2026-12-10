@@ -31,7 +31,6 @@
 <form action="{{ route('website-builder.agency-admin.update') }}" method="POST" enctype="multipart/form-data" id="adminSettingsForm">
   @csrf
   <input type="hidden" name="template_type" value="{{ $agency->template_type ?? session('demo_template', 'digital_agency') }}">
-  <input type="hidden" name="team_members_data_present" value="1">
 
   <!-- ABOUT HERO & STORY -->
   <div class="card card-editor p-4 mb-4">
@@ -122,17 +121,17 @@
 
   <!-- TEAM MEMBERS -->
   <div class="card card-editor p-4 mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
       <div>
         <h5 class="fw-bold mb-1"><i class="fa-solid fa-user-group text-success me-2"></i>Meet Our Team Section</h5>
-        <p class="text-muted small mb-0">Customize team section headings and manage member profiles.</p>
+        <p class="text-muted small mb-0">Customize team section headings below, and click Edit on any member to open their editor page.</p>
       </div>
-      <button type="button" class="btn btn-sm btn-success fw-bold px-3 rounded-pill" onclick="addTeamMember()">
+      <a href="{{ route('website-builder.agency-admin.section_item', ['type' => 'team', 'index' => 'new']) }}" class="btn btn-sm btn-success fw-bold px-3 rounded-pill">
         <i class="fa-solid fa-plus me-1"></i> Add Team Member
-      </button>
+      </a>
     </div>
 
-    <div class="row g-3 mb-4 pb-3 border-bottom">
+    <div class="row g-3 mb-3">
       <div class="col-md-4">
         <label class="form-label fw-semibold small">Team Section Badge</label>
         <input type="text" class="form-control" name="team_badge" value="{{ $agency->team_badge ?? ($themeDefs['team_badge'] ?? 'MEET OUR TEAM') }}" placeholder="MEET OUR TEAM">
@@ -146,7 +145,21 @@
         <input type="text" class="form-control" name="team_subtitle" value="{{ $agency->team_subtitle ?? ($themeDefs['team_subtitle'] ?? 'Our team is made up of passionate individuals who believe in building a better world.') }}" placeholder="Our team is made up of passionate individuals...">
       </div>
     </div>
+  </div>
 
+  <button type="submit" class="btn btn-success btn-lg fw-bold px-5 mb-4">
+    <i class="fa-solid fa-floppy-disk me-2"></i> Save About Us Page
+  </button>
+</form>
+
+  <!-- TEAM MEMBERS LIST TABLE -->
+  <div class="card card-editor p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <h5 class="fw-bold mb-0"><i class="fa-solid fa-users text-primary me-2"></i>Team Members List</h5>
+      <a href="{{ route('website-builder.agency-admin.section_item', ['type' => 'team', 'index' => 'new']) }}" class="btn btn-sm btn-success fw-bold px-3 rounded-pill">
+        <i class="fa-solid fa-plus me-1"></i> Add Team Member
+      </a>
+    </div>
     @php
       $rawTeam = $agency->team_members_data ?? null;
       if (is_string($rawTeam)) {
@@ -154,7 +167,7 @@
           $rawTeam = is_string($dec) ? json_decode($dec, true) : $dec;
       }
       $teamData = (is_array($rawTeam) && count($rawTeam) > 0)
-        ? $rawTeam
+        ? array_values($rawTeam)
         : [
             ['name' => 'Michael Roberts', 'role' => 'Founder & CEO',        'image' => 'https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=400&auto=format&fit=crop'],
             ['name' => 'Sarah Johnson',   'role' => 'Creative Director',     'image' => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=400&auto=format&fit=crop'],
@@ -162,91 +175,42 @@
             ['name' => 'Jessica Brown',   'role' => 'Marketing Manager',     'image' => 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400&auto=format&fit=crop'],
           ];
     @endphp
-
-    <div class="row g-3" id="teamMembersContainer">
-      @foreach($teamData as $ti => $tm)
-        <div class="col-md-3 team-member-card-item">
-          <div class="border rounded-3 p-3 bg-light position-relative h-100 d-flex flex-column justify-content-between">
-            <div>
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <div class="fw-bold small text-success">Member #{{ $loop->iteration }}</div>
-                <button type="button" class="btn btn-sm btn-link text-danger p-0 fw-bold" onclick="removeTeamMember(this)" title="Remove Member"><i class="fa-solid fa-trash-can"></i></button>
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Name</label>
-                <input type="text" class="form-control form-control-sm" name="team_members_data[{{ $ti }}][name]" value="{{ $tm['name'] ?? '' }}">
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Role / Title</label>
-                <input type="text" class="form-control form-control-sm" name="team_members_data[{{ $ti }}][role]" value="{{ $tm['role'] ?? '' }}">
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Upload Member Photo</label>
-                <input type="file" class="form-control form-control-sm" name="team_members_data[{{ $ti }}][image_file]" accept="image/*">
-                <input type="hidden" name="team_members_data[{{ $ti }}][image]" value="{{ $tm['image'] ?? '' }}">
-              </div>
-              @if(!empty($tm['image']))
-                <div class="mt-2 d-flex align-items-center gap-2">
-                  <span class="small fw-semibold text-muted">Preview:</span>
-                  <img src="{{ str_starts_with($tm['image'], 'http') ? $tm['image'] : asset($tm['image']) }}" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop';" style="height: 38px; width: 38px; object-fit: cover; border-radius: 50%; border: 1px solid #cbd5e1;">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="width:55px;">#</th>
+            <th style="width:65px;">Photo</th>
+            <th>Name</th>
+            <th>Role / Title</th>
+            <th style="width:155px;" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @forelse($teamData as $ti => $tm)
+            <tr>
+              <td class="fw-bold text-muted">{{ $loop->iteration }}</td>
+              <td>
+                <img src="{{ str_starts_with($tm['image'] ?? '', 'http') ? $tm['image'] : asset($tm['image'] ?? '') }}" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop';" style="height:40px;width:40px;object-fit:cover;border-radius:50%;border:1px solid #cbd5e1;">
+              </td>
+              <td class="fw-bold text-dark">{{ $tm['name'] ?? '' }}</td>
+              <td class="small text-muted">{{ $tm['role'] ?? '' }}</td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-1">
+                  <a href="{{ route('website-builder.agency-admin.section_item', ['type' => 'team', 'index' => $ti]) }}" class="btn btn-sm btn-outline-primary fw-semibold">
+                    <i class="fa-solid fa-pen me-1"></i> Edit
+                  </a>
+                  <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDeleteSectionItem('team', {{ $ti }}, 'team member')" title="Delete">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
                 </div>
-              @endif
-            </div>
-            <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-2" onclick="removeTeamMember(this)">
-              <i class="fa-solid fa-trash me-1"></i> Remove Member
-            </button>
-          </div>
-        </div>
-      @endforeach
+              </td>
+            </tr>
+          @empty
+            <tr><td colspan="5" class="text-center text-muted py-4">No team members added yet.</td></tr>
+          @endforelse
+        </tbody>
+      </table>
     </div>
   </div>
-
-  <button type="submit" class="btn btn-success btn-lg fw-bold px-5">
-    <i class="fa-solid fa-floppy-disk me-2"></i> Save About Us Page
-  </button>
-</form>
-
-<script>
-  let teamCounter = {{ count($teamData) }};
-  function addTeamMember() {
-    const container = document.getElementById('teamMembersContainer');
-    const col = document.createElement('div');
-    col.className = 'col-md-3 team-member-card-item';
-    col.innerHTML = `
-      <div class="border rounded-3 p-3 bg-light position-relative h-100 d-flex flex-column justify-content-between">
-        <div>
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <div class="fw-bold small text-success">New Member</div>
-            <button type="button" class="btn btn-sm btn-link text-danger p-0 fw-bold" onclick="removeTeamMember(this)" title="Remove Member"><i class="fa-solid fa-trash-can"></i></button>
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Name</label>
-            <input type="text" class="form-control form-control-sm" name="team_members_data[${teamCounter}][name]" value="New Team Member">
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Role / Title</label>
-            <input type="text" class="form-control form-control-sm" name="team_members_data[${teamCounter}][role]" value="Specialist">
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Upload Member Photo</label>
-            <input type="file" class="form-control form-control-sm" name="team_members_data[${teamCounter}][image_file]" accept="image/*">
-            <input type="hidden" name="team_members_data[${teamCounter}][image]" value="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop">
-          </div>
-        </div>
-        <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-2" onclick="removeTeamMember(this)">
-          <i class="fa-solid fa-trash me-1"></i> Remove Member
-        </button>
-      </div>
-    `;
-    container.appendChild(col);
-    teamCounter++;
-  }
-
-  function removeTeamMember(btn) {
-    const cardItem = btn.closest('.team-member-card-item');
-    if (cardItem) {
-      cardItem.remove();
-    }
-  }
-</script>
 @endsection

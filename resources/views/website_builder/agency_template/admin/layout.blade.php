@@ -425,10 +425,6 @@
           Footer CTA Banner
           @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
         </a>
-        <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.events') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.events') ? 'active' : '' }}">
-          Upcoming Events
-          @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
-        </a>
         @php
           $resolvedRealEstateCheck = \App\Http\Controllers\WebsiteBuilder\AgencyAdminController::normalizeTemplateSlug(
               session('wb_demo_admin')
@@ -436,7 +432,14 @@
                   : ($currTmplSlug ?? ($agency->template_type ?? session('demo_template', 'digital_agency')))
           );
           $isRealEstateTheme = ($resolvedRealEstateCheck === 'real_estate');
+          $isEventlyTheme = ($resolvedRealEstateCheck === 'evently');
         @endphp
+        @if($isEventlyTheme)
+        <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.events') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.events') ? 'active' : '' }}">
+          Upcoming Events
+          @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
+        </a>
+        @endif
         @if($isRealEstateTheme)
         <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.real_estate') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.real_estate') ? 'active' : '' }}">
           <i class="fa-solid fa-house-chimney me-1 text-warning"></i> Properties &amp; Land
@@ -784,6 +787,22 @@
       });
       @endif
   });
+</script>
+
+<form id="globalDeleteSectionItemForm" action="{{ route('website-builder.agency-admin.section_item.delete') }}" method="POST" style="display:none;">
+  @csrf
+  @method('DELETE')
+  <input type="hidden" name="type" id="globalDelSecType" value="">
+  <input type="hidden" name="index" id="globalDelSecIndex" value="">
+</form>
+<script>
+  function confirmDeleteSectionItem(type, index, label) {
+    if (confirm('Delete this ' + (label || 'item') + '?')) {
+      document.getElementById('globalDelSecType').value = type;
+      document.getElementById('globalDelSecIndex').value = index;
+      document.getElementById('globalDeleteSectionItemForm').submit();
+    }
+  }
 </script>
 
 @yield('scripts')

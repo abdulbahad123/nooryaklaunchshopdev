@@ -33,9 +33,6 @@
 <form action="{{ route('website-builder.agency-admin.update') }}" method="POST" enctype="multipart/form-data" id="adminSettingsForm">
   @csrf
   <input type="hidden" name="template_type" value="{{ $agency->template_type ?? session('demo_template', 'digital_agency') }}">
-  <input type="hidden" name="stats_data_present" value="1">
-  <input type="hidden" name="services_data_present" value="1">
-  <input type="hidden" name="portfolio_data_present" value="1">
 
   <!-- HERO SECTION CARD -->
   <div class="card card-editor p-4 mb-4">
@@ -87,67 +84,13 @@
     </div>
   </div>
 
-  <!-- COUNTER / STATS SECTION CARD -->
-  <div class="card card-editor p-4 mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <div>
-        <h5 class="fw-bold mb-1"><i class="fa-solid fa-calculator text-primary me-2"></i>Homepage Counter & Stats Bar</h5>
-        <p class="text-muted small mb-0">Update stats counter numbers, labels, and icons (e.g. 8+ Years, 120+ Projects, 98% Satisfaction, 24/7 Support).</p>
-      </div>
-      <button type="button" class="btn btn-sm btn-outline-primary fw-bold px-3 rounded-pill" onclick="addHomeCounterItem()">
-        <i class="fa-solid fa-plus me-1"></i> Add Counter Item
-      </button>
-    </div>
-
-    @php
-      $rawStats = $agency->stats_data ?? null;
-      if (is_string($rawStats)) {
-          $dec = json_decode($rawStats, true);
-          $rawStats = is_string($dec) ? json_decode($dec, true) : $dec;
-      }
-      $homeStats = (is_array($rawStats) && count($rawStats) > 0)
-        ? $rawStats
-        : [
-            ['number' => '8+',   'label' => 'Years of Experience', 'icon' => 'fa-building-columns'],
-            ['number' => '120+', 'label' => 'Projects Completed',   'icon' => 'fa-envelope'],
-            ['number' => '98%',  'label' => 'Client Satisfaction',  'icon' => 'fa-circle-check'],
-            ['number' => '24/7', 'label' => 'Support Available',   'icon' => 'fa-headset'],
-          ];
-    @endphp
-
-    <div class="row g-3" id="homeCounterContainer">
-      @foreach($homeStats as $hci => $hst)
-        <div class="col-md-3 home-counter-item">
-          <div class="border rounded-3 p-3 bg-light position-relative h-100 d-flex flex-column justify-content-between shadow-sm">
-            <div>
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <div class="fw-bold small text-primary">Counter #{{ $loop->iteration }}</div>
-                <button type="button" class="btn btn-sm btn-link text-danger p-0 fw-bold" onclick="removeHomeCounterItem(this)" title="Remove Counter"><i class="fa-solid fa-trash-can"></i></button>
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Number / Count</label>
-                <input type="text" class="form-control form-control-sm fw-bold" name="stats_data[{{ $hci }}][number]" value="{{ $hst['number'] ?? ($hst['num'] ?? '') }}">
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Label / Title</label>
-                <input type="text" class="form-control form-control-sm" name="stats_data[{{ $hci }}][label]" value="{{ $hst['label'] ?? '' }}">
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Icon Class</label>
-                <input type="text" class="form-control form-control-sm" name="stats_data[{{ $hci }}][icon]" value="{{ $hst['icon'] ?? 'fa-chart-line' }}">
-              </div>
-            </div>
-            <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-2" onclick="removeHomeCounterItem(this)">
-              <i class="fa-solid fa-trash me-1"></i> Remove Item
-            </button>
-          </div>
-        </div>
-      @endforeach
-    </div>
-  </div>
-
   @php
-    $isTexigoTheme = (($agency->template_type ?? '') === 'texigo' || session('demo_template') === 'texigo');
+    $homeThemeSlug = \App\Http\Controllers\WebsiteBuilder\AgencyAdminController::normalizeTemplateSlug(
+        session('wb_demo_admin')
+            ? session('demo_template', 'digital_agency')
+            : ($agency->template_type ?? session('demo_template', 'digital_agency'))
+    );
+    $isTexigoTheme = ($homeThemeSlug === 'texigo');
   @endphp
 
   @if($isTexigoTheme)
@@ -267,111 +210,7 @@
   </div>
   @endif
 
-  <!-- SERVICES SECTION CARD -->
-  <div class="card card-editor p-4 mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <div>
-        <h5 class="fw-bold mb-1"><i class="fa-solid fa-grid-2 text-success me-2"></i>Our Services Section & Cards</h5>
-        <p class="text-muted small mb-0">Update section heading, subtitle, and service cards with custom icons & images.</p>
-      </div>
-      <div class="d-flex align-items-center gap-2">
-        <button type="button" class="btn btn-sm btn-outline-success fw-bold px-3 rounded-pill" onclick="addBunchServices()" title="Add 5 service cards at once">
-          <i class="fa-solid fa-layer-group me-1"></i> Add Bunch (5 Services)
-        </button>
-        <button type="button" class="btn btn-sm btn-success fw-bold px-3 rounded-pill" onclick="addService()">
-          <i class="fa-solid fa-plus me-1"></i> Add Service Card
-        </button>
-      </div>
-    </div>
-
-    <!-- Section Heading Settings -->
-    <div class="row g-3 mb-4 p-3 bg-light rounded-3 border">
-      <div class="col-md-4">
-        <label class="form-label fw-semibold small">Services Badge Pill</label>
-        <input type="text" class="form-control" name="services_badge" value="{{ $agency->services_badge ?? 'WHAT WE DO' }}">
-      </div>
-      <div class="col-md-4">
-        <label class="form-label fw-semibold small">Services Section Title</label>
-        <input type="text" class="form-control" name="services_title" value="{{ $agency->services_title ?? 'Our Services' }}">
-      </div>
-      <div class="col-md-4">
-        <label class="form-label fw-semibold small">Services Section Subtitle</label>
-        <input type="text" class="form-control" name="services_subtitle" value="{{ $agency->services_subtitle ?? 'We provide a complete range of design and digital solutions to transform your business.' }}">
-      </div>
-    </div>
-
-    @php
-      $rawServices = $agency->services_data ?? null;
-      if (is_string($rawServices)) {
-          $dec = json_decode($rawServices, true);
-          $rawServices = is_string($dec) ? json_decode($dec, true) : $dec;
-      }
-      $servicesData = (is_array($rawServices) && count($rawServices) > 0)
-        ? $rawServices
-        : [
-            ['icon' => 'fa-laptop-code',     'title' => 'Web Design',       'desc' => 'Beautiful, modern, and responsive websites that drive results.'],
-            ['icon' => 'fa-layer-group',     'title' => 'UI/UX Design',     'desc' => 'User-centered designs that create seamless digital experiences.'],
-            ['icon' => 'fa-bezier-curve',    'title' => 'Branding',         'desc' => 'Unique brand identities that make your business memorable.'],
-            ['icon' => 'fa-bullhorn',        'title' => 'Digital Marketing','desc' => 'Data-driven marketing strategies that boost your visibility.'],
-            ['icon' => 'fa-magnifying-glass','title' => 'SEO Optimization', 'desc' => 'Improve your search rankings and drive organic traffic.'],
-            ['icon' => 'fa-mobile-screen',   'title' => 'App Development',  'desc' => 'Powerful and scalable apps for iOS & Android platforms.'],
-          ];
-    @endphp
-
-    <div class="row g-3" id="servicesContainer">
-      @foreach($servicesData as $si => $srv)
-        <div class="col-md-4 service-card-item">
-          <div class="border rounded-3 p-3 bg-light position-relative h-100 d-flex flex-column justify-content-between">
-            <div>
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <div class="fw-bold small text-success">Service #{{ $loop->iteration }}</div>
-                <button type="button" class="btn btn-sm btn-link text-danger p-0 fw-bold" onclick="removeService(this)" title="Remove Service"><i class="fa-solid fa-trash-can"></i></button>
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">FontAwesome Icon Class</label>
-                <input type="text" class="form-control form-control-sm" name="services_data[{{ $si }}][icon]" value="{{ $srv['icon'] ?? 'fa-laptop-code' }}">
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Title</label>
-                <input type="text" class="form-control form-control-sm" name="services_data[{{ $si }}][title]" value="{{ $srv['title'] ?? '' }}">
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Description</label>
-                <textarea class="form-control form-control-sm" name="services_data[{{ $si }}][desc]" rows="2">{{ $srv['desc'] ?? ($srv['description'] ?? '') }}</textarea>
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Upload Service Image</label>
-                <input type="file" class="form-control form-control-sm" name="services_data[{{ $si }}][image_file]" accept="image/*">
-                <input type="hidden" name="services_data[{{ $si }}][image]" value="{{ $srv['image'] ?? '' }}">
-              </div>
-              @if(!empty($srv['image']))
-                <div class="mt-2 d-flex align-items-center gap-2">
-                  <span class="small fw-semibold text-muted">Preview:</span>
-                  <img src="{{ str_starts_with($srv['image'], 'http') ? $srv['image'] : asset($srv['image']) }}" onerror="this.src='https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=400&auto=format&fit=crop';" style="height: 38px; width: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #cbd5e1;">
-                </div>
-              @endif
-            </div>
-            <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-2" onclick="removeService(this)">
-              <i class="fa-solid fa-trash me-1"></i> Remove Service
-            </button>
-          </div>
-        </div>
-      @endforeach
-    </div>
-  </div>
-
-  <!-- PORTFOLIO SECTION CARD -->
-  <div class="card card-editor p-4 mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <div>
-        <h5 class="fw-bold mb-1"><i class="fa-solid fa-briefcase text-success me-2"></i>Our Recent Work (Portfolio Projects)</h5>
-        <p class="text-muted small mb-0">Update portfolio heading, subtitle, and project cards.</p>
-      </div>
-      <button type="button" class="btn btn-sm btn-success fw-bold px-3 rounded-pill" onclick="addPortfolio()">
-        <i class="fa-solid fa-plus me-1"></i> Add Project
-      </button>
-    </div>
-
+  @if($homeThemeSlug === 'construction')
   <!-- CONSTRUCTION TRUST HIGHLIGHTS BAR (Construction Theme Only) -->
   <div class="card card-editor p-4 mb-4 border-danger" style="border-width: 1px;">
     <h5 class="fw-bold mb-2 text-dark">
@@ -413,7 +252,9 @@
       @endforeach
     </div>
   </div>
+  @endif
 
+  @if($homeThemeSlug === 'evently')
   <!-- EVENTLY OUR IMPACT FEATURES (Evently Theme Only) -->
   <div class="card card-editor p-4 mb-4 border-purple" style="border: 1px solid #6C3CE1;">
     <h5 class="fw-bold mb-2 text-dark">
@@ -456,184 +297,6 @@
       @endforeach
     </div>
   </div>
-
-  <!-- Section Heading Settings -->
-  <div class="row g-3 mb-4 p-3 bg-light rounded-3 border">
-    <div class="col-md-4">
-      <label class="form-label fw-semibold small">Projects Badge Pill</label>
-      <input type="text" class="form-control" name="portfolio_badge" value="{{ $agency->portfolio_badge ?? 'OUR WORK' }}">
-    </div>
-      <div class="col-md-4">
-        <label class="form-label fw-semibold small">Projects Section Title</label>
-        <input type="text" class="form-control" name="portfolio_title" value="{{ $agency->portfolio_title ?? 'Featured Projects' }}">
-      </div>
-      <div class="col-md-4">
-        <label class="form-label fw-semibold small">Projects Section Subtitle</label>
-        <input type="text" class="form-control" name="portfolio_subtitle" value="{{ $agency->portfolio_subtitle ?? 'Explore some of our latest projects that bring ideas to life with style and functionality.' }}">
-      </div>
-    </div>
-
-    @php
-      $rawPortfolio = $agency->portfolio_data ?? null;
-      if (is_string($rawPortfolio)) {
-          $dec = json_decode($rawPortfolio, true);
-          $rawPortfolio = is_string($dec) ? json_decode($dec, true) : $dec;
-      }
-      $portfolioData = (is_array($rawPortfolio) && count($rawPortfolio) > 0)
-        ? $rawPortfolio
-        : [
-            ['title' => 'Fintech Website Redesign', 'category' => 'Web Design',    'image' => 'assets/website_builder/wb_card_agency.png'],
-            ['title' => 'E-commerce Skincare Store', 'category' => 'Web Design',   'image' => 'assets/website_builder/wb_card_ecommerce.png'],
-            ['title' => 'Mobile Banking App',       'category' => 'UI/UX Design',  'image' => 'assets/website_builder/wb_card_startup.png'],
-            ['title' => 'Brand Identity Design',    'category' => 'Branding',      'image' => 'assets/website_builder/wb_card_portfolio.png'],
-            ['title' => 'SaaS Dashboard Design',    'category' => 'UI/UX Design',  'image' => 'assets/website_builder/wb_card_restaurant.png'],
-            ['title' => 'Travel Website',           'category' => 'Web Design',    'image' => 'assets/website_builder/wb_card_events.png'],
-            ['title' => 'Fitness App Design',       'category' => 'UI/UX Design',  'image' => 'assets/website_builder/wb_card_startup.png'],
-            ['title' => 'Digital Marketing Campaign','category' => 'Marketing',    'image' => 'assets/website_builder/wb_card_agency.png'],
-          ];
-    @endphp
-
-    <div class="row g-3" id="portfolioContainerAdmin">
-      @foreach($portfolioData as $pi => $port)
-        <div class="col-md-3 portfolio-card-item">
-          <div class="border rounded-3 p-3 bg-light position-relative h-100 d-flex flex-column justify-content-between">
-            <div>
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <div class="fw-bold small text-success">Project #{{ $loop->iteration }}</div>
-                <button type="button" class="btn btn-sm btn-link text-danger p-0 fw-bold" onclick="removePortfolio(this)" title="Remove Project"><i class="fa-solid fa-trash-can"></i></button>
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Title</label>
-                <input type="text" class="form-control form-control-sm" name="portfolio_data[{{ $pi }}][title]" value="{{ $port['title'] ?? '' }}">
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Category Tag</label>
-                <input type="text" class="form-control form-control-sm" name="portfolio_data[{{ $pi }}][category]" value="{{ $port['category'] ?? '' }}">
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Description</label>
-                <textarea class="form-control form-control-sm" name="portfolio_data[{{ $pi }}][desc]" rows="2" placeholder="Brief project overview">{{ $port['desc'] ?? ($port['description'] ?? '') }}</textarea>
-              </div>
-              <input type="hidden" name="portfolio_data[{{ $pi }}][link]" value="{{ $port['link'] ?? '#' }}">
-              <input type="hidden" name="portfolio_data[{{ $pi }}][btn_text]" value="{{ $port['btn_text'] ?? 'View Project' }}">
-              <?php // ?>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">Upload Project Image</label>
-                <input type="file" class="form-control form-control-sm" name="portfolio_data[{{ $pi }}][image_file]" accept="image/*">
-                <input type="hidden" name="portfolio_data[{{ $pi }}][image]" value="{{ $port['image'] ?? 'assets/website_builder/wb_card_agency.png' }}">
-              </div>
-              @if(!empty($port['image']))
-                <div class="mt-2 d-flex align-items-center gap-2">
-                  <span class="small fw-semibold text-muted">Preview:</span>
-                  <img src="{{ str_starts_with($port['image'], 'http') ? $port['image'] : asset($port['image']) }}" onerror="this.src='https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=400&auto=format&fit=crop';" style="height: 38px; width: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #cbd5e1;">
-                </div>
-              @endif
-            </div>
-            <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-2" onclick="removePortfolio(this)">
-              <i class="fa-solid fa-trash me-1"></i> Remove Project
-            </button>
-          </div>
-        </div>
-      @endforeach
-    </div>
-  </div>
-
-  @php
-    $homeThemeSlug = \App\Http\Controllers\WebsiteBuilder\AgencyAdminController::normalizeTemplateSlug($agency->template_type ?? session('demo_template', 'digital_agency'));
-    $isRealEstateHome = ($homeThemeSlug === 'real_estate');
-    $homeReData = $isRealEstateHome && is_array($agency->real_estate_data ?? null) ? $agency->real_estate_data : [];
-    $homeExtraSlides = !empty($homeReData['hero_slides']) && is_array($homeReData['hero_slides']) ? array_values($homeReData['hero_slides']) : [];
-  @endphp
-
-  @if($isRealEstateHome)
-    <input type="hidden" name="real_estate_data_present" value="1">
-    <div class="card card-editor p-4 mb-4" style="border-left: 4px solid #E7B657;">
-      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <div>
-          <h5 class="fw-bold mb-1">
-            <span class="badge text-dark me-2 px-2 py-1" style="background: #E7B657;"><i class="fa-solid fa-house-chimney me-1"></i> Real Estate Theme</span>
-            Hero Banner Extra Slides (Slider)
-          </h5>
-          <p class="text-muted small mb-0">Slide #1 uses the Main Hero Section above. Add extra hero slides here with custom banner images and content.</p>
-        </div>
-        <button type="button" class="btn btn-sm btn-warning fw-bold text-dark" onclick="addHomeReSlide()">
-          <i class="fa-solid fa-plus me-1"></i> Add Extra Hero Slide
-        </button>
-      </div>
-      <div id="homeReSlidesWrap" class="row g-3">
-        @foreach($homeExtraSlides as $hsi => $hSlide)
-          @if($hsi > 0)
-            <div class="col-md-6 home-re-slide-box">
-              <div class="border rounded-3 p-3 bg-light h-100 position-relative">
-                <button type="button" class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-2" onclick="this.closest('.home-re-slide-box').remove()"><i class="fa-solid fa-trash"></i></button>
-                <h6 class="fw-bold text-dark mb-3">Extra Slide #{{ $hsi }}</h6>
-                <div class="row g-2">
-                  <div class="col-6">
-                    <label class="form-label small fw-semibold mb-1">Eyebrow / Badge</label>
-                    <input type="text" name="real_estate_data[hero_slides][{{ $hsi }}][badge]" class="form-control form-control-sm" value="{{ $hSlide['badge'] ?? '' }}">
-                  </div>
-                  <div class="col-6">
-                    <label class="form-label small fw-semibold mb-1">Script Accent</label>
-                    <input type="text" name="real_estate_data[hero_slides][{{ $hsi }}][script_text]" class="form-control form-control-sm" value="{{ $hSlide['script_text'] ?? 'Your Dream Our Priority' }}">
-                  </div>
-                  <div class="col-12">
-                    <label class="form-label small fw-semibold mb-1">Headline (use line break for Gold line)</label>
-                    <textarea name="real_estate_data[hero_slides][{{ $hsi }}][title]" rows="2" class="form-control form-control-sm" required>{{ $hSlide['title'] ?? '' }}</textarea>
-                  </div>
-                  <div class="col-12">
-                    <label class="form-label small fw-semibold mb-1">Subtitle</label>
-                    <input type="text" name="real_estate_data[hero_slides][{{ $hsi }}][subtitle]" class="form-control form-control-sm" value="{{ $hSlide['subtitle'] ?? '' }}">
-                  </div>
-                  <div class="col-6">
-                    <label class="form-label small fw-semibold mb-1">Button Text</label>
-                    <input type="text" name="real_estate_data[hero_slides][{{ $hsi }}][btn_text]" class="form-control form-control-sm" value="{{ $hSlide['btn_text'] ?? 'Explore Properties' }}">
-                  </div>
-                  <div class="col-6">
-                    <label class="form-label small fw-semibold mb-1">Button Link</label>
-                    <input type="text" name="real_estate_data[hero_slides][{{ $hsi }}][btn_url]" class="form-control form-control-sm" value="{{ $hSlide['btn_url'] ?? '#properties' }}">
-                  </div>
-                  <div class="col-12">
-                    <label class="form-label small fw-semibold mb-1">Upload Slide Banner Image</label>
-                    <input type="file" name="real_estate_hero_images[{{ $hsi }}]" class="form-control form-control-sm mb-1" accept="image/*">
-                    <input type="text" name="real_estate_data[hero_slides][{{ $hsi }}][image]" class="form-control form-control-sm" value="{{ $hSlide['image'] ?? '' }}">
-                  </div>
-                </div>
-              </div>
-            </div>
-          @endif
-        @endforeach
-      </div>
-      <input type="hidden" name="real_estate_data[hero_slides][0][badge]" value="{{ $agency->hero_badge ?? 'Dream • Invest • Grow' }}">
-      <input type="hidden" name="real_estate_data[hero_slides][0][title]" value="{{ $agency->hero_title ?? "Find Your\nPerfect Property" }}">
-      <input type="hidden" name="real_estate_data[hero_slides][0][subtitle]" value="{{ $agency->hero_subtitle ?? 'Premium Properties & Land for a Better Tomorrow' }}">
-      <input type="hidden" name="real_estate_data[hero_slides][0][script_text]" value="{{ $homeReData['hero_script_text'] ?? 'Your Dream Our Priority' }}">
-      <input type="hidden" name="real_estate_data[hero_slides][0][btn_text]" value="{{ $agency->primary_btn_text ?? 'Explore Properties' }}">
-      <input type="hidden" name="real_estate_data[hero_slides][0][btn_url]" value="{{ $agency->primary_btn_url ?? '#properties' }}">
-      <input type="hidden" name="real_estate_data[hero_slides][0][image]" value="{{ $agency->hero_image ?? 'assets/website_builder/Templates/Real_estate/herobanner_realestate.webp' }}">
-    </div>
-    <script>
-      let homeReSlideIdx = {{ max(1, count($homeExtraSlides)) }};
-      function addHomeReSlide() {
-        const idx = homeReSlideIdx++;
-        const html = `
-        <div class="col-md-6 home-re-slide-box">
-          <div class="border rounded-3 p-3 bg-light h-100 position-relative">
-            <button type="button" class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-2" onclick="this.closest('.home-re-slide-box').remove()"><i class="fa-solid fa-trash"></i></button>
-            <h6 class="fw-bold text-dark mb-3">Extra Slide #${idx}</h6>
-            <div class="row g-2">
-              <div class="col-6"><label class="form-label small fw-semibold mb-1">Eyebrow / Badge</label><input type="text" name="real_estate_data[hero_slides][${idx}][badge]" class="form-control form-control-sm" value="Dream • Invest • Grow"></div>
-              <div class="col-6"><label class="form-label small fw-semibold mb-1">Script Accent</label><input type="text" name="real_estate_data[hero_slides][${idx}][script_text]" class="form-control form-control-sm" value="Your Dream Our Priority"></div>
-              <div class="col-12"><label class="form-label small fw-semibold mb-1">Headline</label><textarea name="real_estate_data[hero_slides][${idx}][title]" rows="2" class="form-control form-control-sm" required>Luxury Living\nRedefined</textarea></div>
-              <div class="col-12"><label class="form-label small fw-semibold mb-1">Subtitle</label><input type="text" name="real_estate_data[hero_slides][${idx}][subtitle]" class="form-control form-control-sm" value="Verified luxury homes and investment land."></div>
-              <div class="col-6"><label class="form-label small fw-semibold mb-1">Button Text</label><input type="text" name="real_estate_data[hero_slides][${idx}][btn_text]" class="form-control form-control-sm" value="Explore Properties"></div>
-              <div class="col-6"><label class="form-label small fw-semibold mb-1">Button Link</label><input type="text" name="real_estate_data[hero_slides][${idx}][btn_url]" class="form-control form-control-sm" value="#properties"></div>
-              <div class="col-12"><label class="form-label small fw-semibold mb-1">Upload Slide Banner Image</label><input type="file" name="real_estate_hero_images[${idx}]" class="form-control form-control-sm mb-1" accept="image/*"><input type="text" name="real_estate_data[hero_slides][${idx}][image]" class="form-control form-control-sm" value="assets/website_builder/Templates/Real_estate/property_villa.jpg"></div>
-            </div>
-          </div>
-        </div>`;
-        document.getElementById('homeReSlidesWrap').insertAdjacentHTML('beforeend', html);
-      }
-    </script>
   @endif
 
   <button type="submit" class="btn btn-success btn-lg fw-bold px-5">
@@ -642,93 +305,6 @@
 </form>
 
 <script>
-  let serviceCounter = {{ count($servicesData) }};
-  function addService() {
-    const container = document.getElementById('servicesContainer');
-    const col = document.createElement('div');
-    col.className = 'col-md-4 service-card-item';
-    col.innerHTML = `
-      <div class="border rounded-3 p-3 bg-light position-relative h-100 d-flex flex-column justify-content-between">
-        <div>
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <div class="fw-bold small text-success">New Service</div>
-            <button type="button" class="btn btn-sm btn-link text-danger p-0 fw-bold" onclick="removeService(this)" title="Remove Service"><i class="fa-solid fa-trash-can"></i></button>
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">FontAwesome Icon Class</label>
-            <input type="text" class="form-control form-control-sm" name="services_data[${serviceCounter}][icon]" value="fa-chart-line">
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Title</label>
-            <input type="text" class="form-control form-control-sm" name="services_data[${serviceCounter}][title]" value="New Service Title">
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Description</label>
-            <textarea class="form-control form-control-sm" name="services_data[${serviceCounter}][desc]" rows="2">Custom service description details go here.</textarea>
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Upload Service Image</label>
-            <input type="file" class="form-control form-control-sm" name="services_data[${serviceCounter}][image_file]" accept="image/*">
-            <input type="hidden" name="services_data[${serviceCounter}][image]" value="">
-          </div>
-        </div>
-        <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-2" onclick="removeService(this)">
-          <i class="fa-solid fa-trash me-1"></i> Remove Service
-        </button>
-      </div>
-    `;
-    container.appendChild(col);
-    serviceCounter++;
-  }
-
-  function removeService(btn) {
-    const cardItem = btn.closest('.service-card-item');
-    if (cardItem) {
-      cardItem.remove();
-    }
-  }
-
-  let portfolioCounter = {{ count($portfolioData) }};
-  function addPortfolio() {
-    const container = document.getElementById('portfolioContainerAdmin');
-    const col = document.createElement('div');
-    col.className = 'col-md-3 portfolio-card-item';
-    col.innerHTML = `
-      <div class="border rounded-3 p-3 bg-light position-relative h-100 d-flex flex-column justify-content-between">
-        <div>
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <div class="fw-bold small text-success">New Project</div>
-            <button type="button" class="btn btn-sm btn-link text-danger p-0 fw-bold" onclick="removePortfolio(this)" title="Remove Project"><i class="fa-solid fa-trash-can"></i></button>
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Title</label>
-            <input type="text" class="form-control form-control-sm" name="portfolio_data[${portfolioCounter}][title]" value="New Project Title">
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Category Tag</label>
-            <input type="text" class="form-control form-control-sm" name="portfolio_data[${portfolioCounter}][category]" value="Web Design"></div><div class="mb-2"><label class="form-label small fw-semibold mb-1">Description</label><textarea class="form-control form-control-sm" name="portfolio_data[${portfolioCounter}][desc]" rows="2" placeholder="Brief project overview"></textarea></div><input type="hidden" name="portfolio_data[${portfolioCounter}][link]" value="#"><input type="hidden" name="portfolio_data[${portfolioCounter}][btn_text]" value="View Project">
-          <!-- div -->
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Upload Project Image</label>
-            <input type="file" class="form-control form-control-sm" name="portfolio_data[${portfolioCounter}][image_file]" accept="image/*">
-            <input type="hidden" name="portfolio_data[${portfolioCounter}][image]" value="assets/website_builder/wb_card_agency.png">
-          </div>
-        </div>
-        <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-2" onclick="removePortfolio(this)">
-          <i class="fa-solid fa-trash me-1"></i> Remove Project
-        </button>
-      </div>
-    `;
-    container.appendChild(col);
-    portfolioCounter++;
-  }
-
-  function removePortfolio(btn) {
-    const cardItem = btn.closest('.portfolio-card-item');
-    if (cardItem) {
-      cardItem.remove();
-    }
-  }
 
   let vehicleCounter = {{ isset($calcVehicles) ? count($calcVehicles) : 0 }};
   function addVehicleType() {
@@ -786,58 +362,6 @@
     }
   }
 
-  function addBunchServices() {
-    for (let i = 0; i < 5; i++) {
-      addService();
-    }
-  }
-
-  let homeCounterIndex = {{ isset($homeStats) ? count($homeStats) : 4 }};
-  function addHomeCounterItem() {
-    const container = document.getElementById('homeCounterContainer');
-    if (!container) return;
-    const currentCount = container.querySelectorAll('.home-counter-item').length;
-    if (currentCount >= 5) {
-      alert('Counter items limit reached! You can add a maximum of 5 counter/stats items.');
-      return;
-    }
-    const col = document.createElement('div');
-    col.className = 'col-md-3 home-counter-item';
-    col.innerHTML = `
-      <div class="border rounded-3 p-3 bg-light position-relative h-100 d-flex flex-column justify-content-between shadow-sm">
-        <div>
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <div class="fw-bold small text-primary">New Counter</div>
-            <button type="button" class="btn btn-sm btn-link text-danger p-0 fw-bold" onclick="removeHomeCounterItem(this)" title="Remove Counter"><i class="fa-solid fa-trash-can"></i></button>
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Number / Count</label>
-            <input type="text" class="form-control form-control-sm fw-bold" name="stats_data[${homeCounterIndex}][number]" value="100+">
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Label / Title</label>
-            <input type="text" class="form-control form-control-sm" name="stats_data[${homeCounterIndex}][label]" value="Happy Clients">
-          </div>
-          <div class="mb-2">
-            <label class="form-label small fw-semibold mb-1">Icon Class</label>
-            <input type="text" class="form-control form-control-sm" name="stats_data[${homeCounterIndex}][icon]" value="fa-users">
-          </div>
-        </div>
-        <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-2" onclick="removeHomeCounterItem(this)">
-          <i class="fa-solid fa-trash me-1"></i> Remove Item
-        </button>
-      </div>
-    `;
-    container.appendChild(col);
-    homeCounterIndex++;
-  }
-
-  function removeHomeCounterItem(btn) {
-    const cardItem = btn.closest('.home-counter-item');
-    if (cardItem) {
-      cardItem.remove();
-    }
-  }
 </script>
 
 @endsection
