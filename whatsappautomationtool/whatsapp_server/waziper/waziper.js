@@ -2163,6 +2163,10 @@ const WAZIPER = {
             }
 
             /* ================= CONTACT & E2EE SESSION PRIMING ================= */
+            const fallbackPhoneJid = (function() {
+                const digits = String(phone_number || chat_id || "").split("@")[0].replace(/\D/g, "");
+                return digits ? `${digits}@s.whatsapp.net` : chat_id;
+            })();
             if (chat_id && chat_id.endsWith("@s.whatsapp.net")) {
                 const withTimeout = (promise, ms) => Promise.race([
                     promise,
@@ -2171,7 +2175,7 @@ const WAZIPER = {
                 try {
                     const resList = await withTimeout(client.onWhatsApp(chat_id), 4000);
                     const contact = Array.isArray(resList) ? resList[0] : null;
-                    if (contact && contact.exists && contact.jid) {
+                    if (contact && contact.exists && contact.jid && String(contact.jid).endsWith("@s.whatsapp.net")) {
                         chat_id = contact.jid;
                     }
                 } catch (e) {}
@@ -2332,16 +2336,21 @@ const WAZIPER = {
             }
 
             /* ================= SEND MESSAGE WITH BULLETPROOF FALLBACK ================= */
-            const sendWithTimeout = (payloadToSend) => Promise.race([
-                client.sendMessage(chat_id, payloadToSend),
+            const sendWithTimeout = (payloadToSend, targetJid = chat_id) => Promise.race([
+                client.sendMessage(targetJid, payloadToSend),
                 new Promise((_, reject) => setTimeout(() => reject(new Error("WhatsApp sendMessage timed out after 20s (socket may be reconnecting)")), 20000)),
             ]);
             let sent;
             try {
-                sent = await sendWithTimeout(payload);
+                sent = await sendWithTimeout(payload, chat_id);
             } catch (sendErr) {
-                // If sending as videoMessage failed (e.g. ffmpeg encoding failure in Baileys), fallback to documentMessage
-                if (payload && payload.video) {
+                const errMsg = String(sendErr?.message || "");
+                // If Baileys threw bad-request on an alternate/LID JID, retry directly with canonical @s.whatsapp.net JID
+                if (errMsg.toLowerCase().includes("bad-request") && fallbackPhoneJid && fallbackPhoneJid !== chat_id) {
+                    logger.warn(`sendMessage bad-request on ${chat_id}, retrying with ${fallbackPhoneJid}`, instance_id);
+                    sent = await sendWithTimeout(payload, fallbackPhoneJid);
+                } else if (payload && payload.video) {
+                    // If sending as videoMessage failed (e.g. ffmpeg encoding failure in Baileys), fallback to documentMessage
                     logger.warn(`videoMessage send failed (${sendErr.message}), falling back to documentMessage for delivery`, instance_id);
                     const fallbackDocPayload = {
                         document: payload.video,
@@ -2349,7 +2358,7 @@ const WAZIPER = {
                         fileName: payload.fileName || "video.mp4",
                         caption: payload.caption || ""
                     };
-                    sent = await sendWithTimeout(fallbackDocPayload);
+                    sent = await sendWithTimeout(fallbackDocPayload, chat_id);
                 } else {
                     throw sendErr;
                 }
