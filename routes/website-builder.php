@@ -124,6 +124,9 @@ $wbRoutesGroup = function () {
     Route::get('/agency-admin/counter', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'counterPage'])->name('agency-admin.counter');
     Route::get('/agency-admin/events', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'eventsPage'])->name('agency-admin.events');
     Route::get('/agency-admin/real-estate', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'realEstatePage'])->name('agency-admin.real_estate');
+    Route::get('/agency-admin/real-estate/item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'realEstateItemForm'])->name('agency-admin.real_estate.item');
+    Route::post('/agency-admin/real-estate/item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'saveRealEstateItem'])->name('agency-admin.real_estate.item.save');
+    Route::delete('/agency-admin/real-estate/item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'deleteRealEstateItem'])->name('agency-admin.real_estate.item.delete');
     Route::get('/agency-admin/testimonials', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'testimonialsPage'])->name('agency-admin.testimonials');
     Route::get('/agency-admin/portfolio', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'portfolioPage'])->name('agency-admin.portfolio');
     Route::post('/agency-admin/portfolio', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'updatePortfolio'])->name('agency-admin.portfolio.update');

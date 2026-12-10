@@ -586,7 +586,7 @@
         <h2 class="cn-faqs-title">{!! nl2br(e($agency->faqs_title ?? 'Frequently Asked Questions')) !!}</h2>
 
         @php
-          $faqs = $agency->faqs_data ?? [
+          $faqs = !empty($agency->faqs_data) ? $agency->faqs_data : [
             ['q' => 'How quickly can you provide a project cost estimate?', 'a' => 'Our project estimation team reviews architectural plans and provides detailed cost breakdowns within 24–48 hours.'],
             ['q' => 'Do you handle both commercial and residential projects?', 'a' => 'Yes! We specialize in residential housing, commercial offices, industrial complexes, and civil infrastructure.'],
             ['q' => 'Are your construction projects fully insured and compliant?', 'a' => 'Absolute zero-hazard site compliance with complete liability insurance and safety certifications on every build.'],
@@ -602,7 +602,7 @@
                       data-bs-toggle="collapse"
                       data-bs-target="#faqCollapseItem{{ $fi }}"
                       aria-expanded="{{ $fi == 0 ? 'true' : 'false' }}">
-                <span>{{ $f['q'] }}</span>
+                <span>{{ $f['q'] ?? ($f['question'] ?? '') }}</span>
                 <span class="cn-faq-icon-toggle">
                   <i class="fa-solid fa-plus faq-icon-plus"></i>
                   <i class="fa-solid fa-minus faq-icon-minus"></i>
@@ -613,7 +613,7 @@
                    class="collapse {{ $fi == 0 ? 'show' : '' }}"
                    data-bs-parent="#faqAccordionCustom">
                 <div class="cn-faq-body-text">
-                  {{ $f['a'] }}
+                  {{ $f['a'] ?? ($f['answer'] ?? '') }}
                 </div>
               </div>
             </div>

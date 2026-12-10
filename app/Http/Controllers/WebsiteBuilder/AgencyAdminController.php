@@ -309,11 +309,159 @@ class AgencyAdminController extends Controller
         $activeTheme = self::normalizeTemplateSlug($agency->template_type ?? session('demo_template', 'digital_agency'));
         if ($activeTheme !== 'real_estate') {
             return redirect()->route('website-builder.agency-admin.index')
-                ->with('error', 'Properties & Land settings are only available for the EliteNest Real Estate theme.');
+                ->with('error', 'Properties & Land settings are only available for the Elite Real Estate theme.');
         }
         $customer = $this->getAuthenticatedCustomer();
         $liveUrl = $this->getLiveUrl($customer);
         return view('website_builder.agency_template.admin.pages.real_estate', compact('agency', 'customer', 'liveUrl'));
+    }
+
+    public function realEstateItemForm(Request $request)
+    {
+        $agency = $this->getAgencySetting();
+        $activeTheme = self::normalizeTemplateSlug($agency->template_type ?? session('demo_template', 'digital_agency'));
+        if ($activeTheme !== 'real_estate') {
+            return redirect()->route('website-builder.agency-admin.index')
+                ->with('error', 'Properties & Land settings are only available for the Elite Real Estate theme.');
+        }
+        $kind = ($request->query('kind') === 'land') ? 'land' : 'property';
+        $index = $request->has('index') && $request->query('index') !== '' ? (int) $request->query('index') : null;
+        $re = WbAgencySetting::safeJsonDecodeArray($agency->real_estate_data);
+        $defaults = WbAgencySetting::createRealEstateDefaultInstance()->real_estate_data;
+        $list = ($kind === 'land')
+            ? (!empty($re['lands']) ? $re['lands'] : ($defaults['lands'] ?? []))
+            : (!empty($re['properties']) ? $re['properties'] : ($defaults['properties'] ?? []));
+
+        $item = ($index !== null && isset($list[$index])) ? $list[$index] : [];
+        $customer = $this->getAuthenticatedCustomer();
+        $liveUrl = $this->getLiveUrl($customer);
+        return view('website_builder.agency_template.admin.pages.real_estate_item', compact('agency', 'customer', 'liveUrl', 'kind', 'index', 'item'));
+    }
+
+    public function saveRealEstateItem(Request $request)
+    {
+        if (session('wb_demo_admin')) {
+            return redirect()->back()->with('error', 'Demo Admin is read-only. Please sign in with a customer account to save changes.');
+        }
+        $setting = $this->getAgencySetting();
+        $kind = ($request->input('kind') === 'land') ? 'land' : 'property';
+        $index = $request->filled('index') ? (int) $request->input('index') : null;
+
+        $re = WbAgencySetting::safeJsonDecodeArray($setting->real_estate_data);
+        $defaults = WbAgencySetting::createRealEstateDefaultInstance()->real_estate_data;
+        $key = ($kind === 'land') ? 'lands' : 'properties';
+        $list = !empty($re[$key]) ? array_values($re[$key]) : ($defaults[$key] ?? []);
+
+        $itemData = $request->input('item', []);
+        if (!is_array($itemData)) {
+            $itemData = [];
+        }
+
+        if ($request->hasFile('main_image_file') && $request->file('main_image_file')->isValid()) {
+            $file = $request->file('main_image_file');
+            $fileName = 're_' . $kind . '_' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/website_builder'), $fileName);
+            $itemData['image'] = 'uploads/website_builder/' . $fileName;
+        }
+
+        // Collect kept gallery slides + newly uploaded slider images (max 20)
+        $galleryArr = [];
+        if ($request->has('gallery_items') && is_array($request->input('gallery_items'))) {
+            foreach ($request->input('gallery_items') as $gPath) {
+                $gPath = trim((string) $gPath);
+                if ($gPath !== '') {
+                    $galleryArr[] = $gPath;
+                }
+            }
+        } elseif (!empty($itemData['gallery'])) {
+            foreach (explode(',', (string) $itemData['gallery']) as $gPath) {
+                $gPath = trim($gPath);
+                if ($gPath !== '') {
+                    $galleryArr[] = $gPath;
+                }
+            }
+        }
+        if ($request->hasFile('gallery_files')) {
+            foreach ($request->file('gallery_files') as $gIdx => $file) {
+                if ($file && $file->isValid() && count($galleryArr) < 20) {
+                    $fileName = 're_' . $kind . '_gal_' . time() . '_' . $gIdx . '.' . $file->getClientOriginalExtension();
+                    $file->move(public_path('uploads/website_builder'), $fileName);
+                    $galleryArr[] = 'uploads/website_builder/' . $fileName;
+                }
+            }
+        }
+        $itemData['gallery'] = implode(', ', array_slice(array_values(array_unique($galleryArr)), 0, 20));
+
+        if ($index !== null && isset($list[$index])) {
+            $list[$index] = array_merge($list[$index], $itemData);
+        } else {
+            $list[] = $itemData;
+        }
+        $re[$key] = array_values($list);
+        $setting->real_estate_data = $re;
+
+        $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+        if (!isset($curSocial['_custom_fields']) || !is_array($curSocial['_custom_fields'])) {
+            $curSocial['_custom_fields'] = [];
+        }
+        $curSocial['_custom_fields']['real_estate_data'] = $re;
+        $setting->social_links = $curSocial;
+
+        try {
+            $setting->save();
+        } catch (\Throwable $e) {
+            WbAgencySetting::ensureColumnsExist();
+            $setting->save();
+        }
+        if (!empty($setting->id)) {
+            try {
+                $dbCols = WbAgencySetting::freshColumnListing();
+                if (in_array('real_estate_data', $dbCols, true)) {
+                    \Illuminate\Support\Facades\DB::table('wb_agency_settings')
+                        ->where('id', $setting->id)
+                        ->update(['real_estate_data' => json_encode($re)]);
+                }
+            } catch (\Throwable $e) {}
+        }
+
+        return redirect()->route('website-builder.agency-admin.real_estate')
+            ->with('success', ($kind === 'land' ? 'Land plot' : 'Property') . ' saved successfully!');
+    }
+
+    public function deleteRealEstateItem(Request $request)
+    {
+        if (session('wb_demo_admin')) {
+            return redirect()->back()->with('error', 'Demo Admin is read-only.');
+        }
+        $setting = $this->getAgencySetting();
+        $kind = ($request->input('kind') === 'land') ? 'land' : 'property';
+        $index = (int) $request->input('index', -1);
+        $re = WbAgencySetting::safeJsonDecodeArray($setting->real_estate_data);
+        $key = ($kind === 'land') ? 'lands' : 'properties';
+        $list = !empty($re[$key]) ? array_values($re[$key]) : [];
+
+        if ($index >= 0 && isset($list[$index])) {
+            array_splice($list, $index, 1);
+            $re[$key] = array_values($list);
+            $setting->real_estate_data = $re;
+            $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+            if (!isset($curSocial['_custom_fields']) || !is_array($curSocial['_custom_fields'])) {
+                $curSocial['_custom_fields'] = [];
+            }
+            $curSocial['_custom_fields']['real_estate_data'] = $re;
+            $setting->social_links = $curSocial;
+            try { $setting->save(); } catch (\Throwable $e) {}
+            if (!empty($setting->id)) {
+                try {
+                    \Illuminate\Support\Facades\DB::table('wb_agency_settings')
+                        ->where('id', $setting->id)
+                        ->update(['real_estate_data' => json_encode($re)]);
+                } catch (\Throwable $e) {}
+            }
+        }
+
+        return redirect()->route('website-builder.agency-admin.real_estate')
+            ->with('success', ($kind === 'land' ? 'Land plot' : 'Property') . ' deleted successfully.');
     }
 
     public function testimonialsPage()
