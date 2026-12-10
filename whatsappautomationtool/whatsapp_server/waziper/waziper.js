@@ -366,10 +366,10 @@ const WAZIPER = {
 	    });
 
 	    /* --------------------------- STATE VARIABLES --------------------------- */
-	    WA.status = "booting"; // booting | qr | open | closed
-	    WA.qrcode = null;
-	    WA.qrTs = 0;
-	    WA._reconnecting = false;
+	    Object.defineProperty(WA, "status", { value: "booting", writable: true, configurable: true, enumerable: true }); // booting | qr | open | closed
+	    Object.defineProperty(WA, "qrcode", { value: null, writable: true, configurable: true, enumerable: true });
+	    Object.defineProperty(WA, "qrTs", { value: 0, writable: true, configurable: true, enumerable: true });
+	    Object.defineProperty(WA, "_reconnecting", { value: false, writable: true, configurable: true, enumerable: true });
 
 	    /* ------------------------ SAFE REMOVE FUNCTION ------------------------ */
 	    const safeRemove = async (dir) => {
