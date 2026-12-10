@@ -528,30 +528,26 @@
               }
           }
 
+          $latestPurch = null;
           if ($targetCust) {
-              $purch = $targetCust->latestPurchase;
-              if ($purch && (stripos($purch->status ?? '', 'pending') !== false || ($purch->status ?? '') === 'Pending Verification' || ($purch->payment_status ?? '') === 'pending')) {
-                  $pendingUpiPayment = (object)[
-                      'utr_number' => $purch->transaction_id ?? $purch->payment_id ?? $purch->utr ?? 'Pending'
-                  ];
-              }
+              $latestPurch = $targetCust->latestPurchase;
           }
-
-          if (!$pendingUpiPayment && class_exists('\App\Models\WebsiteBuilder\WbTemplatePurchase')) {
+          if (!$latestPurch && class_exists('\App\Models\WebsiteBuilder\WbTemplatePurchase')) {
               $custEmail = isset($targetCust) && !empty($targetCust->email) ? strtolower(trim($targetCust->email)) : strtolower(trim(session('wb_customer_email') ?? ''));
               if ($custEmail) {
-                  $purch = \App\Models\WebsiteBuilder\WbTemplatePurchase::whereRaw('LOWER(TRIM(customer_email)) = ?', [$custEmail])
-                      ->where(function($q) {
-                          $q->where('status', 'like', '%pending%')
-                            ->orWhere('status', 'Pending Verification');
-                      })
-                      ->latest()
+                  $latestPurch = \App\Models\WebsiteBuilder\WbTemplatePurchase::whereRaw('LOWER(TRIM(customer_email)) = ?', [$custEmail])
+                      ->latest('id')
                       ->first();
-                  if ($purch) {
-                      $pendingUpiPayment = (object)[
-                          'utr_number' => $purch->transaction_id ?? $purch->payment_id ?? 'Pending'
-                      ];
-                  }
+              }
+          }
+          if ($latestPurch) {
+              $stLow = strtolower(trim((string) ($latestPurch->status ?? '')));
+              $payStLow = strtolower(trim((string) ($latestPurch->payment_status ?? '')));
+              $isCompleted = in_array($stLow, ['completed', 'paid', 'approved', 'active'], true) || in_array($payStLow, ['completed', 'paid', 'approved'], true);
+              if (!$isCompleted && (str_contains($stLow, 'pending') || $payStLow === 'pending')) {
+                  $pendingUpiPayment = (object)[
+                      'utr_number' => $latestPurch->transaction_id ?? $latestPurch->payment_id ?? $latestPurch->utr ?? 'Pending'
+                  ];
               }
           }
       } catch (\Throwable $e) {}

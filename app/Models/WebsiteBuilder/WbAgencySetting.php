@@ -437,7 +437,15 @@ class WbAgencySetting extends Model
 
     public function getRealEstateDataAttribute($value): array
     {
-        return self::safeJsonDecodeArray($value ?? ($this->attributes['real_estate_data'] ?? null));
+        $decoded = self::safeJsonDecodeArray($value ?? ($this->attributes['real_estate_data'] ?? null));
+        if (empty($decoded)) {
+            $rawSocial = parent::getAttribute('social_links');
+            $social = self::safeJsonDecodeArray($rawSocial);
+            if (!empty($social['_custom_fields']['real_estate_data'])) {
+                $decoded = self::safeJsonDecodeArray($social['_custom_fields']['real_estate_data']);
+            }
+        }
+        return $decoded;
     }
 
     public function setRealEstateDataAttribute($value): void

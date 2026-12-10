@@ -215,7 +215,32 @@ class CustomerController extends Controller
     {
         $purchase = \App\Models\WebsiteBuilder\WbTemplatePurchase::findOrFail($purchaseId);
         $purchase->status = 'completed';
+        if (\Illuminate\Support\Facades\Schema::hasColumn('wb_template_purchases', 'payment_status')) {
+            $purchase->payment_status = 'completed';
+        }
         $purchase->save();
+
+        // Also clear any older pending verification purchases for this same customer/email
+        try {
+            $q = \App\Models\WebsiteBuilder\WbTemplatePurchase::where('id', '!=', $purchase->id)
+                ->where(function ($sub) {
+                    $sub->where('status', 'like', '%pending%')
+                        ->orWhere('status', 'Pending Verification');
+                });
+            $q->where(function ($who) use ($purchase) {
+                if (!empty($purchase->customer_id)) {
+                    $who->where('customer_id', $purchase->customer_id);
+                }
+                if (!empty($purchase->customer_email)) {
+                    $who->orWhereRaw('LOWER(TRIM(customer_email)) = ?', [strtolower(trim($purchase->customer_email))]);
+                }
+            });
+            $updates = ['status' => 'completed'];
+            if (\Illuminate\Support\Facades\Schema::hasColumn('wb_template_purchases', 'payment_status')) {
+                $updates['payment_status'] = 'completed';
+            }
+            $q->update($updates);
+        } catch (\Throwable $e) {}
 
         try {
             $customer = \App\Models\WebsiteBuilder\WbCustomer::where('email', $purchase->customer_email)->first();

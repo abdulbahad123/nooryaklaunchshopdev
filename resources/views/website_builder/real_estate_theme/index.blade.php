@@ -25,15 +25,22 @@
 
     $heroSlides = !empty($re['hero_slides']) && is_array($re['hero_slides'])
         ? array_values($re['hero_slides'])
-        : [[
-            'badge' => $agency->hero_badge ?? 'Dream • Invest • Grow',
-            'title' => $rawTitle,
-            'subtitle' => $agency->hero_subtitle ?? 'Premium Properties & Land for a Better Tomorrow',
-            'script_text' => $re['hero_script_text'] ?? 'Your Dream Our Priority',
-            'btn_text' => $agency->primary_btn_text ?? 'Explore Properties',
-            'btn_url' => $agency->primary_btn_url ?? '#properties',
-            'image' => $rawHeroImg,
-        ]];
+        : [];
+    // Always sync Slide #1 with Main Hero Section from Pages -> Home Page
+    $primarySlide = [
+        'badge' => $agency->hero_badge ?? ($heroSlides[0]['badge'] ?? 'Dream • Invest • Grow'),
+        'title' => $rawTitle,
+        'subtitle' => $agency->hero_subtitle ?? ($heroSlides[0]['subtitle'] ?? 'Premium Properties & Land for a Better Tomorrow'),
+        'script_text' => $re['hero_script_text'] ?? ($heroSlides[0]['script_text'] ?? 'Your Dream Our Priority'),
+        'btn_text' => $agency->primary_btn_text ?? ($heroSlides[0]['btn_text'] ?? 'Explore Properties'),
+        'btn_url' => $agency->primary_btn_url ?? ($heroSlides[0]['btn_url'] ?? '#properties'),
+        'image' => $rawHeroImg,
+    ];
+    if (count($heroSlides) > 0) {
+        $heroSlides[0] = $primarySlide;
+    } else {
+        $heroSlides = [$primarySlide];
+    }
 
     $sub = $subdomain ?? null;
     $portfolioUrl = $sub ? route('website-builder.subdomain.portfolio', ['subdomain' => $sub]) : route('website-builder.templates.real_estate.portfolio');
@@ -121,9 +128,16 @@
             @foreach(array_slice($services, 0, 6) as $srv)
                 <div class="re-service-card">
                     <div>
-                        <div class="re-service-icon"><i class="fa-solid {{ $srv['icon'] ?? 'fa-house-chimney' }}"></i></div>
+                        <div class="re-service-icon">
+                            @if(!empty($srv['image']))
+                                @php $srvImg = str_starts_with($srv['image'], 'http') ? $srv['image'] : asset($srv['image']); @endphp
+                                <img src="{{ $srvImg }}" alt="{{ $srv['title'] ?? 'Service' }}" style="width:42px;height:42px;object-fit:cover;border-radius:10px;">
+                            @else
+                                <i class="fa-solid {{ $srv['icon'] ?? 'fa-house-chimney' }}"></i>
+                            @endif
+                        </div>
                         <h3 class="re-service-title">{{ $srv['title'] ?? 'Service' }}</h3>
-                        <p class="re-service-desc">{{ $srv['description'] ?? '' }}</p>
+                        <p class="re-service-desc">{{ $srv['description'] ?? ($srv['desc'] ?? '') }}</p>
                     </div>
                     <a href="{{ $servicesUrl }}" class="re-service-arrow" aria-label="{{ $srv['title'] ?? 'Learn more' }}">
                         <i class="fa-solid fa-arrow-right"></i>

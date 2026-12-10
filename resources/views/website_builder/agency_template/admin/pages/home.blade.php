@@ -538,6 +538,104 @@
     </div>
   </div>
 
+  @php
+    $homeThemeSlug = \App\Http\Controllers\WebsiteBuilder\AgencyAdminController::normalizeTemplateSlug($agency->template_type ?? session('demo_template', 'digital_agency'));
+    $isRealEstateHome = ($homeThemeSlug === 'real_estate');
+    $homeReData = $isRealEstateHome && is_array($agency->real_estate_data ?? null) ? $agency->real_estate_data : [];
+    $homeExtraSlides = !empty($homeReData['hero_slides']) && is_array($homeReData['hero_slides']) ? array_values($homeReData['hero_slides']) : [];
+  @endphp
+
+  @if($isRealEstateHome)
+    <input type="hidden" name="real_estate_data_present" value="1">
+    <div class="card card-editor p-4 mb-4" style="border-left: 4px solid #E7B657;">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+          <h5 class="fw-bold mb-1">
+            <span class="badge text-dark me-2 px-2 py-1" style="background: #E7B657;"><i class="fa-solid fa-house-chimney me-1"></i> Real Estate Theme</span>
+            Hero Banner Extra Slides (Slider)
+          </h5>
+          <p class="text-muted small mb-0">Slide #1 uses the Main Hero Section above. Add extra hero slides here with custom banner images and content.</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-warning fw-bold text-dark" onclick="addHomeReSlide()">
+          <i class="fa-solid fa-plus me-1"></i> Add Extra Hero Slide
+        </button>
+      </div>
+      <div id="homeReSlidesWrap" class="row g-3">
+        @foreach($homeExtraSlides as $hsi => $hSlide)
+          @if($hsi > 0)
+            <div class="col-md-6 home-re-slide-box">
+              <div class="border rounded-3 p-3 bg-light h-100 position-relative">
+                <button type="button" class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-2" onclick="this.closest('.home-re-slide-box').remove()"><i class="fa-solid fa-trash"></i></button>
+                <h6 class="fw-bold text-dark mb-3">Extra Slide #{{ $hsi }}</h6>
+                <div class="row g-2">
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold mb-1">Eyebrow / Badge</label>
+                    <input type="text" name="real_estate_data[hero_slides][{{ $hsi }}][badge]" class="form-control form-control-sm" value="{{ $hSlide['badge'] ?? '' }}">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold mb-1">Script Accent</label>
+                    <input type="text" name="real_estate_data[hero_slides][{{ $hsi }}][script_text]" class="form-control form-control-sm" value="{{ $hSlide['script_text'] ?? 'Your Dream Our Priority' }}">
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label small fw-semibold mb-1">Headline (use line break for Gold line)</label>
+                    <textarea name="real_estate_data[hero_slides][{{ $hsi }}][title]" rows="2" class="form-control form-control-sm" required>{{ $hSlide['title'] ?? '' }}</textarea>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label small fw-semibold mb-1">Subtitle</label>
+                    <input type="text" name="real_estate_data[hero_slides][{{ $hsi }}][subtitle]" class="form-control form-control-sm" value="{{ $hSlide['subtitle'] ?? '' }}">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold mb-1">Button Text</label>
+                    <input type="text" name="real_estate_data[hero_slides][{{ $hsi }}][btn_text]" class="form-control form-control-sm" value="{{ $hSlide['btn_text'] ?? 'Explore Properties' }}">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold mb-1">Button Link</label>
+                    <input type="text" name="real_estate_data[hero_slides][{{ $hsi }}][btn_url]" class="form-control form-control-sm" value="{{ $hSlide['btn_url'] ?? '#properties' }}">
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label small fw-semibold mb-1">Upload Slide Banner Image</label>
+                    <input type="file" name="real_estate_hero_images[{{ $hsi }}]" class="form-control form-control-sm mb-1" accept="image/*">
+                    <input type="text" name="real_estate_data[hero_slides][{{ $hsi }}][image]" class="form-control form-control-sm" value="{{ $hSlide['image'] ?? '' }}">
+                  </div>
+                </div>
+              </div>
+            </div>
+          @endif
+        @endforeach
+      </div>
+      <input type="hidden" name="real_estate_data[hero_slides][0][badge]" value="{{ $agency->hero_badge ?? 'Dream • Invest • Grow' }}">
+      <input type="hidden" name="real_estate_data[hero_slides][0][title]" value="{{ $agency->hero_title ?? "Find Your\nPerfect Property" }}">
+      <input type="hidden" name="real_estate_data[hero_slides][0][subtitle]" value="{{ $agency->hero_subtitle ?? 'Premium Properties & Land for a Better Tomorrow' }}">
+      <input type="hidden" name="real_estate_data[hero_slides][0][script_text]" value="{{ $homeReData['hero_script_text'] ?? 'Your Dream Our Priority' }}">
+      <input type="hidden" name="real_estate_data[hero_slides][0][btn_text]" value="{{ $agency->primary_btn_text ?? 'Explore Properties' }}">
+      <input type="hidden" name="real_estate_data[hero_slides][0][btn_url]" value="{{ $agency->primary_btn_url ?? '#properties' }}">
+      <input type="hidden" name="real_estate_data[hero_slides][0][image]" value="{{ $agency->hero_image ?? 'assets/website_builder/Templates/Real_estate/herobanner_realestate.webp' }}">
+    </div>
+    <script>
+      let homeReSlideIdx = {{ max(1, count($homeExtraSlides)) }};
+      function addHomeReSlide() {
+        const idx = homeReSlideIdx++;
+        const html = `
+        <div class="col-md-6 home-re-slide-box">
+          <div class="border rounded-3 p-3 bg-light h-100 position-relative">
+            <button type="button" class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-2" onclick="this.closest('.home-re-slide-box').remove()"><i class="fa-solid fa-trash"></i></button>
+            <h6 class="fw-bold text-dark mb-3">Extra Slide #${idx}</h6>
+            <div class="row g-2">
+              <div class="col-6"><label class="form-label small fw-semibold mb-1">Eyebrow / Badge</label><input type="text" name="real_estate_data[hero_slides][${idx}][badge]" class="form-control form-control-sm" value="Dream • Invest • Grow"></div>
+              <div class="col-6"><label class="form-label small fw-semibold mb-1">Script Accent</label><input type="text" name="real_estate_data[hero_slides][${idx}][script_text]" class="form-control form-control-sm" value="Your Dream Our Priority"></div>
+              <div class="col-12"><label class="form-label small fw-semibold mb-1">Headline</label><textarea name="real_estate_data[hero_slides][${idx}][title]" rows="2" class="form-control form-control-sm" required>Luxury Living\nRedefined</textarea></div>
+              <div class="col-12"><label class="form-label small fw-semibold mb-1">Subtitle</label><input type="text" name="real_estate_data[hero_slides][${idx}][subtitle]" class="form-control form-control-sm" value="Verified luxury homes and investment land."></div>
+              <div class="col-6"><label class="form-label small fw-semibold mb-1">Button Text</label><input type="text" name="real_estate_data[hero_slides][${idx}][btn_text]" class="form-control form-control-sm" value="Explore Properties"></div>
+              <div class="col-6"><label class="form-label small fw-semibold mb-1">Button Link</label><input type="text" name="real_estate_data[hero_slides][${idx}][btn_url]" class="form-control form-control-sm" value="#properties"></div>
+              <div class="col-12"><label class="form-label small fw-semibold mb-1">Upload Slide Banner Image</label><input type="file" name="real_estate_hero_images[${idx}]" class="form-control form-control-sm mb-1" accept="image/*"><input type="text" name="real_estate_data[hero_slides][${idx}][image]" class="form-control form-control-sm" value="assets/website_builder/Templates/Real_estate/property_villa.jpg"></div>
+            </div>
+          </div>
+        </div>`;
+        document.getElementById('homeReSlidesWrap').insertAdjacentHTML('beforeend', html);
+      }
+    </script>
+  @endif
+
   <button type="submit" class="btn btn-success btn-lg fw-bold px-5">
     <i class="fa-solid fa-floppy-disk me-2"></i> Save Home Page
   </button>
