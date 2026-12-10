@@ -623,7 +623,7 @@
                     'image' => 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800&auto=format&fit=crop',
                 ],
                 'real_estate' => [
-                    'title' => 'EliteNest Real Estate Theme',
+                    'title' => 'Elite Real Estate Theme',
                     'image' => asset('assets/website_builder/Templates/Real_estate/herobanner_realestate.webp'),
                 ],
             ];
@@ -1903,7 +1903,7 @@
         'texigo': 'TaxiGo Mobility Theme',
         'construction': 'BuildCraft Construction Theme',
         'evently': 'Evently Theme',
-        'real_estate': 'EliteNest Real Estate Theme'
+        'real_estate': 'Elite Real Estate Theme'
       };
       var tmplImages = {
         'digital_agency': '{{ asset("assets/website_builder/Templates/Digital_agency/hero_banner.png") }}',

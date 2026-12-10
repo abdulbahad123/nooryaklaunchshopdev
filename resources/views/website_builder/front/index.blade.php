@@ -1754,11 +1754,11 @@
           <span class="template-new-badge" style="background: #0B1D38;">REAL ESTATE</span>
         </div>
         <div class="template-body">
-          <div class="template-name">EliteNest Real Estate</div>
+          <div class="template-name">Elite Real Estate</div>
           <div class="template-desc">Luxury real estate &amp; land brokerage template with property &amp; plot carousels, site visit booking, and navy-gold editorial aesthetic.</div>
           <div class="template-actions" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;">
             <a href="{{ route('website-builder.templates.real_estate') }}" target="_blank" class="btn-view-demo text-center" style="font-size: 12.5px; padding: 9px 6px; border-radius: 8px; border: 1.5px solid var(--border); color: var(--text-dark); text-decoration: none; font-weight: 600;">View Demo</a>
-            <a href="#pricing" onclick="selectTemplateForPurchase('real_estate', 'EliteNest Real Estate')" class="btn-purchase text-center border-0 text-white text-decoration-none" style="background: #4F46E5; font-size: 13px; font-weight: 700; padding: 9px 12px; border-radius: 8px; display: block; width: 100%;">Select Theme</a>
+            <a href="#pricing" onclick="selectTemplateForPurchase('real_estate', 'Elite Real Estate')" class="btn-purchase text-center border-0 text-white text-decoration-none" style="background: #4F46E5; font-size: 13px; font-weight: 700; padding: 9px 12px; border-radius: 8px; display: block; width: 100%;">Select Theme</a>
           </div>
         </div>
       </div>

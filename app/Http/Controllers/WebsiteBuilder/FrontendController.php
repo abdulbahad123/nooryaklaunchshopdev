@@ -144,7 +144,7 @@ class FrontendController extends Controller
                 WbTemplate::firstOrCreate(
                     ['slug' => 'real_estate'],
                     [
-                        'name'          => 'EliteNest Real Estate',
+                        'name'          => 'Elite Real Estate',
                         'slug'          => 'real_estate',
                         'category'      => 'Real Estate & Property',
                         'description'   => 'Luxury real estate & land brokerage template with property & plot carousels, site visit booking, and navy-gold editorial aesthetic.',
@@ -158,6 +158,7 @@ class FrontendController extends Controller
                     ]
                 );
 
+                WbTemplate::where('slug', 'real_estate')->where('name', '!=', 'Elite Real Estate')->update(['name' => 'Elite Real Estate']);
                 WbTemplate::whereIn('slug', ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate'])->where('price', '>', 0)->update(['price' => 0.00, 'is_free' => true]);
             }
         } catch (\Throwable $e) {
@@ -231,7 +232,7 @@ class FrontendController extends Controller
             'texigo'         => 'TaxiGo Mobility',
             'construction'   => 'BuildCraft Construction',
             'evently'        => 'Evently',
-            'real_estate'    => 'EliteNest Real Estate',
+            'real_estate'    => 'Elite Real Estate',
         ][$purchasedSlug] ?? 'Digital Agency';
 
         try {
@@ -386,7 +387,7 @@ class FrontendController extends Controller
             'texigo'         => 'TaxiGo Mobility',
             'construction'   => 'BuildCraft Construction',
             'evently'        => 'Evently',
-            'real_estate'    => 'EliteNest Real Estate',
+            'real_estate'    => 'Elite Real Estate',
         ];
 
         $templateName = $templateNames[$template] ?? 'Demo';
@@ -1128,7 +1129,7 @@ class FrontendController extends Controller
             'texigo'         => 'TaxiGo Mobility',
             'construction'   => 'BuildCraft Construction',
             'evently'        => 'Evently',
-            'real_estate'    => 'EliteNest Real Estate',
+            'real_estate'    => 'Elite Real Estate',
         ];
         $templateName = $templateNames[$templateSlug] ?? 'Digital Agency';
 

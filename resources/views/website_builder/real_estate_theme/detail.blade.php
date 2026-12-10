@@ -25,7 +25,7 @@
             }
         }
     }
-    $galleryImgs = array_values(array_unique($galleryImgs));
+    $galleryImgs = array_slice(array_values(array_unique($galleryImgs)), 0, 20);
 
     $desc = trim((string)($item['description'] ?? ($defaultFallback['description'] ?? '')));
     $amenitiesRaw = trim((string)($item['amenities'] ?? ($defaultFallback['amenities'] ?? '')));
@@ -54,18 +54,32 @@
             <!-- Left Scrollable Detail Column -->
             <div class="re-detail-main">
                 <div style="background:#fff;border:1px solid rgba(212,161,62,0.32);border-radius:18px;overflow:hidden;box-shadow:0 12px 32px rgba(15,23,42,0.07);margin-bottom:24px;">
-                    <div style="position:relative;height:410px;background:#0b1c34;">
+                    <div style="position:relative;height:420px;background:#0b1c34;overflow:hidden;">
                         <img id="reDetailMainImg" src="{{ $mainImg }}" alt="{{ $title }}" style="width:100%;height:100%;object-fit:cover;transition:opacity .25s ease;">
                         <span class="re-badge-status" style="top:16px;left:16px;font-size:12.5px;padding:6px 15px;">{{ $badge }}</span>
                         <span style="position:absolute;top:16px;right:16px;padding:6px 12px;border-radius:999px;background:rgba(8,21,41,0.78);border:1px solid rgba(231,182,87,0.45);color:#f3cd7a;font-size:11.5px;font-weight:700;">
                             <i class="fa-solid fa-shield-halved me-1"></i> Verified Listing
                         </span>
+                        @if(count($galleryImgs) > 1)
+                            <button type="button" onclick="reDetailSlide(-1)" aria-label="Previous image"
+                                    style="position:absolute;left:14px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:rgba(8,21,41,0.8);border:1px solid #e7b657;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <button type="button" onclick="reDetailSlide(1)" aria-label="Next image"
+                                    style="position:absolute;right:14px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:rgba(8,21,41,0.8);border:1px solid #e7b657;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                            <span id="reDetailSlideCounter"
+                                  style="position:absolute;bottom:14px;right:16px;padding:4px 12px;border-radius:999px;background:rgba(8,21,41,0.82);color:#e7b657;font-size:12px;font-weight:700;">
+                                1 / {{ count($galleryImgs) }}
+                            </span>
+                        @endif
                     </div>
                     @if(count($galleryImgs) > 1)
                         <div style="display:flex;gap:10px;padding:12px 14px;overflow-x:auto;background:#fdfaf3;border-top:1px solid rgba(212,161,62,0.18);">
                             @foreach($galleryImgs as $gi => $gUrl)
-                                <img src="{{ $gUrl }}" alt="Gallery" onclick="document.getElementById('reDetailMainImg').src=this.src;document.querySelectorAll('.re-detail-thumb').forEach(t=>t.style.borderColor='rgba(212,161,62,0.3)');this.style.borderColor='#0b1c34';"
-                                     class="re-detail-thumb"
+                                <img src="{{ $gUrl }}" alt="Gallery {{ $gi + 1 }}" onclick="reDetailGo({{ $gi }})"
+                                     class="re-detail-thumb" data-idx="{{ $gi }}"
                                      style="width:92px;height:64px;object-fit:cover;border-radius:10px;cursor:pointer;border:2px solid {{ $gi === 0 ? '#0b1c34' : 'rgba(212,161,62,0.3)' }};flex-shrink:0;transition:all .2s;">
                             @endforeach
                         </div>
@@ -206,6 +220,21 @@
 
 @push('scripts')
 <script>
+const reDetailImgs = @json($galleryImgs);
+let reDetailIdx = 0;
+function reDetailGo(idx) {
+    if (!reDetailImgs.length) return;
+    reDetailIdx = (idx + reDetailImgs.length) % reDetailImgs.length;
+    const main = document.getElementById('reDetailMainImg');
+    if (main) main.src = reDetailImgs[reDetailIdx];
+    const cnt = document.getElementById('reDetailSlideCounter');
+    if (cnt) cnt.textContent = (reDetailIdx + 1) + ' / ' + reDetailImgs.length;
+    document.querySelectorAll('.re-detail-thumb').forEach((t, i) => {
+        t.style.borderColor = (i === reDetailIdx) ? '#0b1c34' : 'rgba(212,161,62,0.3)';
+    });
+}
+function reDetailSlide(dir) { reDetailGo(reDetailIdx + dir); }
+
 function reSwitchDetailTab(tab, btn) {
     document.querySelectorAll('.re-visit-tab-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');

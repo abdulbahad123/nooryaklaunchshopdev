@@ -3169,8 +3169,8 @@ class WbAgencySetting extends Model
         $setting = new self();
         $setting->customer_id = $customerId;
         $setting->template_type = 'real_estate';
-        $setting->site_title = 'EliteNest Real Estate';
-        $setting->email = 'hello@elitenest.com';
+        $setting->site_title = 'Elite Real Estate';
+        $setting->email = 'hello@eliterealestate.com';
         $setting->phone = '+91 98765 43210';
         $setting->address = '123 Real Estate Ave, New York, NY';
         $setting->working_hours = 'Mon - Sat: 9:00 AM - 7:00 PM';
@@ -3204,9 +3204,9 @@ class WbAgencySetting extends Model
         $setting->portfolio_subtitle = 'Explore handpicked luxury villas, urban apartments, family homes, and investment-ready land plots.';
         $setting->portfolio_hero_image = 'assets/website_builder/Templates/Real_estate/property_villa.jpg';
 
-        $setting->why_eyebrow = 'Why EliteNest';
+        $setting->why_eyebrow = 'Why Elite';
         $setting->why_script_text = 'Your Dream Our Priority';
-        $setting->why_title = 'Why Choose EliteNest?';
+        $setting->why_title = 'Why Choose Elite?';
         $setting->why_desc = 'Your trusted real estate partner for over 15 years.';
         $setting->why_bullets_data = [
             ['icon' => 'fa-shield-halved', 'title' => 'Trusted & Secure'],

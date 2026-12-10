@@ -81,7 +81,7 @@ class TemplateController extends Controller
                     ],
                     [
                         'slug'          => 'real_estate',
-                        'name'          => 'EliteNest Real Estate',
+                        'name'          => 'Elite Real Estate',
                         'category'      => 'Real Estate & Property',
                         'description'   => 'Luxury real estate & land brokerage template with property & plot carousels, site visit booking, and navy-gold editorial aesthetic.',
                         'preview_image' => 'assets/website_builder/Templates/Real_estate/hero_villa.jpg',
@@ -105,6 +105,7 @@ class TemplateController extends Controller
                         $record->update(['price' => 0.00, 'is_free' => true]);
                     }
                 }
+                WbTemplate::where('slug', 'real_estate')->where('name', '!=', 'Elite Real Estate')->update(['name' => 'Elite Real Estate']);
                 WbTemplate::whereIn('slug', $officialSlugs)->update(['price' => 0.00, 'is_free' => true]);
             }
         } catch (\Throwable $e) {

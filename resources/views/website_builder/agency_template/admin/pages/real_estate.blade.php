@@ -274,8 +274,9 @@
                                 <textarea name="real_estate_data[properties][{{ $pi }}][description]" rows="2" class="form-control form-control-sm">{{ $prop['description'] ?? '' }}</textarea>
                             </div>
                             <div class="col-12">
-                                <label class="form-label small fw-semibold mb-1">Extra Gallery Image Paths (comma separated)</label>
-                                <input type="text" name="real_estate_data[properties][{{ $pi }}][gallery]" class="form-control form-control-sm" value="{{ $prop['gallery'] ?? '' }}">
+                                <label class="form-label small fw-semibold mb-1">Detail Slider Gallery Images (Up to 20 Slides — Paths or Multi-Upload)</label>
+                                <input type="text" name="real_estate_data[properties][{{ $pi }}][gallery]" class="form-control form-control-sm mb-1" value="{{ $prop['gallery'] ?? '' }}" placeholder="Comma-separated paths/URLs (max 20)">
+                                <input type="file" name="real_estate_property_gallery_files[{{ $pi }}][]" class="form-control form-control-sm" accept="image/*" multiple>
                             </div>
                         </div>
                     </div>
@@ -348,8 +349,9 @@
                                 <textarea name="real_estate_data[lands][{{ $li }}][description]" rows="2" class="form-control form-control-sm">{{ $land['description'] ?? '' }}</textarea>
                             </div>
                             <div class="col-12">
-                                <label class="form-label small fw-semibold mb-1">Extra Gallery Image Paths (comma separated)</label>
-                                <input type="text" name="real_estate_data[lands][{{ $li }}][gallery]" class="form-control form-control-sm" value="{{ $land['gallery'] ?? '' }}">
+                                <label class="form-label small fw-semibold mb-1">Detail Slider Gallery Images (Up to 20 Slides — Paths or Multi-Upload)</label>
+                                <input type="text" name="real_estate_data[lands][{{ $li }}][gallery]" class="form-control form-control-sm mb-1" value="{{ $land['gallery'] ?? '' }}" placeholder="Comma-separated paths/URLs (max 20)">
+                                <input type="file" name="real_estate_land_gallery_files[{{ $li }}][]" class="form-control form-control-sm" accept="image/*" multiple>
                             </div>
                         </div>
                     </div>

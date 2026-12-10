@@ -836,6 +836,21 @@ class AgencyAdminController extends Controller
                         }
                     }
                 }
+                if ($request->hasFile('real_estate_property_gallery_files')) {
+                    foreach ($request->file('real_estate_property_gallery_files') as $idx => $files) {
+                        if (is_array($files) && isset($props[$idx])) {
+                            $existingGal = array_values(array_filter(array_map('trim', explode(',', (string)($props[$idx]['gallery'] ?? '')))));
+                            foreach ($files as $gIdx => $file) {
+                                if ($file && $file->isValid() && count($existingGal) < 20) {
+                                    $fileName = 're_prop_gal_' . time() . '_' . $idx . '_' . $gIdx . '.' . $file->getClientOriginalExtension();
+                                    $file->move(public_path('uploads/website_builder'), $fileName);
+                                    $existingGal[] = 'uploads/website_builder/' . $fileName;
+                                }
+                            }
+                            $props[$idx]['gallery'] = implode(', ', array_slice($existingGal, 0, 20));
+                        }
+                    }
+                }
                 $mergedRe['properties'] = $props;
             }
 
@@ -847,6 +862,21 @@ class AgencyAdminController extends Controller
                             $fileName = 're_land_' . time() . '_' . $idx . '.' . $file->getClientOriginalExtension();
                             $file->move(public_path('uploads/website_builder'), $fileName);
                             $lands[$idx]['image'] = 'uploads/website_builder/' . $fileName;
+                        }
+                    }
+                }
+                if ($request->hasFile('real_estate_land_gallery_files')) {
+                    foreach ($request->file('real_estate_land_gallery_files') as $idx => $files) {
+                        if (is_array($files) && isset($lands[$idx])) {
+                            $existingGal = array_values(array_filter(array_map('trim', explode(',', (string)($lands[$idx]['gallery'] ?? '')))));
+                            foreach ($files as $gIdx => $file) {
+                                if ($file && $file->isValid() && count($existingGal) < 20) {
+                                    $fileName = 're_land_gal_' . time() . '_' . $idx . '_' . $gIdx . '.' . $file->getClientOriginalExtension();
+                                    $file->move(public_path('uploads/website_builder'), $fileName);
+                                    $existingGal[] = 'uploads/website_builder/' . $fileName;
+                                }
+                            }
+                            $lands[$idx]['gallery'] = implode(', ', array_slice($existingGal, 0, 20));
                         }
                     }
                 }

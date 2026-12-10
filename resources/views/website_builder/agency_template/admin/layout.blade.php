@@ -180,7 +180,7 @@
           'texigo'         => 'TaxiGo',
           'construction'   => 'BuildCraft Construction',
           'evently'        => 'Evently',
-          'real_estate'    => 'EliteNest Real Estate',
+          'real_estate'    => 'Elite Real Estate',
         ];
         if (session('wb_demo_admin')) {
           $currDemoSlug = session('demo_template', $agency->template_type ?? 'digital_agency');
@@ -217,7 +217,7 @@
           'texigo'         => 'TaxiGo Mobility',
           'construction'   => 'BuildCraft Construction',
           'evently'        => 'Evently',
-          'real_estate'    => 'EliteNest Real Estate',
+          'real_estate'    => 'Elite Real Estate',
         ];
         $currTmplSlug = $agency->template_type ?? null;
         if (empty($currTmplSlug) || $currTmplSlug === 'digital_agency') {
@@ -279,7 +279,7 @@
           </a>
           <a href="{{ route('website-builder.demo-admin', ['template' => 'real_estate']) }}" 
              class="badge text-decoration-none p-2 text-start d-flex align-items-center justify-content-between {{ $activeDemoTmpl === 'real_estate' ? 'text-white fw-bold' : 'bg-dark text-white-50' }}" style="font-size: 11.5px; font-weight: 600; {{ $activeDemoTmpl === 'real_estate' ? 'background: #0B1D38 !important; border: 1px solid #E7B657;' : '' }}">
-            <span><i class="fa-solid fa-house-chimney me-1 text-warning"></i> EliteNest Real Estate</span>
+            <span><i class="fa-solid fa-house-chimney me-1 text-warning"></i> Elite Real Estate</span>
             @if($activeDemoTmpl === 'real_estate')<i class="fa-solid fa-check text-warning"></i>@endif
           </a>
         </div>
