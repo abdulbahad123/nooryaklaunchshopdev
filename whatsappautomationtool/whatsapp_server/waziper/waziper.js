@@ -2345,10 +2345,18 @@ const WAZIPER = {
                 sent = await sendWithTimeout(payload, chat_id);
             } catch (sendErr) {
                 const errMsg = String(sendErr?.message || "");
-                // If Baileys threw bad-request on an alternate/LID JID, retry directly with canonical @s.whatsapp.net JID
-                if (errMsg.toLowerCase().includes("bad-request") && fallbackPhoneJid && fallbackPhoneJid !== chat_id) {
-                    logger.warn(`sendMessage bad-request on ${chat_id}, retrying with ${fallbackPhoneJid}`, instance_id);
-                    sent = await sendWithTimeout(payload, fallbackPhoneJid);
+                // If Baileys threw bad-request, force-refresh Signal session keys & retry with canonical @s.whatsapp.net JID
+                if (errMsg.toLowerCase().includes("bad-request")) {
+                    const retryJid = (fallbackPhoneJid && fallbackPhoneJid.endsWith("@s.whatsapp.net")) ? fallbackPhoneJid : chat_id;
+                    logger.warn(`sendMessage bad-request on ${chat_id} (data=${JSON.stringify(sendErr?.data || null)}), refreshing session & retrying ${retryJid}`, instance_id);
+                    try {
+                        if (typeof client.assertSessions === "function") {
+                            await client.assertSessions([retryJid], true);
+                        }
+                    } catch (assertErr) {
+                        logger.warn(`assertSessions failed for ${retryJid}: ${assertErr?.message}`, instance_id);
+                    }
+                    sent = await sendWithTimeout(payload, retryJid);
                 } else if (payload && payload.video) {
                     // If sending as videoMessage failed (e.g. ffmpeg encoding failure in Baileys), fallback to documentMessage
                     logger.warn(`videoMessage send failed (${sendErr.message}), falling back to documentMessage for delivery`, instance_id);
