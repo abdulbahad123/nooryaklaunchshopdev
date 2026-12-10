@@ -160,6 +160,24 @@
       color: #ffffff !important;
     }
 
+    /* Unified List-Type Layout for Repeating Admin Sections Across All Themes */
+    #servicesContainerAdmin > .service-card-item,
+    #portfolioContainerAdmin > .portfolio-card-item,
+    #countersContainer > div,
+    #teamContainer > div,
+    #faqsContainer > div,
+    #testimonialsContainer > div,
+    #homeReSlidesWrap > .home-re-slide-box {
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+    #servicesContainerAdmin > .service-card-item > div,
+    #portfolioContainerAdmin > .portfolio-card-item > div {
+      background: #F8FAFC !important;
+      border-color: #E2E8F0 !important;
+    }
+
     @media (max-width: 991px) {
       .agency-admin-sidebar { width: 100%; position: relative; min-height: auto; }
       .agency-admin-main { margin-left: 0; padding: 20px; }

@@ -324,13 +324,18 @@ class AgencyAdminController extends Controller
             return redirect()->route('website-builder.agency-admin.index')
                 ->with('error', 'Properties & Land settings are only available for the Elite Real Estate theme.');
         }
-        $kind = ($request->query('kind') === 'land') ? 'land' : 'property';
+        $rawKind = $request->query('kind');
+        $kind = ($rawKind === 'land') ? 'land' : (($rawKind === 'hero_slide') ? 'hero_slide' : 'property');
         $index = $request->has('index') && $request->query('index') !== '' ? (int) $request->query('index') : null;
         $re = WbAgencySetting::safeJsonDecodeArray($agency->real_estate_data);
         $defaults = WbAgencySetting::createRealEstateDefaultInstance()->real_estate_data;
-        $list = ($kind === 'land')
-            ? (!empty($re['lands']) ? $re['lands'] : ($defaults['lands'] ?? []))
-            : (!empty($re['properties']) ? $re['properties'] : ($defaults['properties'] ?? []));
+        if ($kind === 'land') {
+            $list = !empty($re['lands']) ? $re['lands'] : ($defaults['lands'] ?? []);
+        } elseif ($kind === 'hero_slide') {
+            $list = !empty($re['hero_slides']) ? $re['hero_slides'] : ($defaults['hero_slides'] ?? []);
+        } else {
+            $list = !empty($re['properties']) ? $re['properties'] : ($defaults['properties'] ?? []);
+        }
 
         $item = ($index !== null && isset($list[$index])) ? $list[$index] : [];
         $customer = $this->getAuthenticatedCustomer();
@@ -344,12 +349,13 @@ class AgencyAdminController extends Controller
             return redirect()->back()->with('error', 'Demo Admin is read-only. Please sign in with a customer account to save changes.');
         }
         $setting = $this->getAgencySetting();
-        $kind = ($request->input('kind') === 'land') ? 'land' : 'property';
+        $rawKind = $request->input('kind');
+        $kind = ($rawKind === 'land') ? 'land' : (($rawKind === 'hero_slide') ? 'hero_slide' : 'property');
         $index = $request->filled('index') ? (int) $request->input('index') : null;
 
         $re = WbAgencySetting::safeJsonDecodeArray($setting->real_estate_data);
         $defaults = WbAgencySetting::createRealEstateDefaultInstance()->real_estate_data;
-        $key = ($kind === 'land') ? 'lands' : 'properties';
+        $key = ($kind === 'land') ? 'lands' : (($kind === 'hero_slide') ? 'hero_slides' : 'properties');
         $list = !empty($re[$key]) ? array_values($re[$key]) : ($defaults[$key] ?? []);
 
         $itemData = $request->input('item', []);
@@ -425,7 +431,7 @@ class AgencyAdminController extends Controller
         }
 
         return redirect()->route('website-builder.agency-admin.real_estate')
-            ->with('success', ($kind === 'land' ? 'Land plot' : 'Property') . ' saved successfully!');
+            ->with('success', ($kind === 'land' ? 'Land plot' : ($kind === 'hero_slide' ? 'Hero slide' : 'Property')) . ' saved successfully!');
     }
 
     public function deleteRealEstateItem(Request $request)
@@ -434,10 +440,11 @@ class AgencyAdminController extends Controller
             return redirect()->back()->with('error', 'Demo Admin is read-only.');
         }
         $setting = $this->getAgencySetting();
-        $kind = ($request->input('kind') === 'land') ? 'land' : 'property';
+        $rawKind = $request->input('kind');
+        $kind = ($rawKind === 'land') ? 'land' : (($rawKind === 'hero_slide') ? 'hero_slide' : 'property');
         $index = (int) $request->input('index', -1);
         $re = WbAgencySetting::safeJsonDecodeArray($setting->real_estate_data);
-        $key = ($kind === 'land') ? 'lands' : 'properties';
+        $key = ($kind === 'land') ? 'lands' : (($kind === 'hero_slide') ? 'hero_slides' : 'properties');
         $list = !empty($re[$key]) ? array_values($re[$key]) : [];
 
         if ($index >= 0 && isset($list[$index])) {
@@ -461,7 +468,7 @@ class AgencyAdminController extends Controller
         }
 
         return redirect()->route('website-builder.agency-admin.real_estate')
-            ->with('success', ($kind === 'land' ? 'Land plot' : 'Property') . ' deleted successfully.');
+            ->with('success', ($kind === 'land' ? 'Land plot' : ($kind === 'hero_slide' ? 'Hero slide' : 'Property')) . ' deleted successfully.');
     }
 
     public function testimonialsPage()

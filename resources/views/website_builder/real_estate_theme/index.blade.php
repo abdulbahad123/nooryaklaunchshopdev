@@ -292,40 +292,43 @@
     <div class="re-container">
         <div class="re-why-visit-grid">
             <div class="re-why-card" style="flex-direction:column;align-items:stretch;justify-content:space-between;gap:20px;">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;position:relative;z-index:2;">
-                    <div class="re-why-left">
-                        <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#e7b657;margin-bottom:6px;">{{ $agency->why_eyebrow ?? 'Why Choose Us' }}</div>
-                        <h3 class="re-why-title">{{ $agency->why_title ?? 'Why Choose Elite Real Estate?' }}</h3>
-                        <p class="re-why-desc">{{ $agency->why_desc ?? 'Your trusted real estate partner for over 15 years.' }}</p>
-                        <a href="{{ $aboutUrl }}" class="re-btn-gold">
-                            <span>{{ $re['why_btn_text'] ?? 'Learn More' }}</span>
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </a>
-                    </div>
-
-                    <div class="re-why-pillars">
-                        @foreach(array_slice($whyBullets, 0, 4) as $wb)
-                            <div class="re-why-pillar">
-                                <div class="re-why-pillar-icon"><i class="fa-solid {{ $wb['icon'] ?? 'fa-shield-halved' }}"></i></div>
-                                <div class="re-why-pillar-title">{{ $wb['title'] ?? '' }}</div>
-                            </div>
-                        @endforeach
-                    </div>
+                <!-- Top Header: Eyebrow + Title + Description -->
+                <div style="position:relative;z-index:2;text-align:left;">
+                    <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#e7b657;margin-bottom:6px;">{{ $agency->why_eyebrow ?? 'Why Choose Us' }}</div>
+                    <h3 class="re-why-title" style="margin-bottom:6px;">{{ $agency->why_title ?? 'Why Choose Elite Real Estate?' }}</h3>
+                    <p class="re-why-desc" style="margin-bottom:0;max-width:640px;">{{ $agency->why_desc ?? 'Your trusted real estate partner for over 15 years.' }}</p>
                 </div>
 
-                <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding-top:16px;border-top:1px solid rgba(231,182,87,0.22);position:relative;z-index:2;">
-                    <span style="font-size:12.5px;color:#e2e8f0;display:inline-flex;align-items:center;gap:7px;">
-                        <i class="fa-solid fa-circle-check" style="color:#e7b657;"></i>
-                        {{ $re['why_highlight_1'] ?? '100% RERA & Title Verified' }}
-                    </span>
-                    <span style="font-size:12.5px;color:#e2e8f0;display:inline-flex;align-items:center;gap:7px;">
-                        <i class="fa-solid fa-circle-check" style="color:#e7b657;"></i>
-                        {{ $re['why_highlight_2'] ?? 'Zero Hidden Brokerage Fees' }}
-                    </span>
-                    <span style="font-size:12.5px;color:#e2e8f0;display:inline-flex;align-items:center;gap:7px;">
-                        <i class="fa-solid fa-circle-check" style="color:#e7b657;"></i>
-                        {{ $re['why_highlight_3'] ?? 'End-to-End Legal & Loan Support' }}
-                    </span>
+                <!-- Middle: All 4 Pillar Containers -->
+                <div class="re-why-pillars" style="flex:none;width:100%;">
+                    @foreach(array_slice($whyBullets, 0, 4) as $wb)
+                        <div class="re-why-pillar">
+                            <div class="re-why-pillar-icon"><i class="fa-solid {{ $wb['icon'] ?? 'fa-shield-halved' }}"></i></div>
+                            <div class="re-why-pillar-title">{{ $wb['title'] ?? '' }}</div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <!-- Bottom: Trust Highlights + Learn More Button -->
+                <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid rgba(231,182,87,0.22);position:relative;z-index:2;">
+                    <div style="display:flex;flex-wrap:wrap;gap:14px;">
+                        <span style="font-size:12.5px;color:#e2e8f0;display:inline-flex;align-items:center;gap:6px;">
+                            <i class="fa-solid fa-circle-check" style="color:#e7b657;"></i>
+                            {{ $re['why_highlight_1'] ?? '100% RERA & Title Verified' }}
+                        </span>
+                        <span style="font-size:12.5px;color:#e2e8f0;display:inline-flex;align-items:center;gap:6px;">
+                            <i class="fa-solid fa-circle-check" style="color:#e7b657;"></i>
+                            {{ $re['why_highlight_2'] ?? 'Zero Hidden Brokerage Fees' }}
+                        </span>
+                        <span style="font-size:12.5px;color:#e2e8f0;display:inline-flex;align-items:center;gap:6px;">
+                            <i class="fa-solid fa-circle-check" style="color:#e7b657;"></i>
+                            {{ $re['why_highlight_3'] ?? 'End-to-End Legal & Loan Support' }}
+                        </span>
+                    </div>
+                    <a href="{{ $aboutUrl }}" class="re-btn-gold">
+                        <span>{{ $re['why_btn_text'] ?? 'Learn More' }}</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
                 </div>
             </div>
 

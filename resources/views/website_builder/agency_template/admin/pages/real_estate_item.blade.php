@@ -3,6 +3,7 @@
 @section('content')
 @php
     $isLand = ($kind === 'land');
+    $isHeroSlide = ($kind === 'hero_slide');
     $isEdit = ($index !== null);
     $galleryRaw = trim((string)($item['gallery'] ?? ''));
     $galleryItems = $galleryRaw !== '' ? array_values(array_filter(array_map('trim', explode(',', $galleryRaw)))) : [];
@@ -11,10 +12,12 @@
 <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
     <div>
         <h3 class="fw-bold mb-1">
-            <i class="fa-solid {{ $isLand ? 'fa-tree text-success' : 'fa-building text-warning' }} me-2"></i>
-            {{ $isEdit ? 'Edit' : 'Add New' }} {{ $isLand ? 'Land & Plot' : 'Property' }}
+            <i class="fa-solid {{ $isHeroSlide ? 'fa-images text-warning' : ($isLand ? 'fa-tree text-success' : 'fa-building text-warning') }} me-2"></i>
+            {{ $isEdit ? 'Edit' : 'Add New' }} {{ $isHeroSlide ? 'Hero Banner Slide' : ($isLand ? 'Land & Plot' : 'Property') }}
         </h3>
-        <p class="text-muted small mb-0">Manage full listing details, specifications, main thumbnail, and up to 20 detail-page slider images.</p>
+        <p class="text-muted small mb-0">
+            {{ $isHeroSlide ? 'Configure hero slide banner image, eyebrow badge, headline, subtitle, script accent, and CTA button.' : 'Manage full listing details, specifications, main thumbnail, and up to 20 detail-page slider images.' }}
+        </p>
     </div>
     <a href="{{ route('website-builder.agency-admin.real_estate') }}" class="btn btn-outline-secondary btn-sm fw-bold">
         <i class="fa-solid fa-arrow-left me-1"></i> Back to Properties &amp; Land List
@@ -34,6 +37,37 @@
 
     <div class="row g-4">
         <div class="col-lg-8">
+            @if($isHeroSlide)
+                <div class="card card-editor p-4 mb-4">
+                    <h5 class="fw-bold mb-3"><i class="fa-solid fa-sliders text-primary me-2"></i>Hero Slide Content</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Eyebrow / Badge</label>
+                            <input type="text" name="item[badge]" class="form-control" value="{{ $item['badge'] ?? 'Dream • Invest • Grow' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Script Accent</label>
+                            <input type="text" name="item[script_text]" class="form-control" value="{{ $item['script_text'] ?? 'Your Dream Our Priority' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Headline (use line break for Gold line) *</label>
+                            <textarea name="item[title]" rows="2" class="form-control" required>{{ $item['title'] ?? "Luxury Living\nRedefined" }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Subtitle</label>
+                            <input type="text" name="item[subtitle]" class="form-control" value="{{ $item['subtitle'] ?? 'Premium Properties & Land for a Better Tomorrow' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Button Text</label>
+                            <input type="text" name="item[btn_text]" class="form-control" value="{{ $item['btn_text'] ?? 'Explore Properties' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Button Link</label>
+                            <input type="text" name="item[btn_url]" class="form-control" value="{{ $item['btn_url'] ?? '#properties' }}">
+                        </div>
+                    </div>
+                </div>
+            @else
             <div class="card card-editor p-4 mb-4">
                 <h5 class="fw-bold mb-3"><i class="fa-solid fa-circle-info text-primary me-2"></i>Basic Information</h5>
                 <div class="row g-3">
@@ -141,25 +175,26 @@
                     @endforeach
                 </div>
             </div>
+            @endif
         </div>
 
         <div class="col-lg-4">
             <div class="card card-editor p-4 mb-4">
-                <h5 class="fw-bold mb-3"><i class="fa-solid fa-image text-success me-2"></i>Main Card Thumbnail</h5>
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-image text-success me-2"></i>{{ $isHeroSlide ? 'Slide Banner Image' : 'Main Card Thumbnail' }}</h5>
                 @if(!empty($item['image']))
                     @php $mSrc = str_starts_with($item['image'], 'http') ? $item['image'] : asset($item['image']); @endphp
                     <img src="{{ $mSrc }}" alt="Main Preview" class="img-fluid rounded-3 mb-3 border" style="max-height:200px;width:100%;object-fit:cover;">
                 @endif
                 <div class="mb-3">
-                    <label class="form-label small fw-semibold">Upload Main Image</label>
+                    <label class="form-label small fw-semibold">Upload {{ $isHeroSlide ? 'Banner Image' : 'Main Image' }}</label>
                     <input type="file" name="main_image_file" class="form-control" accept="image/*">
                 </div>
                 <div class="mb-3">
                     <label class="form-label small fw-semibold">Or Image Path / URL</label>
-                    <input type="text" name="item[image]" class="form-control form-control-sm" value="{{ $item['image'] ?? ($isLand ? 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg' : 'assets/website_builder/Templates/Real_estate/property_villa.jpg') }}">
+                    <input type="text" name="item[image]" class="form-control form-control-sm" value="{{ $item['image'] ?? ($isHeroSlide ? 'assets/website_builder/Templates/Real_estate/herobanner_realestate.webp' : ($isLand ? 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg' : 'assets/website_builder/Templates/Real_estate/property_villa.jpg')) }}">
                 </div>
                 <button type="submit" class="btn btn-primary w-100 fw-bold py-2">
-                    <i class="fa-solid fa-floppy-disk me-2"></i> Save {{ $isLand ? 'Land Plot' : 'Property' }}
+                    <i class="fa-solid fa-floppy-disk me-2"></i> Save {{ $isHeroSlide ? 'Hero Slide' : ($isLand ? 'Land Plot' : 'Property') }}
                 </button>
             </div>
         </div>

@@ -166,67 +166,71 @@
     </div>
 </div>
 
-<!-- 3. HERO SLIDER, WHY CHOOSE HIGHLIGHTS, & DYNAMIC LABELS FORM -->
+<!-- 3. HERO BANNER SLIDER LIST TABLE (Separate Add/Edit Page) -->
+<div class="card card-editor p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h5 class="fw-bold mb-0"><i class="fa-solid fa-images text-warning me-2"></i>Hero Banner Slider List ({{ count($heroSlides) }})</h5>
+            <p class="text-muted small mb-0">Click Edit or Add Hero Slide to manage each slide banner image and content on a dedicated page.</p>
+        </div>
+        <a href="{{ route('website-builder.agency-admin.real_estate.item', ['kind' => 'hero_slide']) }}" class="btn btn-sm btn-warning fw-bold text-dark">
+            <i class="fa-solid fa-plus me-1"></i> Add Hero Slide
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small text-uppercase">
+                <tr>
+                    <th>#</th>
+                    <th>Banner Image</th>
+                    <th>Headline &amp; Subtitle</th>
+                    <th>Badge</th>
+                    <th>Button</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($heroSlides as $hi => $slide)
+                    @php
+                        $sImg = !empty($slide['image']) ? (str_starts_with($slide['image'], 'http') ? $slide['image'] : asset($slide['image'])) : asset('assets/website_builder/Templates/Real_estate/herobanner_realestate.webp');
+                    @endphp
+                    <tr>
+                        <td class="fw-bold text-muted">{{ $hi + 1 }}</td>
+                        <td><img src="{{ $sImg }}" alt="" style="width:76px;height:40px;object-fit:cover;border-radius:6px;"></td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ str_replace(["\r\n", "\n", "\r"], ' ', (string)($slide['title'] ?? '')) }}</div>
+                            <div class="small text-muted">{{ \Illuminate\Support\Str::limit((string)($slide['subtitle'] ?? ''), 65) }}</div>
+                        </td>
+                        <td><span class="badge bg-dark text-warning">{{ $slide['badge'] ?? '' }}</span></td>
+                        <td class="small fw-semibold">{{ $slide['btn_text'] ?? 'Explore Properties' }}</td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <a href="{{ route('website-builder.agency-admin.real_estate.item', ['kind' => 'hero_slide', 'index' => $hi]) }}" class="btn btn-sm btn-outline-primary fw-semibold">
+                                    <i class="fa-solid fa-pen-to-square me-1"></i> Edit
+                                </a>
+                                <form action="{{ route('website-builder.agency-admin.real_estate.item.delete') }}" method="POST" onsubmit="return confirm('Delete this hero slide?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <input type="hidden" name="kind" value="hero_slide">
+                                    <input type="hidden" name="index" value="{{ $hi }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6" class="text-center text-muted py-4">No hero slides added yet.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 4. WHY CHOOSE HIGHLIGHTS, & DYNAMIC LABELS FORM -->
 <form action="{{ route('website-builder.agency-admin.update') }}" method="POST" enctype="multipart/form-data">
     @csrf
     <input type="hidden" name="real_estate_data_present" value="1">
-
-    <!-- Hero Banner Slider -->
-    <div class="card card-editor p-4 mb-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <div>
-                <h5 class="fw-bold mb-0"><i class="fa-solid fa-images text-warning me-2"></i>Hero Banner Slider (Image &amp; Content per Slide)</h5>
-                <p class="text-muted small mb-0">Add multiple hero slides with custom banner image, headline, subtitle, script accent, and CTA button.</p>
-            </div>
-            <button type="button" class="btn btn-sm btn-warning fw-bold text-dark" onclick="addReHeroSlide()">
-                <i class="fa-solid fa-plus me-1"></i> Add Hero Slide
-            </button>
-        </div>
-
-        <div id="reHeroSlidesWrap" class="row g-3">
-            @foreach($heroSlides as $hi => $slide)
-                <div class="col-md-6 re-hero-box">
-                    <div class="border rounded-3 p-3 bg-light h-100 position-relative">
-                        <button type="button" class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-2" onclick="this.closest('.re-hero-box').remove()" title="Remove">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                        <h6 class="fw-bold text-dark mb-3">Hero Slide #{{ $hi + 1 }}</h6>
-                        <div class="row g-2">
-                            <div class="col-6">
-                                <label class="form-label small fw-semibold mb-1">Eyebrow / Badge</label>
-                                <input type="text" name="real_estate_data[hero_slides][{{ $hi }}][badge]" class="form-control form-control-sm" value="{{ $slide['badge'] ?? '' }}">
-                            </div>
-                            <div class="col-6">
-                                <label class="form-label small fw-semibold mb-1">Script Accent</label>
-                                <input type="text" name="real_estate_data[hero_slides][{{ $hi }}][script_text]" class="form-control form-control-sm" value="{{ $slide['script_text'] ?? 'Your Dream Our Priority' }}">
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label small fw-semibold mb-1">Headline (use line break for Gold line)</label>
-                                <textarea name="real_estate_data[hero_slides][{{ $hi }}][title]" rows="2" class="form-control form-control-sm" required>{{ $slide['title'] ?? '' }}</textarea>
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label small fw-semibold mb-1">Subtitle</label>
-                                <input type="text" name="real_estate_data[hero_slides][{{ $hi }}][subtitle]" class="form-control form-control-sm" value="{{ $slide['subtitle'] ?? '' }}">
-                            </div>
-                            <div class="col-6">
-                                <label class="form-label small fw-semibold mb-1">Button Text</label>
-                                <input type="text" name="real_estate_data[hero_slides][{{ $hi }}][btn_text]" class="form-control form-control-sm" value="{{ $slide['btn_text'] ?? 'Explore Properties' }}">
-                            </div>
-                            <div class="col-6">
-                                <label class="form-label small fw-semibold mb-1">Button Link</label>
-                                <input type="text" name="real_estate_data[hero_slides][{{ $hi }}][btn_url]" class="form-control form-control-sm" value="{{ $slide['btn_url'] ?? '#properties' }}">
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label small fw-semibold mb-1">Slide Image Path / URL or Upload</label>
-                                <input type="text" name="real_estate_data[hero_slides][{{ $hi }}][image]" class="form-control form-control-sm mb-1" value="{{ $slide['image'] ?? '' }}">
-                                <input type="file" name="real_estate_hero_images[{{ $hi }}]" class="form-control form-control-sm" accept="image/*">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    </div>
 
     <!-- Section Headings, Why Choose Bottom Highlights, Buttons & Header/Footer Labels -->
     <div class="card card-editor p-4 mb-4">
