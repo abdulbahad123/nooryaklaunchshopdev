@@ -73,6 +73,7 @@
             <a href="{{ $portfolioUrl }}?filter=Land" class="re-nav-link {{ request('filter') === 'Land' ? 'active' : '' }}">{{ $navLand }}</a>
             <a href="{{ $servicesUrl }}" class="re-nav-link {{ request()->routeIs('*services*') ? 'active' : '' }}">{{ $navServices }}</a>
             <a href="{{ $aboutUrl }}" class="re-nav-link {{ request()->routeIs('*about*') ? 'active' : '' }}">{{ $navAbout }}</a>
+            <a href="{{ $blogsUrl }}" class="re-nav-link {{ request()->routeIs('*blog*') ? 'active' : '' }}">Blogs</a>
             <a href="{{ $contactUrl }}" class="re-nav-link {{ request()->routeIs('*contact*') ? 'active' : '' }}">{{ $navContact }}</a>
         </nav>
 

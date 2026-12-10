@@ -572,6 +572,14 @@ class AgencyAdminController extends Controller
         else $dummy = WbAgencySetting::getDemoDefaults();
 
         $fallback = WbAgencySetting::safeJsonDecodeArray($dummy->{$schema['field']} ?? null);
+        if (empty($fallback) && $schema['field'] === 'team_members_data') {
+            $fallback = [
+                ['name' => 'Michael Roberts', 'role' => 'Founder & CEO',       'image' => 'https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=400&auto=format&fit=crop'],
+                ['name' => 'Sarah Johnson',   'role' => 'Creative Director',   'image' => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=400&auto=format&fit=crop'],
+                ['name' => 'Daniel Smith',    'role' => 'Head of Development', 'image' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop'],
+                ['name' => 'Jessica Brown',   'role' => 'Marketing Manager',   'image' => 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400&auto=format&fit=crop'],
+            ];
+        }
         return is_array($fallback) ? array_values($fallback) : [];
     }
 

@@ -76,12 +76,24 @@
                         @endif
                     </div>
                     @if(count($galleryImgs) > 1)
-                        <div style="display:flex;gap:10px;padding:12px 14px;overflow-x:auto;background:#fdfaf3;border-top:1px solid rgba(212,161,62,0.18);">
-                            @foreach($galleryImgs as $gi => $gUrl)
-                                <img src="{{ $gUrl }}" alt="Gallery {{ $gi + 1 }}" onclick="reDetailGo({{ $gi }})"
-                                     class="re-detail-thumb" data-idx="{{ $gi }}"
-                                     style="width:92px;height:64px;object-fit:cover;border-radius:10px;cursor:pointer;border:2px solid {{ $gi === 0 ? '#0b1c34' : 'rgba(212,161,62,0.3)' }};flex-shrink:0;transition:all .2s;">
-                            @endforeach
+                        <div style="position:relative;background:#fdfaf3;border-top:1px solid rgba(212,161,62,0.18);padding:12px {{ count($galleryImgs) > 6 ? '38px' : '14px' }};">
+                            @if(count($galleryImgs) > 6)
+                                <button type="button" onclick="reThumbScroll(-1)" aria-label="Previous thumbnails"
+                                        style="position:absolute;left:8px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:#0b1c34;border:1px solid #e7b657;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;z-index:2;">
+                                    <i class="fa-solid fa-chevron-left"></i>
+                                </button>
+                                <button type="button" onclick="reThumbScroll(1)" aria-label="Next thumbnails"
+                                        style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:#0b1c34;border:1px solid #e7b657;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;z-index:2;">
+                                    <i class="fa-solid fa-chevron-right"></i>
+                                </button>
+                            @endif
+                            <div id="reDetailThumbTrack" style="display:flex;gap:10px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;">
+                                @foreach($galleryImgs as $gi => $gUrl)
+                                    <img src="{{ $gUrl }}" alt="Gallery {{ $gi + 1 }}" onclick="reDetailGo({{ $gi }})"
+                                         class="re-detail-thumb" data-idx="{{ $gi }}"
+                                         style="flex:0 0 calc((100% - 50px) / 6);min-width:calc((100% - 50px) / 6);height:64px;object-fit:cover;border-radius:10px;cursor:pointer;border:2px solid {{ $gi === 0 ? '#0b1c34' : 'rgba(212,161,62,0.3)' }};transition:all .2s;">
+                                @endforeach
+                            </div>
                         </div>
                     @endif
                 </div>
@@ -231,9 +243,16 @@ function reDetailGo(idx) {
     if (cnt) cnt.textContent = (reDetailIdx + 1) + ' / ' + reDetailImgs.length;
     document.querySelectorAll('.re-detail-thumb').forEach((t, i) => {
         t.style.borderColor = (i === reDetailIdx) ? '#0b1c34' : 'rgba(212,161,62,0.3)';
+        if (i === reDetailIdx) {
+            t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+        }
     });
 }
 function reDetailSlide(dir) { reDetailGo(reDetailIdx + dir); }
+function reThumbScroll(dir) {
+    const tr = document.getElementById('reDetailThumbTrack');
+    if (tr) tr.scrollBy({ left: dir * Math.max(180, Math.round(tr.clientWidth * 0.8)), behavior: 'smooth' });
+}
 
 function reSwitchDetailTab(tab, btn) {
     document.querySelectorAll('.re-visit-tab-btn').forEach(b => b.classList.remove('active'));

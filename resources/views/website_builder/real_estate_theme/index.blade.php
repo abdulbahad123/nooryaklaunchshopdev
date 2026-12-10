@@ -74,7 +74,7 @@
                                 <span>{{ $slide['btn_text'] ?? ($agency->primary_btn_text ?? 'Explore Properties') }}</span>
                                 <i class="fa-solid fa-arrow-right"></i>
                             </a>
-                            <button type="button" class="re-btn-video" onclick="document.getElementById('reVideoModal').classList.add('open')">
+                            <button type="button" class="re-btn-video" onclick="reOpenVideoModal()">
                                 <span class="re-btn-video-circle"><i class="fa-solid fa-play"></i></span>
                                 <span>{{ $agency->secondary_btn_text ?? 'Watch Video' }}</span>
                             </button>
@@ -301,10 +301,11 @@
 
                 <!-- Middle: All 4 Pillar Containers -->
                 <div class="re-why-pillars" style="flex:none;width:100%;">
-                    @foreach(array_slice($whyBullets, 0, 4) as $wb)
+                    @php $reDefaultPillarTitles = ['Trusted & Secure', 'Transparent Process', 'Premium Properties', 'Dedicated Support']; @endphp
+                    @foreach(array_slice($whyBullets, 0, 4) as $wIdx => $wb)
                         <div class="re-why-pillar">
                             <div class="re-why-pillar-icon"><i class="fa-solid {{ $wb['icon'] ?? 'fa-shield-halved' }}"></i></div>
-                            <div class="re-why-pillar-title">{{ $wb['title'] ?? '' }}</div>
+                            <div class="re-why-pillar-title">{{ !empty($wb['title']) ? $wb['title'] : (!empty($wb['text']) ? $wb['text'] : ($reDefaultPillarTitles[$wIdx] ?? '')) }}</div>
                         </div>
                     @endforeach
                 </div>
@@ -467,7 +468,7 @@
             <h2 class="re-sec-title">{{ $agency->blogs_title ?? 'Latest Real Estate Insights' }}</h2>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;">
+        <div class="re-blogs-grid">
             @foreach($reBlogs as $bIdx => $bItem)
                 @php
                     $bImg = !empty($bItem['image'])
@@ -477,7 +478,7 @@
                         ? route('website-builder.subdomain.blog', ['subdomain' => $sub, 'id' => $bIdx])
                         : route('website-builder.templates.real_estate.blog', ['id' => $bIdx]);
                 @endphp
-                <article style="background:#fff;border-radius:16px;overflow:hidden;border:1px solid #ebe3d0;box-shadow:0 8px 24px rgba(11,28,52,0.06);display:flex;flex-direction:column;">
+                <article class="re-blog-card" style="background:#fff;border-radius:16px;overflow:hidden;border:1px solid #ebe3d0;box-shadow:0 8px 24px rgba(11,28,52,0.06);display:flex;flex-direction:column;">
                     <a href="{{ $bUrl }}" style="display:block;height:195px;overflow:hidden;position:relative;">
                         <img src="{{ $bImg }}" alt="{{ $bItem['title'] ?? 'Blog' }}" style="width:100%;height:100%;object-fit:cover;transition:transform .35s ease;" onerror="this.src='{{ asset('assets/website_builder/Templates/Real_estate/property_villa.jpg') }}';">
                         <span style="position:absolute;top:12px;left:12px;background:#0b1c34;color:#e7b657;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;">{{ $bItem['category'] ?? 'Real Estate' }}</span>
@@ -510,18 +511,32 @@
 @endif
 
 <!-- Watch Video Modal -->
-<div id="reVideoModal" class="re-modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
+<div id="reVideoModal" class="re-modal-backdrop" onclick="if(event.target===this)reCloseVideoModal()">
     <div class="re-modal-box">
         <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.1);">
             <strong class="re-serif" style="font-size:17px;">Property Walkthrough Tour</strong>
-            <button type="button" onclick="document.getElementById('reVideoModal').classList.remove('open')" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">&times;</button>
+            <button type="button" onclick="reCloseVideoModal()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">&times;</button>
         </div>
         <div style="position:relative;padding-top:56.25%;">
-            <iframe src="{{ $re['video_url'] ?? 'https://www.youtube.com/embed/ysz5S6PUM-U' }}" title="Property Tour"
+            <iframe id="reVideoIframe" data-src="{{ $re['video_url'] ?? 'https://www.youtube.com/embed/ysz5S6PUM-U' }}" src="about:blank" title="Property Tour"
                     style="position:absolute;inset:0;width:100%;height:100%;border:0;" allowfullscreen></iframe>
         </div>
     </div>
 </div>
+<script>
+function reOpenVideoModal() {
+    var m = document.getElementById('reVideoModal');
+    var f = document.getElementById('reVideoIframe');
+    if (f && f.dataset.src) f.src = f.dataset.src;
+    if (m) m.classList.add('open');
+}
+function reCloseVideoModal() {
+    var m = document.getElementById('reVideoModal');
+    var f = document.getElementById('reVideoIframe');
+    if (m) m.classList.remove('open');
+    if (f) f.src = 'about:blank';
+}
+</script>
 @endsection
 
 @push('scripts')

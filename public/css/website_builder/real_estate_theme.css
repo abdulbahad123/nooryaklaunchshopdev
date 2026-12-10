@@ -1214,6 +1214,18 @@ body.re-body {
   }
   .re-testi-grid::-webkit-scrollbar { display: none; }
   .re-testi-card { flex: 0 0 100%; min-width: 100%; scroll-snap-align: start; }
+  .re-slide-arrow, .re-hero-arrow { display: none !important; }
+  .re-blogs-grid {
+    display: flex !important;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 12px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 6px;
+  }
+  .re-blogs-grid::-webkit-scrollbar { display: none; }
+  .re-blog-card { flex: 0 0 100%; min-width: 100%; scroll-snap-align: start; }
   .re-cta-inner { flex-direction: column; text-align: center; }
   .re-cta-left { flex-direction: column; }
   .re-footer-grid { grid-template-columns: 1fr 1fr; gap: 20px 16px; }
@@ -1281,4 +1293,9 @@ body.re-body {
   .re-prop-card,
   .re-land-card { flex: 0 0 100%; }
   .re-card-media { height: 155px; }
+}
+.re-blogs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px;
 }
