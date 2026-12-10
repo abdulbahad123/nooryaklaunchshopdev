@@ -455,6 +455,22 @@ body.re-body {
   grid-template-columns: repeat(6, 1fr);
   gap: 14px;
 }
+.re-services-grid.re-services-slider {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  gap: 14px;
+  padding: 4px 2px 10px;
+}
+.re-services-grid.re-services-slider::-webkit-scrollbar { display: none; }
+.re-services-grid.re-services-slider .re-service-card {
+  flex: 0 0 calc((100% - 70px) / 6);
+  min-width: calc((100% - 70px) / 6);
+  scroll-snap-align: start;
+}
 .re-service-card {
   background: linear-gradient(180deg, #fffdf8 0%, #f8ebd0 100%);
   border: 1px solid rgba(212, 161, 62, 0.34);
@@ -1121,6 +1137,10 @@ body.re-body {
   .re-nav { display: none; }
   .re-mobile-toggle { display: inline-flex; }
   .re-services-grid { grid-template-columns: repeat(3, 1fr); }
+  .re-services-grid.re-services-slider .re-service-card {
+    flex: 0 0 calc((100% - 28px) / 3);
+    min-width: calc((100% - 28px) / 3);
+  }
   .re-prop-card,
   .re-land-card { flex: 0 0 calc((100% - 28px) / 3); }
   .re-why-visit-grid { grid-template-columns: 1fr; }

@@ -2872,69 +2872,29 @@ class FrontendController extends Controller
             }
 
             $receiverEmail = trim((string) ($agencySetting->contact_receiver_email ?: ($agencySetting->email ?: ($customer->email ?? ''))));
-            if ($receiverEmail !== '' || !empty($request->email)) {
-                $backupConfig = config('mail.mailers.smtp');
-                $agencyHost = (!empty($agencySetting->smtp_host) && !str_contains($agencySetting->smtp_host, 'metroshop.in')) ? $agencySetting->smtp_host : env('MAIL_HOST', 'mail.saasreselling.com');
-                $agencyPort = !empty($agencySetting->smtp_port) ? $agencySetting->smtp_port : env('MAIL_PORT', 465);
-                $agencyUser = (!empty($agencySetting->smtp_username) && !str_contains($agencySetting->smtp_username, 'metroshop.in')) ? $agencySetting->smtp_username : env('MAIL_USERNAME', 'admin@saasreselling.com');
-                $agencyPass = !empty($agencySetting->smtp_password) ? $agencySetting->smtp_password : env('MAIL_PASSWORD', 'Admin@nooryak');
-                $agencyEnc  = !empty($agencySetting->smtp_encryption) ? $agencySetting->smtp_encryption : env('MAIL_ENCRYPTION', 'ssl');
+            $visitorEmail  = trim((string) ($request->email ?? ''));
+            if ($receiverEmail !== '' || $visitorEmail !== '') {
+                $subject = $agencySetting->contact_receiver_subject ?: ('New Lead: ' . ($request->subject ?: 'Contact Form Submission'));
+                $body = "<p><strong>Name: </strong>" . htmlspecialchars($request->name) . "</p>
+                         <p><strong>Email: </strong>" . htmlspecialchars($request->email) . "</p>
+                         <p><strong>Phone: </strong>" . htmlspecialchars((string) $request->phone) . "</p>
+                         <p><strong>Subject: </strong>" . htmlspecialchars((string) $request->subject) . "</p>
+                         <p><strong>Message: </strong><br/>" . nl2br(e($request->message)) . "</p>";
+                $userCopySubject = "Thank you for contacting us - " . ($request->subject ?: 'We received your message');
+                $userCopyBody = "<p>Hello " . htmlspecialchars($request->name) . ",</p>"
+                    . "<p>Thank you for reaching out to us. We have received your inquiry and our team will get back to you shortly.</p>"
+                    . "<p><strong>Your Message:</strong><br/>" . nl2br(htmlspecialchars($request->message)) . "</p>";
 
-                config([
-                    'mail.mailers.smtp.host' => $agencyHost,
-                    'mail.mailers.smtp.port' => $agencyPort,
-                    'mail.mailers.smtp.username' => $agencyUser,
-                    'mail.mailers.smtp.password' => $agencyPass,
-                    'mail.mailers.smtp.encryption' => $agencyEnc ?: null,
-                    'mail.from.address' => $agencyUser,
-                    'mail.from.name' => $agencySetting->site_title ?? 'Contact Form',
-                ]);
-
-                if ($receiverEmail !== '' && filter_var($receiverEmail, FILTER_VALIDATE_EMAIL)) {
-                    $subject = $agencySetting->contact_receiver_subject ?: ('New Lead: ' . ($request->subject ?: 'Contact Form Submission'));
-                    $body = "<p><strong>Name: </strong>" . htmlspecialchars($request->name) . "</p>
-                             <p><strong>Email: </strong>" . htmlspecialchars($request->email) . "</p>
-                             <p><strong>Phone: </strong>" . htmlspecialchars((string) $request->phone) . "</p>
-                             <p><strong>Subject: </strong>" . htmlspecialchars((string) $request->subject) . "</p>
-                             <p><strong>Message: </strong><br/>" . nl2br(e($request->message)) . "</p>";
-
-                    try {
-                        \Illuminate\Support\Facades\Mail::html($body, function ($message) use ($receiverEmail, $subject) {
-                            $message->to($receiverEmail)->subject($subject);
-                        });
-                    } catch (\Throwable $e) {
-                        \Illuminate\Support\Facades\Log::warning('Agency SMTP failed, retrying with system SMTP: ' . $e->getMessage());
-                        try {
-                            config(['mail.mailers.smtp' => $backupConfig]);
-                            \Illuminate\Support\Facades\Mail::html($body, function ($message) use ($receiverEmail, $subject) {
-                                $message->to($receiverEmail)->subject($subject);
-                            });
-                        } catch (\Throwable $e2) {
-                            \Illuminate\Support\Facades\Log::error('Fallback SMTP failed (agency contact): ' . $e2->getMessage());
-                        }
-                    }
-                }
-
-                if (!empty($request->email)) {
-                    $userCopySubject = "Thank you for contacting us - " . ($request->subject ?: 'We received your message');
-                    $userCopyBody = "<p>Hello " . htmlspecialchars($request->name) . ",</p>"
-                        . "<p>Thank you for reaching out to us. We have received your inquiry and our team will get back to you shortly.</p>"
-                        . "<p><strong>Your Message:</strong><br/>" . nl2br(htmlspecialchars($request->message)) . "</p>";
-                    try {
-                        \Illuminate\Support\Facades\Mail::html($userCopyBody, function ($msg) use ($request, $userCopySubject) {
-                            $msg->to($request->email)->subject($userCopySubject);
-                        });
-                    } catch (\Throwable $e) {
-                        try {
-                            config(['mail.mailers.smtp' => $backupConfig]);
-                            \Illuminate\Support\Facades\Mail::html($userCopyBody, function ($msg) use ($request, $userCopySubject) {
-                                $msg->to($request->email)->subject($userCopySubject);
-                            });
-                        } catch (\Throwable $e2) {}
-                    }
-                }
-
-                config(['mail.mailers.smtp' => $backupConfig]);
+                $this->dispatchAgencySmtpEmails(
+                    $agencySetting,
+                    $agencySetting->site_title ?? 'Contact Form',
+                    $receiverEmail,
+                    $subject,
+                    $body,
+                    $visitorEmail,
+                    $userCopySubject,
+                    $userCopyBody
+                );
             }
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('Agency Contact Submit Error: ' . $e->getMessage());
@@ -3018,24 +2978,7 @@ class FrontendController extends Controller
             ]);
 
             $receiverEmail = trim((string) ($agencySetting->contact_receiver_email ?: ($agencySetting->email ?: ($customer->email ?? ''))));
-            $backupConfig = config('mail.mailers.smtp');
-            $agencyHost = (!empty($agencySetting->smtp_host) && !str_contains($agencySetting->smtp_host, 'metroshop.in')) ? $agencySetting->smtp_host : env('MAIL_HOST', 'mail.saasreselling.com');
-            $agencyPort = !empty($agencySetting->smtp_port) ? $agencySetting->smtp_port : env('MAIL_PORT', 465);
-            $agencyUser = (!empty($agencySetting->smtp_username) && !str_contains($agencySetting->smtp_username, 'metroshop.in')) ? $agencySetting->smtp_username : env('MAIL_USERNAME', 'admin@saasreselling.com');
-            $agencyPass = !empty($agencySetting->smtp_password) ? $agencySetting->smtp_password : env('MAIL_PASSWORD', 'Admin@nooryak');
-            $agencyEnc  = !empty($agencySetting->smtp_encryption) ? $agencySetting->smtp_encryption : env('MAIL_ENCRYPTION', 'ssl');
-            $siteTitle  = $agencySetting->site_title ?? 'TaxiGo Mobility';
-
-            config([
-                'mail.mailers.smtp.host' => $agencyHost,
-                'mail.mailers.smtp.port' => $agencyPort,
-                'mail.mailers.smtp.username' => $agencyUser,
-                'mail.mailers.smtp.password' => $agencyPass,
-                'mail.mailers.smtp.encryption' => $agencyEnc ?: null,
-                'mail.from.address' => $agencyUser,
-                'mail.from.name' => $siteTitle,
-            ]);
-
+            $siteTitle = $agencySetting->site_title ?? 'TaxiGo Mobility';
             $emailDetailsHtml = "<div style='font-family:Arial,sans-serif;max-width:560px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;'>"
                 . "<div style='background:#0D0F12;color:#ffffff;padding:18px 24px;'>"
                 . "<h2 style='margin:0;color:#FFB800;font-size:18px;'>{$siteTitle} - Ride Booking Details</h2>"
@@ -3046,38 +2989,16 @@ class FrontendController extends Controller
                 . "<p>" . nl2br(htmlspecialchars($formattedMessage)) . "</p>"
                 . "</div></div>";
 
-            if ($receiverEmail !== '' && filter_var($receiverEmail, FILTER_VALIDATE_EMAIL)) {
-                try {
-                    \Illuminate\Support\Facades\Mail::html($emailDetailsHtml, function ($msg) use ($receiverEmail, $subject) {
-                        $msg->to($receiverEmail)->subject("New {$subject}");
-                    });
-                } catch (\Throwable $e) {
-                    \Illuminate\Support\Facades\Log::warning('Texigo booking agency SMTP failed, retrying with system SMTP: ' . $e->getMessage());
-                    try {
-                        config(['mail.mailers.smtp' => $backupConfig]);
-                        \Illuminate\Support\Facades\Mail::html($emailDetailsHtml, function ($msg) use ($receiverEmail, $subject) {
-                            $msg->to($receiverEmail)->subject("New {$subject}");
-                        });
-                    } catch (\Throwable $e2) {}
-                }
-            }
-
-            try {
-                \Illuminate\Support\Facades\Mail::html($emailDetailsHtml, function ($msg) use ($validated, $subject, $siteTitle) {
-                    $msg->to($validated['email'], $validated['name'])
-                        ->subject("{$siteTitle} - Confirmation Copy: {$subject}");
-                });
-            } catch (\Throwable $e) {
-                try {
-                    config(['mail.mailers.smtp' => $backupConfig]);
-                    \Illuminate\Support\Facades\Mail::html($emailDetailsHtml, function ($msg) use ($validated, $subject, $siteTitle) {
-                        $msg->to($validated['email'], $validated['name'])
-                            ->subject("{$siteTitle} - Confirmation Copy: {$subject}");
-                    });
-                } catch (\Throwable $e2) {}
-            }
-
-            config(['mail.mailers.smtp' => $backupConfig]);
+            $this->dispatchAgencySmtpEmails(
+                $agencySetting,
+                $siteTitle,
+                $receiverEmail,
+                "New {$subject}",
+                $emailDetailsHtml,
+                trim((string) $validated['email']),
+                "{$siteTitle} - Confirmation Copy: {$subject}",
+                $emailDetailsHtml
+            );
 
             return response()->json([
                 'status'  => 1,
@@ -3090,6 +3011,76 @@ class FrontendController extends Controller
                 'message' => 'Unable to save ride booking right now. Please try again.',
             ], 500);
         }
+    }
+
+    /**
+     * Dispatch agency lead & visitor confirmation emails after the HTTP response
+     * so all theme forms submit instantaneously without waiting on SMTP handshakes.
+     */
+    private function dispatchAgencySmtpEmails(
+        $agencySetting,
+        string $fromName,
+        string $receiverEmail,
+        string $adminSubject,
+        string $adminBody,
+        string $visitorEmail = '',
+        string $visitorSubject = '',
+        string $visitorBody = ''
+    ): void {
+        $backupConfig = config('mail.mailers.smtp');
+        $agencyHost = (!empty($agencySetting->smtp_host) && !str_contains($agencySetting->smtp_host, 'metroshop.in')) ? $agencySetting->smtp_host : env('MAIL_HOST', 'mail.saasreselling.com');
+        $agencyPort = !empty($agencySetting->smtp_port) ? $agencySetting->smtp_port : env('MAIL_PORT', 465);
+        $agencyUser = (!empty($agencySetting->smtp_username) && !str_contains($agencySetting->smtp_username, 'metroshop.in')) ? $agencySetting->smtp_username : env('MAIL_USERNAME', 'admin@saasreselling.com');
+        $agencyPass = !empty($agencySetting->smtp_password) ? $agencySetting->smtp_password : env('MAIL_PASSWORD', 'Admin@nooryak');
+        $agencyEnc  = !empty($agencySetting->smtp_encryption) ? $agencySetting->smtp_encryption : env('MAIL_ENCRYPTION', 'ssl');
+
+        dispatch(function () use (
+            $backupConfig, $agencyHost, $agencyPort, $agencyUser, $agencyPass, $agencyEnc,
+            $fromName, $receiverEmail, $adminSubject, $adminBody, $visitorEmail, $visitorSubject, $visitorBody
+        ) {
+            try {
+                config([
+                    'mail.mailers.smtp.host' => $agencyHost,
+                    'mail.mailers.smtp.port' => $agencyPort,
+                    'mail.mailers.smtp.username' => $agencyUser,
+                    'mail.mailers.smtp.password' => $agencyPass,
+                    'mail.mailers.smtp.encryption' => $agencyEnc ?: null,
+                    'mail.mailers.smtp.timeout' => 5,
+                    'mail.from.address' => $agencyUser,
+                    'mail.from.name' => $fromName,
+                ]);
+
+                $hasDistinctBackup = is_array($backupConfig)
+                    && (($backupConfig['host'] ?? '') !== $agencyHost || ($backupConfig['username'] ?? '') !== $agencyUser);
+
+                $sendWithFallback = function (string $to, string $subj, string $html) use ($backupConfig, $hasDistinctBackup) {
+                    if ($to === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) return;
+                    try {
+                        \Illuminate\Support\Facades\Mail::html($html, function ($m) use ($to, $subj) {
+                            $m->to($to)->subject($subj);
+                        });
+                    } catch (\Throwable $e) {
+                        if ($hasDistinctBackup) {
+                            try {
+                                $fb = $backupConfig;
+                                $fb['timeout'] = 5;
+                                config(['mail.mailers.smtp' => $fb]);
+                                \Illuminate\Support\Facades\Mail::html($html, function ($m) use ($to, $subj) {
+                                    $m->to($to)->subject($subj);
+                                });
+                            } catch (\Throwable $e2) {
+                                \Illuminate\Support\Facades\Log::error('Fallback SMTP failed: ' . $e2->getMessage());
+                            }
+                        }
+                    }
+                };
+
+                $sendWithFallback($receiverEmail, $adminSubject, $adminBody);
+                $sendWithFallback($visitorEmail, $visitorSubject, $visitorBody);
+            } finally {
+                config(['mail.mailers.smtp' => $backupConfig]);
+            }
+        })->afterResponse();
     }
 
     public function submitPublicContact(Request $request)

@@ -126,21 +126,34 @@
             <p class="re-sec-sub">{{ $agency->services_subtitle ?? 'From buying to investing, we are here to guide you at every step.' }}</p>
         </div>
 
-        <div class="re-services-grid">
-            @foreach($services as $srv)
-                <div class="re-service-card">
-                    <div>
-                        <div class="re-service-icon">
-                            <i class="fa-solid {{ $srv['icon'] ?? 'fa-house-chimney' }}"></i>
+        @php $isServicesSlider = count($services) > 6; @endphp
+        <div class="{{ $isServicesSlider ? 're-carousel-box' : '' }}">
+            @if($isServicesSlider)
+                <button type="button" class="re-slide-arrow prev" onclick="reSlideTrack('reServicesTrack', -1)" aria-label="Previous services">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+            @endif
+            <div class="re-services-grid {{ $isServicesSlider ? 're-services-slider' : '' }}" id="reServicesTrack">
+                @foreach($services as $srv)
+                    <div class="re-service-card">
+                        <div>
+                            <div class="re-service-icon">
+                                <i class="fa-solid {{ $srv['icon'] ?? 'fa-house-chimney' }}"></i>
+                            </div>
+                            <h3 class="re-service-title">{{ $srv['title'] ?? 'Service' }}</h3>
+                            <p class="re-service-desc">{{ $srv['description'] ?? ($srv['desc'] ?? '') }}</p>
                         </div>
-                        <h3 class="re-service-title">{{ $srv['title'] ?? 'Service' }}</h3>
-                        <p class="re-service-desc">{{ $srv['description'] ?? ($srv['desc'] ?? '') }}</p>
+                        <a href="{{ $servicesUrl }}" class="re-service-arrow" aria-label="{{ $srv['title'] ?? 'Learn more' }}">
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
                     </div>
-                    <a href="{{ $servicesUrl }}" class="re-service-arrow" aria-label="{{ $srv['title'] ?? 'Learn more' }}">
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </a>
-                </div>
-            @endforeach
+                @endforeach
+            </div>
+            @if($isServicesSlider)
+                <button type="button" class="re-slide-arrow next" onclick="reSlideTrack('reServicesTrack', 1)" aria-label="Next services">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            @endif
         </div>
     </div>
 </section>
