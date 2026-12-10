@@ -15,14 +15,14 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; max-width: 100%; overflow-x: hidden; }
+html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
 body.re-body {
   margin: 0;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   color: var(--re-text);
   background: #fdfaf3;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .re-serif { font-family: 'Playfair Display', Georgia, serif; }
@@ -213,12 +213,17 @@ body.re-body {
   overflow: hidden;
   background: var(--re-navy);
 }
-.re-hero-slide {
-  display: none;
-  animation: reFadeIn 0.45s ease;
+.re-hero-track {
+  display: flex;
+  width: 100%;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
-.re-hero-slide.active { display: flex; }
-@keyframes reFadeIn { from { opacity: 0.35; } to { opacity: 1; } }
+.re-hero-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+}
 .re-hero-arrow {
   position: absolute;
   top: 46%;
@@ -1062,6 +1067,17 @@ body.re-body {
 }
 .re-subpage-hero p { color: #cbd5e1; max-width: 680px; margin: 0 auto; font-size: 15px; }
 
+.re-detail-layout {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+.re-detail-sticky {
+  position: sticky;
+  top: 90px;
+}
+
 /* Video Modal */
 .re-modal-backdrop {
   display: none;
@@ -1111,6 +1127,8 @@ body.re-body {
   .re-prop-card,
   .re-land-card { flex: 0 0 calc((100% - 28px) / 3); }
   .re-why-visit-grid { grid-template-columns: 1fr; }
+  .re-detail-layout { grid-template-columns: 1fr; }
+  .re-detail-sticky { position: static; }
   .re-footer-grid { grid-template-columns: repeat(2, 1fr); }
 }
 

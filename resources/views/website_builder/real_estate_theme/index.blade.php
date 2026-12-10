@@ -50,42 +50,44 @@
 
 <!-- 1. HERO BANNER SLIDER -->
 <section class="re-hero-slider" id="reHeroSlider">
-    @foreach($heroSlides as $sIdx => $slide)
-        @php
-            $sImgRaw = trim((string)($slide['image'] ?? $rawHeroImg));
-            $sImg = str_starts_with($sImgRaw, 'http') ? $sImgRaw : asset($sImgRaw);
-            $sTitle = trim((string)($slide['title'] ?? $rawTitle));
-            $sLines = preg_split("/\r\n|\n|\r/", $sTitle, 2);
-            $sLine1 = $sLines[0] ?? 'Find Your';
-            $sLine2 = $sLines[1] ?? '';
-        @endphp
-        <div class="re-hero re-hero-slide {{ $sIdx === 0 ? 'active' : '' }}" style="background-image:url('{{ $sImg }}');">
-            <div class="re-container re-hero-inner">
-                <div class="re-hero-content">
-                    <div class="re-hero-eyebrow">{{ $slide['badge'] ?? ($agency->hero_badge ?? 'Dream • Invest • Grow') }}</div>
-                    <h1 class="re-hero-title">
-                        {{ $sLine1 }}
-                        @if($sLine2 !== '')<span class="re-gold-line">{{ $sLine2 }}</span>@endif
-                    </h1>
-                    <p class="re-hero-subtitle">{{ $slide['subtitle'] ?? ($agency->hero_subtitle ?? 'Premium Properties & Land for a Better Tomorrow') }}</p>
-                    <div class="re-hero-btns">
-                        <a href="{{ $slide['btn_url'] ?? ($agency->primary_btn_url ?? '#properties') }}" class="re-btn-gold">
-                            <span>{{ $slide['btn_text'] ?? ($agency->primary_btn_text ?? 'Explore Properties') }}</span>
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </a>
-                        <button type="button" class="re-btn-video" onclick="document.getElementById('reVideoModal').classList.add('open')">
-                            <span class="re-btn-video-circle"><i class="fa-solid fa-play"></i></span>
-                            <span>{{ $agency->secondary_btn_text ?? 'Watch Video' }}</span>
-                        </button>
+    <div class="re-hero-track" id="reHeroTrack">
+        @foreach($heroSlides as $sIdx => $slide)
+            @php
+                $sImgRaw = trim((string)($slide['image'] ?? $rawHeroImg));
+                $sImg = str_starts_with($sImgRaw, 'http') ? $sImgRaw : asset($sImgRaw);
+                $sTitle = trim((string)($slide['title'] ?? $rawTitle));
+                $sLines = preg_split("/\r\n|\n|\r/", $sTitle, 2);
+                $sLine1 = $sLines[0] ?? 'Find Your';
+                $sLine2 = $sLines[1] ?? '';
+            @endphp
+            <div class="re-hero re-hero-slide {{ $sIdx === 0 ? 'active' : '' }}" style="background-image:url('{{ $sImg }}');">
+                <div class="re-container re-hero-inner">
+                    <div class="re-hero-content">
+                        <div class="re-hero-eyebrow">{{ $slide['badge'] ?? ($agency->hero_badge ?? 'Dream • Invest • Grow') }}</div>
+                        <h1 class="re-hero-title">
+                            {{ $sLine1 }}
+                            @if($sLine2 !== '')<span class="re-gold-line">{{ $sLine2 }}</span>@endif
+                        </h1>
+                        <p class="re-hero-subtitle">{{ $slide['subtitle'] ?? ($agency->hero_subtitle ?? 'Premium Properties & Land for a Better Tomorrow') }}</p>
+                        <div class="re-hero-btns">
+                            <a href="{{ $slide['btn_url'] ?? ($agency->primary_btn_url ?? '#properties') }}" class="re-btn-gold">
+                                <span>{{ $slide['btn_text'] ?? ($agency->primary_btn_text ?? 'Explore Properties') }}</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+                            <button type="button" class="re-btn-video" onclick="document.getElementById('reVideoModal').classList.add('open')">
+                                <span class="re-btn-video-circle"><i class="fa-solid fa-play"></i></span>
+                                <span>{{ $agency->secondary_btn_text ?? 'Watch Video' }}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="re-hero-script">
+                        {!! nl2br(e(str_replace('Our Priority', "\nOur Priority", $slide['script_text'] ?? ($re['hero_script_text'] ?? 'Your Dream Our Priority')))) !!}
                     </div>
                 </div>
-
-                <div class="re-hero-script">
-                    {!! nl2br(e(str_replace('Our Priority', "\nOur Priority", $slide['script_text'] ?? ($re['hero_script_text'] ?? 'Your Dream Our Priority')))) !!}
-                </div>
             </div>
-        </div>
-    @endforeach
+        @endforeach
+    </div>
 
     @if(count($heroSlides) > 1)
         <button type="button" class="re-hero-arrow prev" onclick="reHeroStep(-1)" aria-label="Previous slide"><i class="fa-solid fa-chevron-left"></i></button>
@@ -129,12 +131,7 @@
                 <div class="re-service-card">
                     <div>
                         <div class="re-service-icon">
-                            @if(!empty($srv['image']))
-                                @php $srvImg = str_starts_with($srv['image'], 'http') ? $srv['image'] : asset($srv['image']); @endphp
-                                <img src="{{ $srvImg }}" alt="{{ $srv['title'] ?? 'Service' }}" style="width:42px;height:42px;object-fit:cover;border-radius:10px;">
-                            @else
-                                <i class="fa-solid {{ $srv['icon'] ?? 'fa-house-chimney' }}"></i>
-                            @endif
+                            <i class="fa-solid {{ $srv['icon'] ?? 'fa-house-chimney' }}"></i>
                         </div>
                         <h3 class="re-service-title">{{ $srv['title'] ?? 'Service' }}</h3>
                         <p class="re-service-desc">{{ $srv['description'] ?? ($srv['desc'] ?? '') }}</p>
@@ -450,10 +447,14 @@
 <script>
 let reHeroIdx = 0;
 function reHeroGo(idx) {
+    const track = document.getElementById('reHeroTrack');
     const slides = document.querySelectorAll('#reHeroSlider .re-hero-slide');
     const dots = document.querySelectorAll('#reHeroSlider .re-hero-dot');
     if (!slides.length) return;
     reHeroIdx = (idx + slides.length) % slides.length;
+    if (track) {
+        track.style.transform = 'translateX(-' + (reHeroIdx * 100) + '%)';
+    }
     slides.forEach((s, i) => s.classList.toggle('active', i === reHeroIdx));
     dots.forEach((d, i) => d.classList.toggle('active', i === reHeroIdx));
 }

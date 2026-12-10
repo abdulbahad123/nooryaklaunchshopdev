@@ -48,96 +48,100 @@
     </div>
 </section>
 
-<section style="padding:38px 0 60px;">
+<section style="padding:36px 0 64px;">
     <div class="re-container">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(310px, 1fr));gap:26px;align-items:start;">
-            <!-- Left Detail Column (Gallery, Specs, Description, Amenities) -->
-            <div style="grid-column: span 1;">
-                <div style="background:#fff;border:1px solid rgba(212,161,62,0.3);border-radius:16px;overflow:hidden;box-shadow:0 10px 28px rgba(15,23,42,0.06);margin-bottom:22px;">
-                    <div style="position:relative;height:380px;background:#0b1c34;">
-                        <img id="reDetailMainImg" src="{{ $mainImg }}" alt="{{ $title }}" style="width:100%;height:100%;object-fit:cover;">
-                        <span class="re-badge-status" style="top:16px;left:16px;font-size:12.5px;padding:6px 14px;">{{ $badge }}</span>
+        <div class="re-detail-layout">
+            <!-- Left Scrollable Detail Column -->
+            <div class="re-detail-main">
+                <div style="background:#fff;border:1px solid rgba(212,161,62,0.32);border-radius:18px;overflow:hidden;box-shadow:0 12px 32px rgba(15,23,42,0.07);margin-bottom:24px;">
+                    <div style="position:relative;height:410px;background:#0b1c34;">
+                        <img id="reDetailMainImg" src="{{ $mainImg }}" alt="{{ $title }}" style="width:100%;height:100%;object-fit:cover;transition:opacity .25s ease;">
+                        <span class="re-badge-status" style="top:16px;left:16px;font-size:12.5px;padding:6px 15px;">{{ $badge }}</span>
+                        <span style="position:absolute;top:16px;right:16px;padding:6px 12px;border-radius:999px;background:rgba(8,21,41,0.78);border:1px solid rgba(231,182,87,0.45);color:#f3cd7a;font-size:11.5px;font-weight:700;">
+                            <i class="fa-solid fa-shield-halved me-1"></i> Verified Listing
+                        </span>
                     </div>
                     @if(count($galleryImgs) > 1)
-                        <div style="display:flex;gap:10px;padding:12px;overflow-x:auto;background:#fdfaf3;">
-                            @foreach($galleryImgs as $gUrl)
-                                <img src="{{ $gUrl }}" alt="Gallery" onclick="document.getElementById('reDetailMainImg').src=this.src"
-                                     style="width:88px;height:62px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid rgba(212,161,62,0.45);flex-shrink:0;">
+                        <div style="display:flex;gap:10px;padding:12px 14px;overflow-x:auto;background:#fdfaf3;border-top:1px solid rgba(212,161,62,0.18);">
+                            @foreach($galleryImgs as $gi => $gUrl)
+                                <img src="{{ $gUrl }}" alt="Gallery" onclick="document.getElementById('reDetailMainImg').src=this.src;document.querySelectorAll('.re-detail-thumb').forEach(t=>t.style.borderColor='rgba(212,161,62,0.3)');this.style.borderColor='#0b1c34';"
+                                     class="re-detail-thumb"
+                                     style="width:92px;height:64px;object-fit:cover;border-radius:10px;cursor:pointer;border:2px solid {{ $gi === 0 ? '#0b1c34' : 'rgba(212,161,62,0.3)' }};flex-shrink:0;transition:all .2s;">
                             @endforeach
                         </div>
                     @endif
                 </div>
 
                 <!-- Price + Specs Summary -->
-                <div class="re-panel-navy" style="padding:22px;margin-bottom:22px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.12);margin-bottom:14px;">
+                <div class="re-panel-navy" style="padding:24px;margin-bottom:24px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,0.12);margin-bottom:16px;">
                         <div>
-                            <div style="font-size:12px;color:#cbd5e1;">Asking Price</div>
-                            <div style="font-size:28px;font-weight:800;color:#e7b657;">{{ $price }}</div>
+                            <div style="font-size:12px;color:#cbd5e1;text-transform:uppercase;letter-spacing:0.06em;">Asking Price</div>
+                            <div style="font-size:30px;font-weight:800;color:#e7b657;line-height:1.15;">{{ $price }}</div>
                         </div>
                         <span class="re-btn-gold" style="pointer-events:none;">{{ $item['category'] ?? ($kind === 'land' ? 'Land & Plot' : 'Residence') }}</span>
                     </div>
 
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:12px;">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:12px;">
                         @if($kind === 'land')
-                            <div style="background:rgba(255,255,255,0.05);padding:10px 12px;border-radius:10px;">
-                                <div style="font-size:11px;color:#cbd5e1;">Plot Area</div>
-                                <div style="font-weight:700;font-size:14px;"><i class="fa-solid fa-vector-square text-warning"></i> {{ $item['area'] ?? ($defaultFallback['area'] ?? '2 Acres') }}</div>
+                            <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(231,182,87,0.16);padding:12px 14px;border-radius:12px;">
+                                <div style="font-size:11px;color:#cbd5e1;margin-bottom:3px;">Plot Area</div>
+                                <div style="font-weight:700;font-size:14.5px;color:#fff;"><i class="fa-solid fa-vector-square" style="color:#e7b657;margin-right:6px;"></i>{{ $item['area'] ?? ($defaultFallback['area'] ?? '2 Acres') }}</div>
                             </div>
-                            <div style="background:rgba(255,255,255,0.05);padding:10px 12px;border-radius:10px;">
-                                <div style="font-size:11px;color:#cbd5e1;">Zoning / Approval</div>
-                                <div style="font-weight:700;font-size:14px;">{{ $item['zoning'] ?? ($defaultFallback['zoning'] ?? 'NA Approved') }}</div>
+                            <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(231,182,87,0.16);padding:12px 14px;border-radius:12px;">
+                                <div style="font-size:11px;color:#cbd5e1;margin-bottom:3px;">Zoning / Approval</div>
+                                <div style="font-weight:700;font-size:14.5px;color:#fff;"><i class="fa-solid fa-file-shield" style="color:#e7b657;margin-right:6px;"></i>{{ $item['zoning'] ?? ($defaultFallback['zoning'] ?? 'NA Approved') }}</div>
                             </div>
-                            <div style="background:rgba(255,255,255,0.05);padding:10px 12px;border-radius:10px;">
-                                <div style="font-size:11px;color:#cbd5e1;">Dimensions</div>
-                                <div style="font-weight:700;font-size:14px;">{{ $item['dimensions'] ?? ($defaultFallback['dimensions'] ?? 'Standard Plot') }}</div>
+                            <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(231,182,87,0.16);padding:12px 14px;border-radius:12px;">
+                                <div style="font-size:11px;color:#cbd5e1;margin-bottom:3px;">Dimensions</div>
+                                <div style="font-weight:700;font-size:14.5px;color:#fff;"><i class="fa-solid fa-ruler-combined" style="color:#e7b657;margin-right:6px;"></i>{{ $item['dimensions'] ?? ($defaultFallback['dimensions'] ?? 'Standard Plot') }}</div>
                             </div>
-                            <div style="background:rgba(255,255,255,0.05);padding:10px 12px;border-radius:10px;">
-                                <div style="font-size:11px;color:#cbd5e1;">Road Width</div>
-                                <div style="font-weight:700;font-size:14px;">{{ $item['road_width'] ?? ($defaultFallback['road_width'] ?? '40 ft Road') }}</div>
+                            <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(231,182,87,0.16);padding:12px 14px;border-radius:12px;">
+                                <div style="font-size:11px;color:#cbd5e1;margin-bottom:3px;">Road Width</div>
+                                <div style="font-weight:700;font-size:14.5px;color:#fff;"><i class="fa-solid fa-road" style="color:#e7b657;margin-right:6px;"></i>{{ $item['road_width'] ?? ($defaultFallback['road_width'] ?? '40 ft Road') }}</div>
                             </div>
                         @else
-                            <div style="background:rgba(255,255,255,0.05);padding:10px 12px;border-radius:10px;">
-                                <div style="font-size:11px;color:#cbd5e1;">Bedrooms</div>
-                                <div style="font-weight:700;font-size:14px;"><i class="fa-solid fa-bed"></i> {{ $item['beds'] ?? ($defaultFallback['beds'] ?? '4 Beds') }}</div>
+                            <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(231,182,87,0.16);padding:12px 14px;border-radius:12px;">
+                                <div style="font-size:11px;color:#cbd5e1;margin-bottom:3px;">Bedrooms</div>
+                                <div style="font-weight:700;font-size:14.5px;color:#fff;"><i class="fa-solid fa-bed" style="color:#e7b657;margin-right:6px;"></i>{{ $item['beds'] ?? ($defaultFallback['beds'] ?? '4 Beds') }}</div>
                             </div>
-                            <div style="background:rgba(255,255,255,0.05);padding:10px 12px;border-radius:10px;">
-                                <div style="font-size:11px;color:#cbd5e1;">Bathrooms</div>
-                                <div style="font-weight:700;font-size:14px;"><i class="fa-solid fa-bath"></i> {{ $item['baths'] ?? ($defaultFallback['baths'] ?? '3 Baths') }}</div>
+                            <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(231,182,87,0.16);padding:12px 14px;border-radius:12px;">
+                                <div style="font-size:11px;color:#cbd5e1;margin-bottom:3px;">Bathrooms</div>
+                                <div style="font-weight:700;font-size:14.5px;color:#fff;"><i class="fa-solid fa-bath" style="color:#e7b657;margin-right:6px;"></i>{{ $item['baths'] ?? ($defaultFallback['baths'] ?? '3 Baths') }}</div>
                             </div>
-                            <div style="background:rgba(255,255,255,0.05);padding:10px 12px;border-radius:10px;">
-                                <div style="font-size:11px;color:#cbd5e1;">Built-up Area</div>
-                                <div style="font-weight:700;font-size:14px;"><i class="fa-solid fa-ruler-combined"></i> {{ $item['sqft'] ?? ($defaultFallback['sqft'] ?? '2,800 sqft') }}</div>
+                            <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(231,182,87,0.16);padding:12px 14px;border-radius:12px;">
+                                <div style="font-size:11px;color:#cbd5e1;margin-bottom:3px;">Built-up Area</div>
+                                <div style="font-weight:700;font-size:14.5px;color:#fff;"><i class="fa-solid fa-ruler-combined" style="color:#e7b657;margin-right:6px;"></i>{{ $item['sqft'] ?? ($defaultFallback['sqft'] ?? '2,800 sqft') }}</div>
                             </div>
-                            <div style="background:rgba(255,255,255,0.05);padding:10px 12px;border-radius:10px;">
-                                <div style="font-size:11px;color:#cbd5e1;">Possession</div>
-                                <div style="font-weight:700;font-size:14px;">{{ $item['possession'] ?? ($defaultFallback['possession'] ?? 'Ready to Move') }}</div>
+                            <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(231,182,87,0.16);padding:12px 14px;border-radius:12px;">
+                                <div style="font-size:11px;color:#cbd5e1;margin-bottom:3px;">Possession</div>
+                                <div style="font-weight:700;font-size:14.5px;color:#fff;"><i class="fa-solid fa-key" style="color:#e7b657;margin-right:6px;"></i>{{ $item['possession'] ?? ($defaultFallback['possession'] ?? 'Ready to Move') }}</div>
                             </div>
-                            <div style="background:rgba(255,255,255,0.05);padding:10px 12px;border-radius:10px;">
-                                <div style="font-size:11px;color:#cbd5e1;">Facing</div>
-                                <div style="font-weight:700;font-size:14px;">{{ $item['facing'] ?? ($defaultFallback['facing'] ?? 'East Facing') }}</div>
+                            <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(231,182,87,0.16);padding:12px 14px;border-radius:12px;">
+                                <div style="font-size:11px;color:#cbd5e1;margin-bottom:3px;">Facing</div>
+                                <div style="font-weight:700;font-size:14.5px;color:#fff;"><i class="fa-regular fa-compass" style="color:#e7b657;margin-right:6px;"></i>{{ $item['facing'] ?? ($defaultFallback['facing'] ?? 'East Facing') }}</div>
                             </div>
-                            <div style="background:rgba(255,255,255,0.05);padding:10px 12px;border-radius:10px;">
-                                <div style="font-size:11px;color:#cbd5e1;">Parking</div>
-                                <div style="font-weight:700;font-size:14px;">{{ $item['parking'] ?? ($defaultFallback['parking'] ?? '2 Covered Parks') }}</div>
+                            <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(231,182,87,0.16);padding:12px 14px;border-radius:12px;">
+                                <div style="font-size:11px;color:#cbd5e1;margin-bottom:3px;">Parking</div>
+                                <div style="font-weight:700;font-size:14.5px;color:#fff;"><i class="fa-solid fa-car" style="color:#e7b657;margin-right:6px;"></i>{{ $item['parking'] ?? ($defaultFallback['parking'] ?? '2 Covered Parks') }}</div>
                             </div>
                         @endif
                     </div>
                 </div>
 
                 @if($desc !== '')
-                <div style="background:#fff;border:1px solid rgba(212,161,62,0.28);border-radius:16px;padding:24px;margin-bottom:22px;">
+                <div style="background:#fff;border:1px solid rgba(212,161,62,0.28);border-radius:18px;padding:26px;margin-bottom:24px;box-shadow:0 6px 20px rgba(15,23,42,0.04);">
                     <h3 class="re-serif" style="margin:0 0 12px;font-size:22px;color:#0b1c34;">Overview &amp; Highlights</h3>
-                    <p style="margin:0;color:#475569;line-height:1.75;font-size:15px;">{!! nl2br(e($desc)) !!}</p>
+                    <p style="margin:0;color:#475569;line-height:1.8;font-size:15px;">{!! nl2br(e($desc)) !!}</p>
                 </div>
                 @endif
 
                 @if(count($amenities) > 0)
-                <div style="background:#fff;border:1px solid rgba(212,161,62,0.28);border-radius:16px;padding:24px;">
+                <div style="background:#fff;border:1px solid rgba(212,161,62,0.28);border-radius:18px;padding:26px;box-shadow:0 6px 20px rgba(15,23,42,0.04);">
                     <h3 class="re-serif" style="margin:0 0 14px;font-size:22px;color:#0b1c34;">{{ $kind === 'land' ? 'Plot Features & Approvals' : 'Amenities & Features' }}</h3>
                     <div style="display:flex;flex-wrap:wrap;gap:10px;">
                         @foreach($amenities as $am)
-                            <span style="padding:7px 14px;border-radius:999px;background:#fdf6e7;border:1px solid rgba(212,161,62,0.4);color:#0b1c34;font-size:13px;font-weight:600;">
+                            <span style="padding:8px 15px;border-radius:999px;background:#fdf6e7;border:1px solid rgba(212,161,62,0.4);color:#0b1c34;font-size:13px;font-weight:600;">
                                 <i class="fa-solid fa-circle-check" style="color:#d8a23d;margin-right:6px;"></i>{{ $am }}
                             </span>
                         @endforeach
@@ -146,8 +150,8 @@
                 @endif
             </div>
 
-            <!-- Right Column: Sticky Schedule a Site Visit / Enquiry Card -->
-            <div class="re-visit-card" style="position:sticky;top:90px;">
+            <!-- Right Column: Sticky / Fixed on Scroll Schedule a Site Visit / Enquiry Card -->
+            <div class="re-visit-card re-detail-sticky">
                 <div class="re-visit-head">
                     <span class="re-visit-icon-box"><i class="fa-regular fa-calendar-check"></i></span>
                     <div>
