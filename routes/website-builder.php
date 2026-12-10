@@ -80,6 +80,8 @@ $wbRoutesGroup = function () {
     Route::get('/templates/real-estate/contact', [FrontendController::class, 'realEstateContact'])->name('templates.real_estate.contact');
     Route::get('/templates/real-estate/blogs', [FrontendController::class, 'realEstateBlogs'])->name('templates.real_estate.blogs');
     Route::get('/templates/real-estate/blog/{id}', [FrontendController::class, 'realEstateBlogDetail'])->name('templates.real_estate.blog');
+    Route::get('/templates/real-estate/property/{index}', [FrontendController::class, 'realEstatePropertyDetail'])->name('templates.real_estate.property');
+    Route::get('/templates/real-estate/land/{index}', [FrontendController::class, 'realEstateLandDetail'])->name('templates.real_estate.land');
     Route::post('/templates/real-estate/book-visit', [FrontendController::class, 'realEstateBookVisit'])->name('templates.real_estate.book_visit');
     Route::post('/templates/real-estate/contact', [FrontendController::class, 'agencyContactSubmit'])->name('templates.real_estate.contact.submit');
     Route::post('/templates/purchase', [FrontendController::class, 'processTemplatePurchase'])->name('templates.purchase');
@@ -261,6 +263,8 @@ $wbRoutesGroup = function () {
     Route::get('/{subdomain}/fleet', [FrontendController::class, 'viewSubdomainFleet'])->name('subdomain.fleet');
     Route::get('/{subdomain}/blogs', [FrontendController::class, 'viewSubdomainBlogs'])->name('subdomain.blogs');
     Route::get('/{subdomain}/blog/{id}', [FrontendController::class, 'viewSubdomainBlog'])->name('subdomain.blog');
+    Route::get('/{subdomain}/property/{index}', [FrontendController::class, 'viewSubdomainPropertyDetail'])->name('subdomain.property');
+    Route::get('/{subdomain}/land/{index}', [FrontendController::class, 'viewSubdomainLandDetail'])->name('subdomain.land');
     Route::get('/templates/digital_agency/policy/{slug}', [FrontendController::class, 'agencyPolicy'])->name('templates.digital_agency.policy');
     Route::get('/templates/interior/policy/{slug}', [FrontendController::class, 'agencyPolicy'])->name('templates.interior.policy');
     Route::get('/templates/texigo/policy/{slug}', [FrontendController::class, 'agencyPolicy'])->name('templates.texigo.policy');

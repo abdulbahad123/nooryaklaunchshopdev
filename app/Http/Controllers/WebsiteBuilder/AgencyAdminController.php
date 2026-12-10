@@ -306,6 +306,11 @@ class AgencyAdminController extends Controller
     public function realEstatePage()
     {
         $agency = $this->getAgencySetting();
+        $activeTheme = self::normalizeTemplateSlug($agency->template_type ?? session('demo_template', 'digital_agency'));
+        if ($activeTheme !== 'real_estate') {
+            return redirect()->route('website-builder.agency-admin.index')
+                ->with('error', 'Properties & Land settings are only available for the EliteNest Real Estate theme.');
+        }
         $customer = $this->getAuthenticatedCustomer();
         $liveUrl = $this->getLiveUrl($customer);
         return view('website_builder.agency_template.admin.pages.real_estate', compact('agency', 'customer', 'liveUrl'));
@@ -805,6 +810,20 @@ class AgencyAdminController extends Controller
                 $reInput = [];
             }
             $mergedRe = array_merge($existingRe, $reInput);
+
+            if (isset($reInput['hero_slides']) && is_array($reInput['hero_slides'])) {
+                $slides = array_values($reInput['hero_slides']);
+                if ($request->hasFile('real_estate_hero_images')) {
+                    foreach ($request->file('real_estate_hero_images') as $idx => $file) {
+                        if ($file && $file->isValid() && isset($slides[$idx])) {
+                            $fileName = 're_hero_' . time() . '_' . $idx . '.' . $file->getClientOriginalExtension();
+                            $file->move(public_path('uploads/website_builder'), $fileName);
+                            $slides[$idx]['image'] = 'uploads/website_builder/' . $fileName;
+                        }
+                    }
+                }
+                $mergedRe['hero_slides'] = $slides;
+            }
 
             if (isset($reInput['properties']) && is_array($reInput['properties'])) {
                 $props = array_values($reInput['properties']);

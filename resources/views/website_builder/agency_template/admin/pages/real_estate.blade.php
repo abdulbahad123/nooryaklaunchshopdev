@@ -4,6 +4,7 @@
 @php
     $re = is_array($agency->real_estate_data ?? null) ? $agency->real_estate_data : [];
     $defaults = \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance()->real_estate_data;
+    $heroSlides = !empty($re['hero_slides']) ? $re['hero_slides'] : ($defaults['hero_slides'] ?? []);
     $properties = !empty($re['properties']) ? $re['properties'] : ($defaults['properties'] ?? []);
     $lands = !empty($re['lands']) ? $re['lands'] : ($defaults['lands'] ?? []);
 @endphp
@@ -30,6 +31,63 @@
 <form action="{{ route('website-builder.agency-admin.update') }}" method="POST" enctype="multipart/form-data">
     @csrf
     <input type="hidden" name="real_estate_data_present" value="1">
+
+    <!-- Hero Banner Slider -->
+    <div class="card card-editor p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h5 class="fw-bold mb-0"><i class="fa-solid fa-images text-warning me-2"></i>Hero Banner Slider (Image &amp; Content per Slide)</h5>
+                <p class="text-muted small mb-0">Add multiple hero slides with custom banner image, headline, subtitle, script accent, and CTA button.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-warning fw-bold text-dark" onclick="addReHeroSlide()">
+                <i class="fa-solid fa-plus me-1"></i> Add Hero Slide
+            </button>
+        </div>
+
+        <div id="reHeroSlidesWrap" class="row g-3">
+            @foreach($heroSlides as $hi => $slide)
+                <div class="col-md-6 re-hero-box">
+                    <div class="border rounded-3 p-3 bg-light h-100 position-relative">
+                        <button type="button" class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-2" onclick="this.closest('.re-hero-box').remove()" title="Remove">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                        <h6 class="fw-bold text-dark mb-3">Hero Slide #{{ $hi + 1 }}</h6>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold mb-1">Eyebrow / Badge</label>
+                                <input type="text" name="real_estate_data[hero_slides][{{ $hi }}][badge]" class="form-control form-control-sm" value="{{ $slide['badge'] ?? '' }}">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold mb-1">Script Accent</label>
+                                <input type="text" name="real_estate_data[hero_slides][{{ $hi }}][script_text]" class="form-control form-control-sm" value="{{ $slide['script_text'] ?? 'Your Dream Our Priority' }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold mb-1">Headline (use line break for Gold line)</label>
+                                <textarea name="real_estate_data[hero_slides][{{ $hi }}][title]" rows="2" class="form-control form-control-sm" required>{{ $slide['title'] ?? '' }}</textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold mb-1">Subtitle</label>
+                                <input type="text" name="real_estate_data[hero_slides][{{ $hi }}][subtitle]" class="form-control form-control-sm" value="{{ $slide['subtitle'] ?? '' }}">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold mb-1">Button Text</label>
+                                <input type="text" name="real_estate_data[hero_slides][{{ $hi }}][btn_text]" class="form-control form-control-sm" value="{{ $slide['btn_text'] ?? 'Explore Properties' }}">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold mb-1">Button Link</label>
+                                <input type="text" name="real_estate_data[hero_slides][{{ $hi }}][btn_url]" class="form-control form-control-sm" value="{{ $slide['btn_url'] ?? '#properties' }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold mb-1">Slide Image Path / URL or Upload</label>
+                                <input type="text" name="real_estate_data[hero_slides][{{ $hi }}][image]" class="form-control form-control-sm mb-1" value="{{ $slide['image'] ?? '' }}">
+                                <input type="file" name="real_estate_hero_images[{{ $hi }}]" class="form-control form-control-sm" accept="image/*">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
 
     <!-- Section Headings, Buttons & Header/Footer Labels -->
     <div class="card card-editor p-4 mb-4">
@@ -195,6 +253,30 @@
                                 <input type="text" name="real_estate_data[properties][{{ $pi }}][image]" class="form-control form-control-sm mb-1" value="{{ $prop['image'] ?? '' }}">
                                 <input type="file" name="real_estate_property_images[{{ $pi }}]" class="form-control form-control-sm" accept="image/*">
                             </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold mb-1">Possession</label>
+                                <input type="text" name="real_estate_data[properties][{{ $pi }}][possession]" class="form-control form-control-sm" value="{{ $prop['possession'] ?? 'Ready to Move' }}">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold mb-1">Facing</label>
+                                <input type="text" name="real_estate_data[properties][{{ $pi }}][facing]" class="form-control form-control-sm" value="{{ $prop['facing'] ?? 'East Facing' }}">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold mb-1">Parking</label>
+                                <input type="text" name="real_estate_data[properties][{{ $pi }}][parking]" class="form-control form-control-sm" value="{{ $prop['parking'] ?? '2 Covered Parks' }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold mb-1">Amenities (comma separated)</label>
+                                <input type="text" name="real_estate_data[properties][{{ $pi }}][amenities]" class="form-control form-control-sm" value="{{ $prop['amenities'] ?? 'Swimming Pool, Smart Home, 24/7 Security' }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold mb-1">Full Detail Description</label>
+                                <textarea name="real_estate_data[properties][{{ $pi }}][description]" rows="2" class="form-control form-control-sm">{{ $prop['description'] ?? '' }}</textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold mb-1">Extra Gallery Image Paths (comma separated)</label>
+                                <input type="text" name="real_estate_data[properties][{{ $pi }}][gallery]" class="form-control form-control-sm" value="{{ $prop['gallery'] ?? '' }}">
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -245,6 +327,30 @@
                                 <input type="text" name="real_estate_data[lands][{{ $li }}][image]" class="form-control form-control-sm mb-1" value="{{ $land['image'] ?? '' }}">
                                 <input type="file" name="real_estate_land_images[{{ $li }}]" class="form-control form-control-sm" accept="image/*">
                             </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold mb-1">Zoning / Approval</label>
+                                <input type="text" name="real_estate_data[lands][{{ $li }}][zoning]" class="form-control form-control-sm" value="{{ $land['zoning'] ?? 'Residential / NA Approved' }}">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold mb-1">Dimensions</label>
+                                <input type="text" name="real_estate_data[lands][{{ $li }}][dimensions]" class="form-control form-control-sm" value="{{ $land['dimensions'] ?? '60 x 120 ft' }}">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold mb-1">Road Width</label>
+                                <input type="text" name="real_estate_data[lands][{{ $li }}][road_width]" class="form-control form-control-sm" value="{{ $land['road_width'] ?? '40 ft Paved Road' }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold mb-1">Plot Features / Amenities (comma separated)</label>
+                                <input type="text" name="real_estate_data[lands][{{ $li }}][amenities]" class="form-control form-control-sm" value="{{ $land['amenities'] ?? 'Clear Title, RERA Approved, Electricity & Water' }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold mb-1">Full Land Description</label>
+                                <textarea name="real_estate_data[lands][{{ $li }}][description]" rows="2" class="form-control form-control-sm">{{ $land['description'] ?? '' }}</textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold mb-1">Extra Gallery Image Paths (comma separated)</label>
+                                <input type="text" name="real_estate_data[lands][{{ $li }}][gallery]" class="form-control form-control-sm" value="{{ $land['gallery'] ?? '' }}">
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -260,8 +366,30 @@
 </form>
 
 <script>
+let reHeroCount = {{ count($heroSlides) }};
 let rePropCount = {{ count($properties) }};
 let reLandCount = {{ count($lands) }};
+
+function addReHeroSlide() {
+    const idx = reHeroCount++;
+    const html = `
+    <div class="col-md-6 re-hero-box">
+      <div class="border rounded-3 p-3 bg-light h-100 position-relative">
+        <button type="button" class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-2" onclick="this.closest('.re-hero-box').remove()"><i class="fa-solid fa-trash"></i></button>
+        <h6 class="fw-bold text-dark mb-3">Hero Slide #${idx + 1}</h6>
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label small fw-semibold mb-1">Eyebrow / Badge</label><input type="text" name="real_estate_data[hero_slides][${idx}][badge]" class="form-control form-control-sm" value="Dream • Invest • Grow"></div>
+          <div class="col-6"><label class="form-label small fw-semibold mb-1">Script Accent</label><input type="text" name="real_estate_data[hero_slides][${idx}][script_text]" class="form-control form-control-sm" value="Your Dream Our Priority"></div>
+          <div class="col-12"><label class="form-label small fw-semibold mb-1">Headline</label><textarea name="real_estate_data[hero_slides][${idx}][title]" rows="2" class="form-control form-control-sm" required>Luxury Living\nRedefined</textarea></div>
+          <div class="col-12"><label class="form-label small fw-semibold mb-1">Subtitle</label><input type="text" name="real_estate_data[hero_slides][${idx}][subtitle]" class="form-control form-control-sm" value="Discover verified homes and investment land."></div>
+          <div class="col-6"><label class="form-label small fw-semibold mb-1">Button Text</label><input type="text" name="real_estate_data[hero_slides][${idx}][btn_text]" class="form-control form-control-sm" value="Explore Properties"></div>
+          <div class="col-6"><label class="form-label small fw-semibold mb-1">Button Link</label><input type="text" name="real_estate_data[hero_slides][${idx}][btn_url]" class="form-control form-control-sm" value="#properties"></div>
+          <div class="col-12"><label class="form-label small fw-semibold mb-1">Slide Image Path / URL or Upload</label><input type="text" name="real_estate_data[hero_slides][${idx}][image]" class="form-control form-control-sm mb-1" value="assets/website_builder/Templates/Real_estate/herobanner_realestate.webp"><input type="file" name="real_estate_hero_images[${idx}]" class="form-control form-control-sm" accept="image/*"></div>
+        </div>
+      </div>
+    </div>`;
+    document.getElementById('reHeroSlidesWrap').insertAdjacentHTML('beforeend', html);
+}
 
 function addReProperty() {
     const idx = rePropCount++;

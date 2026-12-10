@@ -22,9 +22,18 @@
     }
     $heroImg = str_starts_with($rawHeroImg, 'http') ? $rawHeroImg : asset($rawHeroImg);
     $rawTitle = trim((string) ($agency->hero_title ?? "Find Your\nPerfect Property"));
-    $titleLines = preg_split("/\r\n|\n|\r/", $rawTitle, 2);
-    $line1 = $titleLines[0] ?? 'Find Your';
-    $line2 = $titleLines[1] ?? 'Perfect Property';
+
+    $heroSlides = !empty($re['hero_slides']) && is_array($re['hero_slides'])
+        ? array_values($re['hero_slides'])
+        : [[
+            'badge' => $agency->hero_badge ?? 'Dream • Invest • Grow',
+            'title' => $rawTitle,
+            'subtitle' => $agency->hero_subtitle ?? 'Premium Properties & Land for a Better Tomorrow',
+            'script_text' => $re['hero_script_text'] ?? 'Your Dream Our Priority',
+            'btn_text' => $agency->primary_btn_text ?? 'Explore Properties',
+            'btn_url' => $agency->primary_btn_url ?? '#properties',
+            'image' => $rawHeroImg,
+        ]];
 
     $sub = $subdomain ?? null;
     $portfolioUrl = $sub ? route('website-builder.subdomain.portfolio', ['subdomain' => $sub]) : route('website-builder.templates.real_estate.portfolio');
@@ -32,32 +41,54 @@
     $servicesUrl = $sub ? route('website-builder.subdomain.services', ['subdomain' => $sub]) : route('website-builder.templates.real_estate.services');
 @endphp
 
-<!-- 1. HERO SECTION -->
-<section class="re-hero" style="background-image:url('{{ $heroImg }}');">
-    <div class="re-container re-hero-inner">
-        <div class="re-hero-content">
-            <div class="re-hero-eyebrow">{{ $agency->hero_badge ?? 'Dream • Invest • Grow' }}</div>
-            <h1 class="re-hero-title">
-                {{ $line1 }}
-                <span class="re-gold-line">{{ $line2 }}</span>
-            </h1>
-            <p class="re-hero-subtitle">{{ $agency->hero_subtitle ?? 'Premium Properties & Land for a Better Tomorrow' }}</p>
-            <div class="re-hero-btns">
-                <a href="{{ $agency->primary_btn_url ?? '#properties' }}" class="re-btn-gold">
-                    <span>{{ $agency->primary_btn_text ?? 'Explore Properties' }}</span>
-                    <i class="fa-solid fa-arrow-right"></i>
-                </a>
-                <button type="button" class="re-btn-video" onclick="document.getElementById('reVideoModal').classList.add('open')">
-                    <span class="re-btn-video-circle"><i class="fa-solid fa-play"></i></span>
-                    <span>{{ $agency->secondary_btn_text ?? 'Watch Video' }}</span>
-                </button>
+<!-- 1. HERO BANNER SLIDER -->
+<section class="re-hero-slider" id="reHeroSlider">
+    @foreach($heroSlides as $sIdx => $slide)
+        @php
+            $sImgRaw = trim((string)($slide['image'] ?? $rawHeroImg));
+            $sImg = str_starts_with($sImgRaw, 'http') ? $sImgRaw : asset($sImgRaw);
+            $sTitle = trim((string)($slide['title'] ?? $rawTitle));
+            $sLines = preg_split("/\r\n|\n|\r/", $sTitle, 2);
+            $sLine1 = $sLines[0] ?? 'Find Your';
+            $sLine2 = $sLines[1] ?? '';
+        @endphp
+        <div class="re-hero re-hero-slide {{ $sIdx === 0 ? 'active' : '' }}" style="background-image:url('{{ $sImg }}');">
+            <div class="re-container re-hero-inner">
+                <div class="re-hero-content">
+                    <div class="re-hero-eyebrow">{{ $slide['badge'] ?? ($agency->hero_badge ?? 'Dream • Invest • Grow') }}</div>
+                    <h1 class="re-hero-title">
+                        {{ $sLine1 }}
+                        @if($sLine2 !== '')<span class="re-gold-line">{{ $sLine2 }}</span>@endif
+                    </h1>
+                    <p class="re-hero-subtitle">{{ $slide['subtitle'] ?? ($agency->hero_subtitle ?? 'Premium Properties & Land for a Better Tomorrow') }}</p>
+                    <div class="re-hero-btns">
+                        <a href="{{ $slide['btn_url'] ?? ($agency->primary_btn_url ?? '#properties') }}" class="re-btn-gold">
+                            <span>{{ $slide['btn_text'] ?? ($agency->primary_btn_text ?? 'Explore Properties') }}</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                        <button type="button" class="re-btn-video" onclick="document.getElementById('reVideoModal').classList.add('open')">
+                            <span class="re-btn-video-circle"><i class="fa-solid fa-play"></i></span>
+                            <span>{{ $agency->secondary_btn_text ?? 'Watch Video' }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="re-hero-script">
+                    {!! nl2br(e(str_replace('Our Priority', "\nOur Priority", $slide['script_text'] ?? ($re['hero_script_text'] ?? 'Your Dream Our Priority')))) !!}
+                </div>
             </div>
         </div>
+    @endforeach
 
-        <div class="re-hero-script">
-            {!! nl2br(e(str_replace('Our Priority', "\nOur Priority", $re['hero_script_text'] ?? 'Your Dream Our Priority'))) !!}
+    @if(count($heroSlides) > 1)
+        <button type="button" class="re-hero-arrow prev" onclick="reHeroStep(-1)" aria-label="Previous slide"><i class="fa-solid fa-chevron-left"></i></button>
+        <button type="button" class="re-hero-arrow next" onclick="reHeroStep(1)" aria-label="Next slide"><i class="fa-solid fa-chevron-right"></i></button>
+        <div class="re-hero-dots">
+            @foreach($heroSlides as $sIdx => $slide)
+                <button type="button" class="re-hero-dot {{ $sIdx === 0 ? 'active' : '' }}" onclick="reHeroGo({{ $sIdx }})" aria-label="Slide {{ $sIdx + 1 }}"></button>
+            @endforeach
         </div>
-    </div>
+    @endif
 </section>
 
 <!-- 2. FLOATING DARK NAVY STATS BAR -->
@@ -128,22 +159,27 @@
                         <i class="fa-solid fa-chevron-left"></i>
                     </button>
                     <div class="re-carousel-track" id="rePropsTrack">
-                        @foreach($properties as $prop)
+                        @foreach($properties as $pIdx => $prop)
                             @php
                                 $pImg = !empty($prop['image'])
                                     ? (str_starts_with($prop['image'], 'http') ? $prop['image'] : asset($prop['image']))
                                     : asset('assets/website_builder/Templates/Real_estate/property_villa.jpg');
+                                $pDetailUrl = $sub
+                                    ? route('website-builder.subdomain.property', ['subdomain' => $sub, 'index' => $pIdx])
+                                    : route('website-builder.templates.real_estate.property', ['index' => $pIdx]);
                             @endphp
                             <article class="re-prop-card">
                                 <div class="re-card-media">
-                                    <img src="{{ $pImg }}" alt="{{ $prop['title'] ?? 'Property' }}">
+                                    <a href="{{ $pDetailUrl }}" style="display:block;width:100%;height:100%;">
+                                        <img src="{{ $pImg }}" alt="{{ $prop['title'] ?? 'Property' }}">
+                                    </a>
                                     <span class="re-badge-status">{{ $prop['badge'] ?? 'For Sale' }}</span>
                                     <button type="button" class="re-fav-btn" onclick="this.classList.toggle('liked')" aria-label="Wishlist">
                                         <i class="fa-regular fa-heart"></i>
                                     </button>
                                 </div>
                                 <div class="re-card-body">
-                                    <h4 class="re-card-title">{{ $prop['title'] ?? 'Luxury Villa' }}</h4>
+                                    <h4 class="re-card-title"><a href="{{ $pDetailUrl }}" style="color:inherit;text-decoration:none;">{{ $prop['title'] ?? 'Luxury Villa' }}</a></h4>
                                     <p class="re-card-loc"><i class="fa-solid fa-location-dot"></i> {{ $prop['location'] ?? 'Beverly Hills, CA' }}</p>
                                     <div class="re-card-price-row">
                                         <span class="re-card-rooms"><i class="fa-solid fa-bed"></i> {{ $prop['rooms_count'] ?? '4' }}</span>
@@ -154,6 +190,7 @@
                                         <span><i class="fa-solid fa-bath"></i> {{ $prop['baths'] ?? '4 Baths' }}</span>
                                         <span><i class="fa-solid fa-ruler-combined"></i> {{ $prop['sqft'] ?? '4,500 sqft' }}</span>
                                     </div>
+                                    <a href="{{ $pDetailUrl }}" style="margin-top:8px;font-size:11.5px;font-weight:700;color:#0b1c34;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">View Details <i class="fa-solid fa-arrow-right" style="color:#d8a23d;"></i></a>
                                 </div>
                             </article>
                         @endforeach
@@ -191,22 +228,27 @@
                         <i class="fa-solid fa-chevron-left"></i>
                     </button>
                     <div class="re-carousel-track" id="reLandTrack">
-                        @foreach($lands as $land)
+                        @foreach($lands as $lIdx => $land)
                             @php
                                 $lImg = !empty($land['image'])
                                     ? (str_starts_with($land['image'], 'http') ? $land['image'] : asset($land['image']))
                                     : asset('assets/website_builder/Templates/Real_estate/land_plot_1.jpg');
+                                $lDetailUrl = $sub
+                                    ? route('website-builder.subdomain.land', ['subdomain' => $sub, 'index' => $lIdx])
+                                    : route('website-builder.templates.real_estate.land', ['index' => $lIdx]);
                             @endphp
                             <article class="re-land-card">
                                 <div class="re-card-media">
-                                    <img src="{{ $lImg }}" alt="{{ $land['title'] ?? 'Land Plot' }}">
+                                    <a href="{{ $lDetailUrl }}" style="display:block;width:100%;height:100%;">
+                                        <img src="{{ $lImg }}" alt="{{ $land['title'] ?? 'Land Plot' }}">
+                                    </a>
                                     <span class="re-badge-status">{{ $land['badge'] ?? 'For Sale' }}</span>
                                     <button type="button" class="re-fav-btn" onclick="this.classList.toggle('liked')" aria-label="Wishlist">
                                         <i class="fa-regular fa-heart"></i>
                                     </button>
                                 </div>
                                 <div class="re-card-body">
-                                    <h4 class="re-card-title">{{ $land['title'] ?? 'Residential Land Plot' }}</h4>
+                                    <h4 class="re-card-title"><a href="{{ $lDetailUrl }}" style="color:inherit;text-decoration:none;">{{ $land['title'] ?? 'Residential Land Plot' }}</a></h4>
                                     <p class="re-card-loc"><i class="fa-solid fa-location-dot"></i> {{ $land['location'] ?? 'Green Valley, TX' }}</p>
                                     <div class="re-card-price-row" style="margin-bottom:6px;">
                                         <span class="re-card-price">{{ preg_replace('/^\$/', '₹', (string)($land['price'] ?? '₹45,00,000')) }}</span>
@@ -214,6 +256,7 @@
                                     <div class="re-card-specs">
                                         <span><i class="fa-solid fa-vector-square"></i> {{ $land['area'] ?? '2 Acres' }}</span>
                                     </div>
+                                    <a href="{{ $lDetailUrl }}" style="margin-top:8px;font-size:11.5px;font-weight:700;color:#0b1c34;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">View Details <i class="fa-solid fa-arrow-right" style="color:#d8a23d;"></i></a>
                                 </div>
                             </article>
                         @endforeach
@@ -391,6 +434,23 @@
 
 @push('scripts')
 <script>
+let reHeroIdx = 0;
+function reHeroGo(idx) {
+    const slides = document.querySelectorAll('#reHeroSlider .re-hero-slide');
+    const dots = document.querySelectorAll('#reHeroSlider .re-hero-dot');
+    if (!slides.length) return;
+    reHeroIdx = (idx + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('active', i === reHeroIdx));
+    dots.forEach((d, i) => d.classList.toggle('active', i === reHeroIdx));
+}
+function reHeroStep(dir) { reHeroGo(reHeroIdx + dir); }
+setInterval(function() {
+    const slider = document.getElementById('reHeroSlider');
+    if (slider && document.querySelectorAll('#reHeroSlider .re-hero-slide').length > 1 && !slider.matches(':hover')) {
+        reHeroStep(1);
+    }
+}, 5500);
+
 function reSlideTrack(trackId, dir) {
     const el = document.getElementById(trackId);
     if (!el) return;

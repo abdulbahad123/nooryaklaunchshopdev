@@ -34,18 +34,23 @@
         </div>
 
         <div id="reListingsGrid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(290px, 1fr));gap:22px;">
-            @foreach($properties as $prop)
+            @foreach($properties as $pIdx => $prop)
                 @php
                     $pImg = !empty($prop['image']) ? (str_starts_with($prop['image'], 'http') ? $prop['image'] : asset($prop['image'])) : asset('assets/website_builder/Templates/Real_estate/property_villa.jpg');
                     $isRent = stripos($prop['badge'] ?? '', 'rent') !== false;
+                    $pDetailUrl = $sub
+                        ? route('website-builder.subdomain.property', ['subdomain' => $sub, 'index' => $pIdx])
+                        : route('website-builder.templates.real_estate.property', ['index' => $pIdx]);
                 @endphp
                 <article class="re-prop-card re-listing-item" data-kind="Properties {{ $isRent ? 'Rent' : 'Sale' }}" style="flex:none;border:1px solid rgba(212,161,62,0.25);">
                     <div class="re-card-media" style="height:190px;">
-                        <img src="{{ $pImg }}" alt="{{ $prop['title'] ?? 'Property' }}">
+                        <a href="{{ $pDetailUrl }}" style="display:block;width:100%;height:100%;">
+                            <img src="{{ $pImg }}" alt="{{ $prop['title'] ?? 'Property' }}">
+                        </a>
                         <span class="re-badge-status">{{ $prop['badge'] ?? 'For Sale' }}</span>
                     </div>
                     <div class="re-card-body">
-                        <h4 class="re-card-title">{{ $prop['title'] ?? 'Luxury Villa' }}</h4>
+                        <h4 class="re-card-title"><a href="{{ $pDetailUrl }}" style="color:inherit;text-decoration:none;">{{ $prop['title'] ?? 'Luxury Villa' }}</a></h4>
                         <p class="re-card-loc"><i class="fa-solid fa-location-dot"></i> {{ $prop['location'] ?? '' }}</p>
                         <div class="re-card-price-row">
                             <span class="re-card-rooms"><i class="fa-solid fa-bed"></i> {{ $prop['rooms_count'] ?? '4' }}</span>
@@ -56,22 +61,27 @@
                             <span><i class="fa-solid fa-bath"></i> {{ $prop['baths'] ?? '' }}</span>
                             <span><i class="fa-solid fa-ruler-combined"></i> {{ $prop['sqft'] ?? '' }}</span>
                         </div>
-                        <a href="{{ $homeUrl }}#schedule-visit" class="re-btn-navy" style="height:36px;font-size:12.5px;text-decoration:none;">Schedule a Visit</a>
+                        <a href="{{ $pDetailUrl }}" class="re-btn-navy" style="height:36px;font-size:12.5px;text-decoration:none;">View Property Details</a>
                     </div>
                 </article>
             @endforeach
 
-            @foreach($lands as $land)
+            @foreach($lands as $lIdx => $land)
                 @php
                     $lImg = !empty($land['image']) ? (str_starts_with($land['image'], 'http') ? $land['image'] : asset($land['image'])) : asset('assets/website_builder/Templates/Real_estate/land_plot_1.jpg');
+                    $lDetailUrl = $sub
+                        ? route('website-builder.subdomain.land', ['subdomain' => $sub, 'index' => $lIdx])
+                        : route('website-builder.templates.real_estate.land', ['index' => $lIdx]);
                 @endphp
                 <article class="re-land-card re-listing-item" data-kind="Land Commercial" style="flex:none;">
                     <div class="re-card-media" style="height:190px;">
-                        <img src="{{ $lImg }}" alt="{{ $land['title'] ?? 'Land Plot' }}">
+                        <a href="{{ $lDetailUrl }}" style="display:block;width:100%;height:100%;">
+                            <img src="{{ $lImg }}" alt="{{ $land['title'] ?? 'Land Plot' }}">
+                        </a>
                         <span class="re-badge-status">{{ $land['badge'] ?? 'For Sale' }}</span>
                     </div>
                     <div class="re-card-body">
-                        <h4 class="re-card-title">{{ $land['title'] ?? 'Land Plot' }}</h4>
+                        <h4 class="re-card-title"><a href="{{ $lDetailUrl }}" style="color:inherit;text-decoration:none;">{{ $land['title'] ?? 'Land Plot' }}</a></h4>
                         <p class="re-card-loc"><i class="fa-solid fa-location-dot"></i> {{ $land['location'] ?? '' }}</p>
                         <div class="re-card-price-row">
                             <span class="re-card-rooms"><i class="fa-solid fa-tree"></i> Plot</span>
@@ -80,7 +90,7 @@
                         <div class="re-card-specs" style="margin-bottom:12px;">
                             <span><i class="fa-solid fa-vector-square"></i> {{ $land['area'] ?? '' }}</span>
                         </div>
-                        <a href="{{ $homeUrl }}#schedule-visit" class="re-btn-navy" style="height:36px;font-size:12.5px;text-decoration:none;">Schedule a Visit</a>
+                        <a href="{{ $lDetailUrl }}" class="re-btn-navy" style="height:36px;font-size:12.5px;text-decoration:none;">View Land Details</a>
                     </div>
                 </article>
             @endforeach

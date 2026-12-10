@@ -206,8 +206,58 @@ body.re-body {
 }
 
 /* ============================================================
-   HERO SECTION + FLOATING STATS BAR
+   HERO SECTION SLIDER + FLOATING STATS BAR
    ============================================================ */
+.re-hero-slider {
+  position: relative;
+  overflow: hidden;
+  background: var(--re-navy);
+}
+.re-hero-slide {
+  display: none;
+  animation: reFadeIn 0.45s ease;
+}
+.re-hero-slide.active { display: flex; }
+@keyframes reFadeIn { from { opacity: 0.35; } to { opacity: 1; } }
+.re-hero-arrow {
+  position: absolute;
+  top: 46%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(8, 21, 41, 0.72);
+  border: 1px solid rgba(231, 182, 87, 0.45);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 6;
+  font-size: 13px;
+}
+.re-hero-arrow:hover { background: var(--re-gold); color: #081529; }
+.re-hero-arrow.prev { left: 12px; }
+.re-hero-arrow.next { right: 12px; }
+.re-hero-dots {
+  position: absolute;
+  bottom: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 7px;
+  z-index: 6;
+}
+.re-hero-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+}
+.re-hero-dot.active { width: 22px; background: var(--re-gold); }
 .re-hero {
   position: relative;
   min-height: 520px;

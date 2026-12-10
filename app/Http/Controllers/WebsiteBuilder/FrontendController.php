@@ -1704,6 +1704,66 @@ class FrontendController extends Controller
         return view('website_builder.real_estate_theme.blog_detail', compact('agency', 'interior', 'blog'));
     }
 
+    public function realEstatePropertyDetail($index)
+    {
+        $agency = $this->resolveFrontendAgencySetting('real_estate');
+        $interior = $agency;
+        return $this->renderRealEstateDetail($agency, 'property', (int) $index, null, null);
+    }
+
+    public function realEstateLandDetail($index)
+    {
+        $agency = $this->resolveFrontendAgencySetting('real_estate');
+        $interior = $agency;
+        return $this->renderRealEstateDetail($agency, 'land', (int) $index, null, null);
+    }
+
+    public function viewSubdomainPropertyDetail($subdomain, $index)
+    {
+        [$customer, $agency] = $this->resolveCustomerAndAgency($subdomain);
+        if ($suspendedView = $this->checkCustomerSubscription($customer, $subdomain)) { return $suspendedView; }
+        if (!$agency) {
+            if ($subdomain === 'real_estate' || str_contains($subdomain, 'real_estate') || str_contains($subdomain, 'elitenest')) {
+                $agency = \App\Models\WebsiteBuilder\WbAgencySetting::getRealEstateDefaults();
+            } else {
+                abort(404);
+            }
+        }
+        return $this->renderRealEstateDetail($agency, 'property', (int) $index, $customer, $subdomain);
+    }
+
+    public function viewSubdomainLandDetail($subdomain, $index)
+    {
+        [$customer, $agency] = $this->resolveCustomerAndAgency($subdomain);
+        if ($suspendedView = $this->checkCustomerSubscription($customer, $subdomain)) { return $suspendedView; }
+        if (!$agency) {
+            if ($subdomain === 'real_estate' || str_contains($subdomain, 'real_estate') || str_contains($subdomain, 'elitenest')) {
+                $agency = \App\Models\WebsiteBuilder\WbAgencySetting::getRealEstateDefaults();
+            } else {
+                abort(404);
+            }
+        }
+        return $this->renderRealEstateDetail($agency, 'land', (int) $index, $customer, $subdomain);
+    }
+
+    private function renderRealEstateDetail($agency, string $kind, int $index, $customer = null, $subdomain = null)
+    {
+        $re = is_array($agency->real_estate_data ?? null) ? $agency->real_estate_data : [];
+        $defaults = \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance()->real_estate_data;
+        $list = ($kind === 'land')
+            ? (!empty($re['lands']) ? $re['lands'] : ($defaults['lands'] ?? []))
+            : (!empty($re['properties']) ? $re['properties'] : ($defaults['properties'] ?? []));
+
+        $item = $list[$index] ?? ($list[0] ?? null);
+        if (!$item) {
+            abort(404);
+        }
+        // Fill missing detail fields from defaults only if item itself has none
+        $defaultFallback = ($kind === 'land') ? ($defaults['lands'][$index] ?? ($defaults['lands'][0] ?? [])) : ($defaults['properties'][$index] ?? ($defaults['properties'][0] ?? []));
+        $interior = $agency;
+        return view('website_builder.real_estate_theme.detail', compact('agency', 'interior', 'customer', 'subdomain', 'kind', 'index', 'item', 'defaultFallback'));
+    }
+
     public function realEstateBookVisit(Request $request)
     {
         $validated = $request->validate([
