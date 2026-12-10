@@ -232,17 +232,7 @@
     </div>
 </footer>
 
-@if(!empty($agency->enable_whatsapp_btn) && !empty($agency->whatsapp_number))
-    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $agency->whatsapp_number) }}" target="_blank" aria-label="WhatsApp" class="re-float-wa">
-        <i class="fa-brands fa-whatsapp"></i>
-    </a>
-@endif
-
-@if(!empty($agency->enable_call_btn) && !empty($agency->call_phone_number))
-    <a href="tel:{{ preg_replace('/[^0-9+]/', '', $agency->call_phone_number) }}" aria-label="Call" class="re-float-call">
-        <i class="fa-solid fa-phone"></i>
-    </a>
-@endif
+@include('website_builder.partials.floating_call_whatsapp')
 
 <!-- Mobile Sticky Bottom Nav Bar (based on Real Estate Nav Links) -->
 <nav class="re-bottom-nav" aria-label="Mobile Bottom Navigation">

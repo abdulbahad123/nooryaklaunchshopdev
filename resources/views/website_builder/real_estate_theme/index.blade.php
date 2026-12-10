@@ -108,7 +108,7 @@
                 <div class="re-stat-item">
                     <span class="re-stat-icon"><i class="fa-solid {{ $st['icon'] ?? 'fa-award' }}"></i></span>
                     <div>
-                        <div class="re-stat-num">{{ $st['number'] ?? '15+' }}</div>
+                        <div class="re-stat-num" data-count-target="{{ $st['number'] ?? '15+' }}">{{ $st['number'] ?? '15+' }}</div>
                         <div class="re-stat-label">{{ $st['label'] ?? '' }}</div>
                     </div>
                 </div>
@@ -127,7 +127,7 @@
         </div>
 
         <div class="re-services-grid">
-            @foreach(array_slice($services, 0, 6) as $srv)
+            @foreach($services as $srv)
                 <div class="re-service-card">
                     <div>
                         <div class="re-service-icon">
@@ -210,12 +210,6 @@
                         <i class="fa-solid fa-chevron-right"></i>
                     </button>
                 </div>
-
-                <div class="re-dots">
-                    <span class="re-dot active"></span>
-                    <span class="re-dot"></span>
-                    <span class="re-dot"></span>
-                </div>
             </div>
 
             <!-- Row 2: Full-width Warm Cream Featured Land & Plots Slider Below -->
@@ -275,12 +269,6 @@
                     <button type="button" class="re-slide-arrow next" onclick="reSlideTrack('reLandTrack', 1)" aria-label="Next land">
                         <i class="fa-solid fa-chevron-right"></i>
                     </button>
-                </div>
-
-                <div class="re-dots">
-                    <span class="re-dot active"></span>
-                    <span class="re-dot"></span>
-                    <span class="re-dot"></span>
                 </div>
             </div>
         </div>
@@ -536,6 +524,42 @@ function reCloseVideoModal() {
     if (m) m.classList.remove('open');
     if (f) f.src = 'about:blank';
 }
+document.addEventListener('DOMContentLoaded', function() {
+    const statEls = document.querySelectorAll('.re-stat-num[data-count-target]');
+    if (!statEls.length) return;
+    const animateStat = function(el) {
+        if (el.dataset.animated) return;
+        el.dataset.animated = '1';
+        const raw = (el.dataset.countTarget || '').trim();
+        const match = raw.match(/^([^0-9]*)([0-9]+(?:\.[0-9]+)?)(.*)$/);
+        if (!match) return;
+        const prefix = match[1] || '';
+        const target = parseFloat(match[2]);
+        const suffix = match[3] || '';
+        const isFloat = match[2].includes('.');
+        const duration = 1400;
+        const start = performance.now();
+        const step = function(now) {
+            const p = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - p, 3);
+            const val = target * eased;
+            el.textContent = prefix + (isFloat ? val.toFixed(1) : Math.round(val).toLocaleString('en-IN')) + suffix;
+            if (p < 1) requestAnimationFrame(step);
+            else el.textContent = raw;
+        };
+        requestAnimationFrame(step);
+    };
+    if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(function(entries) {
+            entries.forEach(function(e) {
+                if (e.isIntersecting) { animateStat(e.target); io.unobserve(e.target); }
+            });
+        }, { threshold: 0.2 });
+        statEls.forEach(function(el) { io.observe(el); });
+    } else {
+        statEls.forEach(animateStat);
+    }
+});
 </script>
 @endsection
 
@@ -632,6 +656,42 @@ function reBindAjaxForm(formId, btnId, defaultBtnHtml) {
 document.addEventListener('DOMContentLoaded', function() {
     reBindAjaxForm('reSiteVisitForm', 'reVisitBtn', '<span>{{ addslashes($re["visit_btn_text"] ?? "Book Appointment") }}</span><i class="fa-solid fa-arrow-right"></i>');
     reBindAjaxForm('reEnquiryForm', 'reEnquiryBtn', '<span>{{ addslashes($re["enquiry_btn_text"] ?? "Submit Enquiry") }}</span><i class="fa-solid fa-paper-plane"></i>');
+});
+document.addEventListener('DOMContentLoaded', function() {
+    const statEls = document.querySelectorAll('.re-stat-num[data-count-target]');
+    if (!statEls.length) return;
+    const animateStat = function(el) {
+        if (el.dataset.animated) return;
+        el.dataset.animated = '1';
+        const raw = (el.dataset.countTarget || '').trim();
+        const match = raw.match(/^([^0-9]*)([0-9]+(?:\.[0-9]+)?)(.*)$/);
+        if (!match) return;
+        const prefix = match[1] || '';
+        const target = parseFloat(match[2]);
+        const suffix = match[3] || '';
+        const isFloat = match[2].includes('.');
+        const duration = 1400;
+        const start = performance.now();
+        const step = function(now) {
+            const p = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - p, 3);
+            const val = target * eased;
+            el.textContent = prefix + (isFloat ? val.toFixed(1) : Math.round(val).toLocaleString('en-IN')) + suffix;
+            if (p < 1) requestAnimationFrame(step);
+            else el.textContent = raw;
+        };
+        requestAnimationFrame(step);
+    };
+    if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(function(entries) {
+            entries.forEach(function(e) {
+                if (e.isIntersecting) { animateStat(e.target); io.unobserve(e.target); }
+            });
+        }, { threshold: 0.2 });
+        statEls.forEach(function(el) { io.observe(el); });
+    } else {
+        statEls.forEach(animateStat);
+    }
 });
 </script>
 @endpush

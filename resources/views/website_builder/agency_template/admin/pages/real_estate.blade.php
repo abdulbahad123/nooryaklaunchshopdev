@@ -234,8 +234,44 @@
 
     <!-- Section Headings, Why Choose Bottom Highlights, Buttons & Header/Footer Labels -->
     <div class="card card-editor p-4 mb-4">
-        <h5 class="fw-bold mb-3"><i class="fa-solid fa-sliders text-primary me-2"></i>Showcase Headings, Why Choose Highlights, Buttons &amp; Header/Footer Labels</h5>
+        <h5 class="fw-bold mb-3"><i class="fa-solid fa-sliders text-primary me-2"></i>Showcase Headings, Why Choose Section, Buttons &amp; Header/Footer Labels</h5>
         <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Why Choose Eyebrow</label>
+                <input type="text" name="why_eyebrow" class="form-control" value="{{ $agency->why_eyebrow ?? 'Why Elite' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Why Choose Heading</label>
+                <input type="text" name="why_title" class="form-control" value="{{ $agency->why_title ?? 'Why Choose Elite?' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Why Choose Description</label>
+                <input type="text" name="why_desc" class="form-control" value="{{ $agency->why_desc ?? 'Your trusted real estate partner for over 15 years.' }}">
+            </div>
+
+            @php
+                $reAdminBullets = !empty($agency->why_bullets_data) && is_array($agency->why_bullets_data)
+                    ? array_values($agency->why_bullets_data)
+                    : [
+                        ['icon' => 'fa-shield-halved', 'title' => 'Trusted & Secure'],
+                        ['icon' => 'fa-handshake', 'title' => 'Transparent Process'],
+                        ['icon' => 'fa-gem', 'title' => 'Premium Properties'],
+                        ['icon' => 'fa-headset', 'title' => 'Dedicated Support'],
+                    ];
+            @endphp
+            @for($wbi = 0; $wbi < 4; $wbi++)
+                @php $wbItem = $reAdminBullets[$wbi] ?? ['icon' => 'fa-shield-halved', 'title' => '']; @endphp
+                <div class="col-md-3">
+                    <div class="p-2 border rounded-3 bg-light">
+                        <div class="fw-bold small text-primary mb-1">Pillar #{{ $wbi + 1 }}</div>
+                        <label class="form-label small fw-semibold mb-1">Icon Class</label>
+                        <input type="text" name="why_bullets_data[{{ $wbi }}][icon]" class="form-control form-control-sm mb-2" value="{{ $wbItem['icon'] ?? 'fa-shield-halved' }}" placeholder="fa-shield-halved">
+                        <label class="form-label small fw-semibold mb-1">Pillar Title</label>
+                        <input type="text" name="why_bullets_data[{{ $wbi }}][title]" class="form-control form-control-sm" value="{{ $wbItem['title'] ?? ($wbItem['text'] ?? '') }}" placeholder="Pillar Title">
+                    </div>
+                </div>
+            @endfor
+
             <div class="col-md-4">
                 <label class="form-label fw-semibold small">Why Choose Highlight #1</label>
                 <input type="text" name="real_estate_data[why_highlight_1]" class="form-control" value="{{ $re['why_highlight_1'] ?? '100% RERA & Title Verified' }}">
