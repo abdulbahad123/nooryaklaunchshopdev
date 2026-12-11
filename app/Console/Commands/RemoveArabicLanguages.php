@@ -68,6 +68,27 @@ class RemoveArabicLanguages extends Command
                 $deletedRows += DB::table('user_menus')->whereIn('id', $arMenuIds)->delete();
             }
         }
+        if (Schema::hasTable('user_howit_work_sections')) {
+            $steps = DB::table('user_howit_work_sections')->select('id', 'title', 'text')->get();
+            $arStepIds = $steps->filter(fn($s) => preg_match('/\p{Arabic}/u', (string) ($s->title ?? '') . (string) ($s->text ?? '')))->pluck('id')->all();
+            if (!empty($arStepIds)) {
+                $deletedRows += DB::table('user_howit_work_sections')->whereIn('id', $arStepIds)->delete();
+            }
+        }
+        if (Schema::hasTable('user_hero_sliders')) {
+            $sliders = DB::table('user_hero_sliders')->select('id', 'title', 'subtitle', 'btn_name')->get();
+            $arSliderIds = $sliders->filter(fn($s) => preg_match('/\p{Arabic}/u', (string) ($s->title ?? '') . (string) ($s->subtitle ?? '') . (string) ($s->btn_name ?? '')))->pluck('id')->all();
+            if (!empty($arSliderIds)) {
+                $deletedRows += DB::table('user_hero_sliders')->whereIn('id', $arSliderIds)->delete();
+            }
+        }
+        if (Schema::hasTable('user_banners')) {
+            $banners = DB::table('user_banners')->select('id', 'title', 'subtitle', 'btn_text')->get();
+            $arBannerIds = $banners->filter(fn($b) => preg_match('/\p{Arabic}/u', (string) ($b->title ?? '') . (string) ($b->subtitle ?? '') . (string) ($b->btn_text ?? '')))->pluck('id')->all();
+            if (!empty($arBannerIds)) {
+                $deletedRows += DB::table('user_banners')->whereIn('id', $arBannerIds)->delete();
+            }
+        }
 
         // Remove Arabic from global admin languages table and ensure English is default
         if (Schema::hasTable('languages')) {

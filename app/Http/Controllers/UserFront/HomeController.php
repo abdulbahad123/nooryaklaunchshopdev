@@ -119,11 +119,16 @@ class HomeController extends Controller
             'clothing'
         ];
         if (in_array($data['ubs']->theme, $allow_how_it_work_section)) {
-            $data['how_work_steps'] = HowitWorkSection::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->get()->map(function ($step) {
-                $step->title = preg_replace('/\$\s*\d+(?:[.,]\d+)?/', '₹1000', (string) $step->title);
-                $step->text = preg_replace('/\$\s*\d+(?:[.,]\d+)?/', '₹1000', (string) $step->text);
-                return $step;
-            });
+            $data['how_work_steps'] = HowitWorkSection::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->get()
+                ->filter(function ($step) {
+                    return !preg_match('/\p{Arabic}/u', (string) ($step->title ?? '') . (string) ($step->text ?? ''));
+                })
+                ->map(function ($step) {
+                    $step->title = preg_replace('/\$\s*\d+(?:[.,]\d+)?/', '₹1000', (string) $step->title);
+                    $step->text = preg_replace('/\$\s*\d+(?:[.,]\d+)?/', '₹1000', (string) $step->text);
+                    return $step;
+                })
+                ->values();
         }
 
 
