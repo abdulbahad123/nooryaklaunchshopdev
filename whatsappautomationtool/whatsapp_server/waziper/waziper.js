@@ -2463,7 +2463,16 @@ const WAZIPER = {
 
                 if (sentCardsCount > 0) {
                     logger.info(`Sent carousel (${sentCardsCount} cards) to ${chat_id}`, instance_id);
-                    return { status: 1, message: "Success", data: lastSent };
+                    if (lastSent?.key?.id && lastSent?.message) {
+                        saveCachedMessage(lastSent.key.id, lastSent.message);
+                    }
+                    await WAZIPER.stats(instance_id, type, item, true);
+                    return callback({
+                        status: 1,
+                        type: type,
+                        phone_number,
+                        message: lastSent,
+                    });
                 }
             }
     
