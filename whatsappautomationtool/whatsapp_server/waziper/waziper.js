@@ -2374,111 +2374,66 @@ const WAZIPER = {
                 } catch {}
             }
 
-            if (messageMode === "carousel" && Array.isArray(parsedCarouselCards) && parsedCarouselCards.length > 0 && proto?.Message?.InteractiveMessage) {
-                try {
-                    const builtCards = [];
-                    for (const card of parsedCarouselCards.slice(0, 10)) {
-                        if (!card) continue;
-                        let cardCaption = card.caption ? spintax.unspin(Common.params(params, String(card.caption))) : "";
-                        const { nativeBtns: cardBtns } = buildNativeButtons(card.buttons || []);
-                        const cardMediaUrl = card.media ? String(card.media).trim() : (item.media ? String(item.media).trim() : "");
-                        let headerMedia = null;
-                        if (cardMediaUrl) {
-                            const resolvedCardMedia = resolveMediaSource(cardMediaUrl);
-                            headerMedia = await uploadInteractiveHeader(resolvedCardMedia);
-                        }
-                        if (!headerMedia && !cardCaption && (!cardBtns || cardBtns.length === 0)) continue;
-
-                        builtCards.push({
-                            body: proto.Message.InteractiveMessage.Body.create({ text: cardCaption || " " }),
-                            footer: proto.Message.InteractiveMessage.Footer.create({ text: "" }),
-                            header: proto.Message.InteractiveMessage.Header.create({
-                                hasMediaAttachment: !!headerMedia,
-                                ...(headerMedia || {}),
-                            }),
-                            nativeFlowMessage: proto.Message.InteractiveMessage.NativeFlowMessage.create({
-                                buttons: cardBtns || [],
-                            }),
-                        });
-                    }
-
-                    if (builtCards.length > 0) {
-                        const interactiveMsg = proto.Message.InteractiveMessage.create({
-                            body: proto.Message.InteractiveMessage.Body.create({ text: rawBaseCaption || " " }),
-                            footer: proto.Message.InteractiveMessage.Footer.create({ text: "" }),
-                            header: proto.Message.InteractiveMessage.Header.create({ hasMediaAttachment: false }),
-                            carouselMessage: proto.Message.InteractiveMessage.CarouselMessage.create({
-                                cards: builtCards,
-                            }),
-                        });
-                        const waMsg = generateWAMessageFromContent(
-                            chat_id,
-                            {
-                                viewOnceMessage: {
-                                    message: {
-                                        messageContextInfo: {
-                                            deviceListMetadata: {},
-                                            deviceListMetadataVersion: 2,
-                                        },
-                                        interactiveMessage: interactiveMsg,
-                                    },
-                                },
-                            },
-                            { userJid: client.user?.id }
-                        );
-                        const relayed = await Promise.race([
-                            client.relayMessage(chat_id, waMsg.message, { messageId: waMsg.key.id }),
-                            new Promise((_, reject) => setTimeout(() => reject(new Error("WhatsApp relayMessage timed out after 20s")), 20000)),
-                        ]);
-                        logger.info(`Sent native carousel (${builtCards.length} cards) to ${chat_id}`, instance_id);
-                        return { status: 1, message: "Success", data: relayed };
-                    }
-                } catch (carouselErr) {
-                    logger.warn(`Native carousel send failed (${carouselErr?.message}), falling back to standard message`, instance_id);
-                }
-            }
-
-            if (messageMode !== "carousel" && singleNativeBtns && singleNativeBtns.length > 0 && proto?.Message?.InteractiveMessage) {
-                try {
-                    let headerMedia = null;
-                    if (item.media && item.media.trim() !== "") {
-                        const resolvedHeader = resolveMediaSource(item.media, item.file_path, item.mimetype, item.filename);
-                        headerMedia = await uploadInteractiveHeader(resolvedHeader);
-                    }
-                    const interactiveMsg = proto.Message.InteractiveMessage.create({
-                        body: proto.Message.InteractiveMessage.Body.create({ text: rawBaseCaption || " " }),
-                        footer: proto.Message.InteractiveMessage.Footer.create({ text: "" }),
-                        header: proto.Message.InteractiveMessage.Header.create({
-                            hasMediaAttachment: !!headerMedia,
-                            ...(headerMedia || {}),
-                        }),
-                        nativeFlowMessage: proto.Message.InteractiveMessage.NativeFlowMessage.create({
-                            buttons: singleNativeBtns,
-                        }),
-                    });
-                    const waMsg = generateWAMessageFromContent(
-                        chat_id,
-                        {
-                            viewOnceMessage: {
-                                message: {
-                                    messageContextInfo: {
-                                        deviceListMetadata: {},
-                                        deviceListMetadataVersion: 2,
-                                    },
-                                    interactiveMessage: interactiveMsg,
-                                },
-                            },
-                        },
-                        { userJid: client.user?.id }
-                    );
-                    const relayed = await Promise.race([
-                        client.relayMessage(chat_id, waMsg.message, { messageId: waMsg.key.id }),
-                        new Promise((_, reject) => setTimeout(() => reject(new Error("WhatsApp relayMessage timed out after 20s")), 20000)),
+            if (messageMode === "carousel" && Array.isArray(parsedCarouselCards) && parsedCarouselCards.length > 0) {
+                if (rawBaseCaption && rawBaseCaption.trim() !== "") {
+                    await Promise.race([
+                        client.sendMessage(chat_id, { text: rawBaseCaption }),
+                        new Promise((_, reject) => setTimeout(() => reject(new Error("WhatsApp sendMessage timed out after 20s")), 20000)),
                     ]);
-                    logger.info(`Sent native interactive message (${singleNativeBtns.length} buttons) to ${chat_id}`, instance_id);
-                    return { status: 1, message: "Success", data: relayed };
-                } catch (interactiveErr) {
-                    logger.warn(`Native interactive send failed (${interactiveErr?.message}), falling back to standard message with text buttons`, instance_id);
+                }
+
+                let lastSent = null;
+                let sentCardsCount = 0;
+                for (const card of parsedCarouselCards.slice(0, 10)) {
+                    if (!card) continue;
+                    let cardCaption = card.caption ? spintax.unspin(Common.params(params, String(card.caption))) : "";
+                    const { fallbackLines: cardBtnLines } = buildNativeButtons(card.buttons || []);
+                    if (cardBtnLines && cardBtnLines.length > 0) {
+                        cardCaption = (cardCaption ? cardCaption + "\n\n" : "") + "━━━━━━━━━━━━━━\n" + cardBtnLines.join("\n");
+                    }
+
+                    const cardMediaUrl = card.media ? String(card.media).trim() : (item.media ? String(item.media).trim() : "");
+                    if (!cardMediaUrl && (!cardCaption || cardCaption.trim() === "")) continue;
+
+                    let cardPayload = null;
+                    if (cardMediaUrl) {
+                        const resolvedCard = resolveMediaSource(cardMediaUrl);
+                        if (resolvedCard.post_type === "videoMessage") {
+                            cardPayload = {
+                                video: resolvedCard.mediaData,
+                                mimetype: (typeof resolvedCard.mime === "string" && resolvedCard.mime.startsWith("video/")) ? resolvedCard.mime : "video/mp4",
+                                fileName: resolvedCard.filename,
+                                caption: cardCaption,
+                            };
+                        } else if (resolvedCard.post_type === "imageMessage") {
+                            cardPayload = {
+                                image: resolvedCard.mediaData,
+                                mimetype: (typeof resolvedCard.mime === "string" && resolvedCard.mime.startsWith("image/")) ? resolvedCard.mime : "image/jpeg",
+                                caption: cardCaption,
+                            };
+                        } else {
+                            cardPayload = {
+                                document: resolvedCard.mediaData,
+                                mimetype: resolvedCard.mime,
+                                fileName: resolvedCard.filename,
+                                caption: cardCaption,
+                            };
+                        }
+                    } else {
+                        cardPayload = { text: cardCaption };
+                    }
+
+                    lastSent = await Promise.race([
+                        client.sendMessage(chat_id, cardPayload),
+                        new Promise((_, reject) => setTimeout(() => reject(new Error("WhatsApp sendMessage timed out after 20s")), 20000)),
+                    ]);
+                    sentCardsCount++;
+                    await new Promise((r) => setTimeout(r, 350));
+                }
+
+                if (sentCardsCount > 0) {
+                    logger.info(`Sent carousel (${sentCardsCount} cards) to ${chat_id}`, instance_id);
+                    return { status: 1, message: "Success", data: lastSent };
                 }
             }
     

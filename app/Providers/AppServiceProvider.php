@@ -187,6 +187,12 @@ class AppServiceProvider extends ServiceProvider
             if (empty($user) || !is_object($user) || empty($userCurrentLang)) {
                 return collect([]);
             }
+            $nonArabicLangIds = UserLanguage::where('user_id', $user->id)
+                ->where('code', '!=', 'ar')
+                ->where('rtl', '!=', 1)
+                ->pluck('id')
+                ->all();
+
             $categories = UserItemCategory::with([
                 'subcategories' => function ($query) {
                     return $query->where('status', 1);
@@ -205,18 +211,21 @@ class AppServiceProvider extends ServiceProvider
                     ->where('language_id', $enLangId)
                     ->orderBy('serial_number', 'ASC')
                     ->get();
-                if ($categories->isEmpty()) {
+                if ($categories->isEmpty() && !empty($nonArabicLangIds)) {
                     $categories = UserItemCategory::with([
                         'subcategories' => function ($query) {
                             return $query->where('status', 1);
                         }
                     ])->where([['user_id', $user->id], ['status', 1]])
+                        ->whereIn('language_id', $nonArabicLangIds)
                         ->orderBy('serial_number', 'ASC')
                         ->get();
                 }
             }
 
-            return $categories;
+            return $categories->filter(function ($cat) {
+                return !preg_match('/\p{Arabic}/u', (string) ($cat->name ?? ''));
+            })->values();
         });
         //user header-content
         $this->app->singleton('header', function () {
@@ -234,9 +243,16 @@ class AppServiceProvider extends ServiceProvider
                 if (!empty($header)) {
                     return $header;
                 }
-                $header = UserHeader::where('user_id', $user->id)->first();
-                if (!empty($header)) {
-                    return $header;
+                $nonArabicLangIds = UserLanguage::where('user_id', $user->id)
+                    ->where('code', '!=', 'ar')
+                    ->where('rtl', '!=', 1)
+                    ->pluck('id')
+                    ->all();
+                if (!empty($nonArabicLangIds)) {
+                    $header = UserHeader::where('user_id', $user->id)->whereIn('language_id', $nonArabicLangIds)->first();
+                    if (!empty($header)) {
+                        return $header;
+                    }
                 }
             }
             return new UserHeader();
@@ -936,12 +952,33 @@ class AppServiceProvider extends ServiceProvider
                 $userCurrentLang = app('userCurrentLang');
                 $keywords = (!empty($userCurrentLang) && !empty($userCurrentLang->keywords)) ? json_decode($userCurrentLang->keywords, true) : [];
 
-                if (!empty($userCurrentLang) && isset($userCurrentLang->id) && UserMenu::where('language_id', $userCurrentLang->id)->where('user_id', $user->id)->count() > 0) {
-                    $userMenus = UserMenu::where('language_id', $userCurrentLang->id)->where('user_id', $user->id)->first()->menus;
-                } else {
-                    $uMenu = UserMenu::where('user_id', $user->id)->first();
-                    $userMenus = $uMenu ? $uMenu->menus : json_encode([]);
+                $nonArabicLangIds = UserLanguage::where('user_id', $user->id)
+                    ->where('code', '!=', 'ar')
+                    ->where('rtl', '!=', 1)
+                    ->pluck('id')
+                    ->all();
+
+                $uMenu = null;
+                if (!empty($userCurrentLang) && isset($userCurrentLang->id)) {
+                    $uMenu = UserMenu::where('language_id', $userCurrentLang->id)->where('user_id', $user->id)->first();
                 }
+                if ((empty($uMenu) || preg_match('/\p{Arabic}/u', (string) ($uMenu->menus ?? ''))) && !empty($nonArabicLangIds)) {
+                    $candidateMenus = UserMenu::where('user_id', $user->id)->whereIn('language_id', $nonArabicLangIds)->get();
+                    $uMenu = $candidateMenus->first(function ($m) {
+                        return !preg_match('/\p{Arabic}/u', (string) ($m->menus ?? ''));
+                    }) ?? $uMenu;
+                }
+                if (!empty($uMenu) && preg_match('/\p{Arabic}/u', (string) ($uMenu->menus ?? ''))) {
+                    $uMenu = null;
+                }
+                $userMenus = $uMenu ? $uMenu->menus : json_encode([
+                    ['text' => 'Home', 'href' => '', 'icon' => 'empty', 'target' => '_self', 'type' => 'home'],
+                    ['text' => 'Shop', 'href' => '', 'icon' => 'empty', 'target' => '_self', 'type' => 'shop'],
+                    ['text' => 'About Us', 'href' => '', 'icon' => 'empty', 'target' => '_self', 'type' => 'about'],
+                    ['text' => 'Blog', 'href' => '', 'icon' => 'empty', 'target' => '_self', 'type' => 'blog'],
+                    ['text' => 'FAQ', 'href' => '', 'icon' => 'empty', 'target' => '_self', 'type' => 'faq'],
+                    ['text' => 'Contact', 'href' => '', 'icon' => 'empty', 'target' => '_self', 'type' => 'contact'],
+                ]);
                 $userBs = app('userBs');
                 $userBe = app('userBe');
                 $userContact = app('userContact');
@@ -979,7 +1016,7 @@ class AppServiceProvider extends ServiceProvider
                 $packagePermissions = !empty($packagePermissionsRaw) ? json_decode($packagePermissionsRaw, true) : [];
                 $ubs = app('userBs');
 
-                $rtl = (!empty($userCurrentLang) && isset($userCurrentLang->rtl) && $userCurrentLang->rtl == 1) ? 1 : 0;
+                $rtl = 0;
 
                 $user_id = $user->id;
                 $compareCount = 0;

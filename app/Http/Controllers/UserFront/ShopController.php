@@ -35,14 +35,24 @@ class ShopController extends Controller
 
         $data['pageHeading'] = $this->getUserPageHeading($userCurrentLang);
 
+        $nonArabicLangIds = UserLanguage::where('user_id', $user->id)
+            ->where('code', '!=', 'ar')
+            ->where('rtl', '!=', 1)
+            ->pluck('id')
+            ->all();
+
         $data['categories'] = $userCurrentLang ? UserItemCategory::with('subcategories')->where('language_id', $userCurrentLang->id)
             ->where([['user_id', $user->id], ['status', 1]])
             ->get() : collect();
-        if ($data['categories']->isEmpty()) {
+        if ($data['categories']->isEmpty() && !empty($nonArabicLangIds)) {
             $data['categories'] = UserItemCategory::with('subcategories')
                 ->where([['user_id', $user->id], ['status', 1]])
+                ->whereIn('language_id', $nonArabicLangIds)
                 ->get();
         }
+        $data['categories'] = $data['categories']->filter(function ($cat) {
+            return !preg_match('/\p{Arabic}/u', (string) ($cat->name ?? ''));
+        })->values();
 
         $selected_category = $userCurrentLang ? UserItemCategory::with('variations')->where('slug', $request->category)->where('language_id', $userCurrentLang->id)
             ->where([['user_id', $user->id], ['status', 1]])
@@ -195,12 +205,13 @@ class ShopController extends Controller
             ->where('user_items.user_id', $user->id)
             ->paginate(12);
 
-        if ($data['items']->isEmpty()) {
+        if ($data['items']->isEmpty() && !empty($nonArabicLangIds)) {
             $data['items'] = UserItem::join('user_item_contents', 'user_items.id', '=', 'user_item_contents.item_id')
                 ->leftJoin('user_item_categories', 'user_item_categories.id', '=', 'user_item_contents.category_id')
                 ->leftJoin('user_item_sub_categories', 'user_item_sub_categories.id', '=', 'user_item_contents.subcategory_id')
                 ->where('user_items.status', '=', 1)
                 ->where('user_items.user_id', $user->id)
+                ->whereIn('user_item_contents.language_id', $nonArabicLangIds)
                 ->when($category, function ($query, $category) {
                     return $query->where('user_item_categories.id', $category);
                 })
@@ -252,6 +263,7 @@ class ShopController extends Controller
                 }, function ($query) {
                     return $query->orderByDesc('user_items.id');
                 })
+                ->groupBy('user_items.id')
                 ->paginate(12);
         }
 
@@ -305,14 +317,24 @@ class ShopController extends Controller
         $uLang = $userCurrentLang ? $userCurrentLang->id : 0;
         $data['uLang'] = $uLang;
 
+        $nonArabicLangIds = UserLanguage::where('user_id', $user->id)
+            ->where('code', '!=', 'ar')
+            ->where('rtl', '!=', 1)
+            ->pluck('id')
+            ->all();
+
         $data['categories'] = $userCurrentLang ? UserItemCategory::with('subcategories')->where('language_id', $userCurrentLang->id)
             ->where([['user_id', $user->id], ['status', 1]])
             ->get() : collect();
-        if ($data['categories']->isEmpty()) {
+        if ($data['categories']->isEmpty() && !empty($nonArabicLangIds)) {
             $data['categories'] = UserItemCategory::with('subcategories')
                 ->where([['user_id', $user->id], ['status', 1]])
+                ->whereIn('language_id', $nonArabicLangIds)
                 ->get();
         }
+        $data['categories'] = $data['categories']->filter(function ($cat) {
+            return !preg_match('/\p{Arabic}/u', (string) ($cat->name ?? ''));
+        })->values();
 
         $data['selected_category'] = $userCurrentLang ? UserItemCategory::with('variations')
             ->where([['slug', $request->category], ['language_id', $userCurrentLang->id], ['user_id', $user->id], ['status', 1]])

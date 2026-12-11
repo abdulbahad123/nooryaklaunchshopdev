@@ -242,3 +242,4 @@ class ProductVariantResolutionTest extends TestCase
         $this->assertSame(['has_variation' => 'yes', 'stock' => 'yes'], VariationStock(502));
     }
 }
+

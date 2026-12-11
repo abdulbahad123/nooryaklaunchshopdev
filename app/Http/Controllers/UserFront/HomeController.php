@@ -71,7 +71,11 @@ class HomeController extends Controller
         $userCurrentLang = app('userCurrentLang');
 
         if (empty($userCurrentLang) && !empty($user)) {
-            $userCurrentLang = UserLanguage::where('user_id', $user->id)->orderBy('id', 'asc')->first();
+            $userCurrentLang = UserLanguage::where('user_id', $user->id)
+                ->where('code', '!=', 'ar')
+                ->where('rtl', '!=', 1)
+                ->orderBy('id', 'asc')
+                ->first();
         }
 
         if (empty($userCurrentLang) && !empty($user)) {
@@ -94,7 +98,11 @@ class HomeController extends Controller
 
         $data['sliders'] = HeroSlider::where('language_id', $userCurrentLang->id)
             ->where('user_id', $user->id)
-            ->get();
+            ->get()
+            ->filter(function ($slider) {
+                return !preg_match('/\p{Arabic}/u', ($slider->title ?? '') . ($slider->subtitle ?? '') . ($slider->btn_name ?? ''));
+            })
+            ->values();
         $data['hero_slider'] = BasicExtende::where('user_id', $user->id)
             ->where('language_id', $userCurrentLang->id)
             ->select('hero_section_background_image')

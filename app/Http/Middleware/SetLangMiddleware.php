@@ -18,12 +18,17 @@ class SetLangMiddleware
   public function handle($request, Closure $next)
   {
 
-    if (session()->has('lang')) {
+    if (session()->has('lang') && session()->get('lang') !== 'ar') {
       app()->setLocale(session()->get('lang'));
     } else {
-      $defaultLang = Language::where('is_default', 1)->first();
+      $defaultLang = Language::where('is_default', 1)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first()
+        ?? Language::where('code', 'en')->first()
+        ?? Language::where('code', '!=', 'ar')->first();
       if (!empty($defaultLang)) {
+        session()->put('lang', $defaultLang->code);
         app()->setLocale($defaultLang->code);
+      } else {
+        app()->setLocale('en');
       }
     }
 

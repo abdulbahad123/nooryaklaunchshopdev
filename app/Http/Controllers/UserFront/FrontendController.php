@@ -413,6 +413,9 @@ class FrontendController extends Controller
 
     public function changeLanguage($lang): \Illuminate\Http\RedirectResponse
     {
+        if ($lang === 'ar') {
+            $lang = 'en';
+        }
         session()->put('lang', $lang);
         app()->setLocale($lang);
         return redirect()->route('front.index');
