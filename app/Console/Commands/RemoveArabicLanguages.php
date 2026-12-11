@@ -46,6 +46,8 @@ class RemoveArabicLanguages extends Command
                 'user_counter_informations',
                 'user_testimonials',
                 'user_seos',
+                'user_page_headings',
+                'user_call_to_actions',
             ];
 
             foreach ($tablesWithLangId as $tbl) {
@@ -79,6 +81,9 @@ class RemoveArabicLanguages extends Command
             'user_counter_informations',
             'user_testimonials',
             'user_page_contents',
+            'user_ulinks',
+            'user_page_headings',
+            'user_call_to_actions',
         ];
         foreach ($arabicTextTables as $tbl) {
             if (!Schema::hasTable($tbl)) {

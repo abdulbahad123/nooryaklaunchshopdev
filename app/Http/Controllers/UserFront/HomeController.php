@@ -317,15 +317,25 @@ class HomeController extends Controller
                 ->get();
         }
 
-        if ($data['flash_items']->isEmpty()) {
+        $nonArabicLangIdsPre = UserLanguage::where('user_id', $user->id)
+            ->where('code', '!=', 'ar')
+            ->where('rtl', '!=', 1)
+            ->pluck('id')
+            ->all();
+
+        if ($data['flash_items']->isEmpty() && !empty($nonArabicLangIdsPre)) {
             $data['flash_items'] = DB::table('user_items')->where('user_items.user_id', $user->id)
                 ->where('user_items.status', 1)
                 ->join('user_item_contents', 'user_items.id', '=', 'user_item_contents.item_id')
                 ->leftJoin('user_item_categories', 'user_item_contents.category_id', '=', 'user_item_categories.id')
+                ->whereIn('user_item_contents.language_id', $nonArabicLangIdsPre)
                 ->select('user_items.*', 'user_items.id AS item_id', 'user_item_contents.*', 'user_item_categories.name AS category', 'user_item_categories.slug AS category_slug')
                 ->orderBy('user_items.id', 'DESC')
+                ->groupBy('user_items.id')
                 ->take(8)
-                ->get();
+                ->get()
+                ->filter(fn($it) => !preg_match('/\p{Arabic}/u', (string) ($it->title ?? '')))
+                ->values();
         }
 
         if ($data['flash_items']->isEmpty()) {
@@ -337,7 +347,7 @@ class HomeController extends Controller
                 ->get();
 
             $data['flash_items'] = $fallbackUserItems->map(function ($ui) {
-                $content = $ui->itemContents->first();
+                $content = $ui->itemContents->first(fn($c) => !preg_match('/\p{Arabic}/u', (string) ($c->title ?? '')));
                 $obj = new \stdClass();
                 foreach ($ui->getAttributes() as $k => $v) {
                     $obj->$k = $v;
@@ -554,6 +564,13 @@ class HomeController extends Controller
 
         $data['user'] = $user;
         $data['userSec'] = UserSection::where('user_id',  $user->id)->where('language_id', $userCurrentLang->id)->first();
+        if (!empty($data['userSec'])) {
+            foreach ($data['userSec']->getAttributes() as $attrKey => $attrVal) {
+                if (is_string($attrVal) && preg_match('/\p{Arabic}/u', $attrVal)) {
+                    $data['userSec']->$attrKey = null;
+                }
+            }
+        }
         $data['callToAction'] = CallToAction::where('user_id', $user->id)->where('language_id', $userCurrentLang->id)->first();
 
         $data['seo'] = SEO::where('language_id', $uLang)->where('user_id', $user->id)

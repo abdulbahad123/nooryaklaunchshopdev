@@ -266,7 +266,9 @@ class AppServiceProvider extends ServiceProvider
             }
             $ulinks = UserUlink::where('language_id', $userCurrentLang->id)
                 ->where('user_id', $user->id)
-                ->get();
+                ->get()
+                ->filter(fn($u) => !preg_match('/\p{Arabic}/u', (string) ($u->name ?? '')))
+                ->values();
 
             if ($ulinks->isEmpty()) {
                 // Dynamically fallback to merchant's active policy / custom pages
@@ -276,7 +278,9 @@ class AppServiceProvider extends ServiceProvider
                     ->where('user_page_contents.language_id', $userCurrentLang->id)
                     ->select('user_page_contents.title', 'user_page_contents.slug')
                     ->orderBy('user_pages.serial_number', 'asc')
-                    ->get();
+                    ->get()
+                    ->filter(fn($p) => !preg_match('/\p{Arabic}/u', (string) ($p->title ?? '')))
+                    ->values();
 
                 $dynamicLinks = collect([]);
                 foreach ($pages as $p) {
