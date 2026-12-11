@@ -145,8 +145,24 @@ class AppWhatsAppBulkController extends Controller
         $selectedAccounts = $this->decodeAccounts($result->accounts ?? '[]');
         $selectedFiles = !empty($result?->media) ? [$result->media] : false;
         $scheduleHours = $this->decodeScheduleHours($result->schedule_time ?? '');
+        $buttons = [];
+        if (!empty($result?->buttons)) {
+            $decodedBtns = is_string($result->buttons) ? json_decode($result->buttons, true) : $result->buttons;
+            if (is_array($decodedBtns)) $buttons = array_values($decodedBtns);
+        }
 
-        return view('appwhatsappbulk::update', compact('result', 'accounts', 'contacts', 'selectedAccounts', 'selectedFiles', 'scheduleHours'));
+        return view('appwhatsappbulk::update', compact('result', 'accounts', 'contacts', 'selectedAccounts', 'selectedFiles', 'scheduleHours', 'buttons'));
+    }
+
+    protected function ensureButtonsColumnExists(): void
+    {
+        try {
+            if (!\Illuminate\Support\Facades\Schema::hasColumn($this->scheduleTable, 'buttons')) {
+                \Illuminate\Support\Facades\Schema::table($this->scheduleTable, function ($table) {
+                    $table->longText('buttons')->nullable()->after('media');
+                });
+            }
+        } catch (\Throwable $e) {}
     }
 
     public function save(Request $request, ?string $id_secure = null)
@@ -165,6 +181,20 @@ class AppWhatsAppBulkController extends Controller
         $mediaList = (array) $request->input('medias', []);
         $media = !empty($mediaList[0]) ? (string) $mediaList[0] : null;
         $media = $this->normalizeMediaUrl($media);
+
+        $rawButtons = (array) $request->input('buttons', []);
+        $buttons = [];
+        foreach ($rawButtons as $btn) {
+            if (!is_array($btn)) continue;
+            $label = trim((string) ($btn['label'] ?? ''));
+            $value = trim((string) ($btn['value'] ?? ''));
+            $bType = ($btn['type'] ?? 'url') === 'reply' ? 'reply' : 'url';
+            if ($label !== '') {
+                $buttons[] = ['type' => $bType, 'label' => $label, 'value' => $value];
+            }
+            if (count($buttons) >= 3) break;
+        }
+        $this->ensureButtonsColumnExists();
 
         if ($name === '') {
             return response()->json(['status' => 0, 'message' => __('Campaign name is required.')]);
@@ -233,6 +263,7 @@ class AppWhatsAppBulkController extends Controller
             'name' => $name,
             'caption' => $caption,
             'media' => $media,
+            'buttons' => !empty($buttons) ? json_encode($buttons) : null,
             'run' => 0,
             'changed' => time(),
         ];

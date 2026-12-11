@@ -2235,10 +2235,32 @@ const WAZIPER = {
             /* ================= BUILD PAYLOAD ================= */
             let payload = null;
     
-            // ---------- BASE CAPTION ----------
+            // ---------- BASE CAPTION & ACTION BUTTONS ----------
             let caption = item.caption || "";
             caption = Common.params(params, caption);
             caption = spintax.unspin(caption);
+
+            if (item.buttons) {
+                let parsedBtns = [];
+                try {
+                    parsedBtns = typeof item.buttons === "string" ? JSON.parse(item.buttons) : item.buttons;
+                } catch {}
+                if (Array.isArray(parsedBtns) && parsedBtns.length > 0) {
+                    const btnLines = parsedBtns
+                        .filter((b) => b && b.label && String(b.label).trim() !== "")
+                        .map((b) => {
+                            const lbl = spintax.unspin(Common.params(params, String(b.label).trim()));
+                            const val = b.value ? spintax.unspin(Common.params(params, String(b.value).trim())) : "";
+                            if (b.type === "reply") {
+                                return `↩️ *${lbl}*${val ? `: ${val}` : ""}`;
+                            }
+                            return `🔗 *${lbl}*${val ? `: ${val}` : ""}`;
+                        });
+                    if (btnLines.length > 0) {
+                        caption = (caption ? caption + "\n\n" : "") + "━━━━━━━━━━━━━━\n" + btnLines.join("\n");
+                    }
+                }
+            }
     
             // ---------- MEDIA / TEXT ----------
 

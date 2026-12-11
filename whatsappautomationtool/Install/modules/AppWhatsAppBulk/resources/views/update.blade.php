@@ -193,6 +193,40 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <!-- Action Buttons & Links -->
+                                    <div class="border rounded-3 p-4 bg-light">
+                                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                                            <div>
+                                                <div class="fw-6 text-gray-900">{{ __('Action Buttons & Links (Optional)') }}</div>
+                                                <div class="fs-12 text-gray-600">{{ __('Add up to 3 call-to-action buttons/links (e.g. Book a Demo URL or Quick Reply) attached below your image & caption.') }}</div>
+                                            </div>
+                                            <button type="button" class="btn btn-sm btn-outline-primary fw-6" id="addWaBulkBtnRow">
+                                                <i class="fa-light fa-plus me-1"></i> {{ __('Add Button') }}
+                                            </button>
+                                        </div>
+                                        <div id="waBulkButtonsContainer" class="d-flex flex-column gap-2">
+                                            @php $existingBtns = is_array($buttons ?? null) ? $buttons : []; @endphp
+                                            @foreach($existingBtns as $bi => $btn)
+                                                <div class="row g-2 align-items-center wa-bulk-btn-row bg-white p-2 rounded border mx-0">
+                                                    <div class="col-md-3">
+                                                        <select class="form-select form-select-sm" name="buttons[{{ $bi }}][type]">
+                                                            <option value="url" {{ ($btn['type'] ?? 'url') === 'url' ? 'selected' : '' }}>{{ __('URL Link') }}</option>
+                                                            <option value="reply" {{ ($btn['type'] ?? '') === 'reply' ? 'selected' : '' }}>{{ __('Quick Reply') }}</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <input type="text" class="form-control form-control-sm" name="buttons[{{ $bi }}][label]" value="{{ $btn['label'] ?? '' }}" placeholder="{{ __('Button Label (e.g. Book a Demo)') }}">
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <input type="text" class="form-control form-control-sm" name="buttons[{{ $bi }}][value]" value="{{ $btn['value'] ?? '' }}" placeholder="{{ __('https://... or reply text') }}">
+                                                    </div>
+                                                    <div class="col-md-1 text-end">
+                                                        <button type="button" class="btn btn-sm btn-light-danger px-2 wa-bulk-btn-remove" title="Remove"><i class="fa-light fa-trash"></i></button>
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="card-footer bg-white border-top p-4 p-lg-5 d-flex justify-content-between align-items-center gap-12 flex-wrap">
                                     <a href="{{ route('app.whatsappbulk.index') }}" class="btn btn-dark showCompose d-lg-none d-md-none d-sm-block">{{ __('Back to setup') }}</a>
@@ -224,6 +258,42 @@
         } catch (e) {
             console.warn('Files.init warning:', e);
         }
+    }
+
+    var btnContainer = document.getElementById('waBulkButtonsContainer');
+    var addBtn = document.getElementById('addWaBulkBtnRow');
+    var btnIdx = btnContainer ? btnContainer.querySelectorAll('.wa-bulk-btn-row').length : 0;
+    if (addBtn && btnContainer) {
+        addBtn.addEventListener('click', function () {
+            if (btnContainer.querySelectorAll('.wa-bulk-btn-row').length >= 3) {
+                alert('Maximum 3 buttons allowed per message.');
+                return;
+            }
+            var row = document.createElement('div');
+            row.className = 'row g-2 align-items-center wa-bulk-btn-row bg-white p-2 rounded border mx-0';
+            row.innerHTML =
+                '<div class="col-md-3">' +
+                    '<select class="form-select form-select-sm" name="buttons[' + btnIdx + '][type]">' +
+                        '<option value="url">URL Link</option>' +
+                        '<option value="reply">Quick Reply</option>' +
+                    '</select>' +
+                '</div>' +
+                '<div class="col-md-4">' +
+                    '<input type="text" class="form-control form-control-sm" name="buttons[' + btnIdx + '][label]" placeholder="Button Label (e.g. Book a Demo)">' +
+                '</div>' +
+                '<div class="col-md-4">' +
+                    '<input type="text" class="form-control form-control-sm" name="buttons[' + btnIdx + '][value]" placeholder="https://... or reply text">' +
+                '</div>' +
+                '<div class="col-md-1 text-end">' +
+                    '<button type="button" class="btn btn-sm btn-light-danger px-2 wa-bulk-btn-remove" title="Remove"><i class="fa-light fa-trash"></i></button>' +
+                '</div>';
+            btnContainer.appendChild(row);
+            btnIdx++;
+        });
+        btnContainer.addEventListener('click', function (e) {
+            var rem = e.target.closest('.wa-bulk-btn-remove');
+            if (rem) rem.closest('.wa-bulk-btn-row').remove();
+        });
     }
 
     var isDesktopViewport = function () {
