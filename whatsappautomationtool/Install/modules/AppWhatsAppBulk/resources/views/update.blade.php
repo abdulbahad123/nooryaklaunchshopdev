@@ -135,14 +135,41 @@
                                 <div class="card-body p-4 p-lg-5 d-flex flex-column gap-20">
                                     <div class="d-flex flex-wrap gap-8">
                                         <span class="badge badge-outline badge-light-primary text-primary">{{ __('Spintax supported') }}</span>
-                                        <span class="badge badge-outline badge-light-warning text-warning">{{ __('Use one media file per campaign') }}</span>
+                                        <span class="badge badge-outline badge-light-warning text-warning">{{ __('Single or Carousel template') }}</span>
+                                    </div>
+
+                                    <!-- Template Type Selector (Single vs Carousel) -->
+                                    @php $currentMode = ($messageMode ?? 'single') === 'carousel' ? 'carousel' : 'single'; @endphp
+                                    <input type="hidden" name="message_mode" id="waBulkMessageMode" value="{{ $currentMode }}">
+                                    <div>
+                                        <label class="form-label fw-6 mb-2">{{ __('Template Type') }} <span class="text-danger">*</span></label>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <div class="wa-template-type-card border rounded-3 p-3 d-flex align-items-center gap-3 cursor-pointer {{ $currentMode === 'single' ? 'border-primary bg-primary text-white shadow-sm' : 'bg-white text-gray-800' }}" data-mode="single" style="cursor:pointer; transition: all 0.2s;">
+                                                    <div class="fs-20"><i class="fa-light fa-rectangle-list"></i></div>
+                                                    <div>
+                                                        <div class="fw-6 fs-14">{{ __('Single') }}</div>
+                                                        <div class="fs-12 {{ $currentMode === 'single' ? 'text-white-50' : 'text-muted' }}">{{ __('Standard message template') }}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="wa-template-type-card border rounded-3 p-3 d-flex align-items-center gap-3 cursor-pointer {{ $currentMode === 'carousel' ? 'border-primary bg-primary text-white shadow-sm' : 'bg-white text-gray-800' }}" data-mode="carousel" style="cursor:pointer; transition: all 0.2s;">
+                                                    <div class="fs-20"><i class="fa-light fa-cards-blank"></i></div>
+                                                    <div>
+                                                        <div class="fw-6 fs-14">{{ __('Carousel') }}</div>
+                                                        <div class="fs-12 {{ $currentMode === 'carousel' ? 'text-white-50' : 'text-muted' }}">{{ __('Swipeable multi-card template (2-10 cards)') }}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
 
                                     <div>
-                                        <label for="wa_ar_caption" class="form-label fw-6">{{ __('Caption') }}</label>
+                                        <label for="wa_ar_caption" class="form-label fw-6">{{ __('Caption / Intro Message') }}</label>
                                         <div class="mb-3 wrap-input-emoji">
                                             <textarea id="wa_ar_caption" class="form-control {{ $emojiClass }} post-caption fw-4 border min-h-150" name="caption" placeholder="{{ __('Example: {Hi|Hello|Hey} %name%, here is the latest update from our team.') }}">{{ $result->caption ?? '' }}</textarea>
-                                            <div class="p-3 border-end border-start border-bottom compose-type-media bg-white">
+                                            <div id="waBulkSingleMediaWrap" class="p-3 border-end border-start border-bottom compose-type-media bg-white {{ $currentMode === 'carousel' ? 'd-none' : '' }}">
                                                 @can("appfiles")
                                                 <div class="compose-type-media mb-2">
                                                     @include('appfiles::block_selected_files', [
@@ -206,12 +233,12 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <!-- Action Buttons & Links -->
-                                    <div class="border rounded-3 p-4 bg-light">
+                                    <!-- Action Buttons & Links (Single Mode) -->
+                                    <div id="waBulkSingleButtonsWrap" class="border rounded-3 p-4 bg-light {{ $currentMode === 'carousel' ? 'd-none' : '' }}">
                                         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                                             <div>
                                                 <div class="fw-6 text-gray-900">{{ __('Action Buttons & Links (Optional)') }}</div>
-                                                <div class="fs-12 text-gray-600">{{ __('Add up to 3 call-to-action buttons/links (e.g. Book a Demo URL or Quick Reply) attached below your image & caption.') }}</div>
+                                                <div class="fs-12 text-gray-600">{{ __('Add up to 3 native interactive buttons (e.g. Quick Reply "Show Me How" or URL "Book a Demo").') }}</div>
                                             </div>
                                             <button type="button" class="btn btn-sm btn-outline-primary fw-6" id="addWaBulkBtnRow">
                                                 <i class="fa-light fa-plus me-1"></i> {{ __('Add Button') }}
@@ -235,6 +262,74 @@
                                                     </div>
                                                     <div class="col-md-1 text-end">
                                                         <button type="button" class="btn btn-sm btn-light-danger px-2 wa-bulk-btn-remove" title="Remove"><i class="fa-light fa-trash"></i></button>
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+
+                                    <!-- Carousel Cards Builder (Carousel Mode) -->
+                                    <div id="waBulkCarouselWrap" class="border rounded-3 p-4 bg-light {{ $currentMode === 'carousel' ? '' : 'd-none' }}">
+                                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                                            <div>
+                                                <div class="fw-6 text-gray-900">{{ __('Carousel Cards (2-10 Cards)') }}</div>
+                                                <div class="fs-12 text-gray-600">{{ __('Each card has its own image, caption, and interactive Quick Reply / URL buttons.') }}</div>
+                                            </div>
+                                            <button type="button" class="btn btn-sm btn-primary fw-6" id="addWaBulkCarouselCard">
+                                                <i class="fa-light fa-plus me-1"></i> {{ __('Add Card') }}
+                                            </button>
+                                        </div>
+                                        <div id="waBulkCarouselCardsContainer" class="d-flex flex-column gap-3">
+                                            @php $existingCards = is_array($carouselCards ?? null) ? $carouselCards : []; @endphp
+                                            @foreach($existingCards as $ci => $card)
+                                                <div class="wa-carousel-card-item bg-white border rounded-3 p-3" data-card-idx="{{ $ci }}">
+                                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                                        <span class="fw-6 text-gray-800 wa-carousel-card-title">{{ __('Card') }} #{{ $ci + 1 }}</span>
+                                                        <button type="button" class="btn btn-sm btn-light-danger wa-carousel-card-remove"><i class="fa-light fa-trash"></i></button>
+                                                    </div>
+                                                    <div class="row g-2 mb-2">
+                                                        <div class="col-md-12">
+                                                            <label class="form-label small fw-6 mb-1">{{ __('Card Image / Video') }}</label>
+                                                            <input type="file" class="form-control form-control-sm" name="carousel_card_files[{{ $ci }}]" accept="image/*,video/mp4">
+                                                            <input type="hidden" name="carousel_cards[{{ $ci }}][media]" value="{{ $card['media'] ?? '' }}">
+                                                            @if(!empty($card['media']))
+                                                                <div class="d-flex align-items-center gap-2 mt-1">
+                                                                    <img src="{{ str_starts_with($card['media'], 'http') ? $card['media'] : asset(ltrim($card['media'], '/')) }}" style="height: 40px; width: 60px; object-fit: cover; border-radius: 5px; border: 1px solid #e2e8f0;" onerror="this.style.display='none';">
+                                                                    <span class="small text-muted text-truncate">{{ $card['media'] }}</span>
+                                                                </div>
+                                                            @endif
+                                                        </div>
+                                                        <div class="col-md-12">
+                                                            <label class="form-label small fw-6 mb-1">{{ __('Card Caption') }}</label>
+                                                            <textarea class="form-control form-control-sm" rows="2" name="carousel_cards[{{ $ci }}][caption]" placeholder="{{ __('Card message text...') }}">{{ $card['caption'] ?? '' }}</textarea>
+                                                        </div>
+                                                    </div>
+                                                    <div class="border-top pt-2 mt-2">
+                                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                                            <span class="small fw-6 text-gray-700">{{ __('Card Buttons (Max 3)') }}</span>
+                                                            <button type="button" class="btn btn-xs btn-outline-primary wa-carousel-add-btn"><i class="fa-light fa-plus me-1"></i> {{ __('Add Button') }}</button>
+                                                        </div>
+                                                        <div class="wa-carousel-card-btns d-flex flex-column gap-2">
+                                                            @foreach((array) ($card['buttons'] ?? []) as $cbi => $cBtn)
+                                                                <div class="row g-2 align-items-center wa-carousel-btn-row">
+                                                                    <div class="col-md-3">
+                                                                        <select class="form-select form-select-sm" name="carousel_cards[{{ $ci }}][buttons][{{ $cbi }}][type]">
+                                                                            <option value="url" {{ ($cBtn['type'] ?? 'url') === 'url' ? 'selected' : '' }}>{{ __('URL Link') }}</option>
+                                                                            <option value="reply" {{ ($cBtn['type'] ?? '') === 'reply' ? 'selected' : '' }}>{{ __('Quick Reply') }}</option>
+                                                                        </select>
+                                                                    </div>
+                                                                    <div class="col-md-4">
+                                                                        <input type="text" class="form-control form-control-sm" name="carousel_cards[{{ $ci }}][buttons][{{ $cbi }}][label]" value="{{ $cBtn['label'] ?? '' }}" placeholder="{{ __('Label') }}">
+                                                                    </div>
+                                                                    <div class="col-md-4">
+                                                                        <input type="text" class="form-control form-control-sm" name="carousel_cards[{{ $ci }}][buttons][{{ $cbi }}][value]" value="{{ $cBtn['value'] ?? '' }}" placeholder="{{ __('URL or Reply ID') }}">
+                                                                    </div>
+                                                                    <div class="col-md-1 text-end">
+                                                                        <button type="button" class="btn btn-sm btn-light-danger px-2 wa-carousel-btn-remove"><i class="fa-light fa-trash"></i></button>
+                                                                    </div>
+                                                                </div>
+                                                            @endforeach
+                                                        </div>
                                                     </div>
                                                 </div>
                                             @endforeach
@@ -306,6 +401,132 @@
         btnContainer.addEventListener('click', function (e) {
             var rem = e.target.closest('.wa-bulk-btn-remove');
             if (rem) rem.closest('.wa-bulk-btn-row').remove();
+        });
+    }
+
+    // Template Type Toggle (Single vs Carousel) & Carousel Card Builder
+    var modeInput = document.getElementById('waBulkMessageMode');
+    var singleMediaWrap = document.getElementById('waBulkSingleMediaWrap');
+    var singleBtnsWrap = document.getElementById('waBulkSingleButtonsWrap');
+    var carouselWrap = document.getElementById('waBulkCarouselWrap');
+    var carouselContainer = document.getElementById('waBulkCarouselCardsContainer');
+    var addCardBtn = document.getElementById('addWaBulkCarouselCard');
+    var cardCounter = carouselContainer ? carouselContainer.querySelectorAll('.wa-carousel-card-item').length : 0;
+
+    function createCarouselCardEl(idx) {
+        var cardEl = document.createElement('div');
+        cardEl.className = 'wa-carousel-card-item bg-white border rounded-3 p-3';
+        cardEl.setAttribute('data-card-idx', idx);
+        cardEl.innerHTML =
+            '<div class="d-flex justify-content-between align-items-center mb-2">' +
+                '<span class="fw-6 text-gray-800 wa-carousel-card-title">Card #' + (idx + 1) + '</span>' +
+                '<button type="button" class="btn btn-sm btn-light-danger wa-carousel-card-remove"><i class="fa-light fa-trash"></i></button>' +
+            '</div>' +
+            '<div class="row g-2 mb-2">' +
+                '<div class="col-md-12">' +
+                    '<label class="form-label small fw-6 mb-1">Card Image / Video</label>' +
+                    '<input type="file" class="form-control form-control-sm" name="carousel_card_files[' + idx + ']" accept="image/*,video/mp4">' +
+                    '<input type="hidden" name="carousel_cards[' + idx + '][media]" value="">' +
+                '</div>' +
+                '<div class="col-md-12">' +
+                    '<label class="form-label small fw-6 mb-1">Card Caption</label>' +
+                    '<textarea class="form-control form-control-sm" rows="2" name="carousel_cards[' + idx + '][caption]" placeholder="Card message text..."></textarea>' +
+                '</div>' +
+            '</div>' +
+            '<div class="border-top pt-2 mt-2">' +
+                '<div class="d-flex justify-content-between align-items-center mb-2">' +
+                    '<span class="small fw-6 text-gray-700">Card Buttons (Max 3)</span>' +
+                    '<button type="button" class="btn btn-xs btn-outline-primary wa-carousel-add-btn"><i class="fa-light fa-plus me-1"></i> Add Button</button>' +
+                '</div>' +
+                '<div class="wa-carousel-card-btns d-flex flex-column gap-2"></div>' +
+            '</div>';
+        return cardEl;
+    }
+
+    function setTemplateMode(mode) {
+        if (!modeInput) return;
+        modeInput.value = mode;
+        document.querySelectorAll('.wa-template-type-card').forEach(function (el) {
+            var isAct = el.getAttribute('data-mode') === mode;
+            el.classList.toggle('border-primary', isAct);
+            el.classList.toggle('bg-primary', isAct);
+            el.classList.toggle('text-white', isAct);
+            el.classList.toggle('shadow-sm', isAct);
+            el.classList.toggle('bg-white', !isAct);
+            el.classList.toggle('text-gray-800', !isAct);
+            var sub = el.querySelector('.fs-12');
+            if (sub) {
+                sub.classList.toggle('text-white-50', isAct);
+                sub.classList.toggle('text-muted', !isAct);
+            }
+        });
+        if (singleMediaWrap) singleMediaWrap.classList.toggle('d-none', mode === 'carousel');
+        if (singleBtnsWrap) singleBtnsWrap.classList.toggle('d-none', mode === 'carousel');
+        if (carouselWrap) carouselWrap.classList.toggle('d-none', mode !== 'carousel');
+
+        if (mode === 'carousel' && carouselContainer && carouselContainer.querySelectorAll('.wa-carousel-card-item').length === 0) {
+            carouselContainer.appendChild(createCarouselCardEl(cardCounter++));
+            carouselContainer.appendChild(createCarouselCardEl(cardCounter++));
+        }
+    }
+
+    document.querySelectorAll('.wa-template-type-card').forEach(function (el) {
+        el.addEventListener('click', function () {
+            setTemplateMode(el.getAttribute('data-mode'));
+        });
+    });
+
+    if (addCardBtn && carouselContainer) {
+        addCardBtn.addEventListener('click', function () {
+            if (carouselContainer.querySelectorAll('.wa-carousel-card-item').length >= 10) {
+                alert('Maximum 10 carousel cards allowed.');
+                return;
+            }
+            carouselContainer.appendChild(createCarouselCardEl(cardCounter++));
+        });
+
+        carouselContainer.addEventListener('click', function (e) {
+            var remCard = e.target.closest('.wa-carousel-card-remove');
+            if (remCard) {
+                remCard.closest('.wa-carousel-card-item').remove();
+                return;
+            }
+            var addCardB = e.target.closest('.wa-carousel-add-btn');
+            if (addCardB) {
+                var cardItem = addCardB.closest('.wa-carousel-card-item');
+                var cIdx = cardItem.getAttribute('data-card-idx');
+                var btnsBox = cardItem.querySelector('.wa-carousel-card-btns');
+                var existingCount = btnsBox.querySelectorAll('.wa-carousel-btn-row').length;
+                if (existingCount >= 3) {
+                    alert('Maximum 3 buttons allowed per card.');
+                    return;
+                }
+                var bIdx = Date.now() % 100000 + existingCount;
+                var bRow = document.createElement('div');
+                bRow.className = 'row g-2 align-items-center wa-carousel-btn-row';
+                bRow.innerHTML =
+                    '<div class="col-md-3">' +
+                        '<select class="form-select form-select-sm" name="carousel_cards[' + cIdx + '][buttons][' + bIdx + '][type]">' +
+                            '<option value="url">URL Link</option>' +
+                            '<option value="reply">Quick Reply</option>' +
+                        '</select>' +
+                    '</div>' +
+                    '<div class="col-md-4">' +
+                        '<input type="text" class="form-control form-control-sm" name="carousel_cards[' + cIdx + '][buttons][' + bIdx + '][label]" placeholder="Label">' +
+                    '</div>' +
+                    '<div class="col-md-4">' +
+                        '<input type="text" class="form-control form-control-sm" name="carousel_cards[' + cIdx + '][buttons][' + bIdx + '][value]" placeholder="URL or Reply ID">' +
+                    '</div>' +
+                    '<div class="col-md-1 text-end">' +
+                        '<button type="button" class="btn btn-sm btn-light-danger px-2 wa-carousel-btn-remove"><i class="fa-light fa-trash"></i></button>' +
+                    '</div>';
+                btnsBox.appendChild(bRow);
+                return;
+            }
+            var remBtn = e.target.closest('.wa-carousel-btn-remove');
+            if (remBtn) {
+                remBtn.closest('.wa-carousel-btn-row').remove();
+            }
         });
     }
 

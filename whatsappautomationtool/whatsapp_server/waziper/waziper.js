@@ -37,6 +37,9 @@ const {
     Browsers,
     fetchLatestBaileysVersion,
     fetchLatestWaWebVersion,
+    proto,
+    generateWAMessageFromContent,
+    generateWAMessageContent,
 } = baileys;
 
 let cachedWaWebVersion = null;
@@ -2234,50 +2237,19 @@ const WAZIPER = {
     
             /* ================= BUILD PAYLOAD ================= */
             let payload = null;
-    
-            // ---------- BASE CAPTION & ACTION BUTTONS ----------
-            let caption = item.caption || "";
-            caption = Common.params(params, caption);
-            caption = spintax.unspin(caption);
 
-            if (item.buttons) {
-                let parsedBtns = [];
-                try {
-                    parsedBtns = typeof item.buttons === "string" ? JSON.parse(item.buttons) : item.buttons;
-                } catch {}
-                if (Array.isArray(parsedBtns) && parsedBtns.length > 0) {
-                    const btnLines = parsedBtns
-                        .filter((b) => b && b.label && String(b.label).trim() !== "")
-                        .map((b) => {
-                            const lbl = spintax.unspin(Common.params(params, String(b.label).trim()));
-                            const val = b.value ? spintax.unspin(Common.params(params, String(b.value).trim())) : "";
-                            if (b.type === "reply") {
-                                return `↩️ *${lbl}*${val ? `: ${val}` : ""}`;
-                            }
-                            return `🔗 *${lbl}*${val ? `: ${val}` : ""}`;
-                        });
-                    if (btnLines.length > 0) {
-                        caption = (caption ? caption + "\n\n" : "") + "━━━━━━━━━━━━━━\n" + btnLines.join("\n");
-                    }
-                }
-            }
-    
-            // ---------- MEDIA / TEXT ----------
-
-            if (item.media && item.media.trim() !== "") {
-                let mediaSource = item.media.trim();
+            const resolveMediaSource = (rawSource, customFilePath = null, customMime = null, customFilename = null) => {
+                let mediaSource = String(rawSource || "").trim();
                 let localFile = null;
 
-                // 1. Direct local file check
-                if (item.file_path && fs.existsSync(item.file_path)) {
-                    localFile = item.file_path;
-                    mediaSource = item.file_path;
+                if (customFilePath && fs.existsSync(customFilePath)) {
+                    localFile = customFilePath;
+                    mediaSource = customFilePath;
                     logger.info(`Using direct local file_path: ${mediaSource}`, instance_id);
-                } else if (fs.existsSync(mediaSource)) {
+                } else if (mediaSource && fs.existsSync(mediaSource)) {
                     localFile = mediaSource;
                     logger.info(`Media source is already local disk file: ${mediaSource}`, instance_id);
-                } else {
-                    // Try resolving URL to local disk file
+                } else if (mediaSource) {
                     try {
                         let relPath = null;
                         if (mediaSource.startsWith("http://") || mediaSource.startsWith("https://")) {
@@ -2309,14 +2281,211 @@ const WAZIPER = {
                     } catch (e) {}
                 }
 
-                const mime = item.mimetype || Common.ext2mime(mediaSource) || "video/mp4";
+                const mime = customMime || Common.ext2mime(mediaSource) || "image/jpeg";
                 const post_type = Common.post_type(mime, 1);
-                const filename = item.filename || Common.get_file_name(mediaSource) || "media";
-
-                // In Baileys, local files should be passed as Buffer to prevent invalid URL errors
+                const filename = customFilename || Common.get_file_name(mediaSource) || "media";
                 const mediaData = (localFile && fs.existsSync(localFile))
                     ? fs.readFileSync(localFile)
                     : { url: mediaSource };
+
+                return { mediaSource, localFile, mediaData, mime, post_type, filename };
+            };
+
+            const buildNativeButtons = (rawBtns) => {
+                let parsed = [];
+                try {
+                    parsed = typeof rawBtns === "string" ? JSON.parse(rawBtns) : rawBtns;
+                } catch {}
+                if (!Array.isArray(parsed)) return [];
+                const nativeBtns = [];
+                const fallbackLines = [];
+                for (const b of parsed) {
+                    if (!b || !b.label || String(b.label).trim() === "") continue;
+                    const lbl = spintax.unspin(Common.params(params, String(b.label).trim()));
+                    const val = b.value ? spintax.unspin(Common.params(params, String(b.value).trim())) : "";
+                    if (b.type === "reply") {
+                        nativeBtns.push({
+                            name: "quick_reply",
+                            buttonParamsJson: JSON.stringify({
+                                display_text: lbl,
+                                id: val || lbl,
+                            }),
+                        });
+                        fallbackLines.push(`↩️ *${lbl}*${val ? `: ${val}` : ""}`);
+                    } else {
+                        const targetUrl = val || "https://whatsapp.com";
+                        nativeBtns.push({
+                            name: "cta_url",
+                            buttonParamsJson: JSON.stringify({
+                                display_text: lbl,
+                                url: targetUrl,
+                                merchant_url: targetUrl,
+                            }),
+                        });
+                        fallbackLines.push(`🔗 *${lbl}*${val ? `: ${val}` : ""}`);
+                    }
+                }
+                return { nativeBtns, fallbackLines };
+            };
+
+            const uploadInteractiveHeader = async (resolvedMedia) => {
+                if (!resolvedMedia) return null;
+                let contentInput = null;
+                if (resolvedMedia.post_type === "videoMessage") {
+                    contentInput = {
+                        video: resolvedMedia.mediaData,
+                        mimetype: (typeof resolvedMedia.mime === "string" && resolvedMedia.mime.startsWith("video/")) ? resolvedMedia.mime : "video/mp4",
+                    };
+                } else if (resolvedMedia.post_type === "imageMessage") {
+                    contentInput = {
+                        image: resolvedMedia.mediaData,
+                        mimetype: (typeof resolvedMedia.mime === "string" && resolvedMedia.mime.startsWith("image/")) ? resolvedMedia.mime : "image/jpeg",
+                    };
+                } else if (resolvedMedia.post_type !== "audioMessage") {
+                    contentInput = {
+                        document: resolvedMedia.mediaData,
+                        mimetype: resolvedMedia.mime,
+                        fileName: resolvedMedia.filename,
+                    };
+                }
+                if (!contentInput) return null;
+                return await generateWAMessageContent(contentInput, { upload: client.waUploadToServer });
+            };
+
+            // ---------- BASE CAPTION & ACTION BUTTONS ----------
+            let rawBaseCaption = item.caption || "";
+            rawBaseCaption = Common.params(params, rawBaseCaption);
+            rawBaseCaption = spintax.unspin(rawBaseCaption);
+
+            const { nativeBtns: singleNativeBtns, fallbackLines: singleFallbackLines } = buildNativeButtons(item.buttons);
+            let caption = rawBaseCaption;
+            if (singleFallbackLines && singleFallbackLines.length > 0) {
+                caption = (caption ? caption + "\n\n" : "") + "━━━━━━━━━━━━━━\n" + singleFallbackLines.join("\n");
+            }
+
+            // ---------- CAROUSEL / NATIVE INTERACTIVE SEND ----------
+            const messageMode = String(item.message_mode || "single").toLowerCase();
+            let parsedCarouselCards = [];
+            if (messageMode === "carousel" && item.carousel_cards) {
+                try {
+                    parsedCarouselCards = typeof item.carousel_cards === "string"
+                        ? JSON.parse(item.carousel_cards)
+                        : item.carousel_cards;
+                } catch {}
+            }
+
+            if (messageMode === "carousel" && Array.isArray(parsedCarouselCards) && parsedCarouselCards.length > 0 && proto?.Message?.InteractiveMessage) {
+                try {
+                    const builtCards = [];
+                    for (const card of parsedCarouselCards.slice(0, 10)) {
+                        if (!card) continue;
+                        let cardCaption = card.caption ? spintax.unspin(Common.params(params, String(card.caption))) : "";
+                        const { nativeBtns: cardBtns } = buildNativeButtons(card.buttons || []);
+                        const cardMediaUrl = card.media ? String(card.media).trim() : (item.media ? String(item.media).trim() : "");
+                        let headerMedia = null;
+                        if (cardMediaUrl) {
+                            const resolvedCardMedia = resolveMediaSource(cardMediaUrl);
+                            headerMedia = await uploadInteractiveHeader(resolvedCardMedia);
+                        }
+                        if (!headerMedia && !cardCaption && (!cardBtns || cardBtns.length === 0)) continue;
+
+                        builtCards.push({
+                            body: proto.Message.InteractiveMessage.Body.create({ text: cardCaption || " " }),
+                            footer: proto.Message.InteractiveMessage.Footer.create({ text: "" }),
+                            header: proto.Message.InteractiveMessage.Header.create({
+                                hasMediaAttachment: !!headerMedia,
+                                ...(headerMedia || {}),
+                            }),
+                            nativeFlowMessage: proto.Message.InteractiveMessage.NativeFlowMessage.create({
+                                buttons: cardBtns || [],
+                            }),
+                        });
+                    }
+
+                    if (builtCards.length > 0) {
+                        const interactiveMsg = proto.Message.InteractiveMessage.create({
+                            body: proto.Message.InteractiveMessage.Body.create({ text: rawBaseCaption || " " }),
+                            footer: proto.Message.InteractiveMessage.Footer.create({ text: "" }),
+                            header: proto.Message.InteractiveMessage.Header.create({ hasMediaAttachment: false }),
+                            carouselMessage: proto.Message.InteractiveMessage.CarouselMessage.create({
+                                cards: builtCards,
+                            }),
+                        });
+                        const waMsg = generateWAMessageFromContent(
+                            chat_id,
+                            {
+                                viewOnceMessage: {
+                                    message: {
+                                        messageContextInfo: {
+                                            deviceListMetadata: {},
+                                            deviceListMetadataVersion: 2,
+                                        },
+                                        interactiveMessage: interactiveMsg,
+                                    },
+                                },
+                            },
+                            { userJid: client.user?.id }
+                        );
+                        const relayed = await Promise.race([
+                            client.relayMessage(chat_id, waMsg.message, { messageId: waMsg.key.id }),
+                            new Promise((_, reject) => setTimeout(() => reject(new Error("WhatsApp relayMessage timed out after 20s")), 20000)),
+                        ]);
+                        logger.info(`Sent native carousel (${builtCards.length} cards) to ${chat_id}`, instance_id);
+                        return { status: 1, message: "Success", data: relayed };
+                    }
+                } catch (carouselErr) {
+                    logger.warn(`Native carousel send failed (${carouselErr?.message}), falling back to standard message`, instance_id);
+                }
+            }
+
+            if (messageMode !== "carousel" && singleNativeBtns && singleNativeBtns.length > 0 && proto?.Message?.InteractiveMessage) {
+                try {
+                    let headerMedia = null;
+                    if (item.media && item.media.trim() !== "") {
+                        const resolvedHeader = resolveMediaSource(item.media, item.file_path, item.mimetype, item.filename);
+                        headerMedia = await uploadInteractiveHeader(resolvedHeader);
+                    }
+                    const interactiveMsg = proto.Message.InteractiveMessage.create({
+                        body: proto.Message.InteractiveMessage.Body.create({ text: rawBaseCaption || " " }),
+                        footer: proto.Message.InteractiveMessage.Footer.create({ text: "" }),
+                        header: proto.Message.InteractiveMessage.Header.create({
+                            hasMediaAttachment: !!headerMedia,
+                            ...(headerMedia || {}),
+                        }),
+                        nativeFlowMessage: proto.Message.InteractiveMessage.NativeFlowMessage.create({
+                            buttons: singleNativeBtns,
+                        }),
+                    });
+                    const waMsg = generateWAMessageFromContent(
+                        chat_id,
+                        {
+                            viewOnceMessage: {
+                                message: {
+                                    messageContextInfo: {
+                                        deviceListMetadata: {},
+                                        deviceListMetadataVersion: 2,
+                                    },
+                                    interactiveMessage: interactiveMsg,
+                                },
+                            },
+                        },
+                        { userJid: client.user?.id }
+                    );
+                    const relayed = await Promise.race([
+                        client.relayMessage(chat_id, waMsg.message, { messageId: waMsg.key.id }),
+                        new Promise((_, reject) => setTimeout(() => reject(new Error("WhatsApp relayMessage timed out after 20s")), 20000)),
+                    ]);
+                    logger.info(`Sent native interactive message (${singleNativeBtns.length} buttons) to ${chat_id}`, instance_id);
+                    return { status: 1, message: "Success", data: relayed };
+                } catch (interactiveErr) {
+                    logger.warn(`Native interactive send failed (${interactiveErr?.message}), falling back to standard message with text buttons`, instance_id);
+                }
+            }
+    
+            // ---------- MEDIA / TEXT (STANDARD + FALLBACK) ----------
+
+            if (item.media && item.media.trim() !== "") {
+                const { mediaData, mime, post_type, filename } = resolveMediaSource(item.media, item.file_path, item.mimetype, item.filename);
 
                 switch (post_type) {
                     case "videoMessage":

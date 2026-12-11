@@ -150,8 +150,14 @@ class AppWhatsAppBulkController extends Controller
             $decodedBtns = is_string($result->buttons) ? json_decode($result->buttons, true) : $result->buttons;
             if (is_array($decodedBtns)) $buttons = array_values($decodedBtns);
         }
+        $messageMode = (!empty($result?->message_mode) && $result->message_mode === 'carousel') ? 'carousel' : 'single';
+        $carouselCards = [];
+        if (!empty($result?->carousel_cards)) {
+            $decodedCards = is_string($result->carousel_cards) ? json_decode($result->carousel_cards, true) : $result->carousel_cards;
+            if (is_array($decodedCards)) $carouselCards = array_values($decodedCards);
+        }
 
-        return view('appwhatsappbulk::update', compact('result', 'accounts', 'contacts', 'selectedAccounts', 'selectedFiles', 'scheduleHours', 'buttons'));
+        return view('appwhatsappbulk::update', compact('result', 'accounts', 'contacts', 'selectedAccounts', 'selectedFiles', 'scheduleHours', 'buttons', 'messageMode', 'carouselCards'));
     }
 
     protected function ensureButtonsColumnExists(): void
@@ -160,6 +166,16 @@ class AppWhatsAppBulkController extends Controller
             if (!\Illuminate\Support\Facades\Schema::hasColumn($this->scheduleTable, 'buttons')) {
                 \Illuminate\Support\Facades\Schema::table($this->scheduleTable, function ($table) {
                     $table->longText('buttons')->nullable()->after('media');
+                });
+            }
+            if (!\Illuminate\Support\Facades\Schema::hasColumn($this->scheduleTable, 'message_mode')) {
+                \Illuminate\Support\Facades\Schema::table($this->scheduleTable, function ($table) {
+                    $table->string('message_mode', 20)->default('single')->after('buttons');
+                });
+            }
+            if (!\Illuminate\Support\Facades\Schema::hasColumn($this->scheduleTable, 'carousel_cards')) {
+                \Illuminate\Support\Facades\Schema::table($this->scheduleTable, function ($table) {
+                    $table->longText('carousel_cards')->nullable()->after('message_mode');
                 });
             }
         } catch (\Throwable $e) {}
@@ -196,6 +212,7 @@ class AppWhatsAppBulkController extends Controller
         }
         $media = $this->normalizeMediaUrl($media);
 
+        $messageMode = $request->input('message_mode') === 'carousel' ? 'carousel' : 'single';
         $rawButtons = (array) $request->input('buttons', []);
         $buttons = [];
         foreach ($rawButtons as $btn) {
@@ -207,6 +224,45 @@ class AppWhatsAppBulkController extends Controller
                 $buttons[] = ['type' => $bType, 'label' => $label, 'value' => $value];
             }
             if (count($buttons) >= 3) break;
+        }
+
+        $rawCards = (array) $request->input('carousel_cards', []);
+        $carouselCards = [];
+        foreach ($rawCards as $idx => $card) {
+            if (!is_array($card)) continue;
+            $cardMedia = trim((string) ($card['media'] ?? ''));
+            if ($request->hasFile("carousel_card_files.$idx")) {
+                $cFile = $request->file("carousel_card_files.$idx");
+                if ($cFile && $cFile->isValid()) {
+                    $dest = public_path('uploads/whatsapp_bulk');
+                    if (!file_exists($dest)) @mkdir($dest, 0775, true);
+                    $ext = $cFile->getClientOriginalExtension() ?: 'jpg';
+                    $fname = 'carousel_' . time() . '_' . $idx . '_' . rand(100, 999) . '.' . $ext;
+                    $cFile->move($dest, $fname);
+                    $cardMedia = 'uploads/whatsapp_bulk/' . $fname;
+                }
+            }
+            $cardMedia = $this->normalizeMediaUrl($cardMedia) ?: '';
+            $cardCaption = trim((string) ($card['caption'] ?? ''));
+            $cardButtons = [];
+            foreach ((array) ($card['buttons'] ?? []) as $cBtn) {
+                if (!is_array($cBtn)) continue;
+                $cLbl = trim((string) ($cBtn['label'] ?? ''));
+                $cVal = trim((string) ($cBtn['value'] ?? ''));
+                $cType = ($cBtn['type'] ?? 'url') === 'reply' ? 'reply' : 'url';
+                if ($cLbl !== '') {
+                    $cardButtons[] = ['type' => $cType, 'label' => $cLbl, 'value' => $cVal];
+                }
+                if (count($cardButtons) >= 3) break;
+            }
+            if ($cardMedia !== '' || $cardCaption !== '' || !empty($cardButtons)) {
+                $carouselCards[] = [
+                    'media' => $cardMedia,
+                    'caption' => $cardCaption,
+                    'buttons' => $cardButtons,
+                ];
+            }
+            if (count($carouselCards) >= 10) break;
         }
         $this->ensureButtonsColumnExists();
 
@@ -222,7 +278,11 @@ class AppWhatsAppBulkController extends Controller
             return response()->json(['status' => 0, 'message' => __('Please select a contact group')]);
         }
 
-        if ($caption === '' && !$media) {
+        if ($messageMode === 'carousel') {
+            if (empty($carouselCards)) {
+                return response()->json(['status' => 0, 'message' => __('Please add at least one carousel card with an image or caption.')]);
+            }
+        } elseif ($caption === '' && !$media) {
             return response()->json(['status' => 0, 'message' => __('Please enter a caption or add a media')]);
         }
 
@@ -278,6 +338,8 @@ class AppWhatsAppBulkController extends Controller
             'caption' => $caption,
             'media' => $media,
             'buttons' => !empty($buttons) ? json_encode($buttons) : null,
+            'message_mode' => $messageMode,
+            'carousel_cards' => !empty($carouselCards) ? json_encode($carouselCards) : null,
             'run' => 0,
             'changed' => time(),
         ];
