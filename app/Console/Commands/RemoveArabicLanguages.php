@@ -35,6 +35,17 @@ class RemoveArabicLanguages extends Command
                 'user_basic_extendes',
                 'user_howit_work_sections',
                 'user_variant_contents',
+                'user_about_us',
+                'user_about_us_features',
+                'user_sections',
+                'user_home_page_texts',
+                'user_blog_contents',
+                'user_blog_categories',
+                'user_faqs',
+                'user_counter_sections',
+                'user_counter_informations',
+                'user_testimonials',
+                'user_seos',
             ];
 
             foreach ($tablesWithLangId as $tbl) {
@@ -57,6 +68,17 @@ class RemoveArabicLanguages extends Command
             'user_tabs',
             'user_headers',
             'user_footers',
+            'user_about_us',
+            'user_about_us_features',
+            'user_sections',
+            'user_home_page_texts',
+            'user_blog_contents',
+            'user_blog_categories',
+            'user_faqs',
+            'user_counter_sections',
+            'user_counter_informations',
+            'user_testimonials',
+            'user_page_contents',
         ];
         foreach ($arabicTextTables as $tbl) {
             if (!Schema::hasTable($tbl)) {

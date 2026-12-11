@@ -467,29 +467,38 @@ class HomeController extends Controller
                 ->select('user_items.*')
                 ->get();
 
-            if ($data['top_rated']->isEmpty()) {
+            if ($data['top_rated']->isEmpty() && !empty($nonArabicLangIds)) {
                 $data['top_rated'] = UserItem::join('user_item_contents', 'user_items.id', '=', 'user_item_contents.item_id')
                     ->leftJoin('user_item_categories', 'user_item_categories.id', '=', 'user_item_contents.category_id')
                     ->where('user_items.status', 1)
                     ->where('user_items.user_id', $user->id)
+                    ->whereIn('user_item_contents.language_id', $nonArabicLangIds)
                     ->where(function ($q) {
                         $q->where('user_item_categories.status', 1)->orWhereNull('user_item_categories.status');
                     })
-                    ->with(['itemContents'])
+                    ->with(['itemContents' => function ($q) use ($nonArabicLangIds) {
+                        $q->whereIn('language_id', $nonArabicLangIds);
+                    }])
                     ->orderBy('user_items.id', 'desc')
+                    ->groupBy('user_items.id')
                     ->take($shop_settings->top_rated_count ?? 6)
-                    ->distinct()
                     ->select('user_items.*')
                     ->get();
             }
 
             foreach ($data['top_rated'] as $tr) {
-                if (empty($tr->itemContents) || (is_object($tr->itemContents) && method_exists($tr->itemContents, 'isEmpty') && $tr->itemContents->isEmpty()) || (is_array($tr->itemContents) && count($tr->itemContents) == 0)) {
-                    $fallbackContents = \App\Models\User\UserItemContent::where('item_id', $tr->id)->get();
-                    if ($fallbackContents->isNotEmpty()) {
-                        $tr->setRelation('itemContents', $fallbackContents);
-                    }
+                $nonArContents = ($tr->itemContents ?? collect())->filter(function ($c) use ($nonArabicLangIds) {
+                    return (empty($nonArabicLangIds) || in_array((int) $c->language_id, $nonArabicLangIds, true))
+                        && !preg_match('/\p{Arabic}/u', (string) ($c->title ?? ''));
+                })->values();
+                if ($nonArContents->isEmpty() && !empty($nonArabicLangIds)) {
+                    $nonArContents = \App\Models\User\UserItemContent::where('item_id', $tr->id)
+                        ->whereIn('language_id', $nonArabicLangIds)
+                        ->get()
+                        ->filter(fn($c) => !preg_match('/\p{Arabic}/u', (string) ($c->title ?? '')))
+                        ->values();
                 }
+                $tr->setRelation('itemContents', $nonArContents);
             }
         } else {
             $data['top_rated'] = collect();
@@ -525,12 +534,18 @@ class HomeController extends Controller
 
             foreach ($data['top_selling'] as $ts) {
                 if (!empty($ts->item)) {
-                    if (empty($ts->item->itemContents) || (is_object($ts->item->itemContents) && method_exists($ts->item->itemContents, 'isEmpty') && $ts->item->itemContents->isEmpty()) || (is_array($ts->item->itemContents) && count($ts->item->itemContents) == 0)) {
-                        $fallbackContents = \App\Models\User\UserItemContent::where('item_id', $ts->item->id)->get();
-                        if ($fallbackContents->isNotEmpty()) {
-                            $ts->item->setRelation('itemContents', $fallbackContents);
-                        }
+                    $nonArContents = ($ts->item->itemContents ?? collect())->filter(function ($c) use ($nonArabicLangIds) {
+                        return (empty($nonArabicLangIds) || in_array((int) $c->language_id, $nonArabicLangIds, true))
+                            && !preg_match('/\p{Arabic}/u', (string) ($c->title ?? ''));
+                    })->values();
+                    if ($nonArContents->isEmpty() && !empty($nonArabicLangIds)) {
+                        $nonArContents = \App\Models\User\UserItemContent::where('item_id', $ts->item->id)
+                            ->whereIn('language_id', $nonArabicLangIds)
+                            ->get()
+                            ->filter(fn($c) => !preg_match('/\p{Arabic}/u', (string) ($c->title ?? '')))
+                            ->values();
                     }
+                    $ts->item->setRelation('itemContents', $nonArContents);
                 }
             }
         } else {
@@ -857,12 +872,14 @@ class HomeController extends Controller
             ->leftJoin('user_blog_categories', 'user_blog_categories.id', '=', 'user_blog_contents.category_id')
             ->where('user_blogs.user_id', $id)
             ->where('user_blogs.status', 1)
+            ->where('user_blog_contents.language_id', $uLang)
             ->select('user_blogs.*', 'user_blog_contents.title', 'user_blog_contents.slug', 'user_blog_categories.name as categoryName')
             ->orderBy('user_blogs.id', 'DESC')
             ->limit(3)->get();
 
         $data['blog_categories'] = BlogCategory::query()
             ->where('status', 1)
+            ->where('language_id', $uLang)
             ->orderBy('serial_number', 'ASC')
             ->where('user_id', $id)
             ->get();
@@ -998,21 +1015,32 @@ class HomeController extends Controller
 
         $data['pageHeading'] = $this->getUserPageHeading($userCurrentLang);
 
-        $data['how_work_steps'] = HowitWorkSection::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->get()->map(function ($step) {
-            $step->title = preg_replace('/\$\s*\d+(?:[.,]\d+)?/', '₹1000', (string) $step->title);
-            $step->text = preg_replace('/\$\s*\d+(?:[.,]\d+)?/', '₹1000', (string) $step->text);
-            return $step;
-        });
+        $data['how_work_steps'] = HowitWorkSection::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->get()
+            ->filter(function ($step) {
+                return !preg_match('/\p{Arabic}/u', (string) ($step->title ?? '') . (string) ($step->text ?? ''));
+            })
+            ->map(function ($step) {
+                $step->title = preg_replace('/\$\s*\d+(?:[.,]\d+)?/', '₹1000', (string) $step->title);
+                $step->text = preg_replace('/\$\s*\d+(?:[.,]\d+)?/', '₹1000', (string) $step->text);
+                return $step;
+            })
+            ->values();
 
         $data['aboutInfo'] = AboutUs::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->first();
-        $data['aboutFeatures'] = AboutUsFeatures::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->get();
+        $data['aboutFeatures'] = AboutUsFeatures::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->get()
+            ->filter(fn($f) => !preg_match('/\p{Arabic}/u', (string) ($f->title ?? '') . (string) ($f->subtitle ?? '')))
+            ->values();
 
         $data['counterSection'] = CounterSection::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->first();
-        $data['counterInformations'] = CounterInformation::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->get();
+        $data['counterInformations'] = CounterInformation::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->get()
+            ->filter(fn($c) => !preg_match('/\p{Arabic}/u', (string) ($c->title ?? '')))
+            ->values();
 
         $data['testimonial_info'] = UserSection::where([['user_id', $user->id], ['language_id', $userCurrentLang->id]])->first();
 
-        $data['testimonials'] = Testimonial::where([['user_id', $user->id], ['language_id', $userCurrentLang->id]])->get();
+        $data['testimonials'] = Testimonial::where([['user_id', $user->id], ['language_id', $userCurrentLang->id]])->get()
+            ->filter(fn($t) => !preg_match('/\p{Arabic}/u', (string) ($t->name ?? '') . (string) ($t->comment ?? '')))
+            ->values();
         $data['uLang'] = $userCurrentLang->id;
 
         $data['seo'] = SEO::where('language_id', $userCurrentLang->id)->where('user_id', $user->id)

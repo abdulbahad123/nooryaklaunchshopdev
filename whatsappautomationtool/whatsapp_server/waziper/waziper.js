@@ -2423,10 +2423,35 @@ const WAZIPER = {
                         cardPayload = { text: cardCaption };
                     }
 
-                    lastSent = await Promise.race([
-                        client.sendMessage(chat_id, cardPayload),
-                        new Promise((_, reject) => setTimeout(() => reject(new Error("WhatsApp sendMessage timed out after 20s")), 20000)),
-                    ]);
+                    try {
+                        lastSent = await Promise.race([
+                            client.sendMessage(chat_id, cardPayload),
+                            new Promise((_, reject) => setTimeout(() => reject(new Error("WhatsApp sendMessage timed out after 20s")), 20000)),
+                        ]);
+                    } catch (cardErr) {
+                        const cErrMsg = String(cardErr?.message || "");
+                        if (cErrMsg.toLowerCase().includes("bad-request")) {
+                            const retryJid = (fallbackPhoneJid && fallbackPhoneJid.endsWith("@s.whatsapp.net")) ? fallbackPhoneJid : chat_id;
+                            logger.warn(`Carousel card bad-request on ${chat_id}, refreshing session & retrying ${retryJid}`, instance_id);
+                            try {
+                                if (typeof client.assertSessions === "function") {
+                                    await client.assertSessions([retryJid], true);
+                                }
+                            } catch {}
+                            lastSent = await Promise.race([
+                                client.sendMessage(retryJid, cardPayload),
+                                new Promise((_, reject) => setTimeout(() => reject(new Error("WhatsApp sendMessage timed out after 20s")), 20000)),
+                            ]);
+                        } else if (cardCaption && cardCaption.trim() !== "") {
+                            logger.warn(`Carousel media card failed (${cErrMsg}), falling back to text card`, instance_id);
+                            lastSent = await Promise.race([
+                                client.sendMessage(chat_id, { text: cardCaption }),
+                                new Promise((_, reject) => setTimeout(() => reject(new Error("WhatsApp sendMessage timed out after 20s")), 20000)),
+                            ]);
+                        } else {
+                            throw cardErr;
+                        }
+                    }
                     sentCardsCount++;
                     await new Promise((r) => setTimeout(r, 350));
                 }
