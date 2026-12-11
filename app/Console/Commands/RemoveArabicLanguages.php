@@ -46,47 +46,33 @@ class RemoveArabicLanguages extends Command
             DB::table('user_languages')->whereIn('id', $arabicUserLangIds)->delete();
         }
 
-        // Also delete Arabic-only records in case they were linked to an English language_id
-        if (Schema::hasTable('user_item_categories')) {
-            $cats = DB::table('user_item_categories')->select('id', 'name')->get();
-            $arCatIds = $cats->filter(fn($c) => preg_match('/\p{Arabic}/u', (string) ($c->name ?? '')))->pluck('id')->all();
-            if (!empty($arCatIds)) {
-                $deletedRows += DB::table('user_item_categories')->whereIn('id', $arCatIds)->delete();
+        $arabicTextTables = [
+            'user_item_categories',
+            'user_item_sub_categories',
+            'user_item_contents',
+            'user_menus',
+            'user_howit_work_sections',
+            'user_hero_sliders',
+            'user_banners',
+            'user_tabs',
+            'user_headers',
+            'user_footers',
+        ];
+        foreach ($arabicTextTables as $tbl) {
+            if (!Schema::hasTable($tbl)) {
+                continue;
             }
-        }
-        if (Schema::hasTable('user_item_contents')) {
-            $items = DB::table('user_item_contents')->select('id', 'title')->get();
-            $arItemIds = $items->filter(fn($i) => preg_match('/\p{Arabic}/u', (string) ($i->title ?? '')))->pluck('id')->all();
-            if (!empty($arItemIds)) {
-                $deletedRows += DB::table('user_item_contents')->whereIn('id', $arItemIds)->delete();
-            }
-        }
-        if (Schema::hasTable('user_menus')) {
-            $menus = DB::table('user_menus')->select('id', 'menus')->get();
-            $arMenuIds = $menus->filter(fn($m) => preg_match('/\p{Arabic}/u', (string) ($m->menus ?? '')))->pluck('id')->all();
-            if (!empty($arMenuIds)) {
-                $deletedRows += DB::table('user_menus')->whereIn('id', $arMenuIds)->delete();
-            }
-        }
-        if (Schema::hasTable('user_howit_work_sections')) {
-            $steps = DB::table('user_howit_work_sections')->select('id', 'title', 'text')->get();
-            $arStepIds = $steps->filter(fn($s) => preg_match('/\p{Arabic}/u', (string) ($s->title ?? '') . (string) ($s->text ?? '')))->pluck('id')->all();
-            if (!empty($arStepIds)) {
-                $deletedRows += DB::table('user_howit_work_sections')->whereIn('id', $arStepIds)->delete();
-            }
-        }
-        if (Schema::hasTable('user_hero_sliders')) {
-            $sliders = DB::table('user_hero_sliders')->select('id', 'title', 'subtitle', 'btn_name')->get();
-            $arSliderIds = $sliders->filter(fn($s) => preg_match('/\p{Arabic}/u', (string) ($s->title ?? '') . (string) ($s->subtitle ?? '') . (string) ($s->btn_name ?? '')))->pluck('id')->all();
-            if (!empty($arSliderIds)) {
-                $deletedRows += DB::table('user_hero_sliders')->whereIn('id', $arSliderIds)->delete();
-            }
-        }
-        if (Schema::hasTable('user_banners')) {
-            $banners = DB::table('user_banners')->select('id', 'title', 'subtitle', 'btn_text')->get();
-            $arBannerIds = $banners->filter(fn($b) => preg_match('/\p{Arabic}/u', (string) ($b->title ?? '') . (string) ($b->subtitle ?? '') . (string) ($b->btn_text ?? '')))->pluck('id')->all();
-            if (!empty($arBannerIds)) {
-                $deletedRows += DB::table('user_banners')->whereIn('id', $arBannerIds)->delete();
+            $rows = DB::table($tbl)->get();
+            $arIds = $rows->filter(function ($row) {
+                foreach ((array) $row as $val) {
+                    if (is_string($val) && preg_match('/\p{Arabic}/u', $val)) {
+                        return true;
+                    }
+                }
+                return false;
+            })->pluck('id')->all();
+            if (!empty($arIds)) {
+                $deletedRows += DB::table($tbl)->whereIn('id', $arIds)->delete();
             }
         }
 
