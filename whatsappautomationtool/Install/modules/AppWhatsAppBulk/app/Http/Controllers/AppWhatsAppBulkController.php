@@ -539,6 +539,11 @@ class AppWhatsAppBulkController extends Controller
             return $media;
         }
 
+        $trimmed = ltrim($media, '/');
+        if (str_starts_with($trimmed, 'uploads/')) {
+            return asset($trimmed);
+        }
+
         return Media::url($media);
     }
 }

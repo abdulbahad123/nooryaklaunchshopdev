@@ -2261,14 +2261,19 @@ const WAZIPER = {
 
                         if (relPath) {
                             const cUser = config.cpanelUser || "saasreselling";
-                            const candidates = [
-                                path.resolve(__dirname, "../../Install/public", relPath),
-                                path.resolve(__dirname, "../../public", relPath),
-                                path.resolve(`/home/${cUser}/whatsappbulk.saasreselling.com/Install/public`, relPath),
-                                path.resolve(`/home/${cUser}/public_html/saasreselling.com/Install/public`, relPath),
-                                path.resolve(`/home/${cUser}/public_html/saasreselling.com/public`, relPath),
-                                path.resolve("D:/xamp/htdocs/launchshop_dev/whatsappautomationtool/Install/public", relPath),
-                            ];
+                            const strippedStorage = relPath.replace(/^storage\/+/i, "");
+                            const relVariants = strippedStorage !== relPath ? [relPath, strippedStorage] : [relPath];
+                            const candidates = [];
+                            for (const rv of relVariants) {
+                                candidates.push(
+                                    path.resolve(__dirname, "../../Install/public", rv),
+                                    path.resolve(__dirname, "../../public", rv),
+                                    path.resolve(`/home/${cUser}/whatsappbulk.saasreselling.com/Install/public`, rv),
+                                    path.resolve(`/home/${cUser}/public_html/saasreselling.com/Install/public`, rv),
+                                    path.resolve(`/home/${cUser}/public_html/saasreselling.com/public`, rv),
+                                    path.resolve("D:/xamp/htdocs/launchshop_dev/whatsappautomationtool/Install/public", rv),
+                                );
+                            }
                             for (const c of candidates) {
                                 if (fs.existsSync(c)) {
                                     localFile = c;
