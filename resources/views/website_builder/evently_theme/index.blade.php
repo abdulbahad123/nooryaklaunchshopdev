@@ -495,7 +495,7 @@
             @foreach($stats as $st)
               <div class="ev-stat-item-dark">
                 <div class="ev-stat-icon-dark"><i class="fa-solid {{ $st['icon'] ?? 'fa-star' }}"></i></div>
-                <div class="ev-stat-num-dark ev-counter-num" data-target="{{ $st['number'] ?? '' }}">{{ $st['number'] ?? '' }}</div>
+                <div class="ev-stat-num-dark ev-counter-num" data-target="{{ $st['number'] ?? ($st['num'] ?? '') }}">{{ $st['number'] ?? ($st['num'] ?? '') }}</div>
                 <div class="ev-stat-lbl-dark">{{ $st['label'] ?? '' }}</div>
               </div>
             @endforeach

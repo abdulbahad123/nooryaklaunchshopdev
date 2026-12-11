@@ -912,6 +912,26 @@ class AgencyAdminController extends Controller
             $setting->about_hero_image = $request->input('about_hero_image');
         }
 
+        // Handle Services Hero Image File Upload
+        if ($request->hasFile('services_hero_image_file')) {
+            $uploadedPath = $saveUploadedFile($request->file('services_hero_image_file'), 'services_hero');
+            if ($uploadedPath) {
+                $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+                if (!isset($curSocial['_custom_fields']) || !is_array($curSocial['_custom_fields'])) {
+                    $curSocial['_custom_fields'] = [];
+                }
+                $curSocial['_custom_fields']['services_hero_image'] = $uploadedPath;
+                $setting->social_links = $curSocial;
+            }
+        } elseif ($request->has('services_hero_image') && !empty($request->input('services_hero_image'))) {
+            $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+            if (!isset($curSocial['_custom_fields']) || !is_array($curSocial['_custom_fields'])) {
+                $curSocial['_custom_fields'] = [];
+            }
+            $curSocial['_custom_fields']['services_hero_image'] = $request->input('services_hero_image');
+            $setting->social_links = $curSocial;
+        }
+
         // Handle Contact Page Image File Upload
         if ($request->hasFile('contact_image_file')) {
             $uploadedPath = $saveUploadedFile($request->file('contact_image_file'), 'contact');
@@ -995,6 +1015,16 @@ class AgencyAdminController extends Controller
             }
         }
         if ($request->exists('hero_badge'))         $setting->hero_badge         = $request->input('hero_badge');
+        if ($request->exists('contact_badge') || $request->exists('contact_form_title') || $request->exists('contact_form_subtitle')) {
+            $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+            if (!isset($curSocial['_custom_fields']) || !is_array($curSocial['_custom_fields'])) {
+                $curSocial['_custom_fields'] = [];
+            }
+            if ($request->exists('contact_badge')) $curSocial['_custom_fields']['contact_badge'] = $request->input('contact_badge');
+            if ($request->exists('contact_form_title')) $curSocial['_custom_fields']['contact_form_title'] = $request->input('contact_form_title');
+            if ($request->exists('contact_form_subtitle')) $curSocial['_custom_fields']['contact_form_subtitle'] = $request->input('contact_form_subtitle');
+            $setting->social_links = $curSocial;
+        }
         if ($request->exists('hero_title'))         $setting->hero_title         = $request->input('hero_title');
         if ($request->exists('hero_subtitle'))      $setting->hero_subtitle      = $request->input('hero_subtitle');
         if ($request->exists('primary_btn_text'))   $setting->primary_btn_text   = $request->input('primary_btn_text');

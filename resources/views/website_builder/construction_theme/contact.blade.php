@@ -342,8 +342,7 @@
 </style>
 
 <!-- ===== CONTACT HERO & FORM SECTION ===== -->
-<section class="cn-contact-hero-section" style="background: url('{{ $heroBannerBg }}') no-repeat center right / cover; position: relative;">
-  <div class="cn-hero-overlay" style="position: absolute; inset: 0; background: rgba(255,255,255,0.92); z-index: 1;"></div>
+<section class="cn-contact-hero-section" style="background: #F8FAFC; position: relative;">
   
   <div class="cn-container" style="position: relative; z-index: 2;">
     <div class="row g-5 align-items-center">
@@ -351,7 +350,7 @@
       <!-- LEFT: Info Column -->
       <div class="col-lg-5">
         <div class="cn-contact-badge-pill">
-          <span class="dot"></span> {{ $agency->contact_badge ?? 'Contact Us' }}
+          <span class="dot"></span> {{ $agency->contact_badge ?? ($agency->social_links['_custom_fields']['contact_badge'] ?? 'Contact Us') }}
         </div>
         <h1 class="cn-contact-hero-title">
           {!! nl2br(e($agency->contact_title ?? "Let’s Build Your\nNext Project Together!")) !!}
@@ -389,8 +388,8 @@
         <div class="cn-contact-form-card">
           <div class="cn-yellow-dot-decor d-none d-sm-block"></div>
 
-          <div class="cn-form-card-title">{{ $agency->contact_form_title ?? 'Send Us a Message' }}</div>
-          <div class="cn-form-card-sub">{{ $agency->contact_form_subtitle ?? 'Fill out the form below and our BuildCraft team will assist you immediately.' }}</div>
+          <div class="cn-form-card-title">{{ $agency->contact_form_title ?? ($agency->social_links['_custom_fields']['contact_form_title'] ?? 'Send Us a Message') }}</div>
+          <div class="cn-form-card-sub">{{ $agency->contact_form_subtitle ?? ($agency->social_links['_custom_fields']['contact_form_subtitle'] ?? 'Fill out the form below and our BuildCraft team will assist you immediately.') }}</div>
 
           @if(!$isContactFormAllowed)
             <div class="alert alert-warning border border-warning rounded-3 small fw-bold mb-4" role="alert">

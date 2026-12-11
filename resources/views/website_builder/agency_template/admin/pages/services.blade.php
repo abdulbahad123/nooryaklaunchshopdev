@@ -48,6 +48,21 @@
         <label class="form-label small fw-semibold text-muted">Hero Subtitle / Description</label>
         <textarea class="form-control rounded-3" name="services_subtitle" rows="2" placeholder="e.g. We craft bespoke digital experiences, strategic marketing, and high-performance applications.">{{ $agency->services_subtitle ?? ($themeDefs['services_subtitle'] ?? '') }}</textarea>
       </div>
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold text-muted">Upload Services Hero Banner Image</label>
+        <input type="file" class="form-control rounded-3" name="services_hero_image_file" accept="image/*">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold text-muted">Or Services Hero Image Path / URL</label>
+        <input type="text" class="form-control rounded-3" name="services_hero_image" value="{{ $agency->services_hero_image ?? ($agency->social_links['_custom_fields']['services_hero_image'] ?? '') }}" placeholder="assets/website_builder/...">
+        @php $srvHeroPreview = $agency->services_hero_image ?? ($agency->social_links['_custom_fields']['services_hero_image'] ?? ''); @endphp
+        @if(!empty($srvHeroPreview))
+          <div class="mt-2 d-flex align-items-center gap-2">
+            <span class="small fw-semibold text-muted">Preview:</span>
+            <img src="{{ str_starts_with($srvHeroPreview, 'http') ? $srvHeroPreview : asset(ltrim($srvHeroPreview, '/')) }}" style="height: 40px; width: 72px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1;">
+          </div>
+        @endif
+      </div>
     </div>
     <div class="mt-3">
       <button type="submit" class="btn btn-success fw-bold px-4">

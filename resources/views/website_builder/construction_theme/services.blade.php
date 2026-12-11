@@ -6,7 +6,10 @@
 @section('content')
 
 @php
-  $heroBg = asset('assets/website_builder/Templates/Construction_agency/construction_herobanner.png');
+  $rawServicesHero = $agency->services_hero_image ?? ($agency->social_links['_custom_fields']['services_hero_image'] ?? '');
+  $heroBg = !empty($rawServicesHero)
+    ? (str_starts_with($rawServicesHero, 'http') ? $rawServicesHero : asset(ltrim($rawServicesHero, '/')))
+    : asset('assets/website_builder/Templates/Construction_agency/construction_herobanner.png');
   $rawServices = $agency->services_data ?? null;
   if (is_string($rawServices)) { $dec = json_decode($rawServices, true); $rawServices = is_string($dec) ? json_decode($dec, true) : $dec; }
   $services = (!empty($rawServices) && is_array($rawServices) && count($rawServices) > 0)

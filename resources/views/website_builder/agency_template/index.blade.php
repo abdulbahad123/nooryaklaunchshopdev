@@ -400,9 +400,21 @@
               </div>
               <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
                 <div class="d-flex align-items-center gap-3">
-                  <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white fs-5" style="width: 44px; height: 44px; background: #10B981;">
-                    {{ strtoupper(substr($t['name'] ?? 'A', 0, 1)) }}
-                  </div>
+                  @php $tAvatar = $t['avatar'] ?? ($t['image'] ?? ''); @endphp
+                  @if(!empty($tAvatar))
+                    <img src="{{ str_starts_with($tAvatar, 'http') ? $tAvatar : asset(ltrim($tAvatar, '/')) }}"
+                         alt="{{ $t['name'] ?? 'Client' }}"
+                         class="rounded-circle object-fit-cover flex-shrink-0"
+                         style="width: 44px; height: 44px; border: 1px solid #e2e8f0;"
+                         onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                    <div class="rounded-circle align-items-center justify-content-center fw-bold text-white fs-5 flex-shrink-0" style="width: 44px; height: 44px; background: #10B981; display: none;">
+                      {{ strtoupper(substr($t['name'] ?? 'A', 0, 1)) }}
+                    </div>
+                  @else
+                    <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white fs-5 flex-shrink-0" style="width: 44px; height: 44px; background: #10B981;">
+                      {{ strtoupper(substr($t['name'] ?? 'A', 0, 1)) }}
+                    </div>
+                  @endif
                   <div>
                     <h6 class="fw-bold mb-0 text-slate-900" style="font-size: 14px;">{{ $t['name'] ?? '' }}</h6>
                     <div class="text-muted" style="font-size: 12px;">{{ $t['role'] ?? '' }}</div>

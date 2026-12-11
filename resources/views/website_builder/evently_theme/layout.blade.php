@@ -239,12 +239,14 @@
         $resolveNavUrl = function($targetUrl, $titleHint = '') use ($homeUrl, $aboutUrl, $servicesUrl, $contactUrl, $portfolioUrl, $blogUrl) {
           $u = strtolower(trim($targetUrl ?? ''));
           $t = strtolower(trim($titleHint ?? ''));
+          $homeLower = strtolower(trim((string)$homeUrl));
+          if ($u === 'home' || $u === $homeLower || (($u === '' || $u === '#') && str_contains($t, 'home'))) return $homeUrl;
           if ($u === 'contact' || str_contains($u, 'contact') || (($u === '' || $u === '#') && str_contains($t, 'contact'))) return $contactUrl;
           if ($u === 'about' || str_contains($u, 'about') || (($u === '' || $u === '#') && str_contains($t, 'about'))) return $aboutUrl;
           if ($u === 'services' || str_contains($u, 'service') || (($u === '' || $u === '#') && str_contains($t, 'service'))) return $servicesUrl;
-          if ($u === 'portfolio' || $u === 'projects' || $u === 'events' || str_contains($u, 'portfolio') || str_contains($u, 'project') || str_contains($u, 'event') || (($u === '' || $u === '#') && (str_contains($t, 'event') || str_contains($t, 'portfolio')))) return $portfolioUrl;
+          if ($u === 'portfolio' || $u === 'projects' || $u === 'events' || str_ends_with($u, '/events') || str_contains($u, 'portfolio') || str_contains($u, 'project') || (($u === '' || $u === '#') && (str_contains($t, 'event') || str_contains($t, 'portfolio')))) return $portfolioUrl;
           if ($u === 'blogs' || $u === 'blog' || str_contains($u, 'blog') || (($u === '' || $u === '#') && str_contains($t, 'blog'))) return $blogUrl;
-          if (empty($u) || $u === 'home' || $u === '#') return $homeUrl;
+          if (empty($u) || $u === '#') return $homeUrl;
           if (str_starts_with($u, 'http') || str_starts_with($u, '/') || str_starts_with($u, '#')) return $targetUrl;
           return $homeUrl;
         };

@@ -49,13 +49,25 @@
   <div class="card card-editor p-4 mb-4">
     <h5 class="fw-bold mb-3"><i class="fa-solid fa-heading text-success me-2"></i>Contact Page Headings & Banner</h5>
     <div class="row g-3">
-      <div class="col-md-6">
+      <div class="col-md-4">
+        <label class="form-label fw-semibold small">Contact Badge Pill</label>
+        <input type="text" class="form-control" name="contact_badge" value="{{ $agency->contact_badge ?? ($agency->social_links['_custom_fields']['contact_badge'] ?? 'Contact Us') }}">
+      </div>
+      <div class="col-md-4">
         <label class="form-label fw-semibold small">Contact Main Title</label>
         <input type="text" class="form-control" name="contact_title" value="{{ $agency->contact_title ?? "Let's Build Something Amazing Together!" }}">
       </div>
-      <div class="col-md-6">
+      <div class="col-md-4">
         <label class="form-label fw-semibold small">Contact Subtitle</label>
         <input type="text" class="form-control" name="contact_subtitle" value="{{ $agency->contact_subtitle ?? "Have a project in mind or just want to say hello? We'd love to hear from you." }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold small">Contact Form Title</label>
+        <input type="text" class="form-control" name="contact_form_title" value="{{ $agency->contact_form_title ?? ($agency->social_links['_custom_fields']['contact_form_title'] ?? 'Send Us a Message') }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold small">Contact Form Subtitle</label>
+        <input type="text" class="form-control" name="contact_form_subtitle" value="{{ $agency->contact_form_subtitle ?? ($agency->social_links['_custom_fields']['contact_form_subtitle'] ?? 'Fill out the form below and our team will assist you immediately.') }}">
       </div>
       <div class="col-md-12">
         <label class="form-label fw-semibold small">Working Hours (Contact Card & Footer)</label>
