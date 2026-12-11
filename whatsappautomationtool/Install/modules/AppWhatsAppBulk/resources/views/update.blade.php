@@ -28,7 +28,7 @@
         </div>
         @endcan
 
-        <form id="WhatsAppBulkForm" class="compose-editor d-flex flex-column flex-fill hp-100 border-start border-end actionForm bg-white" action="{{ route('app.whatsappbulk.save', ['id_secure' => $result->id_secure ?? null]) }}" method="POST">
+        <form id="WhatsAppBulkForm" class="compose-editor d-flex flex-column flex-fill hp-100 border-start border-end actionForm bg-white" action="{{ route('app.whatsappbulk.save', ['id_secure' => $result->id_secure ?? null]) }}" method="POST" enctype="multipart/form-data">
             @csrf
             <input type="hidden" name="type" value="1">
 
@@ -144,12 +144,25 @@
                                             <textarea id="wa_ar_caption" class="form-control {{ $emojiClass }} post-caption fw-4 border min-h-150" name="caption" placeholder="{{ __('Example: {Hi|Hello|Hey} %name%, here is the latest update from our team.') }}">{{ $result->caption ?? '' }}</textarea>
                                             <div class="p-3 border-end border-start border-bottom compose-type-media bg-white">
                                                 @can("appfiles")
-                                                <div class="compose-type-media">
+                                                <div class="compose-type-media mb-2">
                                                     @include('appfiles::block_selected_files', [
                                                         'files' => $selectedFiles ?? false
                                                     ])
                                                 </div>
                                                 @endcan
+                                                <div class="d-flex flex-column gap-2 pt-2 border-top">
+                                                    <label class="form-label small fw-6 mb-0 text-gray-700">
+                                                        <i class="fa-light fa-image me-1 text-primary"></i> {{ __('Direct Image / Media Upload') }}
+                                                    </label>
+                                                    <input type="file" class="form-control form-control-sm" name="media_file" accept="image/*,video/mp4,application/pdf">
+                                                    <input type="hidden" name="direct_media_url" value="{{ $result->media ?? '' }}">
+                                                    @if(!empty($result->media))
+                                                        <div class="d-flex align-items-center gap-2 mt-1">
+                                                            <img src="{{ str_starts_with($result->media, 'http') ? $result->media : asset(ltrim($result->media, '/')) }}" style="height: 44px; width: 68px; object-fit: cover; border-radius: 6px; border: 1px solid #e2e8f0;" onerror="this.style.display='none';">
+                                                            <span class="small text-muted text-truncate">{{ $result->media }}</span>
+                                                        </div>
+                                                    @endif
+                                                </div>
                                             </div>
                                             <div class="d-flex justify-content-between align-items-center overflow-x-auto border border-top-0 bbr-r-6 bbl-r-6 bg-white">
                                                 <div class="d-flex align-items-center">

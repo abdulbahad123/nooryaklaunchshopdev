@@ -180,6 +180,20 @@ class AppWhatsAppBulkController extends Controller
         }, (array) $request->input('schedule_time', []))));
         $mediaList = (array) $request->input('medias', []);
         $media = !empty($mediaList[0]) ? (string) $mediaList[0] : null;
+        if (empty($media) && $request->filled('direct_media_url')) {
+            $media = trim((string) $request->input('direct_media_url'));
+        }
+        if ($request->hasFile('media_file')) {
+            $file = $request->file('media_file');
+            if ($file && $file->isValid()) {
+                $dest = public_path('uploads/whatsapp_bulk');
+                if (!file_exists($dest)) @mkdir($dest, 0775, true);
+                $ext = $file->getClientOriginalExtension() ?: 'jpg';
+                $fname = 'bulk_' . time() . '_' . rand(100, 999) . '.' . $ext;
+                $file->move($dest, $fname);
+                $media = 'uploads/whatsapp_bulk/' . $fname;
+            }
+        }
         $media = $this->normalizeMediaUrl($media);
 
         $rawButtons = (array) $request->input('buttons', []);
