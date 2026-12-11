@@ -300,7 +300,19 @@ class HomeController extends Controller
             ->orderBy('user_items.id', 'DESC')
             ->where('user_item_contents.language_id', '=', $userCurrentLang->id);
 
-        $data['flash_items'] = (clone $flash_query)->take(8)->get();
+        $arabicItemContentIdsPre = DB::table('user_item_contents')
+            ->join('user_items', 'user_items.id', '=', 'user_item_contents.item_id')
+            ->where('user_items.user_id', $user->id)
+            ->select('user_item_contents.id', 'user_item_contents.title')
+            ->get()
+            ->filter(fn($c) => preg_match('/\p{Arabic}/u', (string) ($c->title ?? '')))
+            ->pluck('id')
+            ->all();
+
+        $data['flash_items'] = (clone $flash_query)
+            ->when(!empty($arabicItemContentIdsPre), fn($q) => $q->whereNotIn('user_item_contents.id', $arabicItemContentIdsPre))
+            ->take(8)
+            ->get();
 
         if ($data['flash_items']->isEmpty()) {
             $data['flash_items'] = DB::table('user_items')->where('user_items.user_id', $user->id)
@@ -402,8 +414,10 @@ class HomeController extends Controller
                 ->where('user_items.user_id', $user->id)
                 ->where('user_items.status', 1)
                 ->where('user_item_categories.status', 1)
-                ->with(['itemContents' => function ($q) use ($uLang) {
-                    $q->where('language_id', '=', $uLang);
+                ->when(!empty($arabicItemContentIdsPre), fn($q) => $q->whereNotIn('user_item_contents.id', $arabicItemContentIdsPre))
+                ->with(['itemContents' => function ($q) use ($uLang, $arabicItemContentIdsPre) {
+                    $q->where('language_id', '=', $uLang)
+                        ->when(!empty($arabicItemContentIdsPre), fn($iq) => $iq->whereNotIn('id', $arabicItemContentIdsPre));
                 }, 'sliders'])
                 ->orderBy('user_items.updated_at', 'DESC')
                 ->select('user_items.*')
@@ -869,10 +883,22 @@ class HomeController extends Controller
             $term = $request->term;
         }
 
+        $arabicBlogContentIds = DB::table('user_blog_contents')
+            ->join('user_blogs', 'user_blogs.id', '=', 'user_blog_contents.blog_id')
+            ->where('user_blogs.user_id', $id)
+            ->select('user_blog_contents.id', 'user_blog_contents.title')
+            ->get()
+            ->filter(fn($b) => preg_match('/\p{Arabic}/u', (string) ($b->title ?? '')))
+            ->pluck('id')
+            ->all();
+
         $data['blogs'] = UserBlog::join('user_blog_contents', 'user_blogs.id', '=', 'user_blog_contents.blog_id')
             ->leftJoin('user_blog_categories', 'user_blog_categories.id', '=', 'user_blog_contents.category_id')
             ->where('user_blogs.user_id', $id)
             ->where('user_blog_contents.language_id', $uLang)
+            ->when(!empty($arabicBlogContentIds), function ($q) use ($arabicBlogContentIds) {
+                return $q->whereNotIn('user_blog_contents.id', $arabicBlogContentIds);
+            })
             ->when($catid, function ($query, $catid) {
                 return $query->where('user_blog_contents.category_id', $catid);
             })
@@ -890,6 +916,9 @@ class HomeController extends Controller
             ->where('user_blogs.user_id', $id)
             ->where('user_blogs.status', 1)
             ->where('user_blog_contents.language_id', $uLang)
+            ->when(!empty($arabicBlogContentIds), function ($q) use ($arabicBlogContentIds) {
+                return $q->whereNotIn('user_blog_contents.id', $arabicBlogContentIds);
+            })
             ->select('user_blogs.*', 'user_blog_contents.title', 'user_blog_contents.slug', 'user_blog_categories.name as categoryName')
             ->orderBy('user_blogs.id', 'DESC')
             ->limit(3)->get();

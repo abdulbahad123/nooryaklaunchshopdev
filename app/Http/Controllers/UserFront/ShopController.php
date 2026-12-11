@@ -144,6 +144,15 @@ class ShopController extends Controller
             $on_sale = $request->on_sale;
         }
 
+        $arabicItemContentIds = \Illuminate\Support\Facades\DB::table('user_item_contents')
+            ->join('user_items', 'user_items.id', '=', 'user_item_contents.item_id')
+            ->where('user_items.user_id', $user->id)
+            ->select('user_item_contents.id', 'user_item_contents.title')
+            ->get()
+            ->filter(fn($c) => preg_match('/\p{Arabic}/u', (string) ($c->title ?? '')))
+            ->pluck('id')
+            ->all();
+
         $data['items'] = UserItem::join('user_item_contents', 'user_items.id', '=', 'user_item_contents.item_id')
             ->leftJoin('user_item_categories', 'user_item_categories.id', '=', 'user_item_contents.category_id')
             ->leftJoin('user_item_sub_categories', 'user_item_sub_categories.id', '=', 'user_item_contents.subcategory_id')
@@ -152,6 +161,9 @@ class ShopController extends Controller
                 $q->where('user_item_categories.status', '=', 1)->orWhereNull('user_item_categories.status');
             })
             ->where('user_item_contents.language_id', '=', $uLang)
+            ->when(!empty($arabicItemContentIds), function ($q) use ($arabicItemContentIds) {
+                return $q->whereNotIn('user_item_contents.id', $arabicItemContentIds);
+            })
             ->when($category, function ($query, $category) {
                 return $query->where('user_item_categories.id', $category);
             })
@@ -213,6 +225,9 @@ class ShopController extends Controller
                 ->where('user_items.status', '=', 1)
                 ->where('user_items.user_id', $user->id)
                 ->whereIn('user_item_contents.language_id', $nonArabicLangIds)
+                ->when(!empty($arabicItemContentIds), function ($q) use ($arabicItemContentIds) {
+                    return $q->whereNotIn('user_item_contents.id', $arabicItemContentIds);
+                })
                 ->when($category, function ($query, $category) {
                     return $query->where('user_item_categories.id', $category);
                 })
