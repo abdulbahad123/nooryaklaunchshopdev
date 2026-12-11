@@ -256,7 +256,11 @@ class HomeController extends Controller
             $data['hero_sliders'] = HeroSlider::where('language_id', $userCurrentLang->id)
                 ->where('user_id', $user->id)
                 ->orderBy('serial_number', 'asc')
-                ->get();
+                ->get()
+                ->filter(function ($slider) {
+                    return !preg_match('/\p{Arabic}/u', ($slider->title ?? '') . ($slider->subtitle ?? '') . ($slider->btn_name ?? ''));
+                })
+                ->values();
         }
         $data['banners'] = Banner::where('language_id', $userCurrentLang->id)
             ->where('user_id', $user->id)
@@ -398,8 +402,15 @@ class HomeController extends Controller
             ->orderBy('serial_number', 'ASC')
             ->get();
 
-        if ($data['tabs']->isEmpty()) {
+        $nonArabicLangIds = UserLanguage::where('user_id', $user->id)
+            ->where('code', '!=', 'ar')
+            ->where('rtl', '!=', 1)
+            ->pluck('id')
+            ->all();
+
+        if ($data['tabs']->isEmpty() && !empty($nonArabicLangIds)) {
             $data['tabs'] = Tab::where([['user_id', $user->id], ['status', 1]])
+                ->whereIn('language_id', $nonArabicLangIds)
                 ->orderBy('serial_number', 'ASC')
                 ->get();
         }
@@ -409,11 +420,15 @@ class HomeController extends Controller
             ->orderBy('serial_number', 'ASC')
             ->get();
 
-        if ($data['item_categories']->isEmpty()) {
+        if ($data['item_categories']->isEmpty() && !empty($nonArabicLangIds)) {
             $data['item_categories'] = UserItemCategory::where([['user_id', $user->id], ['status', 1]])
+                ->whereIn('language_id', $nonArabicLangIds)
                 ->orderBy('serial_number', 'ASC')
                 ->get();
         }
+        $data['item_categories'] = $data['item_categories']->filter(function ($cat) {
+            return !preg_match('/\p{Arabic}/u', (string) ($cat->name ?? ''));
+        })->values();
 
         $data['featuredCategories'] = $data['item_categories']->where('is_feature', 1)->take(8);
         if ($data['featuredCategories']->isEmpty()) {

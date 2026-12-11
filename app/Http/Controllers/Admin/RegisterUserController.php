@@ -433,8 +433,8 @@ class RegisterUserController extends Controller
         }
 
         if ($user) {
-            $langCount = User\Language::where('user_id', $user->id)->where('is_default', 1)->count();
-            $adminLangs = Language::get();
+            $langCount = User\Language::where('user_id', $user->id)->where('is_default', 1)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->count();
+            $adminLangs = Language::where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
             if ($langCount == 0) {
                 //create language for admin
                 foreach ($adminLangs as $lang) {
@@ -1181,8 +1181,16 @@ class RegisterUserController extends Controller
 
     private function buildLanguageMap(int $sourceUserId, int $targetUserId): array
     {
-        $sourceLangs = UserLanguage::where('user_id', $sourceUserId)->pluck('id', 'code')->toArray();
-        $targetLangs = UserLanguage::where('user_id', $targetUserId)->pluck('id', 'code')->toArray();
+        $sourceLangs = UserLanguage::where('user_id', $sourceUserId)
+            ->where('code', '!=', 'ar')
+            ->where('rtl', '!=', 1)
+            ->pluck('id', 'code')
+            ->toArray();
+        $targetLangs = UserLanguage::where('user_id', $targetUserId)
+            ->where('code', '!=', 'ar')
+            ->where('rtl', '!=', 1)
+            ->pluck('id', 'code')
+            ->toArray();
 
         $map = [];
         foreach ($sourceLangs as $code => $sourceLangId) {

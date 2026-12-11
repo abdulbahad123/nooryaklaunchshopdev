@@ -401,8 +401,8 @@ class CheckoutController extends Controller
             $user->save();
 
             //customize
-            $langCount = User\Language::where('user_id', $user->id)->count();
-            $adminLangs = Language::get();
+            $langCount = User\Language::where('user_id', $user->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->count();
+            $adminLangs = Language::where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
             if ($langCount == 0) {
                 //create language for admin
                 foreach ($adminLangs as $lang) {
