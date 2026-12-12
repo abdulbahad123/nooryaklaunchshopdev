@@ -41,6 +41,9 @@ class AgencyAdminController extends Controller
         if (in_array($s, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'], true) || str_contains($s, 'real_estate') || str_contains($s, 'realestate') || str_contains($s, 'elitenest')) {
             return 'real_estate';
         }
+        if (in_array($s, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'], true) || str_contains($s, 'salon') || str_contains($s, 'glowstudio')) {
+            return 'salon_spa';
+        }
         return 'digital_agency';
     }
 
@@ -151,6 +154,7 @@ class AgencyAdminController extends Controller
                 'construction' => route('website-builder.templates.construction'),
                 'evently'      => route('website-builder.templates.evently'),
                 'real_estate'  => route('website-builder.templates.real_estate'),
+                'salon_spa'    => route('website-builder.templates.salon_spa'),
                 'digital_agency' => route('website-builder.templates.digital_agency'),
             ];
             return $demoRouteMap[$demoTmpl] ?? route('website-builder.templates.digital_agency');
@@ -471,6 +475,143 @@ class AgencyAdminController extends Controller
             ->with('success', ($kind === 'land' ? 'Land plot' : ($kind === 'hero_slide' ? 'Hero slide' : 'Property')) . ' deleted successfully.');
     }
 
+    public function salonSpaPage()
+    {
+        $agency = $this->getAgencySetting();
+        $activeTheme = self::normalizeTemplateSlug($agency->template_type ?? session('demo_template', 'digital_agency'));
+        if ($activeTheme !== 'salon_spa') {
+            return redirect()->route('website-builder.agency-admin.index')
+                ->with('error', 'Salon & Spa settings are only available for the GlowStudio Salon & Spa theme.');
+        }
+        $customer = $this->getAuthenticatedCustomer();
+        $liveUrl = $this->getLiveUrl($customer);
+        return view('website_builder.agency_template.admin.pages.salon_spa', compact('agency', 'customer', 'liveUrl'));
+    }
+
+    public function salonSpaItemForm(Request $request)
+    {
+        $agency = $this->getAgencySetting();
+        $activeTheme = self::normalizeTemplateSlug($agency->template_type ?? session('demo_template', 'digital_agency'));
+        if ($activeTheme !== 'salon_spa') {
+            return redirect()->route('website-builder.agency-admin.index')
+                ->with('error', 'Salon & Spa settings are only available for the GlowStudio Salon & Spa theme.');
+        }
+        $rawKind = $request->query('kind', 'service');
+        $kind = in_array($rawKind, ['service', 'package', 'gallery', 'hero_slide'], true) ? $rawKind : 'service';
+        $index = $request->has('index') && $request->query('index') !== '' ? (int) $request->query('index') : null;
+        $ss = WbAgencySetting::safeJsonDecodeArray($agency->salon_spa_data);
+        $defaults = WbAgencySetting::createSalonSpaDefaultInstance()->salon_spa_data;
+        $keyMap = ['service' => 'services', 'package' => 'packages', 'gallery' => 'gallery', 'hero_slide' => 'hero_slides'];
+        $key = $keyMap[$kind];
+        $list = !empty($ss[$key]) ? $ss[$key] : ($defaults[$key] ?? []);
+        $item = ($index !== null && isset($list[$index])) ? $list[$index] : [];
+        $customer = $this->getAuthenticatedCustomer();
+        $liveUrl = $this->getLiveUrl($customer);
+        return view('website_builder.agency_template.admin.pages.salon_spa_item', compact('agency', 'customer', 'liveUrl', 'kind', 'index', 'item'));
+    }
+
+    public function saveSalonSpaItem(Request $request)
+    {
+        if (session('wb_demo_admin')) {
+            return redirect()->back()->with('error', 'Demo Admin is read-only. Please sign in with a customer account to save changes.');
+        }
+        $setting = $this->getAgencySetting();
+        $rawKind = $request->input('kind', 'service');
+        $kind = in_array($rawKind, ['service', 'package', 'gallery', 'hero_slide'], true) ? $rawKind : 'service';
+        $index = $request->filled('index') ? (int) $request->input('index') : null;
+
+        $ss = WbAgencySetting::safeJsonDecodeArray($setting->salon_spa_data);
+        $defaults = WbAgencySetting::createSalonSpaDefaultInstance()->salon_spa_data;
+        $keyMap = ['service' => 'services', 'package' => 'packages', 'gallery' => 'gallery', 'hero_slide' => 'hero_slides'];
+        $key = $keyMap[$kind];
+        $list = !empty($ss[$key]) ? array_values($ss[$key]) : ($defaults[$key] ?? []);
+
+        $itemData = $request->input('item', []);
+        if (!is_array($itemData)) $itemData = [];
+        if ($index !== null && isset($list[$index]) && is_array($list[$index])) {
+            $itemData = array_merge($list[$index], $itemData);
+        }
+
+        if ($request->hasFile('image_file')) {
+            $f = $request->file('image_file');
+            if ($f && $f->isValid()) {
+                $dest = public_path('uploads/website_builder');
+                if (!file_exists($dest)) @mkdir($dest, 0775, true);
+                $fname = 'ss_' . $kind . '_' . time() . '_' . rand(100, 999) . '.' . $f->getClientOriginalExtension();
+                $f->move($dest, $fname);
+                $itemData['image'] = 'uploads/website_builder/' . $fname;
+            }
+        }
+
+        if ($index !== null && isset($list[$index])) {
+            $list[$index] = $itemData;
+        } else {
+            $list[] = $itemData;
+        }
+        $ss[$key] = array_values($list);
+        $setting->salon_spa_data = $ss;
+
+        $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+        if (!isset($curSocial['_custom_fields']) || !is_array($curSocial['_custom_fields'])) {
+            $curSocial['_custom_fields'] = [];
+        }
+        $curSocial['_custom_fields']['salon_spa_data'] = $ss;
+        $setting->social_links = $curSocial;
+
+        try {
+            $setting->save();
+        } catch (\Throwable $e) {
+            WbAgencySetting::ensureColumnsExist();
+            $setting->save();
+        }
+        try {
+            $dbCols = \Illuminate\Support\Facades\Schema::getColumnListing('wb_agency_settings');
+            if (in_array('salon_spa_data', $dbCols, true)) {
+                \Illuminate\Support\Facades\DB::table('wb_agency_settings')
+                    ->where('id', $setting->id)
+                    ->update(['salon_spa_data' => json_encode($ss)]);
+            }
+        } catch (\Throwable $e) {}
+
+        return redirect()->route('website-builder.agency-admin.salon_spa')
+            ->with('success', ucfirst(str_replace('_', ' ', $kind)) . ' saved successfully!');
+    }
+
+    public function deleteSalonSpaItem(Request $request)
+    {
+        if (session('wb_demo_admin')) {
+            return redirect()->back()->with('error', 'Demo Admin is read-only.');
+        }
+        $setting = $this->getAgencySetting();
+        $rawKind = $request->input('kind', 'service');
+        $kind = in_array($rawKind, ['service', 'package', 'gallery', 'hero_slide'], true) ? $rawKind : 'service';
+        $index = (int) $request->input('index', -1);
+
+        $ss = WbAgencySetting::safeJsonDecodeArray($setting->salon_spa_data);
+        $keyMap = ['service' => 'services', 'package' => 'packages', 'gallery' => 'gallery', 'hero_slide' => 'hero_slides'];
+        $key = $keyMap[$kind];
+        if (!empty($ss[$key]) && isset($ss[$key][$index])) {
+            unset($ss[$key][$index]);
+            $ss[$key] = array_values($ss[$key]);
+            $setting->salon_spa_data = $ss;
+            $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+            $curSocial['_custom_fields']['salon_spa_data'] = $ss;
+            $setting->social_links = $curSocial;
+            $setting->save();
+            try {
+                $dbCols = \Illuminate\Support\Facades\Schema::getColumnListing('wb_agency_settings');
+                if (in_array('salon_spa_data', $dbCols, true)) {
+                    \Illuminate\Support\Facades\DB::table('wb_agency_settings')
+                        ->where('id', $setting->id)
+                        ->update(['salon_spa_data' => json_encode($ss)]);
+                }
+            } catch (\Throwable $e) {}
+        }
+
+        return redirect()->route('website-builder.agency-admin.salon_spa')
+            ->with('success', 'Item removed successfully!');
+    }
+
     private function getSectionSchema(string $type): array
     {
         $map = [
@@ -569,6 +710,7 @@ class AgencyAdminController extends Controller
         elseif ($tmpl === 'construction') $dummy = WbAgencySetting::getConstructionDefaults();
         elseif ($tmpl === 'evently') $dummy = WbAgencySetting::getEventlyDefaults();
         elseif ($tmpl === 'real_estate') $dummy = WbAgencySetting::createRealEstateDefaultInstance();
+        elseif ($tmpl === 'salon_spa') $dummy = WbAgencySetting::createSalonSpaDefaultInstance();
         else $dummy = WbAgencySetting::getDemoDefaults();
 
         $fallback = WbAgencySetting::safeJsonDecodeArray($dummy->{$schema['field']} ?? null);
@@ -1303,6 +1445,29 @@ class AgencyAdminController extends Controller
             $curSocial['_custom_fields']['real_estate_data'] = $mergedRe;
             $setting->social_links = $curSocial;
         }
+        if ($request->has('salon_spa_data') || $request->has('salon_spa_data_present')) {
+            $existingSs = WbAgencySetting::safeJsonDecodeArray($setting->salon_spa_data);
+            $ssInput = $request->input('salon_spa_data', []);
+            if (!is_array($ssInput)) $ssInput = [];
+            $mergedSs = array_merge($existingSs, $ssInput);
+            if ($request->hasFile('salon_spa_about_image')) {
+                $file = $request->file('salon_spa_about_image');
+                if ($file && $file->isValid()) {
+                    $dest = public_path('uploads/website_builder');
+                    if (!file_exists($dest)) @mkdir($dest, 0775, true);
+                    $fname = 'ss_about_' . time() . '_' . rand(100, 999) . '.' . $file->getClientOriginalExtension();
+                    $file->move($dest, $fname);
+                    $mergedSs['about_image'] = 'uploads/website_builder/' . $fname;
+                }
+            }
+            $setting->salon_spa_data = $mergedSs;
+            $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+            if (!isset($curSocial['_custom_fields']) || !is_array($curSocial['_custom_fields'])) {
+                $curSocial['_custom_fields'] = [];
+            }
+            $curSocial['_custom_fields']['salon_spa_data'] = $mergedSs;
+            $setting->social_links = $curSocial;
+        }
         if ($request->has('services_data') || $request->has('services_data_present')) {
             $rawServicesData = array_values($request->input('services_data', []));
             $customer = $this->getAuthenticatedCustomer();
@@ -1487,6 +1652,9 @@ class AgencyAdminController extends Controller
                 }
                 if (in_array('real_estate_data', $dbCols, true) && isset($setting->real_estate_data)) {
                     $directUpdates['real_estate_data'] = is_string($setting->real_estate_data) ? $setting->real_estate_data : json_encode($setting->real_estate_data);
+                }
+                if (in_array('salon_spa_data', $dbCols, true) && isset($setting->salon_spa_data)) {
+                    $directUpdates['salon_spa_data'] = is_string($setting->salon_spa_data) ? $setting->salon_spa_data : json_encode($setting->salon_spa_data);
                 }
                 if (!empty($directUpdates)) {
                     \Illuminate\Support\Facades\DB::table('wb_agency_settings')->where('id', $setting->id)->update($directUpdates);
@@ -1674,7 +1842,7 @@ class AgencyAdminController extends Controller
         $agency->blogs_data    = $blogsData;
         if ($isDemo) {
             $agency->template_type = $demoTemplate;
-        } elseif ($request->filled('template_type') && in_array($request->input('template_type'), ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate'])) {
+        } elseif ($request->filled('template_type') && in_array($request->input('template_type'), ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa'])) {
             $agency->template_type = $request->input('template_type');
         }
         try {

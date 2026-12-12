@@ -74,6 +74,8 @@ class CustomerController extends Controller
                         $specificTheme = 'construction';
                     } elseif (str_contains($subLow, 'real_estate') || str_contains($subLow, 'realestate') || str_contains($subLow, 'elitenest')) {
                         $specificTheme = 'real_estate';
+                    } elseif (str_contains($subLow, 'salon') || str_contains($subLow, 'spa') || str_contains($subLow, 'glowstudio')) {
+                        $specificTheme = 'salon_spa';
                     }
                 }
 
@@ -83,6 +85,7 @@ class CustomerController extends Controller
                     elseif (in_array($specificTheme, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) $specificTheme = 'construction';
                     elseif (in_array($specificTheme, ['evently', 'evently_theme', 'event', 'events'])) $specificTheme = 'evently';
                     elseif (in_array($specificTheme, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $specificTheme = 'real_estate';
+                    elseif (in_array($specificTheme, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $specificTheme = 'salon_spa';
                 }
 
                 if ($existingPurch) {

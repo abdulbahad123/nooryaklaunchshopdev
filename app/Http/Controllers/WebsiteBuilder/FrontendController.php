@@ -158,8 +158,26 @@ class FrontendController extends Controller
                     ]
                 );
 
+                WbTemplate::firstOrCreate(
+                    ['slug' => 'salon_spa'],
+                    [
+                        'name'          => 'GlowStudio Salon & Spa',
+                        'slug'          => 'salon_spa',
+                        'category'      => 'Beauty, Salon & Bridal',
+                        'description'   => 'Luxury salon, spa & bridal studio template with services showcase, exclusive packages, gallery carousel, testimonials, and appointment booking.',
+                        'preview_image' => asset('assets/website_builder/Templates/Salon_spa/hero_bride.jpg'),
+                        'demo_url'      => route('website-builder.templates.salon_spa'),
+                        'price'         => 0.00,
+                        'is_free'       => true,
+                        'is_featured'   => true,
+                        'is_active'     => true,
+                        'sort_order'    => 7,
+                    ]
+                );
+
                 WbTemplate::where('slug', 'real_estate')->where('name', '!=', 'Elite Real Estate')->update(['name' => 'Elite Real Estate']);
-                WbTemplate::whereIn('slug', ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate'])->where('price', '>', 0)->update(['price' => 0.00, 'is_free' => true]);
+                WbTemplate::where('slug', 'salon_spa')->where('name', '!=', 'GlowStudio Salon & Spa')->update(['name' => 'GlowStudio Salon & Spa']);
+                WbTemplate::whereIn('slug', ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa'])->where('price', '>', 0)->update(['price' => 0.00, 'is_free' => true]);
             }
         } catch (\Throwable $e) {
             // fail-safe fallback
@@ -224,6 +242,7 @@ class FrontendController extends Controller
         elseif (in_array($rawPurchasedTmpl, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) $purchasedSlug = 'construction';
         elseif (in_array($rawPurchasedTmpl, ['evently', 'evently_theme', 'event'])) $purchasedSlug = 'evently';
         elseif (in_array($rawPurchasedTmpl, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $purchasedSlug = 'real_estate';
+        elseif (in_array($rawPurchasedTmpl, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $purchasedSlug = 'salon_spa';
         else $purchasedSlug = 'digital_agency';
 
         $purchasedName = [
@@ -233,6 +252,7 @@ class FrontendController extends Controller
             'construction'   => 'BuildCraft Construction',
             'evently'        => 'Evently',
             'real_estate'    => 'Elite Real Estate',
+            'salon_spa'      => 'GlowStudio Salon & Spa',
         ][$purchasedSlug] ?? 'Digital Agency';
 
         try {
@@ -278,6 +298,8 @@ class FrontendController extends Controller
                             $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createEventlyDefaultInstance($customer->id);
                         } elseif ($purchasedSlug === 'real_estate') {
                             $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance($customer->id);
+                        } elseif ($purchasedSlug === 'salon_spa') {
+                            $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createSalonSpaDefaultInstance($customer->id);
                         } else {
                             $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createDefaultInstance($customer->id);
                         }
@@ -371,7 +393,7 @@ class FrontendController extends Controller
             return redirect()->route('website-builder.admin.login')->with('error', 'Admin authorization required to access demo template admin panel.');
         }
 
-        if (!in_array($template, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate'])) {
+        if (!in_array($template, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa'])) {
             $template = 'digital_agency';
         }
 
@@ -388,6 +410,7 @@ class FrontendController extends Controller
             'construction'   => 'BuildCraft Construction',
             'evently'        => 'Evently',
             'real_estate'    => 'Elite Real Estate',
+            'salon_spa'      => 'GlowStudio Salon & Spa',
         ];
 
         $templateName = $templateNames[$template] ?? 'Demo';
@@ -668,6 +691,7 @@ class FrontendController extends Controller
         elseif (in_array($rawTmpl, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) $templateSlug = 'construction';
         elseif (in_array($rawTmpl, ['evently', 'evently_theme', 'event'])) $templateSlug = 'evently';
         elseif (in_array($rawTmpl, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $templateSlug = 'real_estate';
+        elseif (in_array($rawTmpl, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $templateSlug = 'salon_spa';
         else $templateSlug = 'digital_agency';
 
         session(['selected_template' => $templateSlug]);
@@ -1105,6 +1129,7 @@ class FrontendController extends Controller
         elseif (in_array($rawTmpl, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) $templateSlug = 'construction';
         elseif (in_array($rawTmpl, ['evently', 'evently_theme', 'event'])) $templateSlug = 'evently';
         elseif (in_array($rawTmpl, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $templateSlug = 'real_estate';
+        elseif (in_array($rawTmpl, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $templateSlug = 'salon_spa';
         else $templateSlug = 'digital_agency';
 
         // Fail-safe: if customer already has an existing agency setting or subdomain or purchase with non-default theme
@@ -1116,6 +1141,7 @@ class FrontendController extends Controller
             } elseif (!empty($subdomain)) {
                 if (str_contains($subLow, 'evently') || str_contains($subLow, 'event')) $templateSlug = 'evently';
                 elseif (str_contains($subLow, 'real_estate') || str_contains($subLow, 'realestate') || str_contains($subLow, 'elitenest')) $templateSlug = 'real_estate';
+                elseif (str_contains($subLow, 'salon') || str_contains($subLow, 'spa') || str_contains($subLow, 'glowstudio')) $templateSlug = 'salon_spa';
                 elseif (str_contains($subLow, 'interior')) $templateSlug = 'interior';
                 elseif (str_contains($subLow, 'texigo') || str_contains($subLow, 'taxi')) $templateSlug = 'texigo';
                 elseif (str_contains($subLow, 'construction') || str_contains($subLow, 'build')) $templateSlug = 'construction';
@@ -1130,6 +1156,7 @@ class FrontendController extends Controller
             'construction'   => 'BuildCraft Construction',
             'evently'        => 'Evently',
             'real_estate'    => 'Elite Real Estate',
+            'salon_spa'      => 'GlowStudio Salon & Spa',
         ];
         $templateName = $templateNames[$templateSlug] ?? 'Digital Agency';
 
@@ -1183,6 +1210,8 @@ class FrontendController extends Controller
                             $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createEventlyDefaultInstance($customer->id);
                         } elseif ($templateSlug === 'real_estate') {
                             $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance($customer->id);
+                        } elseif ($templateSlug === 'salon_spa') {
+                            $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createSalonSpaDefaultInstance($customer->id);
                         } else {
                             $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createDefaultInstance($customer->id);
                         }
@@ -1891,6 +1920,196 @@ class FrontendController extends Controller
         return back()->with('visit_success', 'Your site visit has been scheduled! Our property advisor will contact you shortly.');
     }
 
+    public function salonSpaTemplate()
+    {
+        session(['selected_template' => 'salon_spa']);
+        $agency = $this->resolveFrontendAgencySetting('salon_spa');
+        $interior = $agency;
+        return view('website_builder.salon_spa_theme.index', compact('agency', 'interior'));
+    }
+
+    public function salonSpaAbout()
+    {
+        $agency = $this->resolveFrontendAgencySetting('salon_spa');
+        $interior = $agency;
+        return view('website_builder.salon_spa_theme.about', compact('agency', 'interior'));
+    }
+
+    public function salonSpaServices()
+    {
+        $agency = $this->resolveFrontendAgencySetting('salon_spa');
+        $interior = $agency;
+        return view('website_builder.salon_spa_theme.services', compact('agency', 'interior'));
+    }
+
+    public function salonSpaPortfolio()
+    {
+        $agency = $this->resolveFrontendAgencySetting('salon_spa');
+        $interior = $agency;
+        return view('website_builder.salon_spa_theme.portfolio', compact('agency', 'interior'));
+    }
+
+    public function salonSpaContact()
+    {
+        $agency = $this->resolveFrontendAgencySetting('salon_spa');
+        $interior = $agency;
+        return view('website_builder.salon_spa_theme.contact', compact('agency', 'interior'));
+    }
+
+    public function salonSpaBlogs()
+    {
+        $agency = $this->resolveFrontendAgencySetting('salon_spa');
+        $interior = $agency;
+        return view('website_builder.salon_spa_theme.blogs', compact('agency', 'interior'));
+    }
+
+    public function salonSpaBlogDetail($id)
+    {
+        $agency = $this->resolveFrontendAgencySetting('salon_spa');
+        $interior = $agency;
+        $blogs = $agency->blogs_data ?? [];
+        $blog = null;
+        foreach ($blogs as $bi => $b) {
+            if ((isset($b['id']) && $b['id'] == $id) || ($bi + 1) == $id) {
+                $blog = $b;
+                break;
+            }
+        }
+        if (!$blog && isset($blogs[$id - 1])) {
+            $blog = $blogs[$id - 1];
+        }
+        if (!$blog && !empty($blogs)) {
+            $blog = $blogs[0];
+        }
+        return view('website_builder.salon_spa_theme.blog_detail', compact('agency', 'interior', 'blog'));
+    }
+
+    public function salonSpaBookAppointment(Request $request)
+    {
+        $validated = $request->validate([
+            'name'    => 'required|string|max:255',
+            'email'   => 'required|email|max:255',
+            'phone'   => 'nullable|string|max:50',
+            'service' => 'required|string|max:255',
+            'date'    => 'required|string|max:100',
+            'notes'   => 'nullable|string|max:1000',
+        ]);
+
+        $subdomain = trim((string) $request->input('subdomain', ''));
+        $customer = null;
+        $agencySetting = null;
+
+        if ($subdomain !== '') {
+            [$customer, $agencySetting] = $this->resolveCustomerAndAgency($subdomain);
+        } elseif (session('wb_customer_id')) {
+            $customer = \App\Models\WebsiteBuilder\WbCustomer::find(session('wb_customer_id'));
+            $agencySetting = \App\Models\WebsiteBuilder\WbAgencySetting::where('customer_id', session('wb_customer_id'))->first();
+        }
+
+        if (!$agencySetting) {
+            $agencySetting = \App\Models\WebsiteBuilder\WbAgencySetting::where('template_type', 'salon_spa')->first()
+                ?? new \App\Models\WebsiteBuilder\WbAgencySetting();
+        }
+
+        $serviceName = trim((string) $validated['service']);
+        $apptDate = trim((string) $validated['date']);
+        $phone = trim((string) ($validated['phone'] ?? 'Not Provided'));
+        $notes = trim((string) ($validated['notes'] ?? ''));
+
+        $subject = "Appointment Booking: {$serviceName} ({$apptDate})";
+        $messageLines = [
+            "Service / Package: {$serviceName}",
+            "Preferred Date & Time: {$apptDate}",
+            "Client Name: {$validated['name']}",
+            "Client Email: {$validated['email']}",
+            "Client Phone: {$phone}",
+        ];
+        if ($notes !== '') {
+            $messageLines[] = "Notes: {$notes}";
+        }
+        $formattedMessage = implode("\n", $messageLines);
+
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('wb_contacts')) {
+                $hasMsgCol = \Illuminate\Support\Facades\Schema::hasColumn('wb_contacts', 'message');
+                $contactPayload = [
+                    'customer_id' => $customer ? $customer->id : ($agencySetting->customer_id ?? null),
+                    'name'        => $validated['name'],
+                    'email'       => $validated['email'],
+                    'phone'       => $phone,
+                    'subject'     => $subject,
+                ];
+                if ($hasMsgCol) {
+                    $contactPayload['message'] = $formattedMessage;
+                }
+                \App\Models\WebsiteBuilder\WbContact::create($contactPayload);
+            }
+
+            $siteTitle = $agencySetting->site_title ?? 'GlowStudio';
+            $receiverEmail = $agencySetting->contact_receiver_email ?? ($agencySetting->email ?? ($customer->email ?? null));
+            $agencyUser = $agencySetting->smtp_username ?? env('MAIL_USERNAME', 'noreply@glowstudio.com');
+            $agencyHost = $agencySetting->smtp_host ?? env('MAIL_HOST', '127.0.0.1');
+            $agencyPort = $agencySetting->smtp_port ?? env('MAIL_PORT', 587);
+            $agencyPass = $agencySetting->smtp_password ?? env('MAIL_PASSWORD', '');
+            $agencyEnc  = $agencySetting->smtp_encryption ?? env('MAIL_ENCRYPTION', 'tls');
+
+            $backupConfig = config('mail.mailers.smtp');
+            config([
+                'mail.mailers.smtp.host' => $agencyHost,
+                'mail.mailers.smtp.port' => $agencyPort,
+                'mail.mailers.smtp.username' => $agencyUser,
+                'mail.mailers.smtp.password' => $agencyPass,
+                'mail.mailers.smtp.encryption' => $agencyEnc,
+                'mail.from.address' => $agencyUser,
+                'mail.from.name' => $siteTitle,
+            ]);
+
+            if (!empty($receiverEmail) && filter_var($receiverEmail, FILTER_VALIDATE_EMAIL)) {
+                try {
+                    \Illuminate\Support\Facades\Mail::raw(
+                        "New Appointment Booking on {$siteTitle}\n\n{$formattedMessage}\n",
+                        function ($m) use ($receiverEmail, $validated, $subject, $agencyUser, $siteTitle) {
+                            $m->to($receiverEmail)
+                              ->replyTo($validated['email'], $validated['name'])
+                              ->from($agencyUser, $siteTitle)
+                              ->subject($subject);
+                        }
+                    );
+                } catch (\Throwable $mailErr) {}
+            }
+
+            if (filter_var($validated['email'], FILTER_VALIDATE_EMAIL)) {
+                try {
+                    \Illuminate\Support\Facades\Mail::raw(
+                        "Hello {$validated['name']},\n\nThank you for booking an appointment with {$siteTitle}!\n\nBooking Details:\n{$formattedMessage}\n\nOur beauty & wellness concierge will confirm your slot shortly.\n\nWarm regards,\n{$siteTitle}",
+                        function ($m) use ($validated, $agencyUser, $siteTitle, $serviceName) {
+                            $m->to($validated['email'], $validated['name'])
+                              ->from($agencyUser, $siteTitle)
+                              ->subject("Appointment Confirmation: {$serviceName} - {$siteTitle}");
+                        }
+                    );
+                } catch (\Throwable $mailErr) {}
+            }
+
+            config(['mail.mailers.smtp' => $backupConfig]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('SalonSpa BookAppointment error: ' . $e->getMessage());
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => 'Could not complete booking. Please try again.'], 500);
+            }
+            return back()->with('error', 'Could not complete booking. Please try again.');
+        }
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Your appointment has been booked! Our studio concierge will confirm your slot shortly.',
+            ]);
+        }
+
+        return back()->with('visit_success', 'Your appointment has been booked! Our studio concierge will confirm your slot shortly.');
+    }
+
     public function texigoBlogs()
     {
         $agency = \App\Models\WebsiteBuilder\WbAgencySetting::getTexigoDefaults();
@@ -2033,6 +2252,11 @@ class FrontendController extends Controller
                     'real-estate'       => 'real_estate',
                     'elitenest'         => 'real_estate',
                     'real_estate_theme' => 'real_estate',
+                    'salon_spa'         => 'salon_spa',
+                    'salon-spa'         => 'salon_spa',
+                    'salonspa'          => 'salon_spa',
+                    'glowstudio'        => 'salon_spa',
+                    'salon_spa_theme'   => 'salon_spa',
                     'interior'          => 'interior',
                     'interiorcraft'     => 'interior',
                     'interior_template' => 'interior',
@@ -2128,6 +2352,7 @@ class FrontendController extends Controller
             if (!empty($targetTheme)) {
                 if (in_array($targetTheme, ['evently', 'evently_theme', 'event', 'events'])) $targetTheme = 'evently';
                 elseif (in_array($targetTheme, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $targetTheme = 'real_estate';
+                elseif (in_array($targetTheme, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $targetTheme = 'salon_spa';
                 elseif (in_array($targetTheme, ['interior', 'interiorcraft', 'interior_template'])) $targetTheme = 'interior';
                 elseif (in_array($targetTheme, ['texigo', 'taxigo', 'texigo_agency', 'taxi', 'tex'])) $targetTheme = 'texigo';
                 elseif (in_array($targetTheme, ['construction', 'buildcraft', 'construction_agency', 'build', 'construction_theme'])) $targetTheme = 'construction';
@@ -2402,6 +2627,7 @@ class FrontendController extends Controller
             $subLow = strtolower(trim($subdomain));
             if (in_array($subLow, ['evently', 'evently_theme', 'event', 'events']) || str_contains($subLow, 'evently')) $targetTemplate = 'evently';
             elseif (in_array($subLow, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency']) || str_contains($subLow, 'real_estate') || str_contains($subLow, 'realestate') || str_contains($subLow, 'elitenest')) $targetTemplate = 'real_estate';
+            elseif (in_array($subLow, ['salon_spa', 'salon-spa', 'salonspa', 'glowstudio', 'salon_spa_theme']) || str_contains($subLow, 'salon') || str_contains($subLow, 'glowstudio')) $targetTemplate = 'salon_spa';
             elseif (in_array($subLow, ['interior', 'interiorcraft', 'interior_template']) || str_contains($subLow, 'interior')) $targetTemplate = 'interior';
             elseif (in_array($subLow, ['texigo', 'taxigo', 'texigo_agency', 'taxi']) || str_contains($subLow, 'texigo') || str_contains($subLow, 'taxigo')) $targetTemplate = 'texigo';
             elseif (in_array($subLow, ['construction', 'buildcraft', 'construction_agency']) || str_contains($subLow, 'construction') || str_contains($subLow, 'buildcraft')) $targetTemplate = 'construction';
@@ -2423,6 +2649,7 @@ class FrontendController extends Controller
         elseif (in_array($targetTemplate, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) $targetTemplate = 'construction';
         elseif (in_array($targetTemplate, ['evently', 'evently_theme', 'event', 'events'])) $targetTemplate = 'evently';
         elseif (in_array($targetTemplate, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $targetTemplate = 'real_estate';
+        elseif (in_array($targetTemplate, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $targetTemplate = 'salon_spa';
         else $targetTemplate = 'digital_agency';
 
         // Apply and persist target template to agency settings database
@@ -2433,6 +2660,7 @@ class FrontendController extends Controller
             elseif (in_array($currentAgencyType, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) $currentAgencyType = 'construction';
             elseif (in_array($currentAgencyType, ['evently', 'evently_theme', 'event', 'events'])) $currentAgencyType = 'evently';
             elseif (in_array($currentAgencyType, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $currentAgencyType = 'real_estate';
+            elseif (in_array($currentAgencyType, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $currentAgencyType = 'salon_spa';
             elseif (in_array($currentAgencyType, ['digital_agency', 'agency', 'design_agency', 'agency_template'])) $currentAgencyType = 'digital_agency';
 
             if ($currentAgencyType !== $targetTemplate) {
@@ -2481,6 +2709,11 @@ class FrontendController extends Controller
             return view('website_builder.real_estate_theme.index', compact('interior', 'agency', 'customer', 'subdomain'));
         }
 
+        if (in_array($tmplType, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) {
+            $interior = $agency;
+            return view('website_builder.salon_spa_theme.index', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
+
         if (in_array($tmplType, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) {
             return view('website_builder.construction_theme.index', compact('agency', 'customer', 'subdomain'));
         }
@@ -2523,6 +2756,10 @@ class FrontendController extends Controller
             $interior = $agency;
             return view('website_builder.real_estate_theme.about', compact('interior', 'agency', 'customer', 'subdomain'));
         }
+        if (in_array($ttype, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) {
+            $interior = $agency;
+            return view('website_builder.salon_spa_theme.about', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
         if (in_array($ttype, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) {
             return view('website_builder.construction_theme.about', compact('agency', 'customer', 'subdomain'));
         }
@@ -2561,6 +2798,10 @@ class FrontendController extends Controller
         if (in_array($ttype, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) {
             $interior = $agency;
             return view('website_builder.real_estate_theme.contact', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
+        if (in_array($ttype, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) {
+            $interior = $agency;
+            return view('website_builder.salon_spa_theme.contact', compact('interior', 'agency', 'customer', 'subdomain'));
         }
         if (in_array($ttype, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) {
             return view('website_builder.construction_theme.contact', compact('agency', 'customer', 'subdomain'));
@@ -2602,6 +2843,10 @@ class FrontendController extends Controller
         if (in_array($ttype, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) {
             $interior = $agency;
             return view('website_builder.real_estate_theme.portfolio', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
+        if (in_array($ttype, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) {
+            $interior = $agency;
+            return view('website_builder.salon_spa_theme.portfolio', compact('interior', 'agency', 'customer', 'subdomain'));
         }
         if (in_array($ttype, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) {
             return view('website_builder.construction_theme.portfolio', compact('agency', 'customer', 'subdomain'));
@@ -2660,6 +2905,10 @@ class FrontendController extends Controller
             $interior = $agency;
             return view('website_builder.real_estate_theme.services', compact('interior', 'agency', 'customer', 'subdomain'));
         }
+        if (in_array($ttype, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) {
+            $interior = $agency;
+            return view('website_builder.salon_spa_theme.services', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
         if (in_array($ttype, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi'])) {
             return view('website_builder.texigo_theme.services', compact('agency', 'customer', 'subdomain'));
         }
@@ -2702,6 +2951,10 @@ class FrontendController extends Controller
         if (in_array($ttype, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) {
             $interior = $agency;
             return view('website_builder.real_estate_theme.blogs', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
+        if (in_array($ttype, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) {
+            $interior = $agency;
+            return view('website_builder.salon_spa_theme.blogs', compact('interior', 'agency', 'customer', 'subdomain'));
         }
         if (in_array($ttype, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi'])) {
             return view('website_builder.texigo_theme.blogs', compact('agency', 'customer', 'subdomain'));
@@ -2749,6 +3002,8 @@ class FrontendController extends Controller
                 $dummy = \App\Models\WebsiteBuilder\WbAgencySetting::createEventlyDefaultInstance();
             } elseif ($ttype === 'real_estate') {
                 $dummy = \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance();
+            } elseif ($ttype === 'salon_spa') {
+                $dummy = \App\Models\WebsiteBuilder\WbAgencySetting::createSalonSpaDefaultInstance();
             } else {
                 $dummy = \App\Models\WebsiteBuilder\WbAgencySetting::createDefaultInstance();
             }
@@ -2781,6 +3036,10 @@ class FrontendController extends Controller
         if (in_array($ttype, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) {
             $interior = $agency;
             return view('website_builder.real_estate_theme.blog_detail', compact('interior', 'agency', 'customer', 'subdomain', 'blog'));
+        }
+        if (in_array($ttype, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) {
+            $interior = $agency;
+            return view('website_builder.salon_spa_theme.blog_detail', compact('interior', 'agency', 'customer', 'subdomain', 'blog'));
         }
         if (in_array($ttype, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi'])) {
             return view('website_builder.texigo_theme.blog_detail', compact('agency', 'customer', 'subdomain', 'blog'));
@@ -3217,11 +3476,13 @@ class FrontendController extends Controller
             $demoTemplate = 'evently';
         } elseif (str_contains($currentRoute, 'templates.real_estate')) {
             $demoTemplate = 'real_estate';
+        } elseif (str_contains($currentRoute, 'templates.salon_spa')) {
+            $demoTemplate = 'salon_spa';
         } elseif (str_contains($currentRoute, 'templates.digital_agency')) {
             $demoTemplate = 'digital_agency';
         } else {
             $segment = request()->segment(2);
-            $demoTemplate = in_array($segment, ['interior', 'texigo', 'construction', 'evently', 'real_estate', 'real-estate', 'digital_agency']) ? ($segment === 'real-estate' ? 'real_estate' : $segment) : session('demo_template', 'digital_agency');
+            $demoTemplate = in_array($segment, ['interior', 'texigo', 'construction', 'evently', 'real_estate', 'real-estate', 'salon_spa', 'salon-spa', 'digital_agency']) ? ($segment === 'real-estate' ? 'real_estate' : ($segment === 'salon-spa' ? 'salon_spa' : $segment)) : session('demo_template', 'digital_agency');
         }
 
         $agency = \App\Models\WebsiteBuilder\WbAgencySetting::getDemoDefaults($demoTemplate);
@@ -3238,6 +3499,7 @@ class FrontendController extends Controller
             'construction'   => 'website_builder.construction_theme.policy',
             'evently'        => 'website_builder.evently_theme.policy',
             'real_estate'    => 'website_builder.real_estate_theme.policy',
+            'salon_spa'      => 'website_builder.salon_spa_theme.policy',
             'digital_agency' => 'website_builder.agency_template.policy',
         ];
         $view = $templateViewMap[$demoTemplate] ?? 'website_builder.agency_template.policy';
@@ -3250,7 +3512,7 @@ class FrontendController extends Controller
         [$customer, $agency] = $this->resolveCustomerAndAgency($subdomain);
         if ($suspendedView = $this->checkCustomerSubscription($customer, $subdomain)) { return $suspendedView; }
         if (!$agency) {
-            if (in_array($subdomain, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'demo'])) {
+            if (in_array($subdomain, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'demo'])) {
                 $tmpl = ($subdomain === 'demo') ? 'digital_agency' : $subdomain;
                 $agency = \App\Models\WebsiteBuilder\WbAgencySetting::getDemoDefaults($tmpl);
             } else {
@@ -3261,7 +3523,7 @@ class FrontendController extends Controller
 
         $interior = $agency;
         $evData = $agency;
-        $tmpl = $customer->template_slug ?? $agency->template_slug ?? $agency->template_type ?? (in_array($subdomain, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate']) ? $subdomain : 'digital_agency');
+        $tmpl = $customer->template_slug ?? $agency->template_slug ?? $agency->template_type ?? (in_array($subdomain, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa']) ? $subdomain : 'digital_agency');
 
         $templateViewMap = [
             'interior'       => 'website_builder.interior_template.policy',
@@ -3269,6 +3531,7 @@ class FrontendController extends Controller
             'construction'   => 'website_builder.construction_theme.policy',
             'evently'        => 'website_builder.evently_theme.policy',
             'real_estate'    => 'website_builder.real_estate_theme.policy',
+            'salon_spa'      => 'website_builder.salon_spa_theme.policy',
             'digital_agency' => 'website_builder.agency_template.policy',
         ];
         $view = $templateViewMap[$tmpl] ?? 'website_builder.agency_template.policy';
@@ -3357,6 +3620,7 @@ class FrontendController extends Controller
             elseif (in_array($rawT, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) $tslug = 'construction';
             elseif (in_array($rawT, ['evently', 'evently_theme', 'event'])) $tslug = 'evently';
             elseif (in_array($rawT, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $tslug = 'real_estate';
+            elseif (in_array($rawT, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $tslug = 'salon_spa';
 
             // Dynamic theme assignment without hardcoded emails
 
@@ -3389,6 +3653,8 @@ class FrontendController extends Controller
                         $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createEventlyDefaultInstance($customer->id);
                     } elseif ($tslug === 'real_estate') {
                         $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance($customer->id);
+                    } elseif ($tslug === 'salon_spa') {
+                        $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createSalonSpaDefaultInstance($customer->id);
                     } else {
                         $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createDefaultInstance($customer->id);
                     }

@@ -65,6 +65,7 @@ class WbAgencySetting extends Model
         'fare_calculator_data',
         'construction_data',
         'real_estate_data',
+        'salon_spa_data',
         'services_badge',
         'services_title',
         'services_subtitle',
@@ -453,6 +454,24 @@ class WbAgencySetting extends Model
         $this->setJsonArrayAttribute('real_estate_data', $value);
     }
 
+    public function getSalonSpaDataAttribute($value): array
+    {
+        $decoded = self::safeJsonDecodeArray($value ?? ($this->attributes['salon_spa_data'] ?? null));
+        if (empty($decoded)) {
+            $rawSocial = parent::getAttribute('social_links');
+            $social = self::safeJsonDecodeArray($rawSocial);
+            if (!empty($social['_custom_fields']['salon_spa_data'])) {
+                $decoded = self::safeJsonDecodeArray($social['_custom_fields']['salon_spa_data']);
+            }
+        }
+        return $decoded;
+    }
+
+    public function setSalonSpaDataAttribute($value): void
+    {
+        $this->setJsonArrayAttribute('salon_spa_data', $value);
+    }
+
     public function getTrustBarDataAttribute($value): array
     {
         return self::safeJsonDecodeArray($value ?? ($this->attributes['trust_bar_data'] ?? null));
@@ -577,7 +596,7 @@ class WbAgencySetting extends Model
         'event_highlight_desc', 'event_highlight_btn_text', 'event_highlight_btn_url', 'event_highlight_image',
         'event_highlight_attendees',
         'stats_data', 'about_hero_image', 'hero_image',
-        'fare_calculator_data', 'real_estate_data', 'google_map_api_key', 'google_maps_api_key',
+        'fare_calculator_data', 'real_estate_data', 'salon_spa_data', 'google_map_api_key', 'google_maps_api_key',
         'smtp_host', 'smtp_port', 'smtp_username', 'smtp_password', 'smtp_encryption',
         'contact_receiver_email', 'contact_receiver_subject',
         'recaptcha_site_key', 'recaptcha_secret_key',
@@ -803,6 +822,9 @@ class WbAgencySetting extends Model
                     }
                     if (!\Illuminate\Support\Facades\Schema::hasColumn('wb_agency_settings', 'real_estate_data')) {
                         $table->json('real_estate_data')->nullable();
+                    }
+                    if (!\Illuminate\Support\Facades\Schema::hasColumn('wb_agency_settings', 'salon_spa_data')) {
+                        $table->json('salon_spa_data')->nullable();
                     }
                     if (!\Illuminate\Support\Facades\Schema::hasColumn('wb_agency_settings', 'services_badge')) {
                         $table->string('services_badge')->nullable();
@@ -1236,6 +1258,9 @@ class WbAgencySetting extends Model
         if (in_array($s, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'], true) || str_contains($s, 'real_estate') || str_contains($s, 'realestate') || str_contains($s, 'elitenest')) {
             return 'real_estate';
         }
+        if (in_array($s, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'], true) || str_contains($s, 'salon') || str_contains($s, 'glowstudio')) {
+            return 'salon_spa';
+        }
         return 'digital_agency';
     }
 
@@ -1248,6 +1273,7 @@ class WbAgencySetting extends Model
             'construction' => ['construction', 'buildcraft', 'BuildCraft Construction', 'buildcraft construction', 'construction_agency', 'construction_theme', 'build'],
             'evently' => ['evently', 'Evently', 'evently_theme', 'event', 'events'],
             'real_estate' => ['real_estate', 'realestate', 'real-estate', 'EliteNest Real Estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'],
+            'salon_spa' => ['salon_spa', 'salon-spa', 'salonspa', 'GlowStudio Salon & Spa', 'glowstudio', 'salon_spa_theme', 'salon', 'spa'],
             'digital_agency' => ['digital_agency', 'Digital Agency', 'digital agency', 'agency', 'design_agency', 'agency_template'],
         ];
         return $map[$type] ?? [$type];
@@ -1582,6 +1608,16 @@ class WbAgencySetting extends Model
             if (empty($this->why_title)) {
                 $this->why_title = $dummy->why_title;
                 $this->why_desc = $dummy->why_desc;
+                $dirty = true;
+            }
+        }
+        if ($theme === 'salon_spa') {
+            if (empty($this->hero_image)) {
+                $this->hero_image = 'assets/website_builder/Templates/Salon_spa/hero_bride.jpg';
+                $dirty = true;
+            }
+            if (empty($this->salon_spa_data)) {
+                $this->salon_spa_data = $dummy->salon_spa_data;
                 $dirty = true;
             }
         }
@@ -3160,6 +3196,8 @@ class WbAgencySetting extends Model
             return self::createEventlyDefaultInstance($customerId);
         } elseif (in_array($templateType, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) {
             return self::createRealEstateDefaultInstance($customerId);
+        } elseif (in_array($templateType, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) {
+            return self::createSalonSpaDefaultInstance($customerId);
         }
         return self::createDefaultInstance($customerId);
     }
@@ -3567,6 +3605,171 @@ class WbAgencySetting extends Model
         return $setting;
     }
 
+    public static function createSalonSpaDefaultInstance($customerId = null): self
+    {
+        $setting = new self();
+        $setting->customer_id = $customerId;
+        $setting->template_type = 'salon_spa';
+        $setting->site_title = 'GlowStudio';
+        $setting->email = 'hello@glowstudio.com';
+        $setting->phone = '+91 98765 43210';
+        $setting->address = '123 Beauty Lane, New York, NY';
+        $setting->logo_type = 'text';
+        $setting->hero_badge = 'Look Beautiful. Feel Relaxed. Say "I Do" in Style.';
+        $setting->hero_title = "Salon, Spa &\nBridal Studio";
+        $setting->hero_subtitle = 'Your Complete Beauty & Wellness Destination';
+        $setting->hero_image = 'assets/website_builder/Templates/Salon_spa/hero_bride.jpg';
+        $setting->primary_btn_text = 'Book Appointment';
+        $setting->primary_btn_url = '#book-appointment';
+        $setting->secondary_btn_text = 'Explore Services';
+        $setting->secondary_btn_url = '#services';
+        $setting->about_hero_image = 'assets/website_builder/Templates/Salon_spa/about_salon.jpg';
+        $setting->about_hero_title = 'Where Beauty Meets Confidence';
+        $setting->about_hero_subtitle = 'At GlowStudio, we believe beauty is more than just appearance — it is confidence, self-care and happiness.';
+        $setting->story_title = 'Where Beauty Meets Confidence';
+        $setting->story_text = 'At GlowStudio, we believe beauty is more than just appearance — it\'s confidence, self-care and happiness. Our expert team is dedicated to providing world-class salon, spa and bridal services in a relaxing and luxurious environment.';
+        $setting->services_badge = 'OUR SERVICES';
+        $setting->services_title = 'Our Services';
+        $setting->services_subtitle = 'Indulge in a world of beauty, relaxation and elegance';
+        $setting->portfolio_badge = 'OUR GALLERY';
+        $setting->portfolio_title = 'Moments of Beauty';
+        $setting->portfolio_subtitle = 'Real transformations, bridal artistry, and serene spa moments.';
+        $setting->contact_title = 'Book Your Appointment';
+        $setting->contact_subtitle = 'Reserve your personalized beauty, spa, or bridal consultation today.';
+        $setting->footer_text = '© ' . date('Y') . ' GlowStudio. All Rights Reserved.';
+
+        $setting->stats_data = [
+            ['number' => '50,000+', 'label' => 'Happy Clients', 'icon' => 'fa-crown'],
+            ['number' => '10+', 'label' => 'Years of Excellence', 'icon' => 'fa-award'],
+            ['number' => '45+', 'label' => 'Beauty Experts', 'icon' => 'fa-sparkles'],
+            ['number' => '4.9/5', 'label' => 'Client Rating', 'icon' => 'fa-star'],
+        ];
+
+        $setting->services_data = [
+            ['title' => 'Hair Services', 'description' => 'Cut, Color, Style', 'icon' => 'fa-scissors', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_hair.jpg'],
+            ['title' => 'Skin Care', 'description' => 'Glow Naturally', 'icon' => 'fa-spa', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_skin.jpg'],
+            ['title' => 'Spa Therapy', 'description' => 'Relax & Rejuvenate', 'icon' => 'fa-leaf', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_spa.jpg'],
+            ['title' => 'Bridal Makeup', 'description' => 'Your Dream Look', 'icon' => 'fa-crown', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_bridal.jpg'],
+            ['title' => 'Nail Services', 'description' => 'Manicure & Pedicure', 'icon' => 'fa-wand-magic-sparkles', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_nails.jpg'],
+            ['title' => 'Body Care', 'description' => 'Slim & Tone', 'icon' => 'fa-heart', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_body.jpg'],
+        ];
+
+        $setting->salon_spa_data = [
+            'logo_tagline' => 'Salon • Spa • Bridal Studio',
+            'trusted_badge_count' => '50,000+',
+            'trusted_badge_label' => 'Happy Clients',
+            'hero_highlights' => [
+                ['icon' => 'fa-gem', 'title' => 'Premium', 'subtitle' => 'Services'],
+                ['icon' => 'fa-spa', 'title' => 'Expert', 'subtitle' => 'Professionals'],
+                ['icon' => 'fa-heart', 'title' => 'Personalized', 'subtitle' => 'Care'],
+                ['icon' => 'fa-crown', 'title' => 'Luxury', 'subtitle' => 'Experience'],
+            ],
+            'hero_slides' => [
+                [
+                    'badge' => 'Look Beautiful. Feel Relaxed. Say "I Do" in Style.',
+                    'title' => "Salon, Spa &\nBridal Studio",
+                    'subtitle' => 'Your Complete Beauty & Wellness Destination',
+                    'btn_text' => 'Book Appointment',
+                    'btn_url' => '#book-appointment',
+                    'image' => 'assets/website_builder/Templates/Salon_spa/hero_bride.jpg',
+                ],
+            ],
+            'services' => [
+                ['title' => 'Hair Services', 'subtitle' => 'Cut, Color, Style', 'description' => 'Precision haircuts, balayage, keratin smoothing, and signature blowouts tailored to your hair texture.', 'price' => '₹799', 'duration' => '45 mins', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_hair.jpg'],
+                ['title' => 'Skin Care', 'subtitle' => 'Glow Naturally', 'description' => 'Hydra-facials, anti-aging rituals, and botanical brightening treatments for luminous skin.', 'price' => '₹1,499', 'duration' => '60 mins', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_skin.jpg'],
+                ['title' => 'Spa Therapy', 'subtitle' => 'Relax & Rejuvenate', 'description' => 'Aromatherapy, Swedish & deep-tissue massages, and hot stone rituals to melt away stress.', 'price' => '₹1,999', 'duration' => '75 mins', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_spa.jpg'],
+                ['title' => 'Bridal Makeup', 'subtitle' => 'Your Dream Look', 'description' => 'HD & airbrush bridal artistry, saree/dupatta draping, and pre-bridal radiance programs.', 'price' => '₹14,999', 'duration' => '3 hrs', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_bridal.jpg'],
+                ['title' => 'Nail Services', 'subtitle' => 'Manicure & Pedicure', 'description' => 'Luxury spa manicure, gel extensions, French tips, and soothing foot reflexology.', 'price' => '₹899', 'duration' => '50 mins', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_nails.jpg'],
+                ['title' => 'Body Care', 'subtitle' => 'Slim & Tone', 'description' => 'Body polishing, organic scrubs, detox wraps, and toning wellness therapies.', 'price' => '₹1,799', 'duration' => '60 mins', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_body.jpg'],
+            ],
+            'packages_title' => 'Our Exclusive Packages',
+            'packages_subtitle' => 'Pamper yourself with our curated beauty & wellness packages',
+            'packages' => [
+                ['title' => 'Salon Glow Package', 'subtitle' => 'Haircut + Hair Spa + Blow Dry', 'price' => '₹2,499', 'old_price' => '₹3,500', 'badge' => 'Popular', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_hair.jpg'],
+                ['title' => 'Spa Bliss Package', 'subtitle' => 'Full Body Massage + Facial', 'price' => '₹3,999', 'old_price' => '₹5,500', 'badge' => 'Best Seller', 'image' => 'assets/website_builder/Templates/Salon_spa/pkg_spa_massage.jpg'],
+                ['title' => 'Bridal Elegance Package', 'subtitle' => 'Bridal Makeup + Hair + Nail', 'price' => '₹15,999', 'old_price' => '₹20,000', 'badge' => 'Bridal Special', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_bridal.jpg'],
+            ],
+            'about_badge' => 'ABOUT GLOWSTUDIO',
+            'about_title' => 'Where Beauty Meets Confidence',
+            'about_desc' => 'At GlowStudio, we believe beauty is more than just appearance — it\'s confidence, self-care and happiness. Our expert team is dedicated to providing world-class salon, spa and bridal services in a relaxing and luxurious environment.',
+            'about_years' => '10+',
+            'about_years_label' => 'Years of Excellence',
+            'about_script_text' => 'Unleash Your Inner Glow',
+            'about_image' => 'assets/website_builder/Templates/Salon_spa/about_salon.jpg',
+            'about_bullets' => [
+                'Professional & Experienced Team',
+                'Premium Products',
+                'Personalized Care',
+            ],
+            'gallery_badge' => 'OUR GALLERY',
+            'gallery_title' => 'Moments of Beauty',
+            'gallery' => [
+                ['title' => 'Bridal Hair Artistry', 'category' => 'Bridal', 'image' => 'assets/website_builder/Templates/Salon_spa/gallery_hairstyle.jpg'],
+                ['title' => 'Radiant Facial Glow', 'category' => 'Skin Care', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_skin.jpg'],
+                ['title' => 'Royal Bridal Mehndi', 'category' => 'Bridal', 'image' => 'assets/website_builder/Templates/Salon_spa/gallery_henna.jpg'],
+                ['title' => 'Signature Bridal Look', 'category' => 'Bridal', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_bridal.jpg'],
+                ['title' => 'Serene Spa Ritual', 'category' => 'Spa & Wellness', 'image' => 'assets/website_builder/Templates/Salon_spa/pkg_spa_massage.jpg'],
+                ['title' => 'Luxury Gel Manicure', 'category' => 'Nail Studio', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_nails.jpg'],
+            ],
+            'newsletter_title' => 'Get Exclusive Offers & Beauty Tips!',
+            'newsletter_subtitle' => 'Subscribe to our newsletter for special discounts.',
+            'newsletter_btn_text' => 'Subscribe',
+        ];
+
+        $setting->testimonials_data = [
+            ['name' => 'Priya Sharma', 'role' => 'Bridal Client', 'rating' => 5, 'comment' => 'An amazing experience! The staff is so professional and the results are stunning. Highly recommended!', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_hair.jpg'],
+            ['name' => 'Neha Kapoor', 'role' => 'Bridal Client', 'rating' => 5, 'comment' => 'The bridal makeup was absolutely perfect. I felt like a queen on my special day!', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_bridal.jpg'],
+            ['name' => 'Sneha Reddy', 'role' => 'Spa Member', 'rating' => 5, 'comment' => 'Best salon and spa in town. Relaxing ambience and excellent service!', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_skin.jpg'],
+        ];
+
+        $setting->blogs_data = [
+            [
+                'id' => 1,
+                'title' => 'Pre-Bridal Skincare Routine: 30 Days to Glass Skin',
+                'category' => 'Bridal Care',
+                'date' => 'May 10, 2025',
+                'author' => 'GlowStudio Experts',
+                'image' => 'assets/website_builder/Templates/Salon_spa/svc_skin.jpg',
+                'excerpt' => 'Discover the dermatologist-approved facials, hydration rituals, and weekly treatments for an effortless wedding glow.',
+                'content' => 'Preparing for your wedding day starts with calm, deeply hydrated skin. Our 30-day pre-bridal calendar combines gentle enzymatic exfoliation, LED light therapy, and customized botanical serums.',
+            ],
+            [
+                'id' => 2,
+                'title' => 'Top 5 Bridal Hairstyles Trending This Wedding Season',
+                'category' => 'Hair & Styling',
+                'date' => 'May 04, 2025',
+                'author' => 'Rhea Mehta',
+                'image' => 'assets/website_builder/Templates/Salon_spa/gallery_hairstyle.jpg',
+                'excerpt' => 'From pearl-draped braided buns to soft Hollywood waves, explore timeless looks tailored for every ceremony.',
+                'content' => 'Whether you are wearing a traditional crimson lehenga or a pastel reception gown, choosing the right floral & pearl hair accents elevates your entire bridal silhouette.',
+            ],
+            [
+                'id' => 3,
+                'title' => 'Why Aromatherapy & Hot Stone Spa Rituals Boost Wellness',
+                'category' => 'Spa & Wellness',
+                'date' => 'April 26, 2025',
+                'author' => 'Wellness Desk',
+                'image' => 'assets/website_builder/Templates/Salon_spa/svc_spa.jpg',
+                'excerpt' => 'Learn how warm basalt stones and pure essential oils release deep tension and restore restful sleep.',
+                'content' => 'Modern schedules leave little room for true rest. A 75-minute hot stone aromatherapy ritual calms the nervous system, improves circulation, and leaves your skin velvety soft.',
+            ],
+        ];
+
+        $setting->social_links = [
+            'facebook' => 'https://facebook.com',
+            'instagram' => 'https://instagram.com',
+            'youtube' => 'https://youtube.com',
+            'pinterest' => 'https://pinterest.com',
+        ];
+
+        $setting->enable_call_btn = true;
+        $setting->call_phone_number = '+91 98765 43210';
+        $setting->enable_whatsapp_btn = true;
+        $setting->whatsapp_number = '+919876543210';
+
+        return $setting;
+    }
+
     public function applyTemplateDefaults($templateType = 'digital_agency', $force = false): self
     {
         $templateType = strtolower(trim($templateType));
@@ -3580,6 +3783,8 @@ class WbAgencySetting extends Model
             $templateType = 'evently';
         } elseif (in_array($templateType, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) {
             $templateType = 'real_estate';
+        } elseif (in_array($templateType, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) {
+            $templateType = 'salon_spa';
         } elseif (in_array($templateType, ['digital_agency', 'agency', 'design_agency', 'agency_template'])) {
             $templateType = 'digital_agency';
         } else {
@@ -3592,6 +3797,7 @@ class WbAgencySetting extends Model
         elseif (in_array($currentType, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) $currentType = 'construction';
         elseif (in_array($currentType, ['evently', 'evently_theme', 'event', 'events'])) $currentType = 'evently';
         elseif (in_array($currentType, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $currentType = 'real_estate';
+        elseif (in_array($currentType, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $currentType = 'salon_spa';
         elseif (in_array($currentType, ['digital_agency', 'agency', 'design_agency', 'agency_template'])) $currentType = 'digital_agency';
 
         // If not forced, heal theme defaults while strictly preserving user customizations!
@@ -3757,6 +3963,10 @@ class WbAgencySetting extends Model
 
         if (!empty($dummy->real_estate_data) && (empty($this->real_estate_data) || $force)) {
             $this->real_estate_data = $dummy->real_estate_data;
+        }
+
+        if (!empty($dummy->salon_spa_data) && (empty($this->salon_spa_data) || $force)) {
+            $this->salon_spa_data = $dummy->salon_spa_data;
         }
 
         if (!empty($dummy->fare_calculator_data) && (empty($this->fare_calculator_data) || $force)) {

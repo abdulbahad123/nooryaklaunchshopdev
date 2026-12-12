@@ -1621,6 +1621,7 @@
         $isConstruction = ($tmpl->slug === 'construction');
         $isEvently      = ($tmpl->slug === 'evently');
         $isRealEstate   = in_array($tmpl->slug, ['real_estate', 'realestate', 'real-estate', 'elitenest']);
+        $isSalonSpa     = in_array($tmpl->slug, ['salon_spa', 'salon-spa', 'salonspa', 'glowstudio']);
 
         if ($isConstruction) {
             $demoUrl = route('website-builder.templates.construction');
@@ -1647,6 +1648,11 @@
             $previewImg = asset('assets/website_builder/Templates/Real_estate/hero_villa.jpg');
             $badgeText = 'REAL ESTATE';
             $badgeBg = '#0B1D38';
+        } elseif ($isSalonSpa) {
+            $demoUrl = route('website-builder.templates.salon_spa');
+            $previewImg = asset('assets/website_builder/Templates/Salon_spa/hero_bride.jpg');
+            $badgeText = 'SALON & SPA';
+            $badgeBg = '#4A153B';
         } else {
             $demoUrl = route('website-builder.templates.digital_agency');
             $previewImg = asset('assets/website_builder/Templates/Digital_agency/hero_banner.png');
@@ -1759,6 +1765,21 @@
           <div class="template-actions" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;">
             <a href="{{ route('website-builder.templates.real_estate') }}" target="_blank" class="btn-view-demo text-center" style="font-size: 12.5px; padding: 9px 6px; border-radius: 8px; border: 1.5px solid var(--border); color: var(--text-dark); text-decoration: none; font-weight: 600;">View Demo</a>
             <a href="#pricing" onclick="selectTemplateForPurchase('real_estate', 'Elite Real Estate')" class="btn-purchase text-center border-0 text-white text-decoration-none" style="background: #4F46E5; font-size: 13px; font-weight: 700; padding: 9px 12px; border-radius: 8px; display: block; width: 100%;">Select Theme</a>
+          </div>
+        </div>
+      </div>
+      <div class="template-card">
+        <div class="template-thumb">
+          <img src="{{ asset('assets/website_builder/Templates/Salon_spa/hero_bride.jpg') }}"
+               alt="GlowStudio Salon &amp; Spa" loading="lazy" style="object-fit: cover; object-position: center;">
+          <span class="template-new-badge" style="background: #4A153B;">SALON &amp; SPA</span>
+        </div>
+        <div class="template-body">
+          <div class="template-name">GlowStudio Salon &amp; Spa</div>
+          <div class="template-desc">Luxury salon, spa &amp; bridal studio template with services showcase, exclusive packages, gallery carousel, and appointment booking.</div>
+          <div class="template-actions" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;">
+            <a href="{{ route('website-builder.templates.salon_spa') }}" target="_blank" class="btn-view-demo text-center" style="font-size: 12.5px; padding: 9px 6px; border-radius: 8px; border: 1.5px solid var(--border); color: var(--text-dark); text-decoration: none; font-weight: 600;">View Demo</a>
+            <a href="#pricing" onclick="selectTemplateForPurchase('salon_spa', 'GlowStudio Salon &amp; Spa')" class="btn-purchase text-center border-0 text-white text-decoration-none" style="background: #4F46E5; font-size: 13px; font-weight: 700; padding: 9px 12px; border-radius: 8px; display: block; width: 100%;">Select Theme</a>
           </div>
         </div>
       </div>

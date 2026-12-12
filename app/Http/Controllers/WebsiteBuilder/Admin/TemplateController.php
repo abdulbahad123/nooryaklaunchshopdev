@@ -92,9 +92,22 @@ class TemplateController extends Controller
                         'is_active'     => true,
                         'sort_order'    => 6,
                     ],
+                    [
+                        'slug'          => 'salon_spa',
+                        'name'          => 'GlowStudio Salon & Spa',
+                        'category'      => 'Beauty, Salon & Bridal',
+                        'description'   => 'Luxury salon, spa & bridal studio template with services showcase, exclusive packages, gallery carousel, testimonials, and appointment booking.',
+                        'preview_image' => 'assets/website_builder/Templates/Salon_spa/hero_bride.jpg',
+                        'demo_url'      => route('website-builder.templates.salon_spa'),
+                        'price'         => 0.00,
+                        'is_free'       => true,
+                        'is_featured'   => true,
+                        'is_active'     => true,
+                        'sort_order'    => 7,
+                    ],
                 ];
 
-                $officialSlugs = ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate'];
+                $officialSlugs = ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa'];
 
                 // Automatically purge obsolete dummy/starter templates across all agency tenant databases
                 WbTemplate::whereNotIn('slug', $officialSlugs)->delete();

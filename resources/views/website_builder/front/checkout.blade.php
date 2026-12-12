@@ -626,6 +626,10 @@
                     'title' => 'Elite Real Estate Theme',
                     'image' => asset('assets/website_builder/Templates/Real_estate/herobanner_realestate.webp'),
                 ],
+                'salon_spa' => [
+                    'title' => 'GlowStudio Salon & Spa Theme',
+                    'image' => asset('assets/website_builder/Templates/Salon_spa/hero_bride.jpg'),
+                ],
             ];
             $currTmplKey = strtolower(trim($templateSlug ?? ''));
             if (in_array($currTmplKey, ['interior', 'interiorcraft', 'interior_template'])) $currTmplKey = 'interior';
@@ -633,6 +637,7 @@
             elseif (in_array($currTmplKey, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) $currTmplKey = 'construction';
             elseif (in_array($currTmplKey, ['evently', 'evently_theme', 'event'])) $currTmplKey = 'evently';
             elseif (in_array($currTmplKey, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $currTmplKey = 'real_estate';
+            elseif (in_array($currTmplKey, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $currTmplKey = 'salon_spa';
             else $currTmplKey = 'digital_agency';
 
             $currTmpl = $tmplMap[$currTmplKey] ?? $tmplMap['digital_agency'];
@@ -1895,6 +1900,7 @@
       else if (['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'].indexOf(pslug) !== -1) pslug = 'construction';
       else if (['evently', 'evently_theme', 'event', 'events'].indexOf(pslug) !== -1) pslug = 'evently';
       else if (['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'].indexOf(pslug) !== -1) pslug = 'real_estate';
+      else if (['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'].indexOf(pslug) !== -1) pslug = 'salon_spa';
       else pslug = 'digital_agency';
 
       var tmplTitles = {
@@ -1903,7 +1909,8 @@
         'texigo': 'TaxiGo Mobility Theme',
         'construction': 'BuildCraft Construction Theme',
         'evently': 'Evently Theme',
-        'real_estate': 'Elite Real Estate Theme'
+        'real_estate': 'Elite Real Estate Theme',
+        'salon_spa': 'GlowStudio Salon & Spa Theme'
       };
       var tmplImages = {
         'digital_agency': '{{ asset("assets/website_builder/Templates/Digital_agency/hero_banner.png") }}',
@@ -1911,7 +1918,8 @@
         'texigo': '{{ asset("assets/website_builder/Templates/Texigo_agency/herobanner_image.png") }}',
         'construction': '{{ asset("assets/website_builder/Templates/Construction_agency/construction_herobanner.png") }}',
         'evently': 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800&auto=format&fit=crop',
-        'real_estate': '{{ asset("assets/website_builder/Templates/Real_estate/herobanner_realestate.webp") }}'
+        'real_estate': '{{ asset("assets/website_builder/Templates/Real_estate/herobanner_realestate.webp") }}',
+        'salon_spa': '{{ asset("assets/website_builder/Templates/Salon_spa/hero_bride.jpg") }}'
       };
 
       selectTemplate(pslug, tmplTitles[pslug] || 'Digital Agency Theme', tmplImages[pslug] || '', true);
