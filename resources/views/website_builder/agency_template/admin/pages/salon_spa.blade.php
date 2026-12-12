@@ -35,7 +35,7 @@
         <h6 class="fw-bold mb-0"><i class="fa-solid fa-sliders me-2 text-primary"></i>Studio Highlights, About &amp; Newsletter Settings</h6>
     </div>
     <div class="card-body">
-        <form action="{{ route('website-builder.agency-admin.pages.update') }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ route('website-builder.agency-admin.update') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <input type="hidden" name="page" value="home">
             <input type="hidden" name="salon_spa_data_present" value="1">
