@@ -287,6 +287,21 @@ function ssToggleDrawer(open) {
     backdrop.classList.toggle('open', !!open);
     document.body.style.overflow = open ? 'hidden' : '';
 }
+function ssAdjustFloatingBtns() {
+    var isMob = window.innerWidth <= 991;
+    document.querySelectorAll('.wb-floating-action-btn').forEach(function(btn) {
+        if (isMob) {
+            btn.style.setProperty('bottom', btn.classList.contains('stacked-same-side') ? '144px' : '84px', 'important');
+            btn.style.setProperty('z-index', '9990', 'important');
+        } else {
+            btn.style.setProperty('bottom', btn.classList.contains('stacked-same-side') ? '92px' : '24px', 'important');
+            btn.style.setProperty('z-index', '99999', 'important');
+        }
+    });
+}
+window.addEventListener('resize', ssAdjustFloatingBtns);
+document.addEventListener('DOMContentLoaded', ssAdjustFloatingBtns);
+ssAdjustFloatingBtns();
 function ssOpenApptModal(preselect) {
     var sel = document.getElementById('ssApptService');
     if (sel && preselect) {
