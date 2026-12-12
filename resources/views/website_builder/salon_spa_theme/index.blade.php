@@ -52,8 +52,8 @@
     $aboutBullets = !empty($ss['about_bullets']) ? $ss['about_bullets'] : ($ssDefaults['about_bullets'] ?? []);
     $testimonials = !empty($agency->testimonials_data) ? $agency->testimonials_data : (\App\Models\WebsiteBuilder\WbAgencySetting::createSalonSpaDefaultInstance()->testimonials_data);
 
-    $aboutImgRaw = trim((string)($ss['about_image'] ?? ($agency->about_hero_image ?? 'assets/website_builder/Templates/Salon_spa/Luxurious Glow Studio Salon Interior.png')));
-    if ($aboutImgRaw === 'assets/website_builder/Templates/Salon_spa/about_salon.jpg') {
+    $aboutImgRaw = trim((string)($ss['about_image'] ?? 'assets/website_builder/Templates/Salon_spa/Luxurious Glow Studio Salon Interior.png'));
+    if (empty($aboutImgRaw) || $aboutImgRaw === 'assets/website_builder/Templates/Salon_spa/about_salon.jpg') {
         $aboutImgRaw = 'assets/website_builder/Templates/Salon_spa/Luxurious Glow Studio Salon Interior.png';
     }
     $aboutImg = str_replace(' ', '%20', str_starts_with($aboutImgRaw, 'http') ? $aboutImgRaw : asset($aboutImgRaw));
@@ -257,13 +257,14 @@
             <div class="ss-slider-track" id="ssTestiTrack">
                 @foreach($testimonials as $tm)
                     @php
-                        $tImgRaw = trim((string)($tm['image'] ?? 'assets/website_builder/Templates/Salon_spa/svc_hair.jpg'));
+                        $tImgRaw = trim((string)($tm['avatar'] ?? ($tm['image'] ?? 'assets/website_builder/Templates/Salon_spa/svc_hair.jpg')));
                         $tImgUrl = str_starts_with($tImgRaw, 'http') ? $tImgRaw : asset($tImgRaw);
+                        $tQuote = $tm['quote'] ?? ($tm['comment'] ?? ($tm['description'] ?? ''));
                     @endphp
                     <div class="ss-testi-card">
                         <img src="{{ $tImgUrl }}" alt="{{ $tm['name'] ?? 'Client' }}" class="ss-testi-avatar">
                         <div>
-                            <p class="mb-2 text-muted" style="font-size:13px; line-height:1.5;">"{{ $tm['comment'] ?? '' }}"</p>
+                            <p class="mb-2 text-muted" style="font-size:13px; line-height:1.5;">"{{ $tQuote }}"</p>
                             <div class="d-flex align-items-center gap-2 flex-wrap">
                                 <strong style="font-size:13.5px; color:var(--ss-plum);">{{ $tm['name'] ?? '' }}</strong>
                                 <span class="ss-stars">

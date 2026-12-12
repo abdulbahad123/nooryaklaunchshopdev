@@ -337,13 +337,21 @@ h1, h2, h3, .ss-serif {
   margin: 0;
 }
 
-/* 6 Services Grid */
+/* 6 Services Slider (6 per row on desktop, extra cards slide) */
 .ss-services-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
   gap: 16px;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+  cursor: grab;
 }
+.ss-services-grid::-webkit-scrollbar { display: none; }
 .ss-svc-card {
+  flex: 0 0 calc((100% - 80px) / 6);
+  min-width: 175px;
+  scroll-snap-align: start;
   background: #fff;
   border: 1px solid var(--ss-border);
   border-radius: 16px;

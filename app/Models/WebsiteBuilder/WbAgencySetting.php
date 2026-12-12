@@ -3725,9 +3725,9 @@ class WbAgencySetting extends Model
         ];
 
         $setting->testimonials_data = [
-            ['name' => 'Priya Sharma', 'role' => 'Bridal Client', 'rating' => 5, 'comment' => 'An amazing experience! The staff is so professional and the results are stunning. Highly recommended!', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_hair.jpg'],
-            ['name' => 'Neha Kapoor', 'role' => 'Bridal Client', 'rating' => 5, 'comment' => 'The bridal makeup was absolutely perfect. I felt like a queen on my special day!', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_bridal.jpg'],
-            ['name' => 'Sneha Reddy', 'role' => 'Spa Member', 'rating' => 5, 'comment' => 'Best salon and spa in town. Relaxing ambience and excellent service!', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_skin.jpg'],
+            ['name' => 'Priya Sharma', 'role' => 'Bridal Client', 'rating' => 5, 'quote' => 'An amazing experience! The staff is so professional and the results are stunning. Highly recommended!', 'comment' => 'An amazing experience! The staff is so professional and the results are stunning. Highly recommended!', 'avatar' => 'assets/website_builder/Templates/Salon_spa/svc_hair.jpg', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_hair.jpg'],
+            ['name' => 'Neha Kapoor', 'role' => 'Bridal Client', 'rating' => 5, 'quote' => 'The bridal makeup was absolutely perfect. I felt like a queen on my special day!', 'comment' => 'The bridal makeup was absolutely perfect. I felt like a queen on my special day!', 'avatar' => 'assets/website_builder/Templates/Salon_spa/svc_bridal.jpg', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_bridal.jpg'],
+            ['name' => 'Sneha Reddy', 'role' => 'Spa Member', 'rating' => 5, 'quote' => 'Best salon and spa in town. Relaxing ambience and excellent service!', 'comment' => 'Best salon and spa in town. Relaxing ambience and excellent service!', 'avatar' => 'assets/website_builder/Templates/Salon_spa/svc_skin.jpg', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_skin.jpg'],
         ];
 
         $setting->blogs_data = [

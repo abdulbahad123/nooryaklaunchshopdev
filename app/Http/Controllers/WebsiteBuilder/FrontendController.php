@@ -2030,6 +2030,17 @@ class FrontendController extends Controller
         $formattedMessage = implode("\n", $messageLines);
 
         try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('wb_agency_inquiries')) {
+                \App\Models\WebsiteBuilder\WbAgencyInquiry::create([
+                    'customer_id' => $customer ? $customer->id : ($agencySetting->customer_id ?? null),
+                    'name'        => $validated['name'],
+                    'email'       => $validated['email'],
+                    'phone'       => $phone,
+                    'subject'     => $subject,
+                    'message'     => $formattedMessage,
+                    'status'      => 'new',
+                ]);
+            }
             if (\Illuminate\Support\Facades\Schema::hasTable('wb_contacts')) {
                 $hasMsgCol = \Illuminate\Support\Facades\Schema::hasColumn('wb_contacts', 'message');
                 $contactPayload = [

@@ -387,6 +387,17 @@
         <i class="fa-solid fa-chevron-down small"></i>
       </a>
 
+      @php
+        $resolvedRealEstateCheck = \App\Http\Controllers\WebsiteBuilder\AgencyAdminController::normalizeTemplateSlug(
+            session('wb_demo_admin')
+                ? session('demo_template', 'digital_agency')
+                : ($currTmplSlug ?? ($agency->template_type ?? session('demo_template', 'digital_agency')))
+        );
+        $isRealEstateTheme = ($resolvedRealEstateCheck === 'real_estate');
+        $isSalonSpaTheme = ($resolvedRealEstateCheck === 'salon_spa');
+        $isEventlyTheme = ($resolvedRealEstateCheck === 'evently');
+      @endphp
+
       <div class="collapse {{ $wbIsLocked ? '' : 'show' }} sidebar-sub-menu" id="pagesSubMenu">
         <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.home') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.home') ? 'active' : '' }}">
           Home Page
@@ -396,10 +407,12 @@
           About Us
           @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
         </a>
+        @if(!$isSalonSpaTheme)
         <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.services') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.services') ? 'active' : '' }}">
           Services Page
           @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
         </a>
+        @endif
         @php
           $isCustomDomainAllowed = isset($agency) && method_exists($agency, 'isFeatureEnabled') ? $agency->isFeatureEnabled('custom_domain', $customer ?? null) : true;
           $isContactFormAllowed   = isset($agency) && method_exists($agency, 'isFeatureEnabled') ? $agency->isFeatureEnabled('contact_form', $customer ?? null) : true;
@@ -432,16 +445,6 @@
           Footer CTA Banner
           @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
         </a>
-        @php
-          $resolvedRealEstateCheck = \App\Http\Controllers\WebsiteBuilder\AgencyAdminController::normalizeTemplateSlug(
-              session('wb_demo_admin')
-                  ? session('demo_template', 'digital_agency')
-                  : ($currTmplSlug ?? ($agency->template_type ?? session('demo_template', 'digital_agency')))
-          );
-          $isRealEstateTheme = ($resolvedRealEstateCheck === 'real_estate');
-          $isSalonSpaTheme = ($resolvedRealEstateCheck === 'salon_spa');
-          $isEventlyTheme = ($resolvedRealEstateCheck === 'evently');
-        @endphp
         @if($isEventlyTheme)
         <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.events') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.events') ? 'active' : '' }}">
           Upcoming Events

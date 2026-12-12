@@ -116,6 +116,43 @@
                     <label class="form-label fw-semibold small">Button Text</label>
                     <input type="text" class="form-control form-control-sm" name="salon_spa_data[newsletter_btn_text]" value="{{ $ss['newsletter_btn_text'] ?? 'Subscribe' }}">
                 </div>
+
+                <!-- Hero Highlight Badges (4 Points) -->
+                @php
+                    $hlDefaults = $defaults['hero_highlights'] ?? [];
+                    $hlItems = !empty($ss['hero_highlights']) ? $ss['hero_highlights'] : $hlDefaults;
+                @endphp
+                <div class="col-12 pt-2 border-top">
+                    <label class="form-label fw-bold small text-primary mb-2"><i class="fa-solid fa-sparkles me-1"></i> Hero Banner Highlight Points (4 Badges)</label>
+                    <div class="row g-2">
+                        @for($hi = 0; $hi < 4; $hi++)
+                            @php $hl = $hlItems[$hi] ?? ($hlDefaults[$hi] ?? ['icon' => 'fa-gem', 'title' => '', 'subtitle' => '']); @endphp
+                            <div class="col-md-3">
+                                <div class="p-2 border rounded bg-light">
+                                    <input type="hidden" name="salon_spa_data[hero_highlights][{{ $hi }}][icon]" value="{{ $hl['icon'] ?? 'fa-gem' }}">
+                                    <input type="text" class="form-control form-control-sm mb-1" name="salon_spa_data[hero_highlights][{{ $hi }}][title]" value="{{ $hl['title'] ?? '' }}" placeholder="Title (e.g. Premium)">
+                                    <input type="text" class="form-control form-control-sm" name="salon_spa_data[hero_highlights][{{ $hi }}][subtitle]" value="{{ $hl['subtitle'] ?? '' }}" placeholder="Subtitle (e.g. Services)">
+                                </div>
+                            </div>
+                        @endfor
+                    </div>
+                </div>
+
+                <!-- About Us Bullet Points -->
+                @php
+                    $abDefaults = $defaults['about_bullets'] ?? ['Professional & Experienced Team', 'Premium Products', 'Personalized Care'];
+                    $abItems = !empty($ss['about_bullets']) ? $ss['about_bullets'] : $abDefaults;
+                @endphp
+                <div class="col-12 pt-2 border-top">
+                    <label class="form-label fw-bold small text-primary mb-2"><i class="fa-solid fa-circle-check me-1"></i> About Us Checkmark Points</label>
+                    <div class="row g-2">
+                        @for($bi = 0; $bi < max(3, count($abItems)); $bi++)
+                            <div class="col-md-4">
+                                <input type="text" class="form-control form-control-sm" name="salon_spa_data[about_bullets][{{ $bi }}]" value="{{ $abItems[$bi] ?? '' }}" placeholder="Bullet Point #{{ $bi + 1 }}">
+                            </div>
+                        @endfor
+                    </div>
+                </div>
             </div>
             @if(!$isDemo)
                 <div class="mt-3 text-end">
