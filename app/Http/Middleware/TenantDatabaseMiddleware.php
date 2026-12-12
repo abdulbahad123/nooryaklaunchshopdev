@@ -138,8 +138,12 @@ class TenantDatabaseMiddleware
             || $request->is('admin/packages*')
             || ($request->input('product_type') === 'website_builder')
             || ($request->input('is_website_builder') == 1)
-            || session()->has('wb_checkout_req')
+            || (!$productPrefix && session()->has('wb_checkout_req'))
             || ($isWbSubdomain && $request->is('admin*'));
+
+        if ($productPrefix === 'launchshop' && !$request->is('website-builder*') && !$request->is('wb-*')) {
+            $isWbRequest = false;
+        }
 
         if ($isWbRequest) {
             $targetProductSlug = 'website-builder';
@@ -149,12 +153,13 @@ class TenantDatabaseMiddleware
             $targetProductSlug = 'launchshop';
         }
 
-        // 1. Check if explicit agency or tenant DB is passed in query param or session
+        // 1. Check if explicit agency or tenant DB is passed in query param or session (scoped to current agency host)
         $agencySlug = $request->query('agency') ?? $request->query('tenant') ?? ($agencyCheck ? $agencyCheck->slug : session('tenant_agency_slug'));
+        $hostSessionKey = "tenant_db_{$targetProductSlug}_" . md5($cleanHost);
         if ($productPrefix) {
-            $tenantDb = $request->query('tenant_db') ?? session("tenant_db_{$targetProductSlug}");
+            $tenantDb = $request->query('tenant_db') ?? session($hostSessionKey);
         } else {
-            $tenantDb = $request->query('tenant_db') ?? session('tenant_db');
+            $tenantDb = $request->query('tenant_db') ?? session($hostSessionKey) ?? session('tenant_db');
         }
 
         // Main host should never continue with stale tenant DB from old session (unless explicit override or logged in WB customer)
@@ -325,7 +330,14 @@ class TenantDatabaseMiddleware
             }
         }
 
-        $candidates = array_unique(array_filter($candidates));
+        $candidates = array_values(array_unique(array_filter($candidates, function ($dbName) use ($targetProductSlug) {
+            if ($targetProductSlug === 'launchshop') {
+                if (preg_match('/_(webbuild|websitebuilder|website_buil|website_b)$/i', (string) $dbName)) {
+                    return false;
+                }
+            }
+            return true;
+        })));
 
         // 4. Try connecting to candidates in order of priority
         $currentDb = config('database.connections.mysql.database');
@@ -362,6 +374,7 @@ class TenantDatabaseMiddleware
                     session([
                         'tenant_db' => $targetDb,
                         "tenant_db_{$targetProductSlug}" => $targetDb,
+                        "tenant_db_{$targetProductSlug}_" . md5($cleanHost) => $targetDb,
                         'tenant_agency_slug' => $agencySlug,
                     ]);
                     $request->attributes->set('tenant_db', $targetDb);
@@ -600,6 +613,10 @@ class TenantDatabaseMiddleware
         $slugs = [$productSlug];
         if (in_array($productSlug, ['website-builder', 'websitebuilder'])) {
             $slugs = ['website-builder', 'websitebuilder'];
+        } elseif (in_array($productSlug, ['launchshop', 'ecombuilder', 'ecom-builder'])) {
+            $slugs = ['launchshop', 'ecombuilder', 'ecom-builder'];
+        } elseif (in_array($productSlug, ['whatsappbulk', 'whatsapp-bulk', 'whatsapp'])) {
+            $slugs = ['whatsappbulk', 'whatsapp-bulk', 'whatsapp'];
         }
 
         $placeholders = implode(',', array_fill(0, count($slugs), '?'));

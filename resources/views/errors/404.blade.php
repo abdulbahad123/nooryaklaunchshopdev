@@ -1,6 +1,11 @@
 @php
   $layoutDirectory = null;
-  $pageTitle = App\Models\Admin\Heading::where('language_id', $currentLang->id)->pluck('not_found_title')->first();
+  $pageTitle = '404 Not Found';
+  try {
+    if (isset($currentLang->id) && \Illuminate\Support\Facades\Schema::hasTable('headings')) {
+      $pageTitle = App\Models\Admin\Heading::where('language_id', $currentLang->id)->pluck('not_found_title')->first() ?: $pageTitle;
+    }
+  } catch (\Throwable $e) {}
   $user = getUser();
   if (!$user) {
     $user = App\Models\User::where('username', getParam())->first();
