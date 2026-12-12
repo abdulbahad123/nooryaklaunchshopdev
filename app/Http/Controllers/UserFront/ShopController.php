@@ -279,7 +279,7 @@ class ShopController extends Controller
                 }, function ($query) {
                     return $query->orderByDesc('user_items.id');
                 })
-                ->groupBy('user_items.id')
+                ->distinct()
                 ->paginate(12);
         }
 

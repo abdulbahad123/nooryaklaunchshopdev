@@ -343,10 +343,11 @@ class HomeController extends Controller
                 ->whereIn('user_item_contents.language_id', $nonArabicLangIdsPre)
                 ->select('user_items.*', 'user_items.id AS item_id', 'user_item_contents.*', 'user_item_categories.name AS category', 'user_item_categories.slug AS category_slug')
                 ->orderBy('user_items.id', 'DESC')
-                ->groupBy('user_items.id')
+                ->distinct()
                 ->take(8)
                 ->get()
                 ->filter(fn($it) => !preg_match('/\p{Arabic}/u', (string) ($it->title ?? '')))
+                ->unique('item_id')
                 ->values();
         }
 
@@ -504,7 +505,7 @@ class HomeController extends Controller
                         $q->whereIn('language_id', $nonArabicLangIds);
                     }])
                     ->orderBy('user_items.id', 'desc')
-                    ->groupBy('user_items.id')
+                    ->distinct()
                     ->take($shop_settings->top_rated_count ?? 6)
                     ->select('user_items.*')
                     ->get();
