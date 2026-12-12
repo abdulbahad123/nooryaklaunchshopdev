@@ -38,7 +38,12 @@
     $emailDisplay = $agency->email ?: 'hello@glowstudio.com';
     $addrDisplay = $agency->address ?: '123 Beauty Lane, New York, NY';
     $logoType = $agency->logo_type ?? 'text';
-    $headerLogo = !empty($agency->header_logo) ? (str_starts_with($agency->header_logo, 'http') ? $agency->header_logo : asset($agency->header_logo)) : null;
+    $rawHeaderLogo = !empty($agency->header_logo) ? $agency->header_logo : ($agency->site_logo ?? '');
+    $rawFooterLogo = !empty($agency->footer_logo) ? $agency->footer_logo : ($agency->site_logo ?? $rawHeaderLogo);
+    $headerLogo = !empty($rawHeaderLogo) ? (str_starts_with($rawHeaderLogo, 'http') ? $rawHeaderLogo : asset(ltrim($rawHeaderLogo, '/'))) : null;
+    $footerLogo = !empty($rawFooterLogo) ? (str_starts_with($rawFooterLogo, 'http') ? $rawFooterLogo : asset(ltrim($rawFooterLogo, '/'))) : null;
+    $showHeaderLogoImg = $headerLogo && ($logoType === 'image' || !empty($agency->header_logo));
+    $showFooterLogoImg = $footerLogo && ($logoType === 'image' || !empty($agency->footer_logo));
 
     $servicesList = !empty($ss['services']) ? $ss['services'] : ($ssDefaults['services'] ?? []);
     $packagesList = !empty($ss['packages']) ? $ss['packages'] : ($ssDefaults['packages'] ?? []);
@@ -48,8 +53,8 @@
 <header class="ss-header">
     <div class="ss-container ss-header-inner">
         <a href="{{ $homeUrl }}" class="ss-logo">
-            @if($logoType === 'image' && $headerLogo)
-                <img src="{{ $headerLogo }}" alt="{{ $siteTitle }}" style="height:40px; width:auto; object-fit:contain;">
+            @if($showHeaderLogoImg)
+                <img src="{{ $headerLogo }}" alt="{{ $siteTitle }}" style="height:42px; width:auto; max-width:180px; object-fit:contain;">
             @else
                 <span class="ss-logo-icon"><i class="fa-solid fa-spa"></i></span>
                 <span class="ss-logo-text">
@@ -77,43 +82,57 @@
             </button>
         </div>
 
-        <button type="button" class="ss-burger" onclick="document.getElementById('ssMobileDrawer').classList.toggle('d-none')" aria-label="Menu">
+        <button type="button" class="ss-burger" onclick="ssToggleDrawer(true)" aria-label="Menu">
             <i class="fa-solid fa-bars"></i>
         </button>
     </div>
-
-    <div id="ssMobileDrawer" class="d-none p-3 border-top" style="background:#1B0615; border-color:rgba(255,255,255,0.12) !important;">
-        <div class="d-flex flex-column gap-2">
-            <a href="{{ $homeUrl }}" class="text-white text-decoration-none py-1">Home</a>
-            <a href="{{ $servicesUrl }}" class="text-white text-decoration-none py-1">Our Services</a>
-            <a href="{{ $galleryUrl }}" class="text-white text-decoration-none py-1">Gallery</a>
-            <a href="{{ $aboutUrl }}" class="text-white text-decoration-none py-1">About Us</a>
-            <a href="{{ $blogsUrl }}" class="text-white text-decoration-none py-1">Blog</a>
-            <a href="{{ $contactUrl }}" class="text-white text-decoration-none py-1">Contact</a>
-            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $phoneDisplay) }}" class="text-warning text-decoration-none py-1"><i class="fa-solid fa-phone me-1"></i> {{ $phoneDisplay }}</a>
-            <button type="button" class="ss-btn-gold mt-1" onclick="ssOpenApptModal('')">Book Appointment</button>
-        </div>
-    </div>
 </header>
+
+<div id="ssDrawerBackdrop" class="ss-drawer-backdrop" onclick="ssToggleDrawer(false)"></div>
+<aside id="ssMobileDrawer" class="ss-mobile-drawer" aria-label="Mobile Navigation">
+    <div class="ss-drawer-head">
+        <span class="ss-logo-title text-white" style="font-size:17px;">{{ $siteTitle }}</span>
+        <button type="button" class="ss-drawer-close" onclick="ssToggleDrawer(false)" aria-label="Close Menu">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+    <div class="ss-drawer-links">
+        <a href="{{ $homeUrl }}" onclick="ssToggleDrawer(false)"><i class="fa-solid fa-house me-2"></i> Home</a>
+        <a href="{{ $servicesUrl }}" onclick="ssToggleDrawer(false)"><i class="fa-solid fa-spa me-2"></i> Our Services</a>
+        <a href="{{ $galleryUrl }}" onclick="ssToggleDrawer(false)"><i class="fa-solid fa-images me-2"></i> Gallery</a>
+        <a href="{{ $aboutUrl }}" onclick="ssToggleDrawer(false)"><i class="fa-solid fa-circle-info me-2"></i> About Us</a>
+        <a href="{{ $blogsUrl }}" onclick="ssToggleDrawer(false)"><i class="fa-solid fa-newspaper me-2"></i> Blog</a>
+        <a href="{{ $contactUrl }}" onclick="ssToggleDrawer(false)"><i class="fa-solid fa-headset me-2"></i> Contact</a>
+    </div>
+    <div class="ss-drawer-footer">
+        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $phoneDisplay) }}" class="ss-drawer-phone">
+            <i class="fa-solid fa-phone text-warning me-2"></i> {{ $phoneDisplay }}
+        </a>
+        <button type="button" class="ss-btn-gold w-100 justify-content-center" onclick="ssToggleDrawer(false); ssOpenApptModal('');">
+            Book Appointment <i class="fa-solid fa-arrow-right ms-1"></i>
+        </button>
+    </div>
+</aside>
 
 <main>@yield('content')</main>
 
-<!-- Floating Newsletter Card -->
+<!-- Floating Appointment CTA Card -->
 <section class="ss-newsletter-wrap">
     <div class="ss-container">
         <div class="ss-newsletter-card">
             <div class="ss-newsletter-inner">
                 <div class="d-flex align-items-center gap-3">
-                    <span class="ss-news-icon"><i class="fa-solid fa-gift"></i></span>
+                    <span class="ss-news-icon"><i class="fa-solid fa-calendar-check"></i></span>
                     <div>
-                        <div class="fw-bold fs-5">{{ $ss['newsletter_title'] ?? 'Get Exclusive Offers & Beauty Tips!' }}</div>
-                        <div class="small" style="color:rgba(255,255,255,0.82);">{{ $ss['newsletter_subtitle'] ?? 'Subscribe to our newsletter for special discounts.' }}</div>
+                        <div class="fw-bold fs-5">{{ $ss['newsletter_title'] ?? 'Ready for Your Luxury Glow Experience?' }}</div>
+                        <div class="small" style="color:rgba(255,255,255,0.82);">{{ $ss['newsletter_subtitle'] ?? 'Reserve your personalized salon, spa, or bridal consultation today.' }}</div>
                     </div>
                 </div>
-                <form class="ss-news-form" onsubmit="event.preventDefault(); alert('Thank you for subscribing to {{ addslashes($siteTitle) }}!'); this.reset();">
-                    <input type="email" required placeholder="Enter your email address">
-                    <button type="submit" class="ss-news-btn">{{ $ss['newsletter_btn_text'] ?? 'Subscribe' }} <i class="fa-solid fa-arrow-right ms-1"></i></button>
-                </form>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <button type="button" class="ss-news-btn" onclick="ssOpenApptModal('')">
+                        Book Appointment <i class="fa-solid fa-arrow-right ms-1"></i>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -125,11 +144,15 @@
         <div class="ss-footer-grid">
             <div>
                 <a href="{{ $homeUrl }}" class="ss-logo mb-3">
-                    <span class="ss-logo-icon"><i class="fa-solid fa-spa"></i></span>
-                    <span class="ss-logo-text">
-                        <span class="ss-logo-title">{{ $siteTitle }}</span>
-                        <span class="ss-logo-sub">{{ $logoTagline }}</span>
-                    </span>
+                    @if($showFooterLogoImg)
+                        <img src="{{ $footerLogo }}" alt="{{ $siteTitle }}" style="height:44px; width:auto; max-width:190px; object-fit:contain;">
+                    @else
+                        <span class="ss-logo-icon"><i class="fa-solid fa-spa"></i></span>
+                        <span class="ss-logo-text">
+                            <span class="ss-logo-title">{{ $siteTitle }}</span>
+                            <span class="ss-logo-sub">{{ $logoTagline }}</span>
+                        </span>
+                    @endif
                 </a>
                 <p class="small mb-0" style="color:rgba(255,255,255,0.74); line-height:1.65;">{{ !empty($agency->footer_text) ? $agency->footer_text : 'Your trusted sanctuary for luxury hair artistry, rejuvenating spa rituals, and bespoke beauty care.' }}</p>
             </div>
@@ -228,15 +251,42 @@
     </div>
 </div>
 
-@if(!empty($agency->enable_whatsapp_btn) && !empty($agency->whatsapp_number))
-    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $agency->whatsapp_number) }}" target="_blank" title="Chat on WhatsApp"
-       style="position:fixed; bottom:22px; left:22px; width:50px; height:50px; border-radius:50%; background:#25D366; color:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; box-shadow:0 8px 22px rgba(37,211,102,0.4); z-index:999; text-decoration:none;">
-        <i class="fa-brands fa-whatsapp"></i>
+@include('website_builder.partials.floating_call_whatsapp')
+
+<!-- Mobile Sticky Bottom Nav Bar (like Real Estate) -->
+<nav class="ss-bottom-nav" aria-label="Mobile Bottom Navigation">
+    <a href="{{ $homeUrl }}" class="ss-bnav-item {{ request()->url() === $homeUrl ? 'active' : '' }}">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
     </a>
-@endif
+    <a href="{{ $servicesUrl }}" class="ss-bnav-item {{ str_contains(request()->url(), '/services') ? 'active' : '' }}">
+        <i class="fa-solid fa-spa"></i>
+        <span>Services</span>
+    </a>
+    <a href="{{ $galleryUrl }}" class="ss-bnav-item {{ str_contains(request()->url(), '/portfolio') ? 'active' : '' }}">
+        <i class="fa-solid fa-images"></i>
+        <span>Gallery</span>
+    </a>
+    <a href="{{ $aboutUrl }}" class="ss-bnav-item {{ str_contains(request()->url(), '/about') ? 'active' : '' }}">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>About</span>
+    </a>
+    <a href="{{ $contactUrl }}" class="ss-bnav-item {{ str_contains(request()->url(), '/contact') ? 'active' : '' }}">
+        <i class="fa-solid fa-headset"></i>
+        <span>Contact</span>
+    </a>
+</nav>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+function ssToggleDrawer(open) {
+    var drawer = document.getElementById('ssMobileDrawer');
+    var backdrop = document.getElementById('ssDrawerBackdrop');
+    if (!drawer || !backdrop) return;
+    drawer.classList.toggle('open', !!open);
+    backdrop.classList.toggle('open', !!open);
+    document.body.style.overflow = open ? 'hidden' : '';
+}
 function ssOpenApptModal(preselect) {
     var sel = document.getElementById('ssApptService');
     if (sel && preselect) {

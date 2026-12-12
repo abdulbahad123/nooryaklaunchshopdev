@@ -42,4 +42,28 @@
         </div>
     </div>
 </section>
+
+@php
+    $statsList = !empty($agency->stats_data) && is_array($agency->stats_data) ? $agency->stats_data : [
+        ['number' => '50,000+', 'label' => 'Happy Clients', 'icon' => 'fa-crown'],
+        ['number' => '10+', 'label' => 'Years of Excellence', 'icon' => 'fa-award'],
+        ['number' => '45+', 'label' => 'Beauty Experts', 'icon' => 'fa-sparkles'],
+        ['number' => '4.9/5', 'label' => 'Client Rating', 'icon' => 'fa-star'],
+    ];
+@endphp
+<section class="ss-stats-section">
+    <div class="ss-container">
+        <div class="ss-stats-bar">
+            @foreach($statsList as $st)
+                <div class="ss-stat-item">
+                    <span class="ss-stat-icon"><i class="fa-solid {{ $st['icon'] ?? 'fa-award' }}"></i></span>
+                    <div>
+                        <div class="ss-stat-num">{{ $st['number'] ?? '10+' }}</div>
+                        <div class="ss-stat-label">{{ $st['label'] ?? '' }}</div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
 @endsection
