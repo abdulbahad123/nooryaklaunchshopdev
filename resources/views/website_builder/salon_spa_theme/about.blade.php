@@ -6,8 +6,11 @@
     $ssDefaults = \App\Models\WebsiteBuilder\WbAgencySetting::createSalonSpaDefaultInstance()->salon_spa_data;
     $ss = array_merge($ssDefaults, \App\Models\WebsiteBuilder\WbAgencySetting::safeJsonDecodeArray($agency->salon_spa_data ?? []));
     $aboutBullets = !empty($ss['about_bullets']) ? $ss['about_bullets'] : ($ssDefaults['about_bullets'] ?? []);
-    $aboutImgRaw = trim((string)($ss['about_image'] ?? ($agency->about_hero_image ?? 'assets/website_builder/Templates/Salon_spa/about_salon.jpg')));
-    $aboutImg = str_starts_with($aboutImgRaw, 'http') ? $aboutImgRaw : asset($aboutImgRaw);
+    $aboutImgRaw = trim((string)($ss['about_image'] ?? ($agency->about_hero_image ?? 'assets/website_builder/Templates/Salon_spa/Luxurious Glow Studio Salon Interior.png')));
+    if ($aboutImgRaw === 'assets/website_builder/Templates/Salon_spa/about_salon.jpg') {
+        $aboutImgRaw = 'assets/website_builder/Templates/Salon_spa/Luxurious Glow Studio Salon Interior.png';
+    }
+    $aboutImg = str_replace(' ', '%20', str_starts_with($aboutImgRaw, 'http') ? $aboutImgRaw : asset($aboutImgRaw));
 @endphp
 <section class="py-5" style="background:var(--ss-plum); color:#fff;">
     <div class="ss-container text-center">

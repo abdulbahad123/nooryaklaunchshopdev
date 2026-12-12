@@ -7,8 +7,8 @@
     $ss = array_merge($ssDefaults, $ssRaw);
 
     $rawHeroImg = trim((string) ($agency->hero_image ?? ''));
-    if (empty($rawHeroImg)) {
-        $rawHeroImg = 'assets/website_builder/Templates/Salon_spa/hero_bride.jpg';
+    if (empty($rawHeroImg) || $rawHeroImg === 'assets/website_builder/Templates/Salon_spa/hero_bride.jpg') {
+        $rawHeroImg = 'assets/website_builder/Templates/Salon_spa/Elegant Bridal Portrait with Plum Bokeh Space.png';
     }
     $heroSlides = !empty($ss['hero_slides']) && is_array($ss['hero_slides']) ? array_values($ss['hero_slides']) : [];
     $primarySlide = [
@@ -21,8 +21,28 @@
     ];
     if (count($heroSlides) > 0) {
         $heroSlides[0] = $primarySlide;
+        if (count($heroSlides) === 1) {
+            $heroSlides[] = [
+                'badge' => 'Radiant Bridal Artistry & Luxury Wellness',
+                'title' => "Timeless Beauty &\nBridal Elegance",
+                'subtitle' => 'Bespoke Makeup, Hair Styling & Rejuvenating Spa Rituals',
+                'btn_text' => 'Book Appointment',
+                'btn_url' => '#book-appointment',
+                'image' => 'assets/website_builder/Templates/Salon_spa/Bridal Makeup in Mauve Elegance.png',
+            ];
+        }
     } else {
-        $heroSlides = [$primarySlide];
+        $heroSlides = [
+            $primarySlide,
+            [
+                'badge' => 'Radiant Bridal Artistry & Luxury Wellness',
+                'title' => "Timeless Beauty &\nBridal Elegance",
+                'subtitle' => 'Bespoke Makeup, Hair Styling & Rejuvenating Spa Rituals',
+                'btn_text' => 'Book Appointment',
+                'btn_url' => '#book-appointment',
+                'image' => 'assets/website_builder/Templates/Salon_spa/Bridal Makeup in Mauve Elegance.png',
+            ],
+        ];
     }
 
     $highlights = !empty($ss['hero_highlights']) ? $ss['hero_highlights'] : ($ssDefaults['hero_highlights'] ?? []);
@@ -32,8 +52,11 @@
     $aboutBullets = !empty($ss['about_bullets']) ? $ss['about_bullets'] : ($ssDefaults['about_bullets'] ?? []);
     $testimonials = !empty($agency->testimonials_data) ? $agency->testimonials_data : (\App\Models\WebsiteBuilder\WbAgencySetting::createSalonSpaDefaultInstance()->testimonials_data);
 
-    $aboutImgRaw = trim((string)($ss['about_image'] ?? ($agency->about_hero_image ?? 'assets/website_builder/Templates/Salon_spa/about_salon.jpg')));
-    $aboutImg = str_starts_with($aboutImgRaw, 'http') ? $aboutImgRaw : asset($aboutImgRaw);
+    $aboutImgRaw = trim((string)($ss['about_image'] ?? ($agency->about_hero_image ?? 'assets/website_builder/Templates/Salon_spa/Luxurious Glow Studio Salon Interior.png')));
+    if ($aboutImgRaw === 'assets/website_builder/Templates/Salon_spa/about_salon.jpg') {
+        $aboutImgRaw = 'assets/website_builder/Templates/Salon_spa/Luxurious Glow Studio Salon Interior.png';
+    }
+    $aboutImg = str_replace(' ', '%20', str_starts_with($aboutImgRaw, 'http') ? $aboutImgRaw : asset($aboutImgRaw));
 
     $isCustomDom = request()->attributes->get('is_wb_agency_custom_domain') || request()->attributes->get('wb_custom_domain_resolved');
     $baseSub = !empty($subdomain) ? $subdomain : null;
@@ -47,7 +70,7 @@
         @foreach($heroSlides as $sIdx => $slide)
             @php
                 $sImgRaw = trim((string)($slide['image'] ?? $rawHeroImg));
-                $sImg = str_starts_with($sImgRaw, 'http') ? $sImgRaw : asset($sImgRaw);
+                $sImg = str_replace(' ', '%20', str_starts_with($sImgRaw, 'http') ? $sImgRaw : asset($sImgRaw));
                 $sTitle = trim((string)($slide['title'] ?? "Salon, Spa &\nBridal Studio"));
                 $sLines = preg_split("/\r\n|\n|\r/", $sTitle, 2);
                 $sLine1 = $sLines[0] ?? 'Salon, Spa &';
@@ -261,6 +284,7 @@
 @section('scripts')
 <script>
 let ssHeroIdx = 0;
+let ssHeroTimer = null;
 function ssHeroGo(idx) {
     const track = document.getElementById('ssHeroTrack');
     const slides = document.querySelectorAll('#ssHeroSlider .ss-hero-slide');
@@ -270,10 +294,33 @@ function ssHeroGo(idx) {
     if (track) track.style.transform = 'translateX(-' + (ssHeroIdx * 100) + '%)';
     dots.forEach((d, i) => d.classList.toggle('active', i === ssHeroIdx));
 }
-setInterval(() => {
-    const slides = document.querySelectorAll('#ssHeroSlider .ss-hero-slide');
-    if (slides.length > 1) ssHeroGo(ssHeroIdx + 1);
-}, 4500);
+function ssHeroRestartTimer() {
+    if (ssHeroTimer) clearInterval(ssHeroTimer);
+    ssHeroTimer = setInterval(() => {
+        const slides = document.querySelectorAll('#ssHeroSlider .ss-hero-slide');
+        if (slides.length > 1) ssHeroGo(ssHeroIdx + 1);
+    }, 4500);
+}
+(function() {
+    const slider = document.getElementById('ssHeroSlider');
+    if (!slider) return;
+    ssHeroRestartTimer();
+    let startX = 0, dragging = false;
+    slider.addEventListener('touchstart', (e) => { if (e.touches?.length) { startX = e.touches[0].clientX; dragging = true; } }, { passive: true });
+    slider.addEventListener('touchend', (e) => {
+        if (!dragging || !e.changedTouches?.length) return;
+        const diff = e.changedTouches[0].clientX - startX;
+        dragging = false;
+        if (Math.abs(diff) >= 40) { ssHeroGo(ssHeroIdx + (diff < 0 ? 1 : -1)); ssHeroRestartTimer(); }
+    }, { passive: true });
+    slider.addEventListener('mousedown', (e) => { if (e.button === 0 && !e.target.closest('a,button')) { startX = e.clientX; dragging = true; } });
+    window.addEventListener('mouseup', (e) => {
+        if (!dragging) return;
+        const diff = e.clientX - startX;
+        dragging = false;
+        if (Math.abs(diff) >= 40) { ssHeroGo(ssHeroIdx + (diff < 0 ? 1 : -1)); ssHeroRestartTimer(); }
+    });
+})();
 
 function ssSlideTrack(id, dir) {
     const el = document.getElementById(id);

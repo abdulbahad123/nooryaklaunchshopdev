@@ -1798,20 +1798,6 @@
           </div>
         </div>
       </div>
-
-      <!-- Coming Soon 2 -->
-      <div class="template-card" style="opacity: 0.8;">
-        <div class="template-thumb" style="display: flex; align-items: center; justify-content: center; background: #F3F4F6;">
-            <i class="fa-solid fa-hourglass-half" style="font-size: 40px; color: #9CA3AF;"></i>
-        </div>
-        <div class="template-body">
-          <div class="template-name">Coming Soon</div>
-          <div class="template-desc">A new amazing template is on the way. Stay tuned!</div>
-          <div class="template-actions" style="margin-top: auto;">
-             <button class="btn-purchase text-center border-0 text-white text-decoration-none" style="background: #9CA3AF; font-size: 13px; font-weight: 700; padding: 9px 12px; border-radius: 8px; display: block; width: 100%; cursor: not-allowed;" disabled>Coming Soon</button>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </section>

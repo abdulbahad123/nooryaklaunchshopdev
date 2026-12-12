@@ -1612,8 +1612,8 @@ class WbAgencySetting extends Model
             }
         }
         if ($theme === 'salon_spa') {
-            if (empty($this->hero_image)) {
-                $this->hero_image = 'assets/website_builder/Templates/Salon_spa/hero_bride.jpg';
+            if (empty($this->hero_image) || $this->hero_image === 'assets/website_builder/Templates/Salon_spa/hero_bride.jpg') {
+                $this->hero_image = 'assets/website_builder/Templates/Salon_spa/Elegant Bridal Portrait with Plum Bokeh Space.png';
                 $dirty = true;
             }
             if (empty($this->salon_spa_data)) {
@@ -3618,12 +3618,12 @@ class WbAgencySetting extends Model
         $setting->hero_badge = 'Look Beautiful. Feel Relaxed. Say "I Do" in Style.';
         $setting->hero_title = "Salon, Spa &\nBridal Studio";
         $setting->hero_subtitle = 'Your Complete Beauty & Wellness Destination';
-        $setting->hero_image = 'assets/website_builder/Templates/Salon_spa/hero_bride.jpg';
+        $setting->hero_image = 'assets/website_builder/Templates/Salon_spa/Elegant Bridal Portrait with Plum Bokeh Space.png';
         $setting->primary_btn_text = 'Book Appointment';
         $setting->primary_btn_url = '#book-appointment';
         $setting->secondary_btn_text = 'Explore Services';
         $setting->secondary_btn_url = '#services';
-        $setting->about_hero_image = 'assets/website_builder/Templates/Salon_spa/about_salon.jpg';
+        $setting->about_hero_image = 'assets/website_builder/Templates/Salon_spa/Luxurious Glow Studio Salon Interior.png';
         $setting->about_hero_title = 'Where Beauty Meets Confidence';
         $setting->about_hero_subtitle = 'At GlowStudio, we believe beauty is more than just appearance — it is confidence, self-care and happiness.';
         $setting->story_title = 'Where Beauty Meets Confidence';
@@ -3671,7 +3671,15 @@ class WbAgencySetting extends Model
                     'subtitle' => 'Your Complete Beauty & Wellness Destination',
                     'btn_text' => 'Book Appointment',
                     'btn_url' => '#book-appointment',
-                    'image' => 'assets/website_builder/Templates/Salon_spa/hero_bride.jpg',
+                    'image' => 'assets/website_builder/Templates/Salon_spa/Elegant Bridal Portrait with Plum Bokeh Space.png',
+                ],
+                [
+                    'badge' => 'Radiant Bridal Artistry & Luxury Wellness',
+                    'title' => "Timeless Beauty &\nBridal Elegance",
+                    'subtitle' => 'Bespoke Makeup, Hair Styling & Rejuvenating Spa Rituals',
+                    'btn_text' => 'Book Appointment',
+                    'btn_url' => '#book-appointment',
+                    'image' => 'assets/website_builder/Templates/Salon_spa/Bridal Makeup in Mauve Elegance.png',
                 ],
             ],
             'services' => [
@@ -3695,7 +3703,7 @@ class WbAgencySetting extends Model
             'about_years' => '10+',
             'about_years_label' => 'Years of Excellence',
             'about_script_text' => 'Unleash Your Inner Glow',
-            'about_image' => 'assets/website_builder/Templates/Salon_spa/about_salon.jpg',
+            'about_image' => 'assets/website_builder/Templates/Salon_spa/Luxurious Glow Studio Salon Interior.png',
             'about_bullets' => [
                 'Professional & Experienced Team',
                 'Premium Products',

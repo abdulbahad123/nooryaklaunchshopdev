@@ -188,7 +188,7 @@ h1, h2, h3, .ss-serif {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(28, 6, 22, 0.94) 0%, rgba(44, 11, 34, 0.80) 44%, rgba(44, 11, 34, 0.18) 76%, rgba(44, 11, 34, 0.05) 100%);
+  background: linear-gradient(90deg, rgba(28, 6, 22, 0.88) 0%, rgba(44, 11, 34, 0.56) 40%, rgba(44, 11, 34, 0.08) 68%, rgba(44, 11, 34, 0.02) 100%);
 }
 .ss-hero-inner {
   position: relative;
