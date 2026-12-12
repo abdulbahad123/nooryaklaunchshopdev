@@ -137,7 +137,9 @@ class HomeController extends Controller
                 ->where('user_id', $user->id)
                 ->where('is_static', 0)
                 ->orderBy('serial_number', 'asc')
-                ->get();
+                ->get()
+                ->filter(fn($slider) => !preg_match('/\p{Arabic}/u', ($slider->title ?? '') . ($slider->subtitle ?? '') . ($slider->btn_name ?? '')))
+                ->values();
 
             $product_sliders = ProductHeroSlider::where('user_id', $user->id)->select('products')->first();
             $added_products = [];
@@ -270,7 +272,11 @@ class HomeController extends Controller
         $data['banners'] = Banner::where('language_id', $userCurrentLang->id)
             ->where('user_id', $user->id)
             ->orderBy('serial_number', 'asc')
-            ->get();
+            ->get()
+            ->filter(function ($banner) {
+                return !preg_match('/\p{Arabic}/u', (string) ($banner->title ?? '') . (string) ($banner->subtitle ?? '') . (string) ($banner->text ?? '') . (string) ($banner->btn_name ?? ''));
+            })
+            ->values();
 
         if ($data['ubs']->theme == 'manti') {
             $data['hero_banners'] = Banner::where('language_id', $userCurrentLang->id)
@@ -430,7 +436,9 @@ class HomeController extends Controller
         $data['tabs'] = Tab::where('language_id', $userCurrentLang->id)
             ->where([['user_id', $user->id], ['status', 1]])
             ->orderBy('serial_number', 'ASC')
-            ->get();
+            ->get()
+            ->filter(fn($t) => !preg_match('/\p{Arabic}/u', (string) ($t->name ?? '')))
+            ->values();
 
         $nonArabicLangIds = UserLanguage::where('user_id', $user->id)
             ->where('code', '!=', 'ar')
@@ -442,7 +450,9 @@ class HomeController extends Controller
             $data['tabs'] = Tab::where([['user_id', $user->id], ['status', 1]])
                 ->whereIn('language_id', $nonArabicLangIds)
                 ->orderBy('serial_number', 'ASC')
-                ->get();
+                ->get()
+                ->filter(fn($t) => !preg_match('/\p{Arabic}/u', (string) ($t->name ?? '')))
+                ->values();
         }
 
         $data['item_categories'] = UserItemCategory::where('language_id', $userCurrentLang->id)
