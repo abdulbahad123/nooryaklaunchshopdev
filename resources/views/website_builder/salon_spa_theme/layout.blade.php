@@ -98,20 +98,24 @@
 
 <main>@yield('content')</main>
 
-<!-- Newsletter Strip -->
-<section class="ss-newsletter">
-    <div class="ss-container ss-newsletter-inner">
-        <div class="d-flex align-items-center gap-3">
-            <span style="font-size:28px; color:var(--ss-gold);"><i class="fa-solid fa-gift"></i></span>
-            <div>
-                <div class="fw-bold fs-5">{{ $ss['newsletter_title'] ?? 'Get Exclusive Offers & Beauty Tips!' }}</div>
-                <div class="small" style="color:rgba(255,255,255,0.78);">{{ $ss['newsletter_subtitle'] ?? 'Subscribe to our newsletter for special discounts.' }}</div>
+<!-- Floating Newsletter Card -->
+<section class="ss-newsletter-wrap">
+    <div class="ss-container">
+        <div class="ss-newsletter-card">
+            <div class="ss-newsletter-inner">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="ss-news-icon"><i class="fa-solid fa-gift"></i></span>
+                    <div>
+                        <div class="fw-bold fs-5">{{ $ss['newsletter_title'] ?? 'Get Exclusive Offers & Beauty Tips!' }}</div>
+                        <div class="small" style="color:rgba(255,255,255,0.82);">{{ $ss['newsletter_subtitle'] ?? 'Subscribe to our newsletter for special discounts.' }}</div>
+                    </div>
+                </div>
+                <form class="ss-news-form" onsubmit="event.preventDefault(); alert('Thank you for subscribing to {{ addslashes($siteTitle) }}!'); this.reset();">
+                    <input type="email" required placeholder="Enter your email address">
+                    <button type="submit" class="ss-news-btn">{{ $ss['newsletter_btn_text'] ?? 'Subscribe' }} <i class="fa-solid fa-arrow-right ms-1"></i></button>
+                </form>
             </div>
         </div>
-        <form class="ss-news-form" onsubmit="event.preventDefault(); alert('Thank you for subscribing to {{ addslashes($siteTitle) }}!'); this.reset();">
-            <input type="email" required placeholder="Enter your email address">
-            <button type="submit" class="ss-news-btn">{{ $ss['newsletter_btn_text'] ?? 'Subscribe' }} <i class="fa-solid fa-arrow-right ms-1"></i></button>
-        </form>
     </div>
 </section>
 
@@ -127,14 +131,13 @@
                         <span class="ss-logo-sub">{{ $logoTagline }}</span>
                     </span>
                 </a>
-                <p class="small mb-0" style="color:rgba(255,255,255,0.72);">{{ $agency->footer_text ?? '' }}</p>
+                <p class="small mb-0" style="color:rgba(255,255,255,0.74); line-height:1.65;">{{ !empty($agency->footer_text) ? $agency->footer_text : 'Your trusted sanctuary for luxury hair artistry, rejuvenating spa rituals, and bespoke beauty care.' }}</p>
             </div>
             <div>
                 <h5>Quick Links</h5>
                 <ul class="ss-footer-links">
                     <li><a href="{{ $homeUrl }}">Home</a></li>
                     <li><a href="{{ $servicesUrl }}">Services</a></li>
-                    <li><a href="{{ $homeUrl }}#packages">Bridal Studio</a></li>
                     <li><a href="{{ $galleryUrl }}">Gallery</a></li>
                     <li><a href="{{ $aboutUrl }}">About Us</a></li>
                     <li><a href="{{ $contactUrl }}">Contact</a></li>

@@ -164,16 +164,21 @@
         </div>
 
         <div class="ss-packages-grid">
-            @foreach($packages as $pkg)
+            @foreach($packages as $pIdx => $pkg)
                 @php
                     $pImgRaw = trim((string)($pkg['image'] ?? 'assets/website_builder/Templates/Salon_spa/svc_hair.jpg'));
                     $pImgUrl = str_starts_with($pImgRaw, 'http') ? $pImgRaw : asset($pImgRaw);
+                    $pkgSub = trim((string)($pkg['subtitle'] ?? ''));
+                    $isLongPkgSub = strlen($pkgSub) > 55;
                 @endphp
                 <div class="ss-pkg-card">
                     <img src="{{ $pImgUrl }}" alt="{{ $pkg['title'] ?? 'Package' }}" class="ss-pkg-img">
                     <div class="ss-pkg-body">
                         <h3 class="ss-pkg-title">{{ $pkg['title'] ?? '' }}</h3>
-                        <p class="ss-pkg-sub">{{ $pkg['subtitle'] ?? '' }}</p>
+                        <p class="ss-pkg-sub {{ $isLongPkgSub ? 'clamped' : '' }}" id="ssPkgSub_{{ $pIdx }}">{{ $pkgSub }}</p>
+                        @if($isLongPkgSub)
+                            <button type="button" class="ss-readmore-btn" onclick="ssTogglePkgReadMore({{ $pIdx }}, this)">Read More</button>
+                        @endif
                         <div class="ss-pkg-price-row">
                             <span class="ss-pkg-price">{{ $pkg['price'] ?? '' }}</span>
                             @if(!empty($pkg['old_price']))
@@ -344,6 +349,13 @@ function ssSlideTrack(id, dir) {
     const el = document.getElementById(id);
     if (!el) return;
     el.scrollBy({ left: dir * Math.max(260, Math.round(el.clientWidth * 0.7)), behavior: 'smooth' });
+}
+
+function ssTogglePkgReadMore(idx, btn) {
+    const el = document.getElementById('ssPkgSub_' + idx);
+    if (!el) return;
+    const isClamped = el.classList.toggle('clamped');
+    btn.textContent = isClamped ? 'Read More' : 'Show Less';
 }
 </script>
 @endsection
