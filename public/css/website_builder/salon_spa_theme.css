@@ -400,7 +400,12 @@ h1, h2, h3, .ss-serif {
 }
 
 /* Exclusive Packages (3 Split Cards) */
-.ss-packages-section { padding: 36px 0 54px; background: #FFF5F8; }
+.ss-packages-section {
+  padding: 48px 0 58px;
+  background: linear-gradient(135deg, #FBE2EC 0%, #FDF0F5 52%, #F7D8E5 100%);
+  border-top: 1px solid rgba(217, 83, 132, 0.16);
+  border-bottom: 1px solid rgba(217, 83, 132, 0.16);
+}
 .ss-packages-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

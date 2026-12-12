@@ -37,13 +37,13 @@
     $phoneDisplay = $agency->phone ?: '+91 98765 43210';
     $emailDisplay = $agency->email ?: 'hello@glowstudio.com';
     $addrDisplay = $agency->address ?: '123 Beauty Lane, New York, NY';
-    $logoType = $agency->logo_type ?? 'text';
+    $logoType = !empty($agency->logo_type) ? $agency->logo_type : ((!empty($agency->site_logo) || !empty($agency->header_logo)) ? 'image' : 'text');
     $rawHeaderLogo = !empty($agency->header_logo) ? $agency->header_logo : ($agency->site_logo ?? '');
     $rawFooterLogo = !empty($agency->footer_logo) ? $agency->footer_logo : ($agency->site_logo ?? $rawHeaderLogo);
     $headerLogo = !empty($rawHeaderLogo) ? (str_starts_with($rawHeaderLogo, 'http') ? $rawHeaderLogo : asset(ltrim($rawHeaderLogo, '/'))) : null;
     $footerLogo = !empty($rawFooterLogo) ? (str_starts_with($rawFooterLogo, 'http') ? $rawFooterLogo : asset(ltrim($rawFooterLogo, '/'))) : null;
-    $showHeaderLogoImg = $headerLogo && ($logoType === 'image' || !empty($agency->header_logo));
-    $showFooterLogoImg = $footerLogo && ($logoType === 'image' || !empty($agency->footer_logo));
+    $showHeaderLogoImg = !empty($headerLogo) && $logoType === 'image';
+    $showFooterLogoImg = !empty($footerLogo) && $logoType === 'image';
 
     $servicesList = !empty($ss['services']) ? $ss['services'] : ($ssDefaults['services'] ?? []);
     $packagesList = !empty($ss['packages']) ? $ss['packages'] : ($ssDefaults['packages'] ?? []);
@@ -65,12 +65,12 @@
         </a>
 
         <nav class="ss-nav">
-            <a href="{{ $homeUrl }}" class="{{ request()->url() === $homeUrl ? 'active' : '' }}">Home</a>
-            <a href="{{ $servicesUrl }}">Our Services</a>
-            <a href="{{ $galleryUrl }}">Gallery</a>
-            <a href="{{ $aboutUrl }}">About Us</a>
-            <a href="{{ $blogsUrl }}">Blog</a>
-            <a href="{{ $contactUrl }}">Contact</a>
+            <a href="{{ $homeUrl }}" class="{{ rtrim(request()->url(), '/') === rtrim($homeUrl, '/') ? 'active' : '' }}">Home</a>
+            <a href="{{ $servicesUrl }}" class="{{ str_contains(request()->url(), '/services') ? 'active' : '' }}">Our Services</a>
+            <a href="{{ $galleryUrl }}" class="{{ str_contains(request()->url(), '/portfolio') ? 'active' : '' }}">Gallery</a>
+            <a href="{{ $aboutUrl }}" class="{{ str_contains(request()->url(), '/about') ? 'active' : '' }}">About Us</a>
+            <a href="{{ $blogsUrl }}" class="{{ str_contains(request()->url(), '/blog') ? 'active' : '' }}">Blog</a>
+            <a href="{{ $contactUrl }}" class="{{ str_contains(request()->url(), '/contact') ? 'active' : '' }}">Contact</a>
         </nav>
 
         <div class="ss-header-right">

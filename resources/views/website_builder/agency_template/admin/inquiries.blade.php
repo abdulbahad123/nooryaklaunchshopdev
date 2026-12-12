@@ -85,13 +85,31 @@ function toggleCustomDates(val) {
                   <span class="badge bg-light text-dark border">{{ $inq->subject ?? 'General Inquiry' }}</span>
                 @endif
               </td>
-              <td class="small text-slate-700" style="max-width: 320px; white-space: pre-line;">{{ $inq->message }}</td>
+              <td class="small text-slate-700" style="max-width: 240px;">
+                <span class="d-inline-block text-truncate" style="max-width: 230px;" title="{{ $inq->message }}">
+                  {{ \Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', (string) $inq->message), 60) }}
+                </span>
+              </td>
               <td>
-                <form action="{{ route('website-builder.agency-admin.inquiries.delete', $inq->id) }}" method="POST" onsubmit="return confirm('Delete this message?');">
-                  @csrf
-                  @method('DELETE')
-                  <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Message"><i class="fa-solid fa-trash"></i> Delete</button>
-                </form>
+                <div class="d-flex align-items-center gap-2 text-nowrap">
+                  <button type="button"
+                          class="btn btn-sm btn-outline-primary"
+                          title="View Details"
+                          data-name="{{ $inq->name }}"
+                          data-email="{{ $inq->email }}"
+                          data-phone="{{ $inq->phone ?? 'N/A' }}"
+                          data-subject="{{ $inq->subject ?? 'General Inquiry' }}"
+                          data-date="{{ $inq->created_at->format('M d, Y h:i A') }}"
+                          data-message="{{ $inq->message }}"
+                          onclick="openInquiryViewModal(this)">
+                    <i class="fa-solid fa-eye"></i> View
+                  </button>
+                  <form action="{{ route('website-builder.agency-admin.inquiries.delete', $inq->id) }}" method="POST" class="m-0" onsubmit="return confirm('Delete this message?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Message"><i class="fa-solid fa-trash"></i> Delete</button>
+                  </form>
+                </div>
               </td>
             </tr>
           @endforeach
@@ -109,4 +127,63 @@ function toggleCustomDates(val) {
     </div>
   @endif
 </div>
+
+<!-- View Inquiry Modal -->
+<div class="modal fade" id="inquiryViewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-bottom bg-light rounded-top-4">
+        <h5 class="modal-title fw-bold mb-0"><i class="fa-solid fa-envelope-open-text text-primary me-2"></i>Submission Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <div class="small text-muted fw-semibold">Client Name</div>
+            <div class="fw-bold text-dark" id="inqModalName">-</div>
+          </div>
+          <div class="col-md-6">
+            <div class="small text-muted fw-semibold">Submitted Date</div>
+            <div class="fw-semibold text-dark" id="inqModalDate">-</div>
+          </div>
+          <div class="col-md-6">
+            <div class="small text-muted fw-semibold">Email</div>
+            <div><a href="#" id="inqModalEmail" class="text-decoration-none fw-semibold">-</a></div>
+          </div>
+          <div class="col-md-6">
+            <div class="small text-muted fw-semibold">Phone</div>
+            <div class="fw-semibold text-dark" id="inqModalPhone">-</div>
+          </div>
+          <div class="col-12">
+            <div class="small text-muted fw-semibold mb-1">Subject</div>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2" id="inqModalSubject">-</span>
+          </div>
+        </div>
+        <div class="p-3 bg-light rounded-3 border">
+          <div class="small text-muted fw-semibold mb-2">Full Message / Details</div>
+          <div id="inqModalMessage" class="text-dark" style="white-space: pre-line; line-height: 1.65;"></div>
+        </div>
+      </div>
+      <div class="modal-footer border-top bg-light rounded-bottom-4">
+        <button type="button" class="btn btn-secondary btn-sm fw-semibold" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function openInquiryViewModal(btn) {
+  document.getElementById('inqModalName').textContent = btn.dataset.name || '-';
+  document.getElementById('inqModalDate').textContent = btn.dataset.date || '-';
+  var emailEl = document.getElementById('inqModalEmail');
+  var email = btn.dataset.email || '';
+  emailEl.textContent = email || '-';
+  emailEl.href = email ? ('mailto:' + email) : '#';
+  document.getElementById('inqModalPhone').textContent = btn.dataset.phone || 'N/A';
+  document.getElementById('inqModalSubject').textContent = btn.dataset.subject || 'General Inquiry';
+  document.getElementById('inqModalMessage').textContent = btn.dataset.message || '';
+  var modal = new bootstrap.Modal(document.getElementById('inquiryViewModal'));
+  modal.show();
+}
+</script>
 @endsection
