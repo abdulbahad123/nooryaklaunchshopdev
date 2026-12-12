@@ -214,7 +214,6 @@
                 </ul>
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
                     <a href="{{ $aboutUrl }}" class="ss-btn-gold">Learn More <i class="fa-solid fa-arrow-right"></i></a>
-                    <div class="ss-about-cursive">{{ $ss['about_script_text'] ?? 'Unleash Your Inner Glow' }} <span style="font-size:22px;">&#9825;</span></div>
                 </div>
             </div>
         </div>
@@ -313,12 +312,30 @@ function ssHeroRestartTimer() {
         dragging = false;
         if (Math.abs(diff) >= 40) { ssHeroGo(ssHeroIdx + (diff < 0 ? 1 : -1)); ssHeroRestartTimer(); }
     }, { passive: true });
+    slider.addEventListener('dragstart', (e) => e.preventDefault());
     slider.addEventListener('mousedown', (e) => { if (e.button === 0 && !e.target.closest('a,button')) { startX = e.clientX; dragging = true; } });
     window.addEventListener('mouseup', (e) => {
         if (!dragging) return;
         const diff = e.clientX - startX;
         dragging = false;
-        if (Math.abs(diff) >= 40) { ssHeroGo(ssHeroIdx + (diff < 0 ? 1 : -1)); ssHeroRestartTimer(); }
+        if (Math.abs(diff) >= 30) { ssHeroGo(ssHeroIdx + (diff < 0 ? 1 : -1)); ssHeroRestartTimer(); }
+    });
+
+    document.querySelectorAll('.ss-slider-track, .ss-services-grid, .ss-packages-grid').forEach((el) => {
+        let isDown = false, startScrollX = 0, scrollLeft = 0;
+        el.addEventListener('mousedown', (e) => {
+            if (e.button !== 0 || e.target.closest('a,button')) return;
+            isDown = true;
+            startScrollX = e.pageX - el.offsetLeft;
+            scrollLeft = el.scrollLeft;
+        });
+        window.addEventListener('mouseup', () => { isDown = false; });
+        el.addEventListener('mousemove', (e) => {
+            if (!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - el.offsetLeft;
+            el.scrollLeft = scrollLeft - (x - startScrollX);
+        });
     });
 })();
 

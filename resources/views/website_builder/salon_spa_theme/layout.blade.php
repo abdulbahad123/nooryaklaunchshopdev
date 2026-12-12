@@ -28,7 +28,11 @@
     $privacyUrl  = $isCustomDom ? url('/policy/privacy-policy') : ($baseSub ? route('website-builder.subdomain.policy', ['subdomain' => $baseSub, 'slug' => 'privacy-policy']) : route('website-builder.templates.salon_spa.policy', ['slug' => 'privacy-policy']));
     $termsUrl    = $isCustomDom ? url('/policy/terms-and-conditions') : ($baseSub ? route('website-builder.subdomain.policy', ['subdomain' => $baseSub, 'slug' => 'terms-and-conditions']) : route('website-builder.templates.salon_spa.policy', ['slug' => 'terms-and-conditions']));
 
-    $siteTitle = $agency->site_title ?: 'GlowStudio';
+    $rawSiteTitle = trim((string) ($agency->site_title ?? ''));
+    $otherThemeNames = ['EliteNest Real Estate', 'Elite Real Estate', 'DesignAGENCY', 'Digital Agency', 'InteriorCRAFT', 'TaxiGo Mobility', 'BuildCraft Construction', 'Evently', 'My Agency'];
+    $siteTitle = (!empty($rawSiteTitle) && !in_array($rawSiteTitle, $otherThemeNames, true) && !str_contains(strtolower($rawSiteTitle), 'real estate'))
+        ? $rawSiteTitle
+        : 'GlowStudio';
     $logoTagline = $ss['logo_tagline'] ?? 'Salon • Spa • Bridal Studio';
     $phoneDisplay = $agency->phone ?: '+91 98765 43210';
     $emailDisplay = $agency->email ?: 'hello@glowstudio.com';
@@ -58,8 +62,6 @@
         <nav class="ss-nav">
             <a href="{{ $homeUrl }}" class="{{ request()->url() === $homeUrl ? 'active' : '' }}">Home</a>
             <a href="{{ $servicesUrl }}">Our Services</a>
-            <a href="{{ $homeUrl }}#packages">Bridal Studio</a>
-            <a href="{{ $servicesUrl }}#spa">Spa &amp; Wellness</a>
             <a href="{{ $galleryUrl }}">Gallery</a>
             <a href="{{ $aboutUrl }}">About Us</a>
             <a href="{{ $blogsUrl }}">Blog</a>
@@ -84,7 +86,6 @@
         <div class="d-flex flex-column gap-2">
             <a href="{{ $homeUrl }}" class="text-white text-decoration-none py-1">Home</a>
             <a href="{{ $servicesUrl }}" class="text-white text-decoration-none py-1">Our Services</a>
-            <a href="{{ $homeUrl }}#packages" class="text-white text-decoration-none py-1">Bridal Studio</a>
             <a href="{{ $galleryUrl }}" class="text-white text-decoration-none py-1">Gallery</a>
             <a href="{{ $aboutUrl }}" class="text-white text-decoration-none py-1">About Us</a>
             <a href="{{ $blogsUrl }}" class="text-white text-decoration-none py-1">Blog</a>
