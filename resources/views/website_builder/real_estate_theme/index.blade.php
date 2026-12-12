@@ -90,8 +90,6 @@
     </div>
 
     @if(count($heroSlides) > 1)
-        <button type="button" class="re-hero-arrow prev" onclick="reHeroStep(-1)" aria-label="Previous slide"><i class="fa-solid fa-chevron-left"></i></button>
-        <button type="button" class="re-hero-arrow next" onclick="reHeroStep(1)" aria-label="Next slide"><i class="fa-solid fa-chevron-right"></i></button>
         <div class="re-hero-dots">
             @foreach($heroSlides as $sIdx => $slide)
                 <button type="button" class="re-hero-dot {{ $sIdx === 0 ? 'active' : '' }}" onclick="reHeroGo({{ $sIdx }})" aria-label="Slide {{ $sIdx + 1 }}"></button>
@@ -579,6 +577,7 @@ document.addEventListener('DOMContentLoaded', function() {
 @push('scripts')
 <script>
 let reHeroIdx = 0;
+let reHeroTimer = null;
 function reHeroGo(idx) {
     const track = document.getElementById('reHeroTrack');
     const slides = document.querySelectorAll('#reHeroSlider .re-hero-slide');
@@ -591,13 +590,54 @@ function reHeroGo(idx) {
     slides.forEach((s, i) => s.classList.toggle('active', i === reHeroIdx));
     dots.forEach((d, i) => d.classList.toggle('active', i === reHeroIdx));
 }
-function reHeroStep(dir) { reHeroGo(reHeroIdx + dir); }
-setInterval(function() {
+function reHeroStep(dir) {
+    reHeroGo(reHeroIdx + dir);
+    reHeroRestartTimer();
+}
+function reHeroRestartTimer() {
+    if (reHeroTimer) clearInterval(reHeroTimer);
+    reHeroTimer = setInterval(function() {
+        const slides = document.querySelectorAll('#reHeroSlider .re-hero-slide');
+        if (slides.length > 1) {
+            reHeroGo(reHeroIdx + 1);
+        }
+    }, 4500);
+}
+(function() {
     const slider = document.getElementById('reHeroSlider');
-    if (slider && document.querySelectorAll('#reHeroSlider .re-hero-slide').length > 1 && !slider.matches(':hover')) {
-        reHeroStep(1);
-    }
-}, 5500);
+    if (!slider) return;
+    reHeroRestartTimer();
+
+    let startX = 0;
+    let isDragging = false;
+    slider.addEventListener('touchstart', function(e) {
+        if (!e.touches || !e.touches.length) return;
+        startX = e.touches[0].clientX;
+        isDragging = true;
+    }, { passive: true });
+    slider.addEventListener('touchend', function(e) {
+        if (!isDragging || !e.changedTouches || !e.changedTouches.length) return;
+        const diff = e.changedTouches[0].clientX - startX;
+        isDragging = false;
+        if (Math.abs(diff) >= 40) {
+            reHeroStep(diff < 0 ? 1 : -1);
+        }
+    }, { passive: true });
+
+    slider.addEventListener('mousedown', function(e) {
+        if (e.button !== 0 || e.target.closest('a, button')) return;
+        startX = e.clientX;
+        isDragging = true;
+    });
+    window.addEventListener('mouseup', function(e) {
+        if (!isDragging) return;
+        const diff = e.clientX - startX;
+        isDragging = false;
+        if (Math.abs(diff) >= 40) {
+            reHeroStep(diff < 0 ? 1 : -1);
+        }
+    });
+})();
 
 function reSlideTrack(trackId, dir) {
     const el = document.getElementById(trackId);
