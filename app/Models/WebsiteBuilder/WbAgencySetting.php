@@ -1370,14 +1370,18 @@ class WbAgencySetting extends Model
                     || in_array('saas dashboard design', $titles, true);
 
             case 'stats_data':
+                if ($value === null || $value === '') return true;
                 $arr = self::safeJsonDecodeArray($value);
-                if (empty($arr)) return true;
+                if (empty($arr)) return false;
                 $labels = array_map(function($item) {
                     return strtolower(trim($item['label'] ?? ''));
                 }, $arr);
-                return in_array('years experience', $labels, true)
-                    || in_array('8+ years experience', $labels, true)
-                    || in_array('support available', $labels, true);
+                $numbers = array_map(function($item) {
+                    return strtolower(trim($item['number'] ?? ($item['num'] ?? '')));
+                }, $arr);
+                return in_array('projects completed', $labels, true)
+                    && in_array('support available', $labels, true)
+                    && in_array('8+', $numbers, true);
 
             case 'testimonials_data':
                 $arr = self::safeJsonDecodeArray($value);
