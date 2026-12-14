@@ -563,13 +563,22 @@
 
 <!-- ===== MAP SECTION ===== -->
 @if($isMapAllowed)
+@php
+  $mapAddr = !empty(trim((string)($agency->address ?? ''))) ? trim((string)$agency->address) : '123 Construction Avenue, New York, NY 10001';
+  $customMap = trim((string)($agency->contact_map_embed ?? ''));
+@endphp
 <section class="cn-map-section">
   <div class="cn-container">
     <div class="cn-map-container-relative">
-      <iframe width="100%" height="420" frameborder="0" scrolling="no" marginheight="0" marginwidth="0"
-              style="border: 0; filter: contrast(1.02);"
-              src="https://maps.google.com/maps?width=100%25&amp;height=420&amp;hl=en&amp;q={{ urlencode($agency->address ?? '123 Construction Avenue, New York, NY 10001') }}&amp;t=&amp;z=13&amp;ie=UTF8&amp;iwloc=B&amp;output=embed"
-              allowfullscreen="" loading="lazy"></iframe>
+      @if(!empty($customMap) && str_contains($customMap, '<iframe'))
+        {!! str_replace('<iframe', '<iframe style="width:100%;height:420px;border:0;"', $customMap) !!}
+      @else
+        <iframe width="100%" height="420" frameborder="0" scrolling="no" marginheight="0" marginwidth="0"
+                style="border: 0; filter: contrast(1.02);"
+                src="{{ !empty($customMap) && str_starts_with($customMap, 'http') ? $customMap : ('https://maps.google.com/maps?q=' . urlencode($mapAddr) . '&t=&z=13&ie=UTF8&iwloc=&output=embed') }}"
+                referrerpolicy="no-referrer-when-downgrade"
+                allowfullscreen="" loading="lazy"></iframe>
+      @endif
     </div>
   </div>
 </section>
