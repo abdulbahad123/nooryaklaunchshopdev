@@ -98,20 +98,8 @@
       <div class="col-lg-5">
         <span class="ic-pill-badge">{{ $interior->story_badge ?? 'OUR STORY' }} ——</span>
         <h2 class="ic-heading display-6 mb-4">{!! nl2br(e($interior->story_title ?? 'A Journey Built On Passion & Purpose')) !!}</h2>
-        <div class="text-muted mb-4" style="line-height: 1.7; font-size: 14.5px;">
+        <div class="text-muted mb-0" style="line-height: 1.7; font-size: 14.5px;">
           {!! nl2br(e($interior->story_text ?? 'InterioCRAFT was founded in 2018 with a simple idea — to make exceptional interior design accessible to everyone.')) !!}
-        </div>
-
-        <!-- Founder Bio Box -->
-        <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-4 border">
-          <img src="{{ $interior->founder_image ?? 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=150&auto=format&fit=crop' }}" class="rounded-circle object-fit-cover" style="width: 56px; height: 56px;" alt="{{ $interior->founder_name ?? 'Priya Sharma' }}">
-          <div>
-            <div class="fw-bold fs-6 text-dark">{{ $interior->founder_name ?? 'Priya Sharma' }}</div>
-            <div class="text-muted small">{{ $interior->founder_role ?? 'Founder & CEO' }}</div>
-          </div>
-          <div class="ms-auto pe-2">
-            <span class="ic-cursive" style="font-size: 26px; color: var(--ic-secondary);">{{ $interior->founder_name ?? 'Priya Sharma' }}</span>
-          </div>
         </div>
       </div>
 
