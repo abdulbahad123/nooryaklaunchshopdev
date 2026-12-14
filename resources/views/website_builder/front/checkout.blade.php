@@ -597,9 +597,15 @@
                 $cleanAgencyHost = 'saasreselling.in';
             }
 
-            $wbProcessAction = Route::has('website-builder.checkout.process')
-                ? route('website-builder.checkout.process')
-                : (Route::has('front.membership.checkout') ? route('front.membership.checkout') : url('/website-builder/checkout/process'));
+            $scheme = (request()->secure() || str_contains(request()->fullUrl(), 'https://') || (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on')) ? 'https://' : 'http://';
+            $isLocalHost = in_array($reqHost, ['localhost', '127.0.0.1']);
+            if (!$isLocalHost && !empty($cleanAgencyHost) && !in_array($cleanAgencyHost, ['localhost', '127.0.0.1', 'in', 'com'])) {
+                $wbProcessAction = "{$scheme}checkout.{$cleanAgencyHost}/website-builder/checkout/process";
+            } else {
+                $wbProcessAction = Route::has('website-builder.checkout.process')
+                    ? route('website-builder.checkout.process')
+                    : (Route::has('front.membership.checkout') ? route('front.membership.checkout') : url('/website-builder/checkout/process'));
+            }
 
             $tmplMap = [
                 'digital_agency' => [

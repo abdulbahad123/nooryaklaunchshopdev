@@ -782,7 +782,7 @@ class CheckoutController extends Controller
     public function paymentSuccess()
     {
         return view('front.success', [
-            'new_user_username' => session('new_user_username'),
+            'new_user_username' => session('new_user_username') ?: request()->query('username'),
         ]);
     }
 

@@ -1316,20 +1316,17 @@ class FrontendController extends Controller
         // 1. From WEBSITE_BUILDER_HOST env (e.g. "saasreselling.in")
         // 2. From current request host or referer host
         // 3. Default to "saasreselling.com"
-        $wbHost = env('WEBSITE_BUILDER_HOST');
-        if (empty($wbHost)) {
-            $reqHost = strtolower(str_replace('www.', '', request()->getHost() ?: ($_SERVER['HTTP_HOST'] ?? '')));
-            $refererHost = strtolower(parse_url(request()->headers->get('referer') ?? '', PHP_URL_HOST) ?? '');
+        $reqHost = strtolower(str_replace('www.', '', request()->getHost() ?: ($_SERVER['HTTP_HOST'] ?? '')));
+        $refererHost = strtolower(parse_url(request()->headers->get('referer') ?? '', PHP_URL_HOST) ?? '');
 
-            $targetHost = (!empty($reqHost) && !str_contains($reqHost, 'localhost') && !str_contains($reqHost, '127.0.0.1')) ? $reqHost : $refererHost;
-            $cleanHost = preg_replace('/^(launchshop|checkout|app|www|websitebuilder|website-builder)\./i', '', $targetHost);
-            $cleanHost = preg_replace('/:\d+$/', '', $cleanHost);
+        $targetHost = (!empty($reqHost) && !str_contains($reqHost, 'localhost') && !str_contains($reqHost, '127.0.0.1')) ? $reqHost : $refererHost;
+        $cleanHost = preg_replace('/^(launchshop|checkout|app|www|websitebuilder|website-builder|ecombuilder|ecom-builder|whatsappbulk|whatsapp-bulk|whatsapp|wa)\./i', '', $targetHost);
+        $cleanHost = preg_replace('/:\d+$/', '', $cleanHost);
 
-            if (!empty($cleanHost) && $cleanHost !== 'localhost' && $cleanHost !== '127.0.0.1') {
-                $wbHost = $cleanHost;
-            } else {
-                $wbHost = env('WEBSITE_HOST', 'saasreselling.com');
-            }
+        if (!empty($cleanHost) && $cleanHost !== 'localhost' && $cleanHost !== '127.0.0.1') {
+            $wbHost = $cleanHost;
+        } else {
+            $wbHost = env('WEBSITE_BUILDER_HOST') ?: env('WEBSITE_HOST', 'saasreselling.com');
         }
 
         $storeLiveLink       = "{$scheme}websitebuilder.{$wbHost}/{$subdomain}";

@@ -147,9 +147,18 @@ class RazorpayController extends Controller
                 return $wbFrontend->processCheckout($wbReq);
             }
 
+            $reqHost = strtolower(trim((string)(request()->getHost() ?: ($_SERVER['HTTP_HOST'] ?? ''))));
+            $reqHost = preg_replace('/:\d+$/', '', $reqHost);
+            $reqHost = preg_replace('/^www\./i', '', $reqHost);
+            $cleanAgencyHost = preg_replace('/^(launchshop|checkout|app|www|websitebuilder|website-builder|whatsappbulk|whatsapp-bulk|whatsapp|wa|ecombuilder|ecom-builder)\./i', '', $reqHost);
+            $scheme = (request()->secure() || str_contains(request()->fullUrl(), 'https://') || (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on')) ? 'https://' : 'http://';
+            $ecomSuccessBase = (!empty($cleanAgencyHost) && str_starts_with($reqHost, 'checkout.') && !in_array($cleanAgencyHost, ['localhost', '127.0.0.1', 'in', 'com']))
+                ? "{$scheme}ecombuilder.{$cleanAgencyHost}/success"
+                : route('success.page');
+
             if (!is_array($requestData)) {
                 session()->flash('success', __('successful_payment'));
-                return redirect()->route('success.page');
+                return redirect()->away($ecomSuccessBase);
             }
 
             $package_id = $requestData['package_id'] ?? null;
@@ -201,7 +210,10 @@ class RazorpayController extends Controller
                 }
                 Session::forget('request');
                 Session::forget('paymentFor');
-                return redirect()->route('success.page');
+                $targetUrl = ($user && str_contains($ecomSuccessBase, 'ecombuilder.'))
+                    ? ($ecomSuccessBase . '?username=' . urlencode($user->username))
+                    : $ecomSuccessBase;
+                return redirect()->away($targetUrl);
             } elseif ($paymentFor == "extend") {
                 $amount = $requestData['price'] ?? 0;
                 $password = uniqid('qrcode');
@@ -233,12 +245,12 @@ class RazorpayController extends Controller
                 session()->flash('success', __('successful_payment'));
                 Session::forget('request');
                 Session::forget('paymentFor');
-                return redirect()->route('success.page');
+                return redirect()->away($ecomSuccessBase);
             }
             session()->flash('success', __('successful_payment'));
             Session::forget('request');
             Session::forget('paymentFor');
-            return redirect()->route('success.page');
+            return redirect()->away($ecomSuccessBase);
         }
 
         $paymentFor = Session::get('paymentFor');
