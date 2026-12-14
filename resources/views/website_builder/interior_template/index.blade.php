@@ -550,11 +550,9 @@
           <div class="card h-100 border-0 shadow-sm rounded-4 p-4 bg-white">
             <div class="text-warning fs-5 mb-3">
               <i class="fa-solid fa-quote-left me-2 text-muted opacity-50"></i>
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
+              @for($s = 0; $s < (int)($t['rating'] ?? 5); $s++)
+                <i class="fa-solid fa-star"></i>
+              @endfor
             </div>
             <p class="text-muted fst-italic mb-4 flex-grow-1" style="font-size: 14px; line-height: 1.6;">"{{ $t['comment'] ?? $t['quote'] ?? '' }}"</p>
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">

@@ -276,9 +276,9 @@
                 <div class="tx-tst-quote"><i class="fa-solid fa-quote-left"></i></div>
                 <p class="tx-tst-text">"{{ $t['comment'] ?? '' }}"</p>
                 <div class="tx-tst-stars mb-3">
-                  <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                  <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                  <i class="fa-solid fa-star"></i>
+                  @for($s = 0; $s < (int)($t['rating'] ?? 5); $s++)
+                    <i class="fa-solid fa-star"></i>
+                  @endfor
                 </div>
               </div>
               <div>

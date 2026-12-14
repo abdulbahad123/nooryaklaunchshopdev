@@ -722,6 +722,14 @@ class AgencyAdminController extends Controller
                 ['name' => 'Jessica Brown',   'role' => 'Marketing Manager',   'image' => 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400&auto=format&fit=crop'],
             ];
         }
+        if (empty($fallback) && $schema['field'] === 'faqs_data') {
+            $fallback = [
+                ['q' => 'How soon can we start our project?', 'a' => 'Once we understand your requirements, we can typically start within 2–3 business days.'],
+                ['q' => 'What information do you need to get started?', 'a' => 'We will need your brand assets, project goals, target audience, and any content guidelines.'],
+                ['q' => 'Do you offer ongoing support?', 'a' => 'Yes! We offer comprehensive maintenance, updates, and ongoing digital strategy support.'],
+                ['q' => 'How do I know if my project is a good fit?', 'a' => 'Feel free to send us a quick message or book a discovery call, and our team will evaluate your needs!'],
+            ];
+        }
         return is_array($fallback) ? array_values($fallback) : [];
     }
 
@@ -795,6 +803,16 @@ class AgencyAdminController extends Controller
 
         $item = $request->input('item', []);
         if (!is_array($item)) $item = [];
+
+        if ($type === 'testimonials') {
+            if (isset($item['quote'])) {
+                $item['comment'] = $item['quote'];
+                $item['text'] = $item['quote'];
+            }
+            if (isset($item['rating'])) {
+                $item['rating'] = max(1, min(5, (int) $item['rating']));
+            }
+        }
 
         if (!empty($schema['image_key']) && $request->hasFile('item_image_file')) {
             $file = $request->file('item_image_file');

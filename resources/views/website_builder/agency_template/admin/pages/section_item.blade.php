@@ -107,7 +107,7 @@
         </div>
         <div class="col-12">
           <label class="form-label fw-semibold small">Testimonial Quote <span class="text-danger">*</span></label>
-          <textarea class="form-control" name="item[quote]" rows="3" required>{{ $item['quote'] ?? '' }}</textarea>
+          <textarea class="form-control" name="item[quote]" rows="3" required>{{ $item['quote'] ?? ($item['comment'] ?? ($item['text'] ?? ($item['description'] ?? ''))) }}</textarea>
         </div>
 
       @elseif($type === 'blogs')

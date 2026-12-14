@@ -874,8 +874,9 @@
             <div class="ev-testimonial-card h-100 d-flex flex-column justify-content-between">
               <div>
                 <div class="ev-testimonial-stars">
-                  <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                  <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                  @for($s = 0; $s < (int)($t['rating'] ?? 5); $s++)
+                    <i class="fa-solid fa-star"></i>
+                  @endfor
                 </div>
                 <p class="ev-testimonial-quote">{{ $t['comment'] ?? $t['quote'] ?? '' }}</p>
               </div>
