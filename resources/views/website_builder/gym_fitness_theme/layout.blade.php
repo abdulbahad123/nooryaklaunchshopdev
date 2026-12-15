@@ -71,6 +71,7 @@
         </nav>
 
         <div class="gf-header-right">
+            <a href="{{ $classesUrl }}" class="gf-search-btn" aria-label="Explore Classes"><i class="fa-solid fa-magnifying-glass"></i></a>
             <button type="button" class="gf-btn-lime" onclick="gfOpenJoinModal('')">
                 {{ $gf['header_cta_text'] ?? 'Join Now' }} <i class="fa-solid fa-arrow-right"></i>
             </button>
@@ -159,11 +160,17 @@
                 </ul>
             </div>
             <div>
-                <h5>{{ $gf['newsletter_title'] ?? 'Subscribe to Our Newsletter' }}</h5>
-                <p class="small mb-3" style="color:rgba(255,255,255,0.72);">{{ $gf['newsletter_subtitle'] ?? 'Get fitness tips, special offers and more.' }}</p>
-                <button type="button" class="gf-btn-lime w-100" onclick="gfOpenJoinModal('Free Trial')">
-                    Start Free Trial <i class="fa-solid fa-arrow-right"></i>
-                </button>
+                <h5>Get the {{ $siteTitle }} App</h5>
+                <div class="d-flex flex-column gap-2">
+                    <a href="javascript:void(0)" onclick="gfOpenJoinModal('7-Day Free Trial')" class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 text-white text-decoration-none border border-secondary" style="background:rgba(255,255,255,0.06); font-size:12px;">
+                        <i class="fa-brands fa-apple fs-5"></i>
+                        <span><small class="d-block text-white-50" style="font-size:9.5px;">Download on the</small><strong>App Store</strong></span>
+                    </a>
+                    <a href="javascript:void(0)" onclick="gfOpenJoinModal('7-Day Free Trial')" class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 text-white text-decoration-none border border-secondary" style="background:rgba(255,255,255,0.06); font-size:12px;">
+                        <i class="fa-brands fa-google-play fs-5" style="color:var(--gf-lime);"></i>
+                        <span><small class="d-block text-white-50" style="font-size:9.5px;">GET IT ON</small><strong>Google Play</strong></span>
+                    </a>
+                </div>
             </div>
         </div>
         <div class="gf-footer-bottom">

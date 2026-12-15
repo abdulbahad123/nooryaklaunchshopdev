@@ -42,7 +42,7 @@
                 <div class="gf-container gf-hero-inner">
                     <div class="gf-hero-content">
                         <div class="gf-hero-pill">
-                            <i class="fa-solid fa-bolt" style="color:var(--gf-lime-dark);"></i>
+                            <i class="fa-solid fa-dumbbell" style="color:var(--gf-lime-dark);"></i>
                             <span>{{ $slide['eyebrow'] ?? 'Stronger. Healthier. Happier.' }}</span>
                         </div>
                         <h1 class="gf-hero-title">
@@ -72,13 +72,6 @@
                             @endforeach
                         </div>
                     </div>
-                    @if(!empty($slide['accent_text']))
-                        <div class="gf-hero-accent d-none d-lg-block">
-                            @php $accLines = preg_split('/\r?\n/', $slide['accent_text'], 2); @endphp
-                            {{ $accLines[0] ?? 'Your Fitness' }}
-                            @if(!empty($accLines[1]))<span>{{ $accLines[1] }}</span>@endif
-                        </div>
-                    @endif
                 </div>
             </div>
         @endforeach
@@ -95,16 +88,15 @@
     </div>
 </section>
 
-<!-- 2. WHAT WE OFFER (SERVICES STRIP) -->
+<!-- 2. OUR SERVICES (5 PER ROW) -->
 <section class="gf-services-section">
     <div class="gf-container">
-        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+        <div class="gf-head-row">
             <div>
-                <div class="gf-eyebrow">{{ $agency->services_badge ?? 'Our Services' }}</div>
-                <h2 class="gf-sec-title">{{ $agency->services_title ?? 'What We Offer' }}</h2>
-                <p class="gf-sec-sub">{{ $agency->services_subtitle ?? 'Explore our wide range of fitness services designed for all fitness levels and goals.' }}</p>
+                <h2 class="gf-sec-title gf-title-line">{{ $agency->services_title ?? 'Our Services' }}</h2>
+                <p class="gf-sec-sub">{{ $agency->services_subtitle ?? 'Everything you need for a healthier, stronger you.' }}</p>
             </div>
-            <a href="{{ $servicesUrl }}" class="text-decoration-none fw-bold small" style="color:var(--gf-lime-dark);">
+            <a href="{{ $servicesUrl }}" class="gf-btn-outline py-2 px-3" style="font-size:12.5px;">
                 View All Services <i class="fa-solid fa-arrow-right ms-1"></i>
             </a>
         </div>
@@ -114,219 +106,229 @@
                 <a href="{{ $servicesUrl }}" class="gf-svc-card">
                     <span class="gf-svc-icon"><i class="fa-solid {{ $svc['icon'] ?? 'fa-dumbbell' }}"></i></span>
                     <h3 class="gf-svc-title">{{ $svc['title'] ?? '' }}</h3>
+                    <p class="gf-svc-desc">{{ $svc['desc'] ?? ($svc['description'] ?? '') }}</p>
                 </a>
             @endforeach
         </div>
     </div>
 </section>
 
-<!-- 3. ABOUT FITZONE + STATS -->
+<!-- 3. 3-COLUMN ABOUT FITZONE + VIDEO PROMO -->
 <section class="gf-about-section" id="about-fitzone">
     <div class="gf-container">
-        <div class="gf-about-layout">
-            <div class="gf-about-dark-card">
-                <div class="gf-about-media">
-                    <img src="{{ $aboutImg }}" alt="About FitZone">
-                    <a href="{{ $gf['about_video_url'] ?? '#classes' }}" class="gf-play-btn" aria-label="Play Video">
-                        <i class="fa-solid fa-play"></i>
-                    </a>
-                </div>
-                <div class="gf-about-content">
-                    <div class="small fw-bold text-uppercase mb-2" style="color:var(--gf-lime); letter-spacing:0.08em;">
-                        {{ $gf['about_eyebrow'] ?? 'ABOUT FITZONE' }}
-                    </div>
-                    <h2 class="fw-extrabold mb-2" style="font-size:clamp(22px, 2.4vw, 28px); line-height:1.18;">
-                        {!! nl2br(e($gf['about_title'] ?? "More Than a Gym\nIt's a Lifestyle")) !!}
-                    </h2>
-                    <p class="small mb-4" style="color:rgba(255,255,255,0.78); line-height:1.6;">
-                        {{ $gf['about_desc'] ?? ($agency->story_text ?? '') }}
-                    </p>
-                    <div>
-                        <a href="{{ $aboutUrl }}" class="gf-btn-lime">
-                            {{ $gf['about_btn_text'] ?? 'Learn More' }} <i class="fa-solid fa-arrow-right"></i>
-                        </a>
-                    </div>
+        <div class="gf-about-3col">
+            <div class="gf-about-photo-wrap">
+                <img src="{{ $aboutImg }}" alt="About FitZone" class="gf-about-photo">
+                <div class="gf-exp-badge">
+                    <strong>20+</strong>
+                    <small>Years of Experience</small>
                 </div>
             </div>
 
-            <div class="gf-about-stats-col">
-                @foreach(array_slice($stats, 0, 3) as $st)
-                    <div class="gf-side-stat">
-                        <span class="gf-side-stat-icon"><i class="fa-solid {{ $st['icon'] ?? 'fa-star' }}"></i></span>
-                        <div>
-                            <strong>{{ $st['number'] ?? '' }}</strong>
-                            <span>{{ $st['label'] ?? '' }}</span>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- 4. OUR EXPERT TRAINERS -->
-<section class="gf-split-section" id="trainers">
-    <div class="gf-container">
-        <div class="gf-split-row">
             <div>
-                <h2 class="gf-sec-title">{{ $gf['trainers_title'] ?? 'Our Expert Trainers' }}</h2>
-                <p class="gf-sec-sub mb-3">{{ $gf['trainers_subtitle'] ?? 'Train with the best. Achieve more together.' }}</p>
-                <a href="{{ $aboutUrl }}#trainers" class="gf-btn-lime">
-                    {{ $gf['trainers_btn_text'] ?? 'Meet Our Trainers' }} <i class="fa-solid fa-arrow-right"></i>
+                <span class="gf-about-pill">{{ $gf['about_eyebrow'] ?? 'About FitZone' }}</span>
+                <h2 class="gf-sec-title mb-2" style="font-size:clamp(24px, 2.8vw, 31px);">
+                    @php $abLines = preg_split('/\r?\n/', (string)($gf['about_title'] ?? "More Than a Gym\nIt's a Lifestyle"), 2); @endphp
+                    {{ $abLines[0] ?? 'More Than a Gym' }}
+                    @if(!empty($abLines[1]))<br><span style="color:var(--gf-lime);">{{ $abLines[1] }}</span>@endif
+                </h2>
+                <p class="small text-muted mb-2" style="line-height:1.65;">{{ $gf['about_desc'] ?? ($agency->story_text ?? '') }}</p>
+                <ul class="gf-about-checks">
+                    <li><i class="fa-solid fa-circle-check"></i> Modern Equipment</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Expert Trainers</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Supportive Community</li>
+                </ul>
+                <a href="{{ $aboutUrl }}" class="gf-btn-lime">
+                    {{ $gf['about_btn_text'] ?? 'Learn More' }} <i class="fa-solid fa-arrow-right"></i>
                 </a>
             </div>
-            <div class="gf-hscroll-grid">
-                @foreach($trainers as $tr)
-                    @php
-                        $trImgRaw = trim((string)($tr['image'] ?? 'https://images.unsplash.com/photo-1594381898411-846e7d193883?q=80&w=600'));
-                        $trImgUrl = str_starts_with($trImgRaw, 'http') ? $trImgRaw : asset(ltrim($trImgRaw, '/'));
-                    @endphp
-                    <div class="gf-trainer-card">
-                        <img src="{{ $trImgUrl }}" alt="{{ $tr['name'] ?? 'Trainer' }}" class="gf-trainer-img">
-                        <div class="gf-trainer-body">
-                            <h3 class="gf-trainer-name">{{ $tr['name'] ?? '' }}</h3>
-                            <p class="gf-trainer-role">{{ $tr['role'] ?? '' }}</p>
-                            <div class="gf-trainer-socials">
-                                <a href="{{ $tr['facebook'] ?? '#' }}" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
-                                <a href="{{ $tr['instagram'] ?? '#' }}" target="_blank"><i class="fa-brands fa-instagram"></i></a>
-                                <a href="{{ $tr['youtube'] ?? '#' }}" target="_blank"><i class="fa-brands fa-youtube"></i></a>
-                                <a href="{{ $tr['linkedin'] ?? '#' }}" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
-                            </div>
+
+            <div class="gf-video-promo-card">
+                <div style="position:relative; z-index:2; max-width:56%;">
+                    <h3 class="fw-black text-dark mb-0" style="font-size:20px; line-height:1.2;">Your Health<br>Our Priority</h3>
+                </div>
+                <a href="{{ $gf['about_video_url'] ?? '#classes' }}" class="gf-video-play" aria-label="Play Video">
+                    <i class="fa-solid fa-play"></i>
+                </a>
+                <img src="{{ $testiImg }}" alt="Your Health Our Priority">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 4. OUR EXPERT TRAINERS (5 PER ROW) -->
+<section class="gf-section-pad" id="trainers">
+    <div class="gf-container">
+        <div class="gf-head-row">
+            <div>
+                <h2 class="gf-sec-title gf-title-line">{{ $gf['trainers_title'] ?? 'Our Expert Trainers' }}</h2>
+                <p class="gf-sec-sub">{{ $gf['trainers_subtitle'] ?? 'Learn from the best. Train with the best.' }}</p>
+            </div>
+            <a href="{{ $aboutUrl }}#trainers" class="gf-btn-outline py-2 px-3" style="font-size:12.5px;">
+                {{ $gf['trainers_btn_text'] ?? 'View All Trainers' }} <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="gf-hscroll-5">
+            @foreach($trainers as $tr)
+                @php
+                    $trImgRaw = trim((string)($tr['image'] ?? 'assets/website_builder/Templates/Gym_fitness/trainer_1.jpg'));
+                    $trImgUrl = str_starts_with($trImgRaw, 'http') ? $trImgRaw : asset(ltrim($trImgRaw, '/'));
+                @endphp
+                <div class="gf-trainer-card">
+                    <img src="{{ $trImgUrl }}" alt="{{ $tr['name'] ?? 'Trainer' }}" class="gf-trainer-img">
+                    <div class="gf-trainer-body">
+                        <h3 class="gf-trainer-name">{{ $tr['name'] ?? '' }}</h3>
+                        <p class="gf-trainer-role">{{ $tr['role'] ?? '' }}</p>
+                        <div class="gf-trainer-socials">
+                            <a href="{{ $tr['facebook'] ?? '#' }}" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+                            <a href="{{ $tr['instagram'] ?? '#' }}" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                            <a href="{{ $tr['youtube'] ?? '#' }}" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+                            <a href="{{ $tr['linkedin'] ?? '#' }}" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
                         </div>
                     </div>
-                @endforeach
-            </div>
+                </div>
+            @endforeach
         </div>
     </div>
 </section>
 
-<!-- 5. FITNESS CLASSES -->
-<section class="gf-split-section" id="classes" style="background:#FFFFFF;">
+<!-- 5. OUR FITNESS CLASSES (5 PER ROW) -->
+<section class="gf-section-pad" id="classes">
     <div class="gf-container">
-        <div class="gf-split-row">
+        <div class="gf-head-row">
             <div>
-                <h2 class="gf-sec-title">{{ $gf['classes_title'] ?? 'Fitness Classes' }}</h2>
-                <p class="gf-sec-sub mb-3">{{ $gf['classes_subtitle'] ?? 'Choose from a variety of classes designed for all fitness levels.' }}</p>
-                <a href="{{ $classesUrl }}" class="gf-btn-lime">
-                    {{ $gf['classes_btn_text'] ?? 'View All Classes' }} <i class="fa-solid fa-arrow-right"></i>
+                <h2 class="gf-sec-title gf-title-line">{{ $gf['classes_title'] ?? 'Our Fitness Classes' }}</h2>
+                <p class="gf-sec-sub">{{ $gf['classes_subtitle'] ?? 'Choose from a variety of classes designed for all fitness levels.' }}</p>
+            </div>
+            <a href="{{ $classesUrl }}" class="gf-btn-outline py-2 px-3" style="font-size:12.5px;">
+                {{ $gf['classes_btn_text'] ?? 'View All Classes' }} <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="gf-hscroll-5">
+            @foreach($classes as $cls)
+                @php
+                    $cImgRaw = trim((string)($cls['image'] ?? 'assets/website_builder/Templates/Gym_fitness/class_strength.jpg'));
+                    $cImgUrl = str_starts_with($cImgRaw, 'http') ? $cImgRaw : asset(ltrim($cImgRaw, '/'));
+                @endphp
+                <a href="{{ $classesUrl }}" class="gf-class-card">
+                    <img src="{{ $cImgUrl }}" alt="{{ $cls['title'] ?? 'Class' }}">
+                    <div class="gf-class-overlay">
+                        <span class="gf-class-title">{{ $cls['title'] ?? '' }}</span>
+                        <span class="gf-class-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                    </div>
                 </a>
-            </div>
-            <div class="gf-hscroll-grid">
-                @foreach($classes as $cls)
-                    @php
-                        $cImgRaw = trim((string)($cls['image'] ?? 'assets/website_builder/Templates/Gym_fitness/class_strength.jpg'));
-                        $cImgUrl = str_starts_with($cImgRaw, 'http') ? $cImgRaw : asset(ltrim($cImgRaw, '/'));
-                    @endphp
-                    <a href="{{ $classesUrl }}" class="gf-class-card">
-                        <img src="{{ $cImgUrl }}" alt="{{ $cls['title'] ?? 'Class' }}">
-                        <div class="gf-class-overlay">
-                            <span class="gf-class-title">{{ $cls['title'] ?? '' }}</span>
-                            <span class="gf-class-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-                        </div>
-                    </a>
-                @endforeach
-            </div>
+            @endforeach
         </div>
     </div>
 </section>
 
-<!-- 6. PRICING PLANS + TESTIMONIALS -->
-<section class="gf-pricing-testi-section" id="pricing">
+<!-- 6. OUR PRICING PLANS (MINT SHELL) -->
+<section class="gf-pricing-section" id="pricing">
     <div class="gf-container">
-        <div class="gf-pt-grid">
+        <div class="gf-pricing-shell">
             <div>
                 <h2 class="gf-sec-title">{{ $gf['pricing_title'] ?? 'Our Pricing Plans' }}</h2>
-                <p class="gf-sec-sub">{{ $gf['pricing_subtitle'] ?? 'Flexible plans to fit your fitness goals.' }}</p>
+                <p class="gf-sec-sub mb-3">{{ $gf['pricing_subtitle'] ?? 'Flexible plans to fit your fitness goals.' }}</p>
                 <div class="gf-toggle-pill">
                     <button type="button" class="gf-toggle-btn active" id="gfMonthlyBtn" onclick="gfSetBilling('monthly')">Monthly</button>
-                    <button type="button" class="gf-toggle-btn" id="gfYearlyBtn" onclick="gfSetBilling('yearly')">Yearly <span class="ms-1 text-success">({{ $gf['pricing_save_badge'] ?? 'Save 20%' }})</span></button>
+                    <button type="button" class="gf-toggle-btn" id="gfYearlyBtn" onclick="gfSetBilling('yearly')">Yearly</button>
                 </div>
+                <ul class="gf-about-checks mt-1 mb-3">
+                    <li><i class="fa-solid fa-circle-check"></i> No Hidden Fees</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Cancel Anytime</li>
+                    <li><i class="fa-solid fa-circle-check"></i> 24/7 Support</li>
+                </ul>
+                <button type="button" class="gf-btn-lime" onclick="gfOpenJoinModal('')">
+                    Choose Your Plan <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
 
-                <div class="gf-plans-row">
-                    @foreach($plans as $pl)
-                        @php
-                            $isPop = !empty($pl['is_popular']);
-                            $feats = array_filter(array_map('trim', preg_split('/\r?\n/', (string)($pl['features'] ?? ''))));
-                        @endphp
-                        <div class="gf-plan-card {{ $isPop ? 'popular' : '' }}">
-                            @if($isPop)
-                                <span class="gf-popular-badge">{{ $pl['popular_badge'] ?: 'Most Popular' }}</span>
-                            @endif
-                            <div>
-                                <div class="fw-bold fs-6 text-dark">{{ $pl['name'] ?? '' }}</div>
-                                <div class="small text-muted">{{ $pl['tagline'] ?? '' }}</div>
-                                <div class="gf-plan-price">
-                                    <span class="gf-price-val" data-monthly="{{ $pl['monthly_price'] ?? '$29' }}" data-yearly="{{ $pl['yearly_price'] ?? '$23' }}">{{ $pl['monthly_price'] ?? '$29' }}</span>
-                                    <small>/month</small>
-                                </div>
-                                <ul class="gf-plan-features">
-                                    @foreach($feats as $ft)
-                                        <li><i class="fa-solid fa-check"></i>{{ $ft }}</li>
-                                    @endforeach
-                                </ul>
+            <div class="gf-plans-3">
+                @foreach($plans as $pl)
+                    @php
+                        $isPop = !empty($pl['is_popular']);
+                        $feats = array_filter(array_map('trim', preg_split('/\r?\n/', (string)($pl['features'] ?? ''))));
+                    @endphp
+                    <div class="gf-plan-card {{ $isPop ? 'popular' : '' }}">
+                        @if($isPop)
+                            <span class="gf-popular-badge">{{ $pl['popular_badge'] ?: 'Most Popular' }}</span>
+                        @endif
+                        <div>
+                            <div class="fw-bold fs-6 text-dark">{{ $pl['name'] ?? '' }}</div>
+                            <div class="small text-muted">{{ $pl['tagline'] ?? '' }}</div>
+                            <div class="gf-plan-price">
+                                <span class="gf-price-val" data-monthly="{{ $pl['monthly_price'] ?? '$29' }}" data-yearly="{{ $pl['yearly_price'] ?? '$23' }}">{{ $pl['monthly_price'] ?? '$29' }}</span>
+                                <small>/month</small>
                             </div>
-                            <button type="button" class="{{ $isPop ? 'gf-btn-lime' : 'gf-btn-outline' }} w-100 py-2" onclick="gfOpenJoinModal('{{ addslashes($pl['name'] ?? '') }}')">
-                                {{ $pl['btn_text'] ?? 'Get Started' }}
-                            </button>
+                            <ul class="gf-plan-features">
+                                @foreach($feats as $ft)
+                                    <li><i class="fa-solid fa-check"></i>{{ $ft }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                        <button type="button" class="{{ $isPop ? 'gf-btn-lime' : 'gf-btn-outline' }} w-100 py-2" onclick="gfOpenJoinModal('{{ addslashes($pl['name'] ?? '') }}')">
+                            {{ $pl['btn_text'] ?? 'Get Started' }}
+                        </button>
+                    </div>
+                @endforeach
+            </div>
+
+            <div>
+                <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=700&auto=format&fit=crop" alt="FitZone Athlete" class="gf-pricing-athlete">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 7. WHAT OUR MEMBERS SAY (3-COLUMN SLIDER) -->
+<section class="gf-testi-section">
+    <div class="gf-container">
+        <div class="gf-testi-row">
+            <div>
+                <h2 class="gf-sec-title">{{ $gf['testimonials_title'] ?? 'What Our Members Say' }}</h2>
+                <p class="gf-sec-sub">{{ $gf['testimonials_subtitle'] ?? 'Real stories. Real results.' }}</p>
+            </div>
+            <div class="gf-testi-slider-box">
+                <button type="button" class="btn btn-sm btn-light border rounded-circle d-none d-md-inline-flex" onclick="gfSlideTrack('gfTestiTrack', -1)"><i class="fa-solid fa-chevron-left"></i></button>
+                <div class="gf-testi-track" id="gfTestiTrack">
+                    @foreach($testimonials as $tm)
+                        @php
+                            $avRaw = trim((string)($tm['avatar'] ?? ($tm['image'] ?? '')));
+                            $avUrl = $avRaw ? (str_starts_with($avRaw, 'http') ? $avRaw : asset(ltrim($avRaw, '/'))) : 'https://ui-avatars.com/api/?name=' . urlencode($tm['name'] ?? 'Member');
+                        @endphp
+                        <div class="gf-testi-card">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <img src="{{ $avUrl }}" alt="{{ $tm['name'] ?? '' }}" class="rounded-circle" style="width:40px; height:40px; object-fit:cover;">
+                                <div>
+                                    <div class="gf-stars mb-1">@for($s = 0; $s < (int)($tm['rating'] ?? 5); $s++)<i class="fa-solid fa-star"></i>@endfor</div>
+                                    <div class="fw-bold small text-dark">{{ $tm['name'] ?? '' }} <span class="text-success" style="font-size:10px;"><i class="fa-solid fa-circle-check"></i> Verified</span></div>
+                                </div>
+                            </div>
+                            <p class="small text-muted mb-0" style="line-height:1.5;">"{{ $tm['quote'] ?? ($tm['comment'] ?? '') }}"</p>
                         </div>
                     @endforeach
                 </div>
-            </div>
-
-            <div class="gf-testi-panel">
-                <div>
-                    <h2 class="gf-sec-title">{{ $gf['testimonials_title'] ?? 'What Our Members Say' }}</h2>
-                    <p class="gf-sec-sub mb-3">{{ $gf['testimonials_subtitle'] ?? 'Real people. Real results.' }}</p>
-
-                    <div id="gfTestiWrap">
-                        @foreach($testimonials as $tIdx => $tm)
-                            @php
-                                $avRaw = trim((string)($tm['avatar'] ?? ($tm['image'] ?? '')));
-                                $avUrl = $avRaw ? (str_starts_with($avRaw, 'http') ? $avRaw : asset(ltrim($avRaw, '/'))) : 'https://ui-avatars.com/api/?name=' . urlencode($tm['name'] ?? 'Member');
-                            @endphp
-                            <div class="gf-testi-slide {{ $tIdx === 0 ? 'active' : '' }}">
-                                <div class="p-3 rounded-4 bg-light border mb-3">
-                                    <i class="fa-solid fa-quote-left me-1" style="color:var(--gf-lime-dark);"></i>
-                                    <span class="small text-dark fw-medium">"{{ $tm['quote'] ?? ($tm['comment'] ?? '') }}"</span>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <img src="{{ $avUrl }}" alt="{{ $tm['name'] ?? '' }}" class="rounded-circle" style="width:42px; height:42px; object-fit:cover;">
-                                    <div>
-                                        <div class="fw-bold small text-dark">{{ $tm['name'] ?? '' }}</div>
-                                        <div class="text-muted" style="font-size:11.5px;">{{ $tm['role'] ?? 'Member' }}</div>
-                                    </div>
-                                    <div class="gf-stars ms-auto">
-                                        @for($s = 0; $s < (int)($tm['rating'] ?? 5); $s++)<i class="fa-solid fa-star"></i>@endfor
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-                <div class="d-flex align-items-center justify-content-between mt-3 pt-2 border-top">
-                    <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle" onclick="gfTestiStep(-1)"><i class="fa-solid fa-chevron-left"></i></button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle" onclick="gfTestiStep(1)"><i class="fa-solid fa-chevron-right"></i></button>
-                    </div>
-                    <img src="{{ $testiImg }}" alt="Happy Member" class="rounded-3 d-none d-sm-block" style="width:92px; height:64px; object-fit:cover;">
-                </div>
+                <button type="button" class="btn btn-sm btn-light border rounded-circle d-none d-md-inline-flex" onclick="gfSlideTrack('gfTestiTrack', 1)"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
         </div>
     </div>
 </section>
 
-<!-- 7. LATEST BLOG & TIPS -->
-<section class="gf-blog-section">
+<!-- 8. LATEST BLOG & TIPS + DARK NEWSLETTER CARD -->
+<section class="gf-blog-news-section">
     <div class="gf-container">
-        <div class="gf-split-row">
-            <div>
+        <div class="gf-blog-news-grid">
+            <div class="d-flex flex-column justify-content-center">
                 <h2 class="gf-sec-title">{{ $gf['blog_title'] ?? 'Latest Blog & Tips' }}</h2>
                 <p class="gf-sec-sub mb-3">{{ $gf['blog_subtitle'] ?? 'Stay informed with expert tips and fitness advice.' }}</p>
-                <a href="{{ $blogsUrl }}" class="gf-btn-lime">
-                    {{ $gf['blog_btn_text'] ?? 'View All Blogs' }} <i class="fa-solid fa-arrow-right"></i>
-                </a>
+                <div>
+                    <a href="{{ $blogsUrl }}" class="gf-btn-lime">
+                        {{ $gf['blog_btn_text'] ?? 'View All Blogs' }} <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
             </div>
-            <div class="gf-hscroll-grid">
+
+            <div class="gf-blogs-3">
                 @foreach($blogs as $bIdx => $bl)
                     @php
                         $bId = $bl['id'] ?? ($bIdx + 1);
@@ -334,15 +336,24 @@
                         $bImgRaw = trim((string)($bl['image'] ?? 'https://images.unsplash.com/photo-1518611012118-696072aa579a?q=80&w=700'));
                         $bImgUrl = str_starts_with($bImgRaw, 'http') ? $bImgRaw : asset(ltrim($bImgRaw, '/'));
                     @endphp
-                    <a href="{{ $bUrl }}" class="gf-blog-card">
-                        <img src="{{ $bImgUrl }}" alt="{{ $bl['title'] ?? 'Blog' }}" class="gf-blog-img">
-                        <div>
+                    <a href="{{ $bUrl }}" class="gf-blog-vcard">
+                        <img src="{{ $bImgUrl }}" alt="{{ $bl['title'] ?? 'Blog' }}">
+                        <div class="gf-blog-vbody">
                             <div class="text-muted mb-1" style="font-size:11px;"><i class="fa-regular fa-calendar me-1" style="color:var(--gf-lime-dark);"></i>{{ $bl['date'] ?? '' }}</div>
-                            <h3 class="fw-bold text-dark mb-2" style="font-size:14px; line-height:1.35;">{{ \Illuminate\Support\Str::limit($bl['title'] ?? '', 52) }}</h3>
-                            <span class="fw-bold" style="font-size:12px; color:var(--gf-lime-dark);">Read More <i class="fa-solid fa-arrow-right ms-1"></i></span>
+                            <h3 class="fw-bold text-dark mb-0" style="font-size:13.5px; line-height:1.35;">{{ \Illuminate\Support\Str::limit($bl['title'] ?? '', 52) }}</h3>
                         </div>
                     </a>
                 @endforeach
+            </div>
+
+            <div class="gf-news-dark-card">
+                <div class="mb-2"><i class="fa-regular fa-envelope fs-3" style="color:var(--gf-lime);"></i></div>
+                <h4 class="fw-bold fs-6 mb-1">{{ $gf['newsletter_title'] ?? 'Subscribe to Our Newsletter' }}</h4>
+                <p class="small mb-0" style="color:rgba(255,255,255,0.72);">{{ $gf['newsletter_subtitle'] ?? 'Get fitness tips, special offers and more.' }}</p>
+                <form class="gf-news-input-row" onsubmit="event.preventDefault(); alert('Thank you for subscribing to {{ addslashes($agency->site_title ?? 'FitZone') }}!'); this.reset();">
+                    <input type="email" required placeholder="Your Email Address">
+                    <button type="submit" class="gf-btn-lime py-1 px-3" style="font-size:12px;">Subscribe</button>
+                </form>
             </div>
         </div>
     </div>
@@ -365,12 +376,10 @@ if (gfHeroSlides.length > 1) {
     setInterval(() => gfHeroStep(1), 5500);
 }
 
-let gfTestiIdx = 0;
-const gfTestiSlides = document.querySelectorAll('#gfTestiWrap .gf-testi-slide');
-function gfTestiStep(dir) {
-    if (!gfTestiSlides.length) return;
-    gfTestiIdx = (gfTestiIdx + dir + gfTestiSlides.length) % gfTestiSlides.length;
-    gfTestiSlides.forEach((s, idx) => s.classList.toggle('active', idx === gfTestiIdx));
+function gfSlideTrack(id, dir) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollBy({ left: dir * Math.max(260, Math.round(el.clientWidth * 0.7)), behavior: 'smooth' });
 }
 
 function gfSetBilling(mode) {
