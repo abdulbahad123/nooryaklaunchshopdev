@@ -2443,6 +2443,11 @@ class FrontendController extends Controller
                     'salonspa'          => 'salon_spa',
                     'glowstudio'        => 'salon_spa',
                     'salon_spa_theme'   => 'salon_spa',
+                    'gym_fitness'       => 'gym_fitness',
+                    'gym-fitness'       => 'gym_fitness',
+                    'gymfitness'        => 'gym_fitness',
+                    'fitzone'           => 'gym_fitness',
+                    'gym_fitness_theme' => 'gym_fitness',
                     'interior'          => 'interior',
                     'interiorcraft'     => 'interior',
                     'interior_template' => 'interior',
@@ -2539,6 +2544,7 @@ class FrontendController extends Controller
                 if (in_array($targetTheme, ['evently', 'evently_theme', 'event', 'events'])) $targetTheme = 'evently';
                 elseif (in_array($targetTheme, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $targetTheme = 'real_estate';
                 elseif (in_array($targetTheme, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $targetTheme = 'salon_spa';
+                elseif (in_array($targetTheme, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $targetTheme = 'gym_fitness';
                 elseif (in_array($targetTheme, ['interior', 'interiorcraft', 'interior_template'])) $targetTheme = 'interior';
                 elseif (in_array($targetTheme, ['texigo', 'taxigo', 'texigo_agency', 'taxi', 'tex'])) $targetTheme = 'texigo';
                 elseif (in_array($targetTheme, ['construction', 'buildcraft', 'construction_agency', 'build', 'construction_theme'])) $targetTheme = 'construction';
@@ -2814,6 +2820,7 @@ class FrontendController extends Controller
             if (in_array($subLow, ['evently', 'evently_theme', 'event', 'events']) || str_contains($subLow, 'evently')) $targetTemplate = 'evently';
             elseif (in_array($subLow, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency']) || str_contains($subLow, 'real_estate') || str_contains($subLow, 'realestate') || str_contains($subLow, 'elitenest')) $targetTemplate = 'real_estate';
             elseif (in_array($subLow, ['salon_spa', 'salon-spa', 'salonspa', 'glowstudio', 'salon_spa_theme']) || str_contains($subLow, 'salon') || str_contains($subLow, 'glowstudio')) $targetTemplate = 'salon_spa';
+            elseif (in_array($subLow, ['gym_fitness', 'gym-fitness', 'gymfitness', 'fitzone', 'gym_fitness_theme']) || str_contains($subLow, 'gym') || str_contains($subLow, 'fitness') || str_contains($subLow, 'fitzone')) $targetTemplate = 'gym_fitness';
             elseif (in_array($subLow, ['interior', 'interiorcraft', 'interior_template']) || str_contains($subLow, 'interior')) $targetTemplate = 'interior';
             elseif (in_array($subLow, ['texigo', 'taxigo', 'texigo_agency', 'taxi']) || str_contains($subLow, 'texigo') || str_contains($subLow, 'taxigo')) $targetTemplate = 'texigo';
             elseif (in_array($subLow, ['construction', 'buildcraft', 'construction_agency']) || str_contains($subLow, 'construction') || str_contains($subLow, 'buildcraft')) $targetTemplate = 'construction';
@@ -2836,6 +2843,7 @@ class FrontendController extends Controller
         elseif (in_array($targetTemplate, ['evently', 'evently_theme', 'event', 'events'])) $targetTemplate = 'evently';
         elseif (in_array($targetTemplate, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $targetTemplate = 'real_estate';
         elseif (in_array($targetTemplate, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $targetTemplate = 'salon_spa';
+        elseif (in_array($targetTemplate, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $targetTemplate = 'gym_fitness';
         else $targetTemplate = 'digital_agency';
 
         // Apply and persist target template to agency settings database
@@ -2847,6 +2855,7 @@ class FrontendController extends Controller
             elseif (in_array($currentAgencyType, ['evently', 'evently_theme', 'event', 'events'])) $currentAgencyType = 'evently';
             elseif (in_array($currentAgencyType, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $currentAgencyType = 'real_estate';
             elseif (in_array($currentAgencyType, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $currentAgencyType = 'salon_spa';
+            elseif (in_array($currentAgencyType, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $currentAgencyType = 'gym_fitness';
             elseif (in_array($currentAgencyType, ['digital_agency', 'agency', 'design_agency', 'agency_template'])) $currentAgencyType = 'digital_agency';
 
             if ($currentAgencyType !== $targetTemplate) {

@@ -4087,6 +4087,7 @@ class WbAgencySetting extends Model
         elseif (in_array($currentType, ['evently', 'evently_theme', 'event', 'events'])) $currentType = 'evently';
         elseif (in_array($currentType, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $currentType = 'real_estate';
         elseif (in_array($currentType, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $currentType = 'salon_spa';
+        elseif (in_array($currentType, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $currentType = 'gym_fitness';
         elseif (in_array($currentType, ['digital_agency', 'agency', 'design_agency', 'agency_template'])) $currentType = 'digital_agency';
 
         // If not forced, heal theme defaults while strictly preserving user customizations!
