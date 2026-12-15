@@ -1652,9 +1652,36 @@ class WbAgencySetting extends Model
             }
         }
         if ($theme === 'gym_fitness') {
+            if (empty($this->hero_image) || $this->hero_image === 'assets/website_builder/Templates/Gym_fitness/hero_fitness.jpg') {
+                $this->hero_image = 'assets/website_builder/Templates/Gym_fitness/Dynamic Fitness Training Banner.png';
+                $dirty = true;
+            }
             if (empty($this->gym_fitness_data)) {
                 $this->gym_fitness_data = $dummy->gym_fitness_data;
                 $dirty = true;
+            } else {
+                $gfArr = self::safeJsonDecodeArray($this->gym_fitness_data);
+                $gfChanged = false;
+                if (!empty($gfArr['hero_slides'][0]['image']) && $gfArr['hero_slides'][0]['image'] === 'assets/website_builder/Templates/Gym_fitness/hero_fitness.jpg') {
+                    $gfArr['hero_slides'] = $dummy->gym_fitness_data['hero_slides'];
+                    $gfChanged = true;
+                }
+                if (empty($gfArr['about_image']) || str_contains((string)$gfArr['about_image'], 'unsplash.com/photo-1581009146145')) {
+                    $gfArr['about_image'] = $dummy->gym_fitness_data['about_image'];
+                    $gfChanged = true;
+                }
+                if (empty($gfArr['testimonial_banner_image']) || str_contains((string)$gfArr['testimonial_banner_image'], 'unsplash.com/photo-1594381898411')) {
+                    $gfArr['testimonial_banner_image'] = $dummy->gym_fitness_data['testimonial_banner_image'];
+                    $gfChanged = true;
+                }
+                if (!empty($gfArr['plans'][0]['monthly_price']) && $gfArr['plans'][0]['monthly_price'] === '$29') {
+                    $gfArr['plans'] = $dummy->gym_fitness_data['plans'];
+                    $gfChanged = true;
+                }
+                if ($gfChanged) {
+                    $this->gym_fitness_data = $gfArr;
+                    $dirty = true;
+                }
             }
         }
         if ($theme === 'evently') {
