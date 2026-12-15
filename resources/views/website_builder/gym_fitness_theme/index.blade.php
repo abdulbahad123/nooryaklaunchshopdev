@@ -374,6 +374,34 @@ function gfHeroGo(i) {
 function gfHeroStep(dir) { gfHeroGo(gfHeroIdx + dir); }
 if (gfHeroSlides.length > 1) {
     setInterval(() => gfHeroStep(1), 5500);
+    const heroEl = document.getElementById('gfHeroSlider');
+    if (heroEl) {
+        let hDown = false, hStartX = 0, hMoved = false;
+        heroEl.addEventListener('mousedown', function(e) {
+            if (e.target.closest('button, a')) return;
+            hDown = true; hMoved = false; hStartX = e.clientX;
+        });
+        window.addEventListener('mousemove', function(e) {
+            if (!hDown) return;
+            if (Math.abs(e.clientX - hStartX) > 12) hMoved = true;
+        });
+        window.addEventListener('mouseup', function(e) {
+            if (!hDown) return;
+            hDown = false;
+            const diff = e.clientX - hStartX;
+            if (Math.abs(diff) > 40) {
+                gfHeroStep(diff < 0 ? 1 : -1);
+            }
+        });
+        heroEl.addEventListener('touchstart', function(e) {
+            if (e.touches && e.touches.length) hStartX = e.touches[0].clientX;
+        }, { passive: true });
+        heroEl.addEventListener('touchend', function(e) {
+            if (!e.changedTouches || !e.changedTouches.length) return;
+            const diff = e.changedTouches[0].clientX - hStartX;
+            if (Math.abs(diff) > 40) gfHeroStep(diff < 0 ? 1 : -1);
+        }, { passive: true });
+    }
 }
 
 function gfSlideTrack(id, dir) {
@@ -392,15 +420,17 @@ function gfSetBilling(mode) {
 
 document.querySelectorAll('.gf-services-grid, .gf-hscroll-5, .gf-plans-3, .gf-testi-track, .gf-blogs-3').forEach(function(track) {
     let isDown = false, startX = 0, scrollLeft = 0, moved = false;
+    track.addEventListener('dragstart', function(e) { e.preventDefault(); });
     track.addEventListener('mousedown', function(e) {
-        isDown = true; moved = false; startX = e.pageX - track.offsetLeft; scrollLeft = track.scrollLeft;
+        if (e.target.closest('button')) return;
+        isDown = true; moved = false; startX = e.clientX; scrollLeft = track.scrollLeft;
     });
     window.addEventListener('mouseup', function() { isDown = false; });
     track.addEventListener('mousemove', function(e) {
         if (!isDown) return;
-        const x = e.pageX - track.offsetLeft;
-        if (Math.abs(x - startX) > 4) moved = true;
-        track.scrollLeft = scrollLeft - (x - startX) * 1.4;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 5) moved = true;
+        track.scrollLeft = scrollLeft - dx * 1.35;
     });
     track.addEventListener('click', function(e) {
         if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }

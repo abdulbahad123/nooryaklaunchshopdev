@@ -171,7 +171,11 @@ body.gf-body {
   overflow: hidden;
   background: #F8FAFC;
 }
-.gf-hero-slider { position: relative; }
+.gf-hero-slider { position: relative; cursor: grab; user-select: none; touch-action: pan-y; }
+.gf-hero-slider:active { cursor: grabbing; }
+.gf-services-grid, .gf-hscroll-5, .gf-plans-3, .gf-testi-track, .gf-blogs-3 { cursor: grab; user-select: none; }
+.gf-services-grid:active, .gf-hscroll-5:active, .gf-plans-3:active, .gf-testi-track:active, .gf-blogs-3:active { cursor: grabbing; }
+.gf-services-grid img, .gf-hscroll-5 img, .gf-blogs-3 img, .gf-testi-track img { -webkit-user-drag: none; user-select: none; }
 .gf-hero-slide {
   display: none;
   position: relative;
