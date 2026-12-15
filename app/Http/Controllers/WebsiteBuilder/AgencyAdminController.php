@@ -1658,6 +1658,16 @@ class AgencyAdminController extends Controller
                     $mergedGf['testimonial_banner_image'] = 'uploads/website_builder/' . $fname;
                 }
             }
+            if ($request->hasFile('gym_fitness_pricing_image')) {
+                $file = $request->file('gym_fitness_pricing_image');
+                if ($file && $file->isValid()) {
+                    $dest = public_path('uploads/website_builder');
+                    if (!file_exists($dest)) @mkdir($dest, 0775, true);
+                    $fname = 'gf_pricing_' . time() . '_' . rand(100, 999) . '.' . $file->getClientOriginalExtension();
+                    $file->move($dest, $fname);
+                    $mergedGf['pricing_image'] = 'uploads/website_builder/' . $fname;
+                }
+            }
             $setting->gym_fitness_data = $mergedGf;
             $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
             if (!isset($curSocial['_custom_fields']) || !is_array($curSocial['_custom_fields'])) {

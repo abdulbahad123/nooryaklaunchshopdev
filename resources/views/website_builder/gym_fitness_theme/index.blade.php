@@ -270,8 +270,12 @@
                 @endforeach
             </div>
 
+            @php
+                $pricingImgRaw = trim((string)($gf['pricing_image'] ?? 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=700&auto=format&fit=crop'));
+                $pricingImgUrl = str_replace(' ', '%20', str_starts_with($pricingImgRaw, 'http') ? $pricingImgRaw : asset(ltrim($pricingImgRaw, '/')));
+            @endphp
             <div>
-                <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=700&auto=format&fit=crop" alt="FitZone Athlete" class="gf-pricing-athlete">
+                <img src="{{ $pricingImgUrl }}" alt="FitZone Athlete" class="gf-pricing-athlete">
             </div>
         </div>
     </div>
@@ -345,10 +349,10 @@
 
             <div class="gf-news-dark-card">
                 <div class="mb-2"><i class="fa-solid fa-dumbbell fs-3" style="color:var(--gf-lime);"></i></div>
-                <h4 class="fw-bold fs-6 mb-1">{{ ($gf['newsletter_title'] ?? '') && !str_contains(strtolower($gf['newsletter_title']), 'subscribe') ? $gf['newsletter_title'] : 'Book Your Fitness Package' }}</h4>
-                <p class="small mb-3" style="color:rgba(255,255,255,0.78);">{{ ($gf['newsletter_subtitle'] ?? '') && !str_contains(strtolower($gf['newsletter_subtitle']), 'newsletter') && !str_contains(strtolower($gf['newsletter_subtitle']), 'tips') ? $gf['newsletter_subtitle'] : 'Reserve your membership plan or start a 7-day free trial today.' }}</p>
+                <h4 class="fw-bold fs-6 mb-1">{{ !empty($gf['newsletter_title']) ? $gf['newsletter_title'] : 'Book Your Fitness Package' }}</h4>
+                <p class="small mb-3" style="color:rgba(255,255,255,0.78);">{{ !empty($gf['newsletter_subtitle']) ? $gf['newsletter_subtitle'] : 'Reserve your membership plan or start a 7-day free trial today.' }}</p>
                 <button type="button" class="gf-btn-lime w-100 py-2" onclick="gfOpenJoinModal('Premium Plan')">
-                    Book Package <i class="fa-solid fa-arrow-right ms-1"></i>
+                    {{ !empty($gf['newsletter_btn_text']) ? $gf['newsletter_btn_text'] : 'Book Package' }} <i class="fa-solid fa-arrow-right ms-1"></i>
                 </button>
             </div>
         </div>
@@ -385,5 +389,22 @@ function gfSetBilling(mode) {
         el.textContent = mode === 'yearly' ? (el.dataset.yearly || el.dataset.monthly) : el.dataset.monthly;
     });
 }
+
+document.querySelectorAll('.gf-services-grid, .gf-hscroll-5, .gf-plans-3, .gf-testi-track, .gf-blogs-3').forEach(function(track) {
+    let isDown = false, startX = 0, scrollLeft = 0, moved = false;
+    track.addEventListener('mousedown', function(e) {
+        isDown = true; moved = false; startX = e.pageX - track.offsetLeft; scrollLeft = track.scrollLeft;
+    });
+    window.addEventListener('mouseup', function() { isDown = false; });
+    track.addEventListener('mousemove', function(e) {
+        if (!isDown) return;
+        const x = e.pageX - track.offsetLeft;
+        if (Math.abs(x - startX) > 4) moved = true;
+        track.scrollLeft = scrollLeft - (x - startX) * 1.4;
+    });
+    track.addEventListener('click', function(e) {
+        if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+    }, true);
+});
 </script>
 @endsection

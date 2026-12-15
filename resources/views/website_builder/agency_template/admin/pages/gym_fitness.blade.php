@@ -97,13 +97,18 @@
             <input type="text" class="form-control" name="gym_fitness_data[classes_btn_text]" value="{{ $gf['classes_btn_text'] ?? 'View All Classes' }}">
         </div>
 
-        <div class="col-md-6">
+        <div class="col-md-4">
             <label class="form-label small fw-semibold">Pricing Title</label>
             <input type="text" class="form-control" name="gym_fitness_data[pricing_title]" value="{{ $gf['pricing_title'] ?? 'Our Pricing Plans' }}">
         </div>
-        <div class="col-md-6">
+        <div class="col-md-4">
             <label class="form-label small fw-semibold">Pricing Subtitle</label>
             <input type="text" class="form-control" name="gym_fitness_data[pricing_subtitle]" value="{{ $gf['pricing_subtitle'] ?? '' }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Pricing Right Side Image</label>
+            <input type="file" class="form-control mb-1" name="gym_fitness_pricing_image" accept="image/*">
+            <input type="text" class="form-control form-control-sm" name="gym_fitness_data[pricing_image]" value="{{ $gf['pricing_image'] ?? '' }}" placeholder="Image URL or path">
         </div>
 
         <div class="col-md-4">
@@ -120,13 +125,30 @@
             <input type="text" class="form-control form-control-sm" name="gym_fitness_data[testimonial_banner_image]" value="{{ $gf['testimonial_banner_image'] ?? '' }}">
         </div>
 
-        <div class="col-md-6">
-            <label class="form-label small fw-semibold">Footer CTA Title</label>
-            <input type="text" class="form-control" name="gym_fitness_data[newsletter_title]" value="{{ $gf['newsletter_title'] ?? 'Subscribe to Our Newsletter' }}">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Blog Section Left Title</label>
+            <input type="text" class="form-control" name="gym_fitness_data[blog_title]" value="{{ $gf['blog_title'] ?? 'Latest Blog & Tips' }}">
         </div>
-        <div class="col-md-6">
-            <label class="form-label small fw-semibold">Footer CTA Subtitle</label>
-            <input type="text" class="form-control" name="gym_fitness_data[newsletter_subtitle]" value="{{ $gf['newsletter_subtitle'] ?? '' }}">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Blog Section Left Subtitle</label>
+            <input type="text" class="form-control" name="gym_fitness_data[blog_subtitle]" value="{{ $gf['blog_subtitle'] ?? 'Stay informed with expert tips and fitness advice.' }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Blog Section Left Button Text</label>
+            <input type="text" class="form-control" name="gym_fitness_data[blog_btn_text]" value="{{ $gf['blog_btn_text'] ?? 'View All Blogs' }}">
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Blog Right CTA Title</label>
+            <input type="text" class="form-control" name="gym_fitness_data[newsletter_title]" value="{{ $gf['newsletter_title'] ?? 'Book Your Fitness Package' }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Blog Right CTA Subtitle</label>
+            <input type="text" class="form-control" name="gym_fitness_data[newsletter_subtitle]" value="{{ $gf['newsletter_subtitle'] ?? 'Reserve your membership plan or start a 7-day free trial today.' }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Blog Right CTA Button Text</label>
+            <input type="text" class="form-control" name="gym_fitness_data[newsletter_btn_text]" value="{{ $gf['newsletter_btn_text'] ?? 'Book Package' }}">
         </div>
     </div>
 

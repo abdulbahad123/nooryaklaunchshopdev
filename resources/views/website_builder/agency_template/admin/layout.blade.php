@@ -407,6 +407,7 @@
       @endphp
 
       <div class="collapse {{ $wbIsLocked ? '' : 'show' }} sidebar-sub-menu" id="pagesSubMenu">
+        @if(!$isGymFitnessTheme)
         <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.home') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.home') ? 'active' : '' }}">
           Home Page
           @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
@@ -415,6 +416,7 @@
           About Us
           @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
         </a>
+        @endif
         @if(!$isSalonSpaTheme)
         <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.services') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.services') ? 'active' : '' }}">
           Services Page
