@@ -1622,6 +1622,7 @@
         $isEvently      = ($tmpl->slug === 'evently');
         $isRealEstate   = in_array($tmpl->slug, ['real_estate', 'realestate', 'real-estate', 'elitenest']);
         $isSalonSpa     = in_array($tmpl->slug, ['salon_spa', 'salon-spa', 'salonspa', 'glowstudio']);
+        $isGymFitness   = in_array($tmpl->slug, ['gym_fitness', 'gym-fitness', 'gymfitness', 'fitzone']);
 
         if ($isConstruction) {
             $demoUrl = route('website-builder.templates.construction');
@@ -1653,6 +1654,11 @@
             $previewImg = asset('assets/website_builder/Templates/Salon_spa/hero_bride.jpg');
             $badgeText = 'SALON & SPA';
             $badgeBg = '#4A153B';
+        } elseif ($isGymFitness) {
+            $demoUrl = route('website-builder.templates.gym_fitness');
+            $previewImg = asset('assets/website_builder/Templates/Gym_fitness/hero_fitness.jpg');
+            $badgeText = 'GYM & FITNESS';
+            $badgeBg = '#65A30D';
         } else {
             $demoUrl = route('website-builder.templates.digital_agency');
             $previewImg = asset('assets/website_builder/Templates/Digital_agency/hero_banner.png');
@@ -1784,20 +1790,6 @@
         </div>
       </div>
       @endforelse
-
-      <!-- Coming Soon 1 -->
-      <div class="template-card" style="opacity: 0.8;">
-        <div class="template-thumb" style="display: flex; align-items: center; justify-content: center; background: #F3F4F6;">
-            <i class="fa-solid fa-hourglass-half" style="font-size: 40px; color: #9CA3AF;"></i>
-        </div>
-        <div class="template-body">
-          <div class="template-name">Coming Soon</div>
-          <div class="template-desc">A new amazing template is on the way. Stay tuned!</div>
-          <div class="template-actions" style="margin-top: auto;">
-             <button class="btn-purchase text-center border-0 text-white text-decoration-none" style="background: #9CA3AF; font-size: 13px; font-weight: 700; padding: 9px 12px; border-radius: 8px; display: block; width: 100%; cursor: not-allowed;" disabled>Coming Soon</button>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </section>

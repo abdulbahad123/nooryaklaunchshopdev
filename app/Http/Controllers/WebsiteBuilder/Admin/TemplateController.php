@@ -105,9 +105,22 @@ class TemplateController extends Controller
                         'is_active'     => true,
                         'sort_order'    => 7,
                     ],
+                    [
+                        'slug'          => 'gym_fitness',
+                        'name'          => 'FitZone Gym & Fitness',
+                        'category'      => 'Gym, Fitness & Health',
+                        'description'   => 'Modern gym & fitness studio template with hero slider, services, trainers, fitness classes, monthly/yearly pricing plans, testimonials, and free trial booking.',
+                        'preview_image' => 'assets/website_builder/Templates/Gym_fitness/hero_fitness.jpg',
+                        'demo_url'      => route('website-builder.templates.gym_fitness'),
+                        'price'         => 0.00,
+                        'is_free'       => true,
+                        'is_featured'   => true,
+                        'is_active'     => true,
+                        'sort_order'    => 8,
+                    ],
                 ];
 
-                $officialSlugs = ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa'];
+                $officialSlugs = ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness'];
 
                 // Automatically purge obsolete dummy/starter templates across all agency tenant databases
                 WbTemplate::whereNotIn('slug', $officialSlugs)->delete();
@@ -124,7 +137,7 @@ class TemplateController extends Controller
         } catch (\Throwable $e) {
         }
 
-        $officialSlugs = ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa'];
+        $officialSlugs = ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness'];
         $templates = WbTemplate::whereIn('slug', $officialSlugs)->orderBy('sort_order', 'asc')->get();
         $totalCount = $templates->count();
         $activeCount = $templates->where('is_active', true)->count();

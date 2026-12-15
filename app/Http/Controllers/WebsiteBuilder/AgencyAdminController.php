@@ -44,6 +44,9 @@ class AgencyAdminController extends Controller
         if (in_array($s, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'], true) || str_contains($s, 'salon') || str_contains($s, 'glowstudio')) {
             return 'salon_spa';
         }
+        if (in_array($s, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'], true) || str_contains($s, 'gym') || str_contains($s, 'fitzone') || str_contains($s, 'fitness')) {
+            return 'gym_fitness';
+        }
         return 'digital_agency';
     }
 
@@ -155,6 +158,7 @@ class AgencyAdminController extends Controller
                 'evently'      => route('website-builder.templates.evently'),
                 'real_estate'  => route('website-builder.templates.real_estate'),
                 'salon_spa'    => route('website-builder.templates.salon_spa'),
+                'gym_fitness'  => route('website-builder.templates.gym_fitness'),
                 'digital_agency' => route('website-builder.templates.digital_agency'),
             ];
             return $demoRouteMap[$demoTmpl] ?? route('website-builder.templates.digital_agency');
@@ -612,6 +616,148 @@ class AgencyAdminController extends Controller
             ->with('success', 'Item removed successfully!');
     }
 
+    public function gymFitnessPage()
+    {
+        $agency = $this->getAgencySetting();
+        $activeTheme = self::normalizeTemplateSlug($agency->template_type ?? session('demo_template', 'digital_agency'));
+        if ($activeTheme !== 'gym_fitness') {
+            return redirect()->route('website-builder.agency-admin.index')
+                ->with('error', 'Gym & Fitness settings are only available for the FitZone Gym & Fitness theme.');
+        }
+        $customer = $this->getAuthenticatedCustomer();
+        $liveUrl = $this->getLiveUrl($customer);
+        return view('website_builder.agency_template.admin.pages.gym_fitness', compact('agency', 'customer', 'liveUrl'));
+    }
+
+    public function gymFitnessItemForm(Request $request)
+    {
+        $agency = $this->getAgencySetting();
+        $activeTheme = self::normalizeTemplateSlug($agency->template_type ?? session('demo_template', 'digital_agency'));
+        if ($activeTheme !== 'gym_fitness') {
+            return redirect()->route('website-builder.agency-admin.index')
+                ->with('error', 'Gym & Fitness settings are only available for the FitZone Gym & Fitness theme.');
+        }
+        $rawKind = $request->query('kind', 'class');
+        $kind = in_array($rawKind, ['class', 'plan', 'hero_slide'], true) ? $rawKind : 'class';
+        $index = $request->has('index') && $request->query('index') !== '' ? (int) $request->query('index') : null;
+        $gf = WbAgencySetting::safeJsonDecodeArray($agency->gym_fitness_data);
+        $defaults = WbAgencySetting::createGymFitnessDefaultInstance()->gym_fitness_data;
+        $keyMap = ['class' => 'classes', 'plan' => 'plans', 'hero_slide' => 'hero_slides'];
+        $key = $keyMap[$kind];
+        $list = !empty($gf[$key]) ? $gf[$key] : ($defaults[$key] ?? []);
+        $item = ($index !== null && isset($list[$index])) ? $list[$index] : [];
+        $customer = $this->getAuthenticatedCustomer();
+        $liveUrl = $this->getLiveUrl($customer);
+        return view('website_builder.agency_template.admin.pages.gym_fitness_item', compact('agency', 'customer', 'liveUrl', 'kind', 'index', 'item'));
+    }
+
+    public function saveGymFitnessItem(Request $request)
+    {
+        if (session('wb_demo_admin')) {
+            return redirect()->back()->with('error', 'Demo Admin is read-only. Please sign in with a customer account to save changes.');
+        }
+        $setting = $this->getAgencySetting();
+        $rawKind = $request->input('kind', 'class');
+        $kind = in_array($rawKind, ['class', 'plan', 'hero_slide'], true) ? $rawKind : 'class';
+        $index = $request->filled('index') ? (int) $request->input('index') : null;
+
+        $gf = WbAgencySetting::safeJsonDecodeArray($setting->gym_fitness_data);
+        $defaults = WbAgencySetting::createGymFitnessDefaultInstance()->gym_fitness_data;
+        $keyMap = ['class' => 'classes', 'plan' => 'plans', 'hero_slide' => 'hero_slides'];
+        $key = $keyMap[$kind];
+        $list = !empty($gf[$key]) ? array_values($gf[$key]) : ($defaults[$key] ?? []);
+
+        $itemData = $request->input('item', []);
+        if (!is_array($itemData)) $itemData = [];
+        if ($kind === 'plan') {
+            $itemData['is_popular'] = !empty($itemData['is_popular']);
+        }
+        if ($index !== null && isset($list[$index]) && is_array($list[$index])) {
+            $itemData = array_merge($list[$index], $itemData);
+        }
+
+        if ($request->hasFile('image_file')) {
+            $f = $request->file('image_file');
+            if ($f && $f->isValid()) {
+                $dest = public_path('uploads/website_builder');
+                if (!file_exists($dest)) @mkdir($dest, 0775, true);
+                $fname = 'gf_' . $kind . '_' . time() . '_' . rand(100, 999) . '.' . $f->getClientOriginalExtension();
+                $f->move($dest, $fname);
+                $itemData['image'] = 'uploads/website_builder/' . $fname;
+            }
+        }
+
+        if ($index !== null && isset($list[$index])) {
+            $list[$index] = $itemData;
+        } else {
+            $list[] = $itemData;
+        }
+        $gf[$key] = array_values($list);
+        $setting->gym_fitness_data = $gf;
+
+        $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+        if (!isset($curSocial['_custom_fields']) || !is_array($curSocial['_custom_fields'])) {
+            $curSocial['_custom_fields'] = [];
+        }
+        $curSocial['_custom_fields']['gym_fitness_data'] = $gf;
+        $setting->social_links = $curSocial;
+
+        try {
+            $setting->save();
+        } catch (\Throwable $e) {
+            WbAgencySetting::ensureColumnsExist();
+            $setting->save();
+        }
+        try {
+            $dbCols = \Illuminate\Support\Facades\Schema::getColumnListing('wb_agency_settings');
+            if (in_array('gym_fitness_data', $dbCols, true)) {
+                \Illuminate\Support\Facades\DB::table('wb_agency_settings')
+                    ->where('id', $setting->id)
+                    ->update(['gym_fitness_data' => json_encode($gf)]);
+            }
+        } catch (\Throwable $e) {}
+
+        return redirect()->route('website-builder.agency-admin.gym_fitness')
+            ->with('success', ucfirst(str_replace('_', ' ', $kind)) . ' saved successfully!');
+    }
+
+    public function deleteGymFitnessItem(Request $request)
+    {
+        if (session('wb_demo_admin')) {
+            return redirect()->back()->with('error', 'Demo Admin is read-only.');
+        }
+        $setting = $this->getAgencySetting();
+        $rawKind = $request->input('kind', 'class');
+        $kind = in_array($rawKind, ['class', 'plan', 'hero_slide'], true) ? $rawKind : 'class';
+        $index = (int) $request->input('index', -1);
+
+        $gf = WbAgencySetting::safeJsonDecodeArray($setting->gym_fitness_data);
+        $defaults = WbAgencySetting::createGymFitnessDefaultInstance()->gym_fitness_data;
+        $keyMap = ['class' => 'classes', 'plan' => 'plans', 'hero_slide' => 'hero_slides'];
+        $key = $keyMap[$kind];
+        $list = !empty($gf[$key]) ? array_values($gf[$key]) : ($defaults[$key] ?? []);
+        if (isset($list[$index])) {
+            unset($list[$index]);
+            $gf[$key] = array_values($list);
+            $setting->gym_fitness_data = $gf;
+            $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+            $curSocial['_custom_fields']['gym_fitness_data'] = $gf;
+            $setting->social_links = $curSocial;
+            $setting->save();
+            try {
+                $dbCols = \Illuminate\Support\Facades\Schema::getColumnListing('wb_agency_settings');
+                if (in_array('gym_fitness_data', $dbCols, true)) {
+                    \Illuminate\Support\Facades\DB::table('wb_agency_settings')
+                        ->where('id', $setting->id)
+                        ->update(['gym_fitness_data' => json_encode($gf)]);
+                }
+            } catch (\Throwable $e) {}
+        }
+
+        return redirect()->route('website-builder.agency-admin.gym_fitness')
+            ->with('success', 'Item removed successfully!');
+    }
+
     private function getSectionSchema(string $type): array
     {
         $map = [
@@ -711,6 +857,7 @@ class AgencyAdminController extends Controller
         elseif ($tmpl === 'evently') $dummy = WbAgencySetting::getEventlyDefaults();
         elseif ($tmpl === 'real_estate') $dummy = WbAgencySetting::createRealEstateDefaultInstance();
         elseif ($tmpl === 'salon_spa') $dummy = WbAgencySetting::createSalonSpaDefaultInstance();
+        elseif ($tmpl === 'gym_fitness') $dummy = WbAgencySetting::createGymFitnessDefaultInstance();
         else $dummy = WbAgencySetting::getDemoDefaults();
 
         $fallback = WbAgencySetting::safeJsonDecodeArray($dummy->{$schema['field']} ?? null);
@@ -1486,6 +1633,39 @@ class AgencyAdminController extends Controller
             $curSocial['_custom_fields']['salon_spa_data'] = $mergedSs;
             $setting->social_links = $curSocial;
         }
+        if ($request->has('gym_fitness_data') || $request->has('gym_fitness_data_present')) {
+            $existingGf = WbAgencySetting::safeJsonDecodeArray($setting->gym_fitness_data);
+            $gfInput = $request->input('gym_fitness_data', []);
+            if (!is_array($gfInput)) $gfInput = [];
+            $mergedGf = array_merge($existingGf, $gfInput);
+            if ($request->hasFile('gym_fitness_about_image')) {
+                $file = $request->file('gym_fitness_about_image');
+                if ($file && $file->isValid()) {
+                    $dest = public_path('uploads/website_builder');
+                    if (!file_exists($dest)) @mkdir($dest, 0775, true);
+                    $fname = 'gf_about_' . time() . '_' . rand(100, 999) . '.' . $file->getClientOriginalExtension();
+                    $file->move($dest, $fname);
+                    $mergedGf['about_image'] = 'uploads/website_builder/' . $fname;
+                }
+            }
+            if ($request->hasFile('gym_fitness_testimonial_banner_image')) {
+                $file = $request->file('gym_fitness_testimonial_banner_image');
+                if ($file && $file->isValid()) {
+                    $dest = public_path('uploads/website_builder');
+                    if (!file_exists($dest)) @mkdir($dest, 0775, true);
+                    $fname = 'gf_testi_' . time() . '_' . rand(100, 999) . '.' . $file->getClientOriginalExtension();
+                    $file->move($dest, $fname);
+                    $mergedGf['testimonial_banner_image'] = 'uploads/website_builder/' . $fname;
+                }
+            }
+            $setting->gym_fitness_data = $mergedGf;
+            $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+            if (!isset($curSocial['_custom_fields']) || !is_array($curSocial['_custom_fields'])) {
+                $curSocial['_custom_fields'] = [];
+            }
+            $curSocial['_custom_fields']['gym_fitness_data'] = $mergedGf;
+            $setting->social_links = $curSocial;
+        }
         if ($request->has('services_data') || $request->has('services_data_present')) {
             $rawServicesData = array_values($request->input('services_data', []));
             $customer = $this->getAuthenticatedCustomer();
@@ -1674,6 +1854,9 @@ class AgencyAdminController extends Controller
                 if (in_array('salon_spa_data', $dbCols, true) && isset($setting->salon_spa_data)) {
                     $directUpdates['salon_spa_data'] = is_string($setting->salon_spa_data) ? $setting->salon_spa_data : json_encode($setting->salon_spa_data);
                 }
+                if (in_array('gym_fitness_data', $dbCols, true) && isset($setting->gym_fitness_data)) {
+                    $directUpdates['gym_fitness_data'] = is_string($setting->gym_fitness_data) ? $setting->gym_fitness_data : json_encode($setting->gym_fitness_data);
+                }
                 if (!empty($directUpdates)) {
                     \Illuminate\Support\Facades\DB::table('wb_agency_settings')->where('id', $setting->id)->update($directUpdates);
                 }
@@ -1860,7 +2043,7 @@ class AgencyAdminController extends Controller
         $agency->blogs_data    = $blogsData;
         if ($isDemo) {
             $agency->template_type = $demoTemplate;
-        } elseif ($request->filled('template_type') && in_array($request->input('template_type'), ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa'])) {
+        } elseif ($request->filled('template_type') && in_array($request->input('template_type'), ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness'])) {
             $agency->template_type = $request->input('template_type');
         }
         try {

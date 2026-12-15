@@ -636,6 +636,10 @@
                     'title' => 'GlowStudio Salon & Spa Theme',
                     'image' => asset('assets/website_builder/Templates/Salon_spa/hero_bride.jpg'),
                 ],
+                'gym_fitness' => [
+                    'title' => 'FitZone Gym & Fitness Theme',
+                    'image' => asset('assets/website_builder/Templates/Gym_fitness/hero_fitness.jpg'),
+                ],
             ];
             $currTmplKey = strtolower(trim($templateSlug ?? ''));
             if (in_array($currTmplKey, ['interior', 'interiorcraft', 'interior_template'])) $currTmplKey = 'interior';
@@ -644,6 +648,7 @@
             elseif (in_array($currTmplKey, ['evently', 'evently_theme', 'event'])) $currTmplKey = 'evently';
             elseif (in_array($currTmplKey, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $currTmplKey = 'real_estate';
             elseif (in_array($currTmplKey, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $currTmplKey = 'salon_spa';
+            elseif (in_array($currTmplKey, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $currTmplKey = 'gym_fitness';
             else $currTmplKey = 'digital_agency';
 
             $currTmpl = $tmplMap[$currTmplKey] ?? $tmplMap['digital_agency'];

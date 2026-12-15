@@ -95,6 +95,18 @@ $wbRoutesGroup = function () {
     Route::get('/templates/salon-spa/blog/{id}', [FrontendController::class, 'salonSpaBlogDetail'])->name('templates.salon_spa.blog');
     Route::post('/templates/salon-spa/book-appointment', [FrontendController::class, 'salonSpaBookAppointment'])->name('templates.salon_spa.book_appointment');
     Route::post('/templates/salon-spa/contact', [FrontendController::class, 'agencyContactSubmit'])->name('templates.salon_spa.contact.submit');
+
+    // Gym & Fitness (FitZone) Demo Template
+    Route::get('/templates/gym-fitness', [FrontendController::class, 'gymFitnessTemplate'])->name('templates.gym_fitness');
+    Route::get('/templates/gym-fitness/about', [FrontendController::class, 'gymFitnessAbout'])->name('templates.gym_fitness.about');
+    Route::get('/templates/gym-fitness/services', [FrontendController::class, 'gymFitnessServices'])->name('templates.gym_fitness.services');
+    Route::get('/templates/gym-fitness/portfolio', [FrontendController::class, 'gymFitnessPortfolio'])->name('templates.gym_fitness.portfolio');
+    Route::get('/templates/gym-fitness/contact', [FrontendController::class, 'gymFitnessContact'])->name('templates.gym_fitness.contact');
+    Route::get('/templates/gym-fitness/blogs', [FrontendController::class, 'gymFitnessBlogs'])->name('templates.gym_fitness.blogs');
+    Route::get('/templates/gym-fitness/blog/{id}', [FrontendController::class, 'gymFitnessBlogDetail'])->name('templates.gym_fitness.blog');
+    Route::post('/templates/gym-fitness/join-trial', [FrontendController::class, 'gymFitnessJoinTrial'])->name('templates.gym_fitness.join_trial');
+    Route::post('/templates/gym-fitness/contact', [FrontendController::class, 'agencyContactSubmit'])->name('templates.gym_fitness.contact.submit');
+
     Route::post('/templates/purchase', [FrontendController::class, 'processTemplatePurchase'])->name('templates.purchase');
 
     // Backward Compatibility Redirects & Route Aliases
@@ -142,6 +154,10 @@ $wbRoutesGroup = function () {
     Route::get('/agency-admin/salon-spa/item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'salonSpaItemForm'])->name('agency-admin.salon_spa.item');
     Route::post('/agency-admin/salon-spa/item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'saveSalonSpaItem'])->name('agency-admin.salon_spa.item.save');
     Route::delete('/agency-admin/salon-spa/item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'deleteSalonSpaItem'])->name('agency-admin.salon_spa.item.delete');
+    Route::get('/agency-admin/gym-fitness', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'gymFitnessPage'])->name('agency-admin.gym_fitness');
+    Route::get('/agency-admin/gym-fitness/item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'gymFitnessItemForm'])->name('agency-admin.gym_fitness.item');
+    Route::post('/agency-admin/gym-fitness/item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'saveGymFitnessItem'])->name('agency-admin.gym_fitness.item.save');
+    Route::delete('/agency-admin/gym-fitness/item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'deleteGymFitnessItem'])->name('agency-admin.gym_fitness.item.delete');
     Route::get('/agency-admin/section-item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'sectionItemForm'])->name('agency-admin.section_item');
     Route::post('/agency-admin/section-item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'saveSectionItem'])->name('agency-admin.section_item.save');
     Route::delete('/agency-admin/section-item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'deleteSectionItem'])->name('agency-admin.section_item.delete');
@@ -293,6 +309,7 @@ $wbRoutesGroup = function () {
     Route::get('/templates/evently/policy/{slug}', [FrontendController::class, 'agencyPolicy'])->name('templates.evently.policy');
     Route::get('/templates/real-estate/policy/{slug}', [FrontendController::class, 'agencyPolicy'])->name('templates.real_estate.policy');
     Route::get('/templates/salon-spa/policy/{slug}', [FrontendController::class, 'agencyPolicy'])->name('templates.salon_spa.policy');
+    Route::get('/templates/gym-fitness/policy/{slug}', [FrontendController::class, 'agencyPolicy'])->name('templates.gym_fitness.policy');
     Route::get('/{subdomain}/policy/{slug}', [FrontendController::class, 'viewSubdomainPolicy'])->name('subdomain.policy');
 };
 

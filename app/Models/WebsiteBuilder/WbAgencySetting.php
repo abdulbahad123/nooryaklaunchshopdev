@@ -66,6 +66,7 @@ class WbAgencySetting extends Model
         'construction_data',
         'real_estate_data',
         'salon_spa_data',
+        'gym_fitness_data',
         'services_badge',
         'services_title',
         'services_subtitle',
@@ -472,6 +473,24 @@ class WbAgencySetting extends Model
         $this->setJsonArrayAttribute('salon_spa_data', $value);
     }
 
+    public function getGymFitnessDataAttribute($value): array
+    {
+        $decoded = self::safeJsonDecodeArray($value ?? ($this->attributes['gym_fitness_data'] ?? null));
+        if (empty($decoded)) {
+            $rawSocial = parent::getAttribute('social_links');
+            $social = self::safeJsonDecodeArray($rawSocial);
+            if (!empty($social['_custom_fields']['gym_fitness_data'])) {
+                $decoded = self::safeJsonDecodeArray($social['_custom_fields']['gym_fitness_data']);
+            }
+        }
+        return $decoded;
+    }
+
+    public function setGymFitnessDataAttribute($value): void
+    {
+        $this->setJsonArrayAttribute('gym_fitness_data', $value);
+    }
+
     public function getTrustBarDataAttribute($value): array
     {
         return self::safeJsonDecodeArray($value ?? ($this->attributes['trust_bar_data'] ?? null));
@@ -596,7 +615,7 @@ class WbAgencySetting extends Model
         'event_highlight_desc', 'event_highlight_btn_text', 'event_highlight_btn_url', 'event_highlight_image',
         'event_highlight_attendees',
         'stats_data', 'about_hero_image', 'hero_image',
-        'fare_calculator_data', 'real_estate_data', 'salon_spa_data', 'google_map_api_key', 'google_maps_api_key',
+        'fare_calculator_data', 'real_estate_data', 'salon_spa_data', 'gym_fitness_data', 'google_map_api_key', 'google_maps_api_key',
         'smtp_host', 'smtp_port', 'smtp_username', 'smtp_password', 'smtp_encryption',
         'contact_receiver_email', 'contact_receiver_subject',
         'recaptcha_site_key', 'recaptcha_secret_key',
@@ -825,6 +844,9 @@ class WbAgencySetting extends Model
                     }
                     if (!\Illuminate\Support\Facades\Schema::hasColumn('wb_agency_settings', 'salon_spa_data')) {
                         $table->json('salon_spa_data')->nullable();
+                    }
+                    if (!\Illuminate\Support\Facades\Schema::hasColumn('wb_agency_settings', 'gym_fitness_data')) {
+                        $table->json('gym_fitness_data')->nullable();
                     }
                     if (!\Illuminate\Support\Facades\Schema::hasColumn('wb_agency_settings', 'services_badge')) {
                         $table->string('services_badge')->nullable();
@@ -1261,6 +1283,9 @@ class WbAgencySetting extends Model
         if (in_array($s, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'], true) || str_contains($s, 'salon') || str_contains($s, 'glowstudio')) {
             return 'salon_spa';
         }
+        if (in_array($s, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'], true) || str_contains($s, 'gym') || str_contains($s, 'fitzone') || str_contains($s, 'fitness')) {
+            return 'gym_fitness';
+        }
         return 'digital_agency';
     }
 
@@ -1274,6 +1299,7 @@ class WbAgencySetting extends Model
             'evently' => ['evently', 'Evently', 'evently_theme', 'event', 'events'],
             'real_estate' => ['real_estate', 'realestate', 'real-estate', 'EliteNest Real Estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'],
             'salon_spa' => ['salon_spa', 'salon-spa', 'salonspa', 'GlowStudio Salon & Spa', 'glowstudio', 'salon_spa_theme', 'salon', 'spa'],
+            'gym_fitness' => ['gym_fitness', 'gym-fitness', 'gymfitness', 'FitZone Gym & Fitness', 'fitzone', 'gym_fitness_theme', 'gym', 'fitness'],
             'digital_agency' => ['digital_agency', 'Digital Agency', 'digital agency', 'agency', 'design_agency', 'agency_template'],
         ];
         return $map[$type] ?? [$type];
@@ -1622,6 +1648,12 @@ class WbAgencySetting extends Model
             }
             if (empty($this->salon_spa_data)) {
                 $this->salon_spa_data = $dummy->salon_spa_data;
+                $dirty = true;
+            }
+        }
+        if ($theme === 'gym_fitness') {
+            if (empty($this->gym_fitness_data)) {
+                $this->gym_fitness_data = $dummy->gym_fitness_data;
                 $dirty = true;
             }
         }
@@ -3202,6 +3234,8 @@ class WbAgencySetting extends Model
             return self::createRealEstateDefaultInstance($customerId);
         } elseif (in_array($templateType, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) {
             return self::createSalonSpaDefaultInstance($customerId);
+        } elseif (in_array($templateType, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) {
+            return self::createGymFitnessDefaultInstance($customerId);
         }
         return self::createDefaultInstance($customerId);
     }
@@ -3782,6 +3816,220 @@ class WbAgencySetting extends Model
         return $setting;
     }
 
+    public static function createGymFitnessDefaultInstance($customerId = null): self
+    {
+        $setting = new self();
+        $setting->customer_id = $customerId;
+        $setting->template_type = 'gym_fitness';
+        $setting->site_title = 'FitZone';
+        $setting->logo_type = 'text';
+        $setting->primary_color = '#7ED321';
+        $setting->secondary_color = '#111827';
+        $setting->phone = '+1 555 123 4567';
+        $setting->email = 'hello@fitzone.com';
+        $setting->address = '123 Fitness Street, New York, NY 10001';
+        $setting->working_hours = 'Mon – Sun: 5:30 AM – 10:30 PM';
+        $setting->footer_text = 'Stronger. Healthier. Happier.';
+
+        $setting->hero_badge = 'Stronger. Healthier. Happier.';
+        $setting->hero_title = "Transform Your\nFitness Journey";
+        $setting->hero_subtitle = 'Get fit, stay healthy and achieve your goals with our expert trainers and world-class facilities.';
+        $setting->hero_image = 'assets/website_builder/Templates/Gym_fitness/hero_fitness.jpg';
+        $setting->primary_btn_text = 'Start Free Trial';
+        $setting->primary_btn_url = '#pricing';
+        $setting->secondary_btn_text = 'Watch Video';
+        $setting->secondary_btn_url = '#about-fitzone';
+
+        $setting->services_badge = 'Our Services';
+        $setting->services_title = 'What We Offer';
+        $setting->services_subtitle = 'Explore our wide range of fitness services designed for all fitness levels and goals.';
+
+        $setting->portfolio_badge = 'Fitness Classes';
+        $setting->portfolio_title = 'Fitness Classes';
+        $setting->portfolio_subtitle = 'Choose from a variety of classes designed for all fitness levels.';
+
+        $setting->about_hero_title = "More Than a Gym\nIt's a Lifestyle";
+        $setting->about_hero_subtitle = 'At FitZone, we believe fitness is not just about looks, but about a healthier, happier and more confident you.';
+        $setting->story_title = "More Than a Gym\nIt's a Lifestyle";
+        $setting->story_text = 'At FitZone, we believe fitness is not just about looks, but about a healthier, happier and more confident you. Our state-of-the-art facilities, expert trainers and supportive community help you reach your goals faster.';
+
+        $setting->stats_data = [
+            ['number' => '50K+', 'label' => 'Happy Members', 'icon' => 'fa-users'],
+            ['number' => '15+', 'label' => 'Awards Won', 'icon' => 'fa-trophy'],
+            ['number' => '4.9/5', 'label' => 'Client Rating', 'icon' => 'fa-star'],
+        ];
+
+        $setting->services_data = [
+            ['title' => 'Personal Training', 'desc' => '1-on-1 custom coaching', 'icon' => 'fa-dumbbell'],
+            ['title' => 'Group Classes', 'desc' => 'High-energy sessions', 'icon' => 'fa-people-group'],
+            ['title' => 'Nutrition Guidance', 'desc' => 'Tailored meal plans', 'icon' => 'fa-apple-whole'],
+            ['title' => 'Health Assessment', 'desc' => 'Body & goal tracking', 'icon' => 'fa-heart-pulse'],
+            ['title' => 'Yoga & Meditation', 'desc' => 'Mind & flexibility', 'icon' => 'fa-spa'],
+            ['title' => 'Fitness Programs', 'desc' => 'Structured 12-week plans', 'icon' => 'fa-person-running'],
+        ];
+
+        $setting->team_members_data = [
+            ['name' => 'Sarah Johnson', 'role' => 'Fitness Coach', 'image' => 'assets/website_builder/Templates/Gym_fitness/trainer_1.jpg', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
+            ['name' => 'Mike Anderson', 'role' => 'Strength Coach', 'image' => 'assets/website_builder/Templates/Gym_fitness/trainer_2.jpg', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
+            ['name' => 'Emily Davis', 'role' => 'Yoga Trainer', 'image' => 'assets/website_builder/Templates/Gym_fitness/trainer_3.jpg', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
+            ['name' => 'David Wilson', 'role' => 'HIIT Trainer', 'image' => 'assets/website_builder/Templates/Gym_fitness/trainer_4.jpg', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
+            ['name' => 'Anna Taylor', 'role' => 'Wellness Coach', 'image' => 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=600&auto=format&fit=crop', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
+        ];
+
+        $setting->gym_fitness_data = [
+            'logo_tagline' => 'Stronger. Healthier. Happier.',
+            'header_cta_text' => 'Join Now',
+            'hero_slides' => [
+                [
+                    'eyebrow' => 'Stronger. Healthier. Happier.',
+                    'title' => "Transform Your\nFitness Journey",
+                    'subtitle' => 'Get fit, stay healthy and achieve your goals with our expert trainers and world-class facilities.',
+                    'btn_text' => 'Start Free Trial',
+                    'secondary_btn_text' => 'Watch Video',
+                    'accent_text' => "Your Fitness\nOur Priority",
+                    'image' => 'assets/website_builder/Templates/Gym_fitness/hero_fitness.jpg',
+                ],
+                [
+                    'eyebrow' => 'Elite Strength & Conditioning.',
+                    'title' => "Push Beyond\nYour Limits",
+                    'subtitle' => 'Train with certified coaches in strength, HIIT, functional fitness, and personalized nutrition.',
+                    'btn_text' => 'Book Free Session',
+                    'secondary_btn_text' => 'Explore Classes',
+                    'accent_text' => "Train Hard\nLive Strong",
+                    'image' => 'assets/website_builder/Templates/Gym_fitness/class_strength.jpg',
+                ],
+            ],
+            'about_eyebrow' => 'ABOUT FITZONE',
+            'about_title' => "More Than a Gym\nIt's a Lifestyle",
+            'about_desc' => 'At FitZone, we believe fitness is not just about looks, but about a healthier, happier and more confident you. Our state-of-the-art facilities, expert trainers and supportive community help you reach your goals faster.',
+            'about_image' => 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?q=80&w=900&auto=format&fit=crop',
+            'about_video_url' => '#classes',
+            'about_btn_text' => 'Learn More',
+            'trainers_title' => 'Our Expert Trainers',
+            'trainers_subtitle' => 'Train with the best. Achieve more together.',
+            'trainers_btn_text' => 'Meet Our Trainers',
+            'classes_title' => 'Fitness Classes',
+            'classes_subtitle' => 'Choose from a variety of classes designed for all fitness levels.',
+            'classes_btn_text' => 'View All Classes',
+            'classes' => [
+                ['title' => 'Strength Training', 'category' => 'Strength', 'schedule' => 'Mon / Wed / Fri • 7:00 AM', 'image' => 'assets/website_builder/Templates/Gym_fitness/class_strength.jpg'],
+                ['title' => 'Yoga & Meditation', 'category' => 'Mindfulness', 'schedule' => 'Daily • 6:30 AM', 'image' => 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=700&auto=format&fit=crop'],
+                ['title' => 'Zumba Fitness', 'category' => 'Dance Cardio', 'schedule' => 'Tue / Thu • 6:00 PM', 'image' => 'https://images.unsplash.com/photo-1518611012118-696072aa579a?q=80&w=700&auto=format&fit=crop'],
+                ['title' => 'Cardio Blast', 'category' => 'Endurance', 'schedule' => 'Mon / Thu • 7:30 PM', 'image' => 'https://images.unsplash.com/photo-1538805060514-97d9cc17730c?q=80&w=700&auto=format&fit=crop'],
+                ['title' => 'HIIT Workouts', 'category' => 'High Intensity', 'schedule' => 'Tue / Sat • 8:00 AM', 'image' => 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=700&auto=format&fit=crop'],
+            ],
+            'pricing_title' => 'Our Pricing Plans',
+            'pricing_subtitle' => 'Flexible plans to fit your fitness goals.',
+            'pricing_save_badge' => 'Save 20%',
+            'plans' => [
+                [
+                    'name' => 'Basic Plan',
+                    'tagline' => 'Perfect for beginners',
+                    'monthly_price' => '$29',
+                    'yearly_price' => '$23',
+                    'is_popular' => false,
+                    'popular_badge' => '',
+                    'features' => "Access to Gym\nGroup Classes\nBasic Support",
+                    'btn_text' => 'Get Started',
+                ],
+                [
+                    'name' => 'Premium Plan',
+                    'tagline' => 'For serious fitness lovers',
+                    'monthly_price' => '$49',
+                    'yearly_price' => '$39',
+                    'is_popular' => true,
+                    'popular_badge' => 'Most Popular',
+                    'features' => "Personal Training\nNutrition Guidance\nPriority Support",
+                    'btn_text' => 'Get Started',
+                ],
+                [
+                    'name' => 'Elite Plan',
+                    'tagline' => 'For ultimate results',
+                    'monthly_price' => '$79',
+                    'yearly_price' => '$63',
+                    'is_popular' => false,
+                    'popular_badge' => '',
+                    'features' => "Personal Training\nNutrition Plan\nVIP Support",
+                    'btn_text' => 'Get Started',
+                ],
+            ],
+            'testimonials_title' => 'What Our Members Say',
+            'testimonials_subtitle' => 'Real people. Real results.',
+            'testimonial_banner_image' => 'https://images.unsplash.com/photo-1594381898411-846e7d193883?q=80&w=700&auto=format&fit=crop',
+            'blog_title' => 'Latest Blog & Tips',
+            'blog_subtitle' => 'Stay informed with expert tips and fitness advice.',
+            'blog_btn_text' => 'View All Blogs',
+            'newsletter_title' => 'Subscribe to Our Newsletter',
+            'newsletter_subtitle' => 'Get fitness tips, special offers and more.',
+        ];
+
+        $setting->testimonials_data = [
+            [
+                'name' => 'Jessica Miller',
+                'role' => 'Regular Member',
+                'rating' => 5,
+                'quote' => 'FitZone has completely transformed my fitness journey. The trainers are amazing and the community is so supportive!',
+                'comment' => 'FitZone has completely transformed my fitness journey. The trainers are amazing and the community is so supportive!',
+                'avatar' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=300&auto=format&fit=crop',
+            ],
+            [
+                'name' => 'Marcus Cole',
+                'role' => 'Strength Athlete',
+                'rating' => 5,
+                'quote' => 'Best strength and conditioning equipment in town. My deadlift and stamina improved dramatically in 3 months!',
+                'comment' => 'Best strength and conditioning equipment in town. My deadlift and stamina improved dramatically in 3 months!',
+                'avatar' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=300&auto=format&fit=crop',
+            ],
+        ];
+
+        $setting->blogs_data = [
+            [
+                'id' => 1,
+                'title' => '10 Effective Home Workouts You Can Do Anywhere',
+                'category' => 'Workouts',
+                'date' => 'Apr 25, 2025',
+                'author' => 'Sarah Johnson',
+                'image' => 'https://images.unsplash.com/photo-1518611012118-696072aa579a?q=80&w=700&auto=format&fit=crop',
+                'excerpt' => 'Stay consistent even on busy days with these 20-minute bodyweight circuits designed by our head coaches.',
+                'content' => 'Consistency beats intensity when building a lifelong fitness habit. Combine squats, push-ups, mountain climbers, and planks in a 4-round EMOM routine for full-body conditioning anywhere.',
+            ],
+            [
+                'id' => 2,
+                'title' => 'Healthy Eating Tips for a Better You',
+                'category' => 'Nutrition',
+                'date' => 'Apr 20, 2025',
+                'author' => 'Anna Taylor',
+                'image' => 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=700&auto=format&fit=crop',
+                'excerpt' => 'Simple macro-balanced meal prep strategies to fuel lean muscle recovery and steady daily energy.',
+                'content' => 'Pair lean protein with colorful fibrous vegetables and complex carbohydrates within 60 minutes after training to maximize recovery and keep cravings away.',
+            ],
+            [
+                'id' => 3,
+                'title' => 'How to Stay Motivated on Your Fitness Journey',
+                'category' => 'Mindset',
+                'date' => 'Apr 15, 2025',
+                'author' => 'Mike Anderson',
+                'image' => 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=700&auto=format&fit=crop',
+                'excerpt' => 'Practical goal-setting frameworks and habit trackers used by our top transformation members.',
+                'content' => 'Focus on small weekly milestones rather than overnight perfection. Training with a coach or community group boosts long-term adherence by over 70%.',
+            ],
+        ];
+
+        $setting->social_links = [
+            'facebook' => 'https://facebook.com',
+            'instagram' => 'https://instagram.com',
+            'youtube' => 'https://youtube.com',
+            'linkedin' => 'https://linkedin.com',
+        ];
+
+        $setting->enable_call_btn = true;
+        $setting->call_phone_number = '+1 555 123 4567';
+        $setting->enable_whatsapp_btn = true;
+        $setting->whatsapp_number = '+15551234567';
+
+        return $setting;
+    }
+
     public function applyTemplateDefaults($templateType = 'digital_agency', $force = false): self
     {
         $templateType = strtolower(trim($templateType));
@@ -3797,6 +4045,8 @@ class WbAgencySetting extends Model
             $templateType = 'real_estate';
         } elseif (in_array($templateType, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) {
             $templateType = 'salon_spa';
+        } elseif (in_array($templateType, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) {
+            $templateType = 'gym_fitness';
         } elseif (in_array($templateType, ['digital_agency', 'agency', 'design_agency', 'agency_template'])) {
             $templateType = 'digital_agency';
         } else {
@@ -3979,6 +4229,10 @@ class WbAgencySetting extends Model
 
         if (!empty($dummy->salon_spa_data) && (empty($this->salon_spa_data) || $force)) {
             $this->salon_spa_data = $dummy->salon_spa_data;
+        }
+
+        if (!empty($dummy->gym_fitness_data) && (empty($this->gym_fitness_data) || $force)) {
+            $this->gym_fitness_data = $dummy->gym_fitness_data;
         }
 
         if (!empty($dummy->fare_calculator_data) && (empty($this->fare_calculator_data) || $force)) {
