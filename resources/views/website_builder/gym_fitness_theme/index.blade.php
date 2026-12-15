@@ -144,13 +144,10 @@
             </div>
 
             <div class="gf-video-promo-card">
+                <img src="{{ $testiImg }}" alt="Your Health Our Priority">
                 <div style="position:relative; z-index:2; max-width:56%;">
                     <h3 class="fw-black text-dark mb-0" style="font-size:20px; line-height:1.2;">Your Health<br>Our Priority</h3>
                 </div>
-                <a href="{{ $gf['about_video_url'] ?? '#classes' }}" class="gf-video-play" aria-label="Play Video">
-                    <i class="fa-solid fa-play"></i>
-                </a>
-                <img src="{{ $testiImg }}" alt="Your Health Our Priority">
             </div>
         </div>
     </div>
@@ -347,13 +344,12 @@
             </div>
 
             <div class="gf-news-dark-card">
-                <div class="mb-2"><i class="fa-regular fa-envelope fs-3" style="color:var(--gf-lime);"></i></div>
-                <h4 class="fw-bold fs-6 mb-1">{{ $gf['newsletter_title'] ?? 'Subscribe to Our Newsletter' }}</h4>
-                <p class="small mb-0" style="color:rgba(255,255,255,0.72);">{{ $gf['newsletter_subtitle'] ?? 'Get fitness tips, special offers and more.' }}</p>
-                <form class="gf-news-input-row" onsubmit="event.preventDefault(); alert('Thank you for subscribing to {{ addslashes($agency->site_title ?? 'FitZone') }}!'); this.reset();">
-                    <input type="email" required placeholder="Your Email Address">
-                    <button type="submit" class="gf-btn-lime py-1 px-3" style="font-size:12px;">Subscribe</button>
-                </form>
+                <div class="mb-2"><i class="fa-solid fa-dumbbell fs-3" style="color:var(--gf-lime);"></i></div>
+                <h4 class="fw-bold fs-6 mb-1">{{ ($gf['newsletter_title'] ?? '') && !str_contains(strtolower($gf['newsletter_title']), 'subscribe') ? $gf['newsletter_title'] : 'Book Your Fitness Package' }}</h4>
+                <p class="small mb-3" style="color:rgba(255,255,255,0.78);">{{ ($gf['newsletter_subtitle'] ?? '') && !str_contains(strtolower($gf['newsletter_subtitle']), 'newsletter') && !str_contains(strtolower($gf['newsletter_subtitle']), 'tips') ? $gf['newsletter_subtitle'] : 'Reserve your membership plan or start a 7-day free trial today.' }}</p>
+                <button type="button" class="gf-btn-lime w-100 py-2" onclick="gfOpenJoinModal('Premium Plan')">
+                    Book Package <i class="fa-solid fa-arrow-right ms-1"></i>
+                </button>
             </div>
         </div>
     </div>

@@ -175,10 +175,10 @@ body.gf-body {
 .gf-hero-slide {
   display: none;
   position: relative;
-  min-height: 490px;
+  min-height: 580px;
   background-size: cover;
   background-position: right center;
-  padding: 46px 0 54px;
+  padding: 64px 0 72px;
 }
 .gf-hero-slide.active {
   display: flex;
@@ -186,24 +186,6 @@ body.gf-body {
   animation: gfFade 0.45s ease;
 }
 @keyframes gfFade { from { opacity: 0.45; } to { opacity: 1; } }
-.gf-hero-slide::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.94) 44%, rgba(255,255,255,0.45) 68%, rgba(255,255,255,0.02) 100%);
-}
-.gf-hero-slide::after {
-  content: '';
-  position: absolute;
-  left: -40px;
-  bottom: -24px;
-  width: 240px;
-  height: 70px;
-  background: rgba(126, 211, 33, 0.35);
-  border-radius: 50%;
-  filter: blur(18px);
-  pointer-events: none;
-}
 .gf-hero-inner {
   position: relative;
   z-index: 2;
@@ -428,39 +410,21 @@ body.gf-body {
   position: relative;
   border-radius: 22px;
   overflow: hidden;
-  min-height: 270px;
-  background: linear-gradient(135deg, #ECFCCB 0%, #BEF264 55%, #84CC16 100%);
-  padding: 24px;
+  height: 285px;
+  background: #ECFCCB;
+  padding: 22px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  box-shadow: 0 16px 34px rgba(132, 204, 22, 0.22);
+  justify-content: flex-start;
+  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.10);
 }
 .gf-video-promo-card img {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 65%;
-  height: 92%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  object-position: top center;
-  mask-image: linear-gradient(to left, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%);
-  -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%);
-}
-.gf-video-play {
-  position: relative;
-  z-index: 2;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: rgba(17, 24, 39, 0.85);
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  text-decoration: none;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+  object-position: center;
 }
 
 /* Trainers & Classes Full-Width 5-Col */
@@ -811,11 +775,30 @@ body.gf-body {
 @media (max-width: 991px) {
   .gf-nav, .gf-header-right { display: none; }
   .gf-burger { display: inline-flex; align-items: center; justify-content: center; }
-  .gf-hero-slide { min-height: 360px; padding: 30px 0 42px; }
+  .gf-hero-slide {
+    min-height: 280px;
+    padding: 24px 0 34px;
+    background-size: cover;
+    background-position: right center;
+  }
+  .gf-hero-content { max-width: 62%; }
+  .gf-hero-pill { font-size: 10px; padding: 4px 10px; margin-bottom: 8px; }
+  .gf-hero-title { font-size: 22px; margin-bottom: 6px; }
+  .gf-hero-sub { font-size: 11.5px; line-height: 1.4; margin-bottom: 12px; }
+  .gf-hero-btns { gap: 8px; margin-bottom: 14px; }
+  .gf-hero-btns .gf-btn-lime, .gf-hero-btns .gf-btn-outline { font-size: 11px; padding: 7px 12px; }
+  .gf-hero-stats { gap: 10px; }
+  .gf-hero-stat-icon { width: 26px; height: 26px; font-size: 11px; border-radius: 7px; }
+  .gf-hero-stat strong { font-size: 13px; }
+  .gf-hero-stat small { font-size: 9.5px; }
+  .gf-hero-arrow { width: 28px; height: 28px; font-size: 11px; }
+  .gf-hero-arrow.prev { left: 6px; }
+  .gf-hero-arrow.next { right: 6px; }
   .gf-about-3col, .gf-plans-3, .gf-testi-row { grid-template-columns: 1fr; }
   .gf-svc-card, .gf-trainer-card, .gf-class-card, .gf-testi-card, .gf-blog-vcard { flex: 0 0 100%; min-width: 100%; }
-  .gf-footer-grid { grid-template-columns: 1fr 1fr; }
-  .gf-footer { padding-bottom: 92px; }
+  .gf-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
+  .gf-footer-grid > div:first-child { grid-column: 1 / -1; }
+  .gf-footer { padding-bottom: 108px; }
   .gf-bottom-nav {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -846,5 +829,5 @@ body.gf-body {
   .gf-bnav-item.active { color: var(--gf-lime); }
 }
 @media (max-width: 575px) {
-  .gf-footer-grid { grid-template-columns: 1fr; }
+  .gf-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
 }
