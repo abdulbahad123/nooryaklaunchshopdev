@@ -141,18 +141,18 @@ body.gf-body {
   justify-content: center;
   gap: 8px;
   background: #FFFFFF;
-  color: var(--gf-dark) !important;
+  color: var(--gf-lime-dark) !important;
   font-weight: 700;
   font-size: 13.5px;
   padding: 9px 18px;
   border-radius: 999px;
-  border: 1.5px solid #D1D5DB;
+  border: 2px solid var(--gf-lime-dark);
   text-decoration: none;
   cursor: pointer;
   transition: all 0.2s;
   white-space: nowrap;
 }
-.gf-btn-outline:hover { border-color: var(--gf-lime-dark); background: #F9FAFB; }
+.gf-btn-outline:hover { border-color: var(--gf-lime); background: var(--gf-lime-soft); color: var(--gf-lime-dark) !important; }
 .gf-burger {
   display: none;
   background: #F3F4F6;
@@ -520,8 +520,8 @@ body.gf-body {
   border-radius: 26px;
   padding: 34px 30px;
   display: grid;
-  grid-template-columns: 0.85fr 2.2fr 0.75fr;
-  gap: 22px;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 2.35fr) minmax(0, 0.72fr);
+  gap: 20px;
   align-items: center;
   position: relative;
   overflow: hidden;
@@ -548,22 +548,24 @@ body.gf-body {
 .gf-toggle-btn.active { background: var(--gf-lime); color: #fff; }
 .gf-plans-3 {
   display: flex;
-  gap: 16px;
+  gap: 14px;
   overflow-x: auto;
   scrollbar-width: none;
   scroll-snap-type: x mandatory;
   padding-top: 14px;
+  width: 100%;
   min-width: 0;
 }
 .gf-plans-3::-webkit-scrollbar { display: none; }
 .gf-plan-card {
-  flex: 0 0 calc((100% - 32px) / 3);
-  min-width: 215px;
+  flex: 0 0 calc((100% - 28px) / 3);
+  min-width: 0;
+  box-sizing: border-box;
   scroll-snap-align: start;
   background: #FFFFFF;
   border: 1px solid #E5E7EB;
   border-radius: 18px;
-  padding: 20px 16px;
+  padding: 20px 15px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -791,24 +793,30 @@ body.gf-body {
   .gf-nav, .gf-header-right { display: none; }
   .gf-burger { display: inline-flex; align-items: center; justify-content: center; }
   .gf-hero-slide {
-    min-height: 280px;
-    padding: 24px 0 34px;
-    background-size: cover;
-    background-position: right center;
+    min-height: 210px;
+    padding: 16px 0 26px;
+    background-size: 100% 100%;
+    background-position: center center;
+    background-repeat: no-repeat;
   }
-  .gf-hero-content { max-width: 62%; }
-  .gf-hero-pill { font-size: 10px; padding: 4px 10px; margin-bottom: 8px; }
-  .gf-hero-title { font-size: 22px; margin-bottom: 6px; }
-  .gf-hero-sub { font-size: 11.5px; line-height: 1.4; margin-bottom: 12px; }
-  .gf-hero-btns { gap: 8px; margin-bottom: 14px; }
-  .gf-hero-btns .gf-btn-lime, .gf-hero-btns .gf-btn-outline { font-size: 11px; padding: 7px 12px; }
-  .gf-hero-stats { gap: 10px; }
-  .gf-hero-stat-icon { width: 26px; height: 26px; font-size: 11px; border-radius: 7px; }
-  .gf-hero-stat strong { font-size: 13px; }
-  .gf-hero-stat small { font-size: 9.5px; }
-  .gf-hero-arrow { width: 28px; height: 28px; font-size: 11px; }
-  .gf-hero-arrow.prev { left: 6px; }
-  .gf-hero-arrow.next { right: 6px; }
+  .gf-hero-content { max-width: 56%; }
+  .gf-hero-pill { font-size: 9px; padding: 3px 8px; margin-bottom: 6px; }
+  .gf-hero-title { font-size: 16px; line-height: 1.12; margin-bottom: 5px; }
+  .gf-hero-sub { font-size: 10px; line-height: 1.35; margin-bottom: 10px; }
+  .gf-hero-btns { gap: 6px; margin-bottom: 10px; flex-wrap: nowrap; }
+  .gf-hero-btns .gf-btn-lime, .gf-hero-btns .gf-btn-outline { font-size: 9.5px; padding: 5px 9px; gap: 4px; }
+  .gf-hero-stats { gap: 8px; }
+  .gf-hero-stat { gap: 5px; }
+  .gf-hero-stat-icon { width: 22px; height: 22px; font-size: 9.5px; border-radius: 6px; }
+  .gf-hero-stat strong { font-size: 11px; }
+  .gf-hero-stat small { font-size: 8px; }
+  .gf-hero-arrow { width: 26px; height: 26px; font-size: 10px; }
+  .gf-hero-arrow.prev { left: 4px; }
+  .gf-hero-arrow.next { right: 4px; }
+  .gf-pricing-shell { padding: 22px 14px; border-radius: 20px; gap: 16px; }
+  .gf-pricing-shell > div:first-child { text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .gf-pricing-shell .gf-about-checks { align-items: center; margin: 10px 0 14px; }
+  .gf-plans-3 { padding-top: 16px; gap: 12px; }
   .gf-about-3col, .gf-testi-row { grid-template-columns: 1fr; }
   .gf-svc-card, .gf-trainer-card, .gf-class-card, .gf-plan-card, .gf-testi-card, .gf-blog-vcard { flex: 0 0 100%; min-width: 100%; }
   .gf-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
