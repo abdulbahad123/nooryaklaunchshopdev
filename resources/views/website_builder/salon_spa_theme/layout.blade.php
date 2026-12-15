@@ -331,5 +331,6 @@ document.getElementById('ssApptForm')?.addEventListener('submit', function(e) {
 });
 </script>
 @yield('scripts')
+@include('website_builder.partials.form_submit_guard')
 </body>
 </html>

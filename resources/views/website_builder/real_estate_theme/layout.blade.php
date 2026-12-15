@@ -259,5 +259,6 @@
 </nav>
 
 @stack('scripts')
+@include('website_builder.partials.form_submit_guard')
 </body>
 </html>

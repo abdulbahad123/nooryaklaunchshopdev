@@ -759,5 +759,6 @@
 @yield('scripts')
 @include('website_builder.partials.launch_celebration')
 @include('website_builder.partials.floating_call_whatsapp')
+@include('website_builder.partials.form_submit_guard')
 </body>
 </html>
