@@ -3834,7 +3834,7 @@ class WbAgencySetting extends Model
         $setting->hero_badge = 'Stronger. Healthier. Happier.';
         $setting->hero_title = "Transform Your\nFitness Journey";
         $setting->hero_subtitle = 'Get fit, stay healthy and achieve your goals with our expert trainers and world-class facilities.';
-        $setting->hero_image = 'assets/website_builder/Templates/Gym_fitness/hero_fitness.jpg';
+        $setting->hero_image = 'assets/website_builder/Templates/Gym_fitness/Dynamic Fitness Training Banner.png';
         $setting->primary_btn_text = 'Start Free Trial';
         $setting->primary_btn_url = '#pricing';
         $setting->secondary_btn_text = 'Watch Video';
@@ -3887,7 +3887,7 @@ class WbAgencySetting extends Model
                     'btn_text' => 'Start Free Trial',
                     'secondary_btn_text' => 'Watch Video',
                     'accent_text' => "Your Fitness\nOur Priority",
-                    'image' => 'assets/website_builder/Templates/Gym_fitness/hero_fitness.jpg',
+                    'image' => 'assets/website_builder/Templates/Gym_fitness/Dynamic Fitness Training Banner.png',
                 ],
                 [
                     'eyebrow' => 'Elite Strength & Conditioning.',
@@ -3896,13 +3896,13 @@ class WbAgencySetting extends Model
                     'btn_text' => 'Book Free Session',
                     'secondary_btn_text' => 'Explore Classes',
                     'accent_text' => "Train Hard\nLive Strong",
-                    'image' => 'assets/website_builder/Templates/Gym_fitness/class_strength.jpg',
+                    'image' => 'assets/website_builder/Templates/Gym_fitness/Focused Strength in a Modern Gym.png',
                 ],
             ],
             'about_eyebrow' => 'ABOUT FITZONE',
             'about_title' => "More Than a Gym\nIt's a Lifestyle",
             'about_desc' => 'At FitZone, we believe fitness is not just about looks, but about a healthier, happier and more confident you. Our state-of-the-art facilities, expert trainers and supportive community help you reach your goals faster.',
-            'about_image' => 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?q=80&w=900&auto=format&fit=crop',
+            'about_image' => 'assets/website_builder/Templates/Gym_fitness/Focused Dumbbell Curl in Modern Gym.png',
             'about_video_url' => '#classes',
             'about_btn_text' => 'Learn More',
             'trainers_title' => 'Our Expert Trainers',
@@ -3925,8 +3925,8 @@ class WbAgencySetting extends Model
                 [
                     'name' => 'Basic Plan',
                     'tagline' => 'Perfect for beginners',
-                    'monthly_price' => '$29',
-                    'yearly_price' => '$23',
+                    'monthly_price' => '₹1,499',
+                    'yearly_price' => '₹1,199',
                     'is_popular' => false,
                     'popular_badge' => '',
                     'features' => "Access to Gym\nGroup Classes\nBasic Support",
@@ -3935,8 +3935,8 @@ class WbAgencySetting extends Model
                 [
                     'name' => 'Premium Plan',
                     'tagline' => 'For serious fitness lovers',
-                    'monthly_price' => '$49',
-                    'yearly_price' => '$39',
+                    'monthly_price' => '₹2,499',
+                    'yearly_price' => '₹1,999',
                     'is_popular' => true,
                     'popular_badge' => 'Most Popular',
                     'features' => "Personal Training\nNutrition Guidance\nPriority Support",
@@ -3945,8 +3945,8 @@ class WbAgencySetting extends Model
                 [
                     'name' => 'Elite Plan',
                     'tagline' => 'For ultimate results',
-                    'monthly_price' => '$79',
-                    'yearly_price' => '$63',
+                    'monthly_price' => '₹3,999',
+                    'yearly_price' => '₹3,199',
                     'is_popular' => false,
                     'popular_badge' => '',
                     'features' => "Personal Training\nNutrition Plan\nVIP Support",
@@ -3955,7 +3955,7 @@ class WbAgencySetting extends Model
             ],
             'testimonials_title' => 'What Our Members Say',
             'testimonials_subtitle' => 'Real people. Real results.',
-            'testimonial_banner_image' => 'https://images.unsplash.com/photo-1594381898411-846e7d193883?q=80&w=700&auto=format&fit=crop',
+            'testimonial_banner_image' => 'assets/website_builder/Templates/Gym_fitness/Athletic Woman Curling Dumbbells in a Green Gym Setting.png',
             'blog_title' => 'Latest Blog & Tips',
             'blog_subtitle' => 'Stay informed with expert tips and fitness advice.',
             'blog_btn_text' => 'View All Blogs',

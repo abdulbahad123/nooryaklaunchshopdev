@@ -82,11 +82,11 @@
             </div>
             <div class="col-md-3">
                 <label class="form-label fw-semibold small">Monthly Price *</label>
-                <input type="text" class="form-control" name="item[monthly_price]" value="{{ $item['monthly_price'] ?? '$29' }}" required>
+                <input type="text" class="form-control" name="item[monthly_price]" value="{{ $item['monthly_price'] ?? '₹1,499' }}" required>
             </div>
             <div class="col-md-3">
                 <label class="form-label fw-semibold small">Yearly Price (per mo) *</label>
-                <input type="text" class="form-control" name="item[yearly_price]" value="{{ $item['yearly_price'] ?? '$23' }}" required>
+                <input type="text" class="form-control" name="item[yearly_price]" value="{{ $item['yearly_price'] ?? '₹1,199' }}" required>
             </div>
             <div class="col-md-3">
                 <label class="form-label fw-semibold small">Popular Badge Text</label>

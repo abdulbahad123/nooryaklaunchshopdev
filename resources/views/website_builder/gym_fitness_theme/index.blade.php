@@ -21,11 +21,11 @@
     $testimonials = !empty($agency->testimonials_data) && is_array($agency->testimonials_data) ? $agency->testimonials_data : \App\Models\WebsiteBuilder\WbAgencySetting::createGymFitnessDefaultInstance()->testimonials_data;
     $blogs = !empty($agency->blogs_data) && is_array($agency->blogs_data) ? $agency->blogs_data : \App\Models\WebsiteBuilder\WbAgencySetting::createGymFitnessDefaultInstance()->blogs_data;
 
-    $aboutImgRaw = trim((string)($gf['about_image'] ?? 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?q=80&w=900&auto=format&fit=crop'));
-    $aboutImg = str_starts_with($aboutImgRaw, 'http') ? $aboutImgRaw : asset(ltrim($aboutImgRaw, '/'));
+    $aboutImgRaw = trim((string)($gf['about_image'] ?? 'assets/website_builder/Templates/Gym_fitness/Focused Dumbbell Curl in Modern Gym.png'));
+    $aboutImg = str_replace(' ', '%20', str_starts_with($aboutImgRaw, 'http') ? $aboutImgRaw : asset(ltrim($aboutImgRaw, '/')));
 
-    $testiImgRaw = trim((string)($gf['testimonial_banner_image'] ?? 'https://images.unsplash.com/photo-1594381898411-846e7d193883?q=80&w=700&auto=format&fit=crop'));
-    $testiImg = str_starts_with($testiImgRaw, 'http') ? $testiImgRaw : asset(ltrim($testiImgRaw, '/'));
+    $testiImgRaw = trim((string)($gf['testimonial_banner_image'] ?? 'assets/website_builder/Templates/Gym_fitness/Athletic Woman Curling Dumbbells in a Green Gym Setting.png'));
+    $testiImg = str_replace(' ', '%20', str_starts_with($testiImgRaw, 'http') ? $testiImgRaw : asset(ltrim($testiImgRaw, '/')));
 @endphp
 
 <!-- 1. HERO BANNER SLIDER -->
@@ -256,10 +256,10 @@
                         <div>
                             <div class="fw-bold fs-6 text-dark">{{ $pl['name'] ?? '' }}</div>
                             <div class="small text-muted">{{ $pl['tagline'] ?? '' }}</div>
-                            <div class="gf-plan-price">
-                                <span class="gf-price-val" data-monthly="{{ $pl['monthly_price'] ?? '$29' }}" data-yearly="{{ $pl['yearly_price'] ?? '$23' }}">{{ $pl['monthly_price'] ?? '$29' }}</span>
-                                <small>/month</small>
-                            </div>
+                                <div class="gf-plan-price">
+                                    <span class="gf-price-val" data-monthly="{{ $pl['monthly_price'] ?? '₹1,499' }}" data-yearly="{{ $pl['yearly_price'] ?? '₹1,199' }}">{{ $pl['monthly_price'] ?? '₹1,499' }}</span>
+                                    <small>/month</small>
+                                </div>
                             <ul class="gf-plan-features">
                                 @foreach($feats as $ft)
                                     <li><i class="fa-solid fa-check"></i>{{ $ft }}</li>

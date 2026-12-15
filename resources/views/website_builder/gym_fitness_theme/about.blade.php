@@ -7,8 +7,8 @@
     $gf = array_merge($gfDefaults, \App\Models\WebsiteBuilder\WbAgencySetting::safeJsonDecodeArray($agency->gym_fitness_data ?? []));
     $stats = !empty($agency->stats_data) && is_array($agency->stats_data) ? $agency->stats_data : \App\Models\WebsiteBuilder\WbAgencySetting::createGymFitnessDefaultInstance()->stats_data;
     $trainers = !empty($agency->team_members_data) && is_array($agency->team_members_data) ? $agency->team_members_data : \App\Models\WebsiteBuilder\WbAgencySetting::createGymFitnessDefaultInstance()->team_members_data;
-    $aboutImgRaw = trim((string)($gf['about_image'] ?? 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?q=80&w=900&auto=format&fit=crop'));
-    $aboutImg = str_starts_with($aboutImgRaw, 'http') ? $aboutImgRaw : asset(ltrim($aboutImgRaw, '/'));
+    $aboutImgRaw = trim((string)($gf['about_image'] ?? 'assets/website_builder/Templates/Gym_fitness/Focused Dumbbell Curl in Modern Gym.png'));
+    $aboutImg = str_replace(' ', '%20', str_starts_with($aboutImgRaw, 'http') ? $aboutImgRaw : asset(ltrim($aboutImgRaw, '/')));
 @endphp
 
 <section class="py-5 text-white" style="background:linear-gradient(135deg, #111827 0%, #1F2937 100%); border-bottom:3px solid var(--gf-lime);">
