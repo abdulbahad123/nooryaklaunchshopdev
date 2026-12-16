@@ -19,19 +19,27 @@
       ->whereRaw('LOWER(term) = ?', ['yearly'])
       ->get();
 
-  $standardPkg = $yearlyActivePkgs->first(fn($p) => stripos($p->title, 'standard') !== false);
-  $premiumPkg  = $yearlyActivePkgs->first(fn($p) => stripos($p->title, 'premium') !== false);
+  $monthlyActivePkgs = \App\Models\Package::where('status', '1')
+      ->whereRaw('LOWER(term) = ?', ['monthly'])
+      ->get();
 
-  $plans = collect();
-  if ($standardPkg) {
-      $plans->push($standardPkg);
-  }
-  if ($premiumPkg) {
-      $plans->push($premiumPkg);
-  }
-  if ($plans->isEmpty()) {
-      $plans = $yearlyActivePkgs->take(2)->values();
-  }
+  $buildTermPlans = function ($pkgs) {
+      $std = $pkgs->first(fn($p) => stripos($p->title, 'standard') !== false);
+      $prm = $pkgs->first(fn($p) => stripos($p->title, 'premium') !== false);
+      $out = collect();
+      if ($std) $out->push($std);
+      if ($prm) $out->push($prm);
+      if ($out->isEmpty()) $out = $pkgs->take(2)->values();
+      return $out;
+  };
+
+  $yearlyPlans = $buildTermPlans($yearlyActivePkgs);
+  $monthlyPlans = $buildTermPlans($monthlyActivePkgs);
+  $hasMonthlyPlans = $monthlyPlans->isNotEmpty();
+  $hasYearlyPlans = $yearlyPlans->isNotEmpty();
+  $defaultTerm = $hasYearlyPlans ? 'yearly' : 'monthly';
+  $plans = $yearlyPlans->map(fn($p) => ['pkg' => $p, 'term' => 'yearly'])
+      ->concat($monthlyPlans->map(fn($p) => ['pkg' => $p, 'term' => 'monthly']));
 
   $formatPlanFeatures = function ($package) use ($allFeatures) {
       $pFeatures = json_decode($package->features, true) ?: [];
@@ -158,18 +166,30 @@
 @endphp
 
 <section class="ls-pricing-showcase pricing-v2-section" data-aos="fade-up">
-  <div class="ls-yearly-banner-note">
+  <div class="ls-yearly-banner-note" style="display:flex; flex-direction:column; align-items:center; gap:12px;">
     <span class="ls-yearly-banner-pill">
       <i class="fas fa-gift"></i>
       <span>{{ __('Annual E-Commerce Plans · Includes Free Domain on Ecom Premium & Enterprise') }}</span>
     </span>
+    @if($hasMonthlyPlans && $hasYearlyPlans)
+      <div class="ls-billing-toggle" role="tablist" aria-label="Billing Period" style="display:inline-flex; background:#F1F5F9; border:1px solid #E2E8F0; border-radius:999px; padding:4px; gap:4px;">
+        <button type="button" class="ls-billing-btn {{ $defaultTerm === 'monthly' ? 'active' : '' }}" data-term="monthly" onclick="lsSwitchBillingTerm('monthly')" style="border:none; border-radius:999px; padding:8px 20px; font-size:13.5px; font-weight:700; cursor:pointer; transition:all 0.2s; {{ $defaultTerm === 'monthly' ? 'background:#FF6B2C; color:#fff; box-shadow:0 4px 12px rgba(255,107,44,0.28);' : 'background:transparent; color:#475569;' }}">
+          {{ __('Monthly Plan') }}
+        </button>
+        <button type="button" class="ls-billing-btn {{ $defaultTerm === 'yearly' ? 'active' : '' }}" data-term="yearly" onclick="lsSwitchBillingTerm('yearly')" style="border:none; border-radius:999px; padding:8px 20px; font-size:13.5px; font-weight:700; cursor:pointer; transition:all 0.2s; {{ $defaultTerm === 'yearly' ? 'background:#FF6B2C; color:#fff; box-shadow:0 4px 12px rgba(255,107,44,0.28);' : 'background:transparent; color:#475569;' }}">
+          {{ __('Yearly Plan') }}
+        </button>
+      </div>
+    @endif
   </div>
 
   <!-- Laptop: 3-Column Row (Ecom Standard | Ecom Premium | Enterprise) -->
   <!-- Mobile: 2-Column Row (Ecom Standard | Ecom Premium) + Enterprise Full Width Below -->
   <div class="ls-plans-grid {{ $showEnterprise ? 'has-enterprise' : '' }}">
-    @foreach ($plans as $package)
+    @foreach ($plans as $planItem)
       @php
+        $package = $planItem['pkg'];
+        $planTermGroup = $planItem['term'];
         $rawPkgTitle = trim((string) ($package->title ?? ''));
         $titleKey = strtolower($rawPkgTitle);
         $isPremium = str_contains($titleKey, 'premium');
@@ -201,7 +221,7 @@
         $mobileVisibleCount = 5;
       @endphp
 
-      <article class="{{ $cardClasses }}">
+      <article class="{{ $cardClasses }}" data-ls-term="{{ $planTermGroup }}" style="{{ $planTermGroup !== $defaultTerm ? 'display:none;' : '' }}">
         <div class="ls-plan-topbar">
           <span class="ls-plan-brand">
             <span class="ls-plan-brand-icon">
@@ -520,5 +540,18 @@
         closeMobilePlanFeaturesModal();
       }
     });
+
+    function lsSwitchBillingTerm(term) {
+      document.querySelectorAll('.ls-billing-btn').forEach(function(btn) {
+        var active = btn.getAttribute('data-term') === term;
+        btn.classList.toggle('active', active);
+        btn.style.background = active ? '#FF6B2C' : 'transparent';
+        btn.style.color = active ? '#fff' : '#475569';
+        btn.style.boxShadow = active ? '0 4px 12px rgba(255,107,44,0.28)' : 'none';
+      });
+      document.querySelectorAll('.ls-plan-card[data-ls-term]').forEach(function(card) {
+        card.style.display = (card.getAttribute('data-ls-term') === term) ? '' : 'none';
+      });
+    }
   </script>
 @endonce
