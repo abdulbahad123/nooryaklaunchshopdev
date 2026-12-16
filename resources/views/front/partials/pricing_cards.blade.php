@@ -55,7 +55,6 @@
   $hasMonthlyPlans = $monthlyPlans->isNotEmpty();
   $hasYearlyPlans = $yearlyPlans->isNotEmpty();
   $defaultTerm = $hasYearlyPlans ? 'yearly' : 'monthly';
-  $activeCountForGrid = max($yearlyPlans->count(), $monthlyPlans->count()) + ($showEnterprise ? 1 : 0);
   $plans = $yearlyPlans->map(fn($p) => ['pkg' => $p, 'term' => 'yearly'])
       ->concat($monthlyPlans->map(fn($p) => ['pkg' => $p, 'term' => 'monthly']));
 
@@ -148,6 +147,7 @@
 
   $customSetting = \App\Models\CustomPackageSetting::getSettings();
   $showEnterprise = ($customSetting->enterprise_status ?? 1) == 1;
+  $activeCountForGrid = max($yearlyPlans->count(), $monthlyPlans->count()) + ($showEnterprise ? 1 : 0);
 
   $standardBadgeText = !empty(trim((string) ($customSetting->standard_badge_text ?? '')))
       ? trim($customSetting->standard_badge_text)
