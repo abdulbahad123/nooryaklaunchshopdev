@@ -176,8 +176,21 @@
         <div class="gf-footer-bottom">
             <div>&copy; {{ date('Y') }} {{ $siteTitle }}. All rights reserved.</div>
             <div>
-                <a href="{{ $privacyUrl }}" class="text-white-50 text-decoration-none me-2">Privacy Policy</a> |
-                <a href="{{ $termsUrl }}" class="text-white-50 text-decoration-none ms-2">Terms of Service</a>
+                @php
+                    $gfLegal = !empty($agency->footer_legal_links) && is_array($agency->footer_legal_links)
+                        ? $agency->footer_legal_links
+                        : [['title' => 'Privacy Policy', 'slug' => 'privacy'], ['title' => 'Terms & Conditions', 'slug' => 'terms']];
+                @endphp
+                @foreach($gfLegal as $li => $ll)
+                    @php
+                        $lSlug = strtolower(trim(ltrim((string)($ll['slug'] ?? ($ll['url'] ?? \Illuminate\Support\Str::slug($ll['title'] ?? 'policy'))), '#/')));
+                        if ($lSlug === 'privacy-policy' || $lSlug === '') $lSlug = 'privacy';
+                        if ($lSlug === 'terms-and-conditions' || $lSlug === 'terms--conditions') $lSlug = 'terms';
+                        $lHref = $isCustomDom ? url('/policy/' . $lSlug) : ($baseSub ? route('website-builder.subdomain.policy', ['subdomain' => $baseSub, 'slug' => $lSlug]) : route('website-builder.templates.gym_fitness.policy', ['slug' => $lSlug]));
+                    @endphp
+                    @if($li > 0)<span class="mx-2 text-white-50">|</span>@endif
+                    <a href="{{ $lHref }}" class="text-white-50 text-decoration-none">{{ $ll['title'] ?? 'Policy' }}</a>
+                @endforeach
             </div>
         </div>
     </div>

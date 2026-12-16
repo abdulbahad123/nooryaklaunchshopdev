@@ -17,15 +17,29 @@
         $doctorsUrl   = $isCustomDom ? url('/portfolio') : ($baseSub ? route('website-builder.subdomain.portfolio', ['subdomain' => $baseSub]) : route('website-builder.templates.doctor_clinic.portfolio'));
         $blogsUrl     = $isCustomDom ? url('/blogs') : ($baseSub ? route('website-builder.subdomain.blogs', ['subdomain' => $baseSub]) : route('website-builder.templates.doctor_clinic.blogs'));
         $contactUrl   = $isCustomDom ? url('/contact') : ($baseSub ? route('website-builder.subdomain.contact', ['subdomain' => $baseSub]) : route('website-builder.templates.doctor_clinic.contact'));
-        $privacyUrl   = $isCustomDom ? url('/policy/privacy-policy') : ($baseSub ? route('website-builder.subdomain.policy', ['subdomain' => $baseSub, 'slug' => 'privacy-policy']) : route('website-builder.templates.doctor_clinic.policy', ['slug' => 'privacy-policy']));
-        $termsUrl     = $isCustomDom ? url('/policy/terms-and-conditions') : ($baseSub ? route('website-builder.subdomain.policy', ['subdomain' => $baseSub, 'slug' => 'terms-and-conditions']) : route('website-builder.templates.doctor_clinic.policy', ['slug' => 'terms-and-conditions']));
-        $cookieUrl    = $isCustomDom ? url('/policy/cookie-policy') : ($baseSub ? route('website-builder.subdomain.policy', ['subdomain' => $baseSub, 'slug' => 'cookie-policy']) : route('website-builder.templates.doctor_clinic.policy', ['slug' => 'cookie-policy']));
-        $refundUrl    = $isCustomDom ? url('/policy/refund-policy') : ($baseSub ? route('website-builder.subdomain.policy', ['subdomain' => $baseSub, 'slug' => 'refund-policy']) : route('website-builder.templates.doctor_clinic.policy', ['slug' => 'refund-policy']));
+        $defaultLegal = [
+            ['title' => 'Privacy Policy',     'slug' => 'privacy',    'url' => 'privacy'],
+            ['title' => 'Terms & Conditions', 'slug' => 'terms',      'url' => 'terms'],
+            ['title' => 'Disclaimer',         'slug' => 'disclaimer', 'url' => 'disclaimer'],
+            ['title' => 'Refund Policy',      'slug' => 'refund',     'url' => 'refund'],
+        ];
+        $legalLinks = !empty($agency->footer_legal_links) && is_array($agency->footer_legal_links) ? $agency->footer_legal_links : $defaultLegal;
+        $resolveLegalUrl = function($l) use ($isCustomDom, $baseSub) {
+            $title = $l['title'] ?? 'Policy';
+            $slug = $l['slug'] ?? ($l['url'] ?? \Illuminate\Support\Str::slug($title));
+            $slugClean = strtolower(trim(ltrim((string)$slug, '#/')));
+            if (empty($slugClean) || $slugClean === 'privacy-policy') $slugClean = 'privacy';
+            if ($slugClean === 'terms--conditions' || $slugClean === 'terms-and-conditions') $slugClean = 'terms';
+            return $isCustomDom ? url('/policy/' . $slugClean) : ($baseSub ? route('website-builder.subdomain.policy', ['subdomain' => $baseSub, 'slug' => $slugClean]) : route('website-builder.templates.doctor_clinic.policy', ['slug' => $slugClean]));
+        };
 
         $servicesList = !empty($agency->services_data) && is_array($agency->services_data) ? $agency->services_data : \App\Models\WebsiteBuilder\WbAgencySetting::createDoctorClinicDefaultInstance()->services_data;
         $doctorsList  = !empty($agency->team_members_data) && is_array($agency->team_members_data) ? $agency->team_members_data : \App\Models\WebsiteBuilder\WbAgencySetting::createDoctorClinicDefaultInstance()->team_members_data;
-        $logoUrl = !empty($agency->site_logo) ? (str_starts_with($agency->site_logo, 'http') ? $agency->site_logo : asset(ltrim($agency->site_logo, '/'))) : null;
-        $footerLogoUrl = !empty($agency->footer_logo) ? (str_starts_with($agency->footer_logo, 'http') ? $agency->footer_logo : asset(ltrim($agency->footer_logo, '/'))) : $logoUrl;
+        $logoRaw = trim((string)($agency->site_logo ?: ($agency->header_logo ?? '')));
+        $logoUrl = $logoRaw !== '' ? (str_starts_with($logoRaw, 'http') ? $logoRaw : asset(ltrim($logoRaw, '/'))) : null;
+        $footerLogoRaw = trim((string)($agency->footer_logo ?: $logoRaw));
+        $footerLogoUrl = $footerLogoRaw !== '' ? (str_starts_with($footerLogoRaw, 'http') ? $footerLogoRaw : asset(ltrim($footerLogoRaw, '/'))) : $logoUrl;
+        $logoType = $agency->logo_type ?? ($logoUrl ? 'image' : 'text');
         $social = \App\Models\WebsiteBuilder\WbAgencySetting::safeJsonDecodeArray($agency->social_links ?? []);
     @endphp
     <title>{{ $siteName }} — Medical &amp; Healthcare</title>
@@ -41,7 +55,7 @@
 <header class="dc-header">
     <div class="dc-container dc-header-inner">
         <a href="{{ $homeUrl }}" class="dc-logo">
-            @if(($agency->logo_type ?? 'text') === 'image' && $logoUrl)
+            @if($logoType === 'image' && $logoUrl)
                 <img src="{{ $logoUrl }}" alt="{{ $siteName }}" style="max-height:42px; width:auto; object-fit:contain;">
             @else
                 <span class="dc-logo-icon"><i class="fa-solid fa-heart-pulse"></i></span>
@@ -103,7 +117,7 @@
         <div class="dc-footer-grid">
             <div>
                 <a href="{{ $homeUrl }}" class="dc-logo mb-3">
-                    @if(($agency->logo_type ?? 'text') === 'image' && $footerLogoUrl)
+                    @if($logoType === 'image' && $footerLogoUrl)
                         <img src="{{ $footerLogoUrl }}" alt="{{ $siteName }}" style="max-height:40px; width:auto; object-fit:contain;">
                     @else
                         <span class="dc-logo-icon"><i class="fa-solid fa-heart-pulse"></i></span>
@@ -152,19 +166,19 @@
             <div>
                 <h5>Policies</h5>
                 <ul class="dc-footer-links">
-                    <li><a href="{{ $privacyUrl }}">Privacy Policy</a></li>
-                    <li><a href="{{ $termsUrl }}">Terms &amp; Conditions</a></li>
-                    <li><a href="{{ $cookieUrl }}">Cookie Policy</a></li>
-                    <li><a href="{{ $refundUrl }}">Refund Policy</a></li>
+                    @foreach($legalLinks as $ll)
+                        <li><a href="{{ $resolveLegalUrl($ll) }}">{{ $ll['title'] ?? 'Policy' }}</a></li>
+                    @endforeach
                 </ul>
             </div>
         </div>
 
         <div class="dc-footer-bottom">
             <span>&copy; {{ date('Y') }} {{ $siteName }}. All rights reserved.</span>
-            <div class="d-flex gap-3">
-                <a href="{{ $privacyUrl }}" class="text-white-50 text-decoration-none">Privacy Policy</a>
-                <a href="{{ $termsUrl }}" class="text-white-50 text-decoration-none">Terms of Service</a>
+            <div class="d-flex gap-3 flex-wrap">
+                @foreach($legalLinks as $ll)
+                    <a href="{{ $resolveLegalUrl($ll) }}" class="text-white-50 text-decoration-none">{{ $ll['title'] ?? 'Policy' }}</a>
+                @endforeach
             </div>
         </div>
     </div>

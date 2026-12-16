@@ -1327,11 +1327,13 @@ class AgencyAdminController extends Controller
         };
 
         // Handle Site Logo File Upload or Text
+        $uploadedSiteLogo = false;
         if ($request->hasFile('site_logo_file')) {
             $uploadedPath = $saveUploadedFile($request->file('site_logo_file'), 'logo');
             if ($uploadedPath) {
                 $setting->site_logo = $uploadedPath;
                 $setting->logo_type = 'image';
+                $uploadedSiteLogo = true;
             } elseif ($request->has('site_logo') && !empty($request->input('site_logo'))) {
                 $setting->site_logo = $request->input('site_logo');
             }
@@ -1419,7 +1421,7 @@ class AgencyAdminController extends Controller
             $setting->portfolio_hero_image = $request->input('portfolio_hero_image');
         }
 
-        if ($request->has('logo_type'))          $setting->logo_type          = $request->input('logo_type');
+        if ($request->has('logo_type') && !$uploadedSiteLogo) $setting->logo_type = $request->input('logo_type');
         if ($request->has('site_title'))         $setting->site_title         = $request->input('site_title');
         if ($request->has('top_announcement'))   $setting->top_announcement   = $request->input('top_announcement');
         if ($request->has('email'))              $setting->email              = $request->input('email');

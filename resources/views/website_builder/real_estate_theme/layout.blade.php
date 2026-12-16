@@ -224,9 +224,21 @@
         <div class="re-footer-bottom">
             <div>{{ !empty($agency->footer_copyright) ? $agency->footer_copyright : ('© ' . date('Y') . ' ' . $brandFull . '. All Rights Reserved.') }}</div>
             <div>
-                <a href="{{ $privacyUrl }}">Privacy Policy</a>
-                <span style="margin:0 8px;opacity:.5;">|</span>
-                <a href="{{ $termsUrl }}">Terms &amp; Conditions</a>
+                @php
+                    $reLegal = !empty($agency->footer_legal_links) && is_array($agency->footer_legal_links)
+                        ? $agency->footer_legal_links
+                        : [['title' => 'Privacy Policy', 'slug' => 'privacy'], ['title' => 'Terms & Conditions', 'slug' => 'terms']];
+                @endphp
+                @foreach($reLegal as $li => $ll)
+                    @php
+                        $lSlug = strtolower(trim(ltrim((string)($ll['slug'] ?? ($ll['url'] ?? \Illuminate\Support\Str::slug($ll['title'] ?? 'policy'))), '#/')));
+                        if ($lSlug === 'privacy-policy' || $lSlug === '') $lSlug = 'privacy';
+                        if ($lSlug === 'terms-and-conditions' || $lSlug === 'terms--conditions') $lSlug = 'terms';
+                        $lHref = $sub ? route('website-builder.subdomain.policy', ['subdomain' => $sub, 'slug' => $lSlug]) : route('website-builder.templates.real_estate.policy', ['slug' => $lSlug]);
+                    @endphp
+                    @if($li > 0)<span style="margin:0 8px;opacity:.5;">|</span>@endif
+                    <a href="{{ $lHref }}">{{ $ll['title'] ?? 'Policy' }}</a>
+                @endforeach
             </div>
         </div>
     </div>
