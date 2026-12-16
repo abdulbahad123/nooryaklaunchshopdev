@@ -18,7 +18,7 @@
   $yearlyAllPkgs = \App\Models\Package::whereRaw('LOWER(term) = ?', ['yearly'])->get();
   $monthlyAllPkgs = \App\Models\Package::whereRaw('LOWER(term) = ?', ['monthly'])->get();
 
-  // Auto-clone missing Monthly counterparts for active Yearly plans (only if no row with same title exists)
+  // Auto-clone missing Monthly <-> Yearly counterparts for active plans (only if no row with same title exists)
   foreach ($yearlyAllPkgs->where('status', '1') as $yPkg) {
       $yTitleLow = strtolower(trim((string) $yPkg->title));
       $hasMonthlyRow = $monthlyAllPkgs->contains(fn($m) => strtolower(trim((string) $m->title)) === $yTitleLow);
@@ -27,6 +27,18 @@
               $cloned = $yPkg->replicate();
               $cloned->term = 'monthly';
               $cloned->price = max(99, round(((float) $yPkg->price) / 10));
+              $cloned->save();
+          } catch (\Throwable $e) {}
+      }
+  }
+  foreach ($monthlyAllPkgs->where('status', '1') as $mPkg) {
+      $mTitleLow = strtolower(trim((string) $mPkg->title));
+      $hasYearlyRow = $yearlyAllPkgs->contains(fn($y) => strtolower(trim((string) $y->title)) === $mTitleLow);
+      if (!$hasYearlyRow) {
+          try {
+              $cloned = $mPkg->replicate();
+              $cloned->term = 'yearly';
+              $cloned->price = max(499, round(((float) $mPkg->price) * 10));
               $cloned->save();
           } catch (\Throwable $e) {}
       }
