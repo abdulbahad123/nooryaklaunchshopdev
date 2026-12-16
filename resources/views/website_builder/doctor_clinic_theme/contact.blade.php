@@ -4,7 +4,7 @@
 @php
     $isCustomDom = request()->attributes->get('is_wb_agency_custom_domain') || request()->attributes->get('wb_custom_domain_resolved');
     $baseSub = !empty($subdomain) ? $subdomain : null;
-    $submitUrl = $isCustomDom ? url('/contact') : ($baseSub ? route('website-builder.subdomain.contact.submit', ['subdomain' => $baseSub]) : route('website-builder.templates.doctor_clinic.contact.submit'));
+    $submitUrl = $isCustomDom ? url('/contact') : route('website-builder.templates.doctor_clinic.contact.submit');
     $mapQuery = urlencode($agency->address ?? '123 Healthcare Blvd, New York, NY 10001');
 @endphp
 
@@ -43,6 +43,7 @@
                     <h4 class="fw-bold mb-3">Send Us a Message</h4>
                     <form action="{{ $submitUrl }}" method="POST">
                         @csrf
+                        <input type="hidden" name="subdomain" value="{{ $baseSub ?? '' }}">
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label small fw-semibold">Full Name *</label>
