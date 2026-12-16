@@ -9,6 +9,7 @@
 
     $heroSlides = !empty($dc['hero_slides']) ? array_values($dc['hero_slides']) : ($dcDefaults['hero_slides'] ?? []);
     $highlights = !empty($dc['about_highlights']) ? array_values($dc['about_highlights']) : ($dcDefaults['about_highlights'] ?? []);
+    $doctors    = !empty($agency->team_members_data) && is_array($agency->team_members_data) ? array_values($agency->team_members_data) : \App\Models\WebsiteBuilder\WbAgencySetting::createDoctorClinicDefaultInstance()->team_members_data;
 @endphp
 
 <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
@@ -176,6 +177,37 @@
                             <form action="{{ route('website-builder.agency-admin.doctor_clinic.item.delete') }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this highlight?');">
                                 @csrf @method('DELETE')
                                 <input type="hidden" name="kind" value="about_highlight"><input type="hidden" name="index" value="{{ $idx }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 3. OUR DOCTORS / MEDICAL TEAM LIST -->
+<div class="card border-0 shadow-sm rounded-4 p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="fa-solid fa-user-doctor text-primary me-2"></i>Our Doctors / Medical Team ({{ count($doctors) }})</h5>
+        <a href="{{ route('website-builder.agency-admin.section_item', ['type' => 'team']) }}" class="btn btn-sm btn-primary fw-bold">+ Add Doctor</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small"><tr><th>#</th><th>Photo</th><th>Doctor Name</th><th>Specialty / Role</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach($doctors as $idx => $doc)
+                    <tr>
+                        <td>{{ $idx + 1 }}</td>
+                        <td><img src="{{ str_starts_with($doc['image'] ?? '', 'http') ? $doc['image'] : asset(ltrim($doc['image'] ?? '', '/')) }}" style="width:44px; height:44px; object-fit:cover; border-radius:50%;"></td>
+                        <td class="fw-bold">{{ $doc['name'] ?? '' }}</td>
+                        <td class="small text-muted">{{ $doc['role'] ?? '' }}</td>
+                        <td class="text-end text-nowrap">
+                            <a href="{{ route('website-builder.agency-admin.section_item', ['type' => 'team', 'index' => $idx]) }}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i> Edit</a>
+                            <form action="{{ route('website-builder.agency-admin.section_item.delete') }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this doctor?');">
+                                @csrf @method('DELETE')
+                                <input type="hidden" name="type" value="team"><input type="hidden" name="index" value="{{ $idx }}">
                                 <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
                             </form>
                         </td>

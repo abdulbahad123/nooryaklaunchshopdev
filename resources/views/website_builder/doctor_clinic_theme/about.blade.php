@@ -23,9 +23,9 @@
         <div class="dc-about-3col">
             <div><img src="{{ $aboutImg }}" alt="CarePlus Clinic" class="dc-about-photo"></div>
             <div>
-                <h2 class="dc-sec-title mb-3">{{ $agency->story_title ?? ($dc['about_title'] ?? 'Our Medical Mission') }}</h2>
-                <p class="dc-sec-sub mb-4" style="line-height:1.7;">{{ $agency->story_text ?? ($dc['about_desc'] ?? '') }}</p>
-                <button type="button" class="dc-btn-primary" onclick="dcOpenApptModal('')">Book Appointment <i class="fa-solid fa-arrow-right"></i></button>
+                <h2 class="dc-sec-title mb-3">{{ !empty($dc['about_title']) ? $dc['about_title'] : ($agency->story_title ?? 'Compassionate Care for a Healthier Tomorrow') }}</h2>
+                <p class="dc-sec-sub mb-4" style="line-height:1.7;">{{ !empty($dc['about_desc']) ? $dc['about_desc'] : ($agency->story_text ?? '') }}</p>
+                <button type="button" class="dc-btn-primary" onclick="dcOpenApptModal('')">{{ $dc['header_cta_text'] ?? ($dc['cta_btn_text'] ?? 'Book Appointment') }} <i class="fa-solid fa-arrow-right"></i></button>
             </div>
             <div class="dc-highlights-col">
                 @foreach($highlights as $hl)
