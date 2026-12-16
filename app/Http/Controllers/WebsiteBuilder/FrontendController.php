@@ -2066,6 +2066,13 @@ class FrontendController extends Controller
                 ?? new \App\Models\WebsiteBuilder\WbAgencySetting();
         }
 
+        if (method_exists($agencySetting, 'isFeatureEnabled') && !$agencySetting->isFeatureEnabled('contact_form', $customer ?? null)) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Form submissions are locked on the current subscription plan.'], 403);
+            }
+            return back()->with('error', 'Form submissions are locked on the current subscription plan.');
+        }
+
         $planName = trim((string) $validated['plan']);
         $goal = trim((string) ($validated['goal'] ?? 'General Fitness'));
         $phone = trim((string) ($validated['phone'] ?? 'Not Provided'));
@@ -2214,6 +2221,13 @@ class FrontendController extends Controller
         if (!$agencySetting) {
             $agencySetting = \App\Models\WebsiteBuilder\WbAgencySetting::where('template_type', 'doctor_clinic')->first()
                 ?? new \App\Models\WebsiteBuilder\WbAgencySetting();
+        }
+
+        if (method_exists($agencySetting, 'isFeatureEnabled') && !$agencySetting->isFeatureEnabled('contact_form', $customer ?? null)) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Form submissions are locked on the current subscription plan.'], 403);
+            }
+            return back()->with('error', 'Form submissions are locked on the current subscription plan.');
         }
 
         $serviceName = trim((string) $validated['service']);
@@ -3514,6 +3528,13 @@ class FrontendController extends Controller
 
         if (!$agencySetting) {
             $agencySetting = new \App\Models\WebsiteBuilder\WbAgencySetting();
+        }
+
+        if (method_exists($agencySetting, 'isFeatureEnabled') && !$agencySetting->isFeatureEnabled('contact_form', $customer ?? null)) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Form submissions are locked on the current subscription plan.'], 403);
+            }
+            return redirect()->back()->with('error', 'Form submissions are locked on the current subscription plan.');
         }
 
         $adminSettings = \App\Models\WebsiteBuilder\WbLandingSetting::getSettings();

@@ -77,7 +77,6 @@
                     @endif
                 </div>
             </div>
-            @if($isContactFormAllowed)
             <div class="col-lg-7">
                 <div class="bg-white p-4 p-md-5 rounded-4 border shadow-sm h-100">
                     <h3 class="h4 fw-bold text-dark mb-1">Send a Message</h3>
@@ -114,7 +113,6 @@
                     </form>
                 </div>
             </div>
-            @endif
         </div>
 
         <div id="faq" class="bg-white p-4 rounded-4 border shadow-sm">

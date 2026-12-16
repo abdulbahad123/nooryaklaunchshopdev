@@ -87,7 +87,6 @@
                 </div>
             </div>
 
-            @if($isContactFormAllowed)
             <div class="re-visit-card" style="padding:28px;">
                 <div class="re-visit-head">
                     <span class="re-visit-icon-box"><i class="fa-regular fa-paper-plane"></i></span>
@@ -131,7 +130,6 @@
                     </button>
                 </form>
             </div>
-            @endif
         </div>
     </div>
 </section>

@@ -98,7 +98,6 @@
                 </div>
             </div>
 
-            @if($isContactFormAllowed)
             <div class="col-lg-7">
                 <div class="bg-white p-4 p-md-5 rounded-4 h-100" style="border:1px solid var(--ss-border); box-shadow:0 16px 38px rgba(59,16,46,0.08);">
                     <div class="mb-4">
@@ -153,7 +152,6 @@
                     </form>
                 </div>
             </div>
-            @endif
         </div>
     </div>
 </section>
