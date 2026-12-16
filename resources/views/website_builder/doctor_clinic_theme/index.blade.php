@@ -209,7 +209,10 @@
 </section>
 
 <!-- 6. HEALTH ARTICLES & BLOGS -->
-@if(count($blogs) > 0)
+@php
+    $isBlogAllowed = !isset($agency) || (method_exists($agency, 'isFeatureEnabled') ? $agency->isFeatureEnabled('blog', $customer ?? null) : true);
+@endphp
+@if($isBlogAllowed && count($blogs) > 0)
 <section class="dc-blogs-section">
     <div class="dc-container">
         <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">

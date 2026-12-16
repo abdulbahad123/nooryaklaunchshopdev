@@ -1091,6 +1091,29 @@ class AgencyAdminController extends Controller
             return redirect()->route($schema['back_route'])
                 ->with('error', $schema['plural'] . ' limit reached (max ' . $schema['max'] . ').');
         }
+        $customer = $this->getAuthenticatedCustomer();
+        if ($isNew && $customer && !session('wb_demo_admin')) {
+            \App\Models\WebsiteBuilder\WbCustomer::ensureColumnsExist();
+            if ($type === 'services') {
+                $maxSvc = (int) ($customer->services_limit ?? 10);
+                if (count($list) >= $maxSvc) {
+                    return redirect()->route($schema['back_route'])
+                        ->with('error', "Services limit reached! Your current subscription package allows a maximum of {$maxSvc} services. Please upgrade your package.");
+                }
+            } elseif ($type === 'portfolio') {
+                $maxPort = (int) ($customer->portfolio_limit ?? 10);
+                if (count($list) >= $maxPort) {
+                    return redirect()->route($schema['back_route'])
+                        ->with('error', "Portfolio limit reached! Your current subscription package allows a maximum of {$maxPort} items. Please upgrade your package.");
+                }
+            } elseif ($type === 'blogs') {
+                $maxBlogs = (int) ($customer->blogs_limit ?? 10);
+                if (count($list) >= $maxBlogs) {
+                    return redirect()->route($schema['back_route'])
+                        ->with('error', "Blog articles limit reached! Your current subscription package allows a maximum of {$maxBlogs} posts. Please upgrade your package.");
+                }
+            }
+        }
 
         $item = $request->input('item', []);
         if (!is_array($item)) $item = [];

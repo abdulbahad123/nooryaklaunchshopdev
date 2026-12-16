@@ -11,6 +11,8 @@
     $addrVal = !empty($agency->address) ? $agency->address : '123 Beauty Lane, New York, NY';
     $hoursVal = !empty($agency->working_hours) ? $agency->working_hours : 'Mon – Sun: 10:00 AM – 8:30 PM';
     $mapQuery = urlencode($addrVal);
+    $isContactFormAllowed = isset($agency) && method_exists($agency, 'isFeatureEnabled') ? $agency->isFeatureEnabled('contact_form', $customer ?? null) : true;
+    $isMapAllowed         = isset($agency) && method_exists($agency, 'isFeatureEnabled') ? $agency->isFeatureEnabled('map_section', $customer ?? null) : true;
 @endphp
 
 <section class="py-5 position-relative" style="background:linear-gradient(135deg, #2B0922 0%, #4E143F 55%, #340B29 100%); color:#fff;">
@@ -77,6 +79,7 @@
                         <p class="small mb-3" style="color:rgba(255,255,255,0.78); line-height:1.65;">Our beauty artists and wellness therapists are ready to craft a relaxing, tailored experience for you.</p>
                     </div>
 
+                    @if($isMapAllowed)
                     <div style="border-radius:14px; overflow:hidden; border:1px solid rgba(241,190,98,0.35); height:250px; background:#1B0615;">
                         @if(!empty($agency->contact_map_embed) && str_contains($agency->contact_map_embed, '<iframe'))
                             {!! $agency->contact_map_embed !!}
@@ -85,6 +88,7 @@
                                     src="https://maps.google.com/maps?q={{ $mapQuery }}&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
                         @endif
                     </div>
+                    @endif
 
                     <div class="d-flex flex-wrap gap-3 justify-content-between pt-3" style="border-top:1px solid rgba(255,255,255,0.12); font-size:12.5px; color:rgba(255,255,255,0.88);">
                         <span><i class="fa-solid fa-circle-check me-1" style="color:var(--ss-gold);"></i> Free Consultation</span>
@@ -94,6 +98,7 @@
                 </div>
             </div>
 
+            @if($isContactFormAllowed)
             <div class="col-lg-7">
                 <div class="bg-white p-4 p-md-5 rounded-4 h-100" style="border:1px solid var(--ss-border); box-shadow:0 16px 38px rgba(59,16,46,0.08);">
                     <div class="mb-4">
@@ -148,6 +153,7 @@
                     </form>
                 </div>
             </div>
+            @endif
         </div>
     </div>
 </section>

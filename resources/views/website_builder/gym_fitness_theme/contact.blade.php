@@ -11,6 +11,8 @@
     $addrVal = !empty(trim((string)($agency->address ?? ''))) ? trim((string)$agency->address) : '123 Fitness Street, New York, NY 10001';
     $hoursVal = !empty($agency->working_hours) ? $agency->working_hours : 'Mon – Sun: 5:30 AM – 10:30 PM';
     $customMap = trim((string)($agency->contact_map_embed ?? ''));
+    $isContactFormAllowed = isset($agency) && method_exists($agency, 'isFeatureEnabled') ? $agency->isFeatureEnabled('contact_form', $customer ?? null) : true;
+    $isMapAllowed         = isset($agency) && method_exists($agency, 'isFeatureEnabled') ? $agency->isFeatureEnabled('map_section', $customer ?? null) : true;
     $faqs = !empty($agency->faqs_data) && is_array($agency->faqs_data) ? $agency->faqs_data : [
         ['q' => 'Do you offer a free trial?', 'a' => 'Yes! Every new visitor can book a 7-day free trial pass to experience our gym and classes.'],
         ['q' => 'Can I switch between Monthly and Yearly plans?', 'a' => 'Yes, you can upgrade or switch your membership plan anytime at our front desk.'],
@@ -62,6 +64,7 @@
                         <h3 class="h4 fw-bold mb-2">Visit FitZone Club</h3>
                         <p class="small text-white-50 mb-3">Tour our training floor, meet our certified coaches, and start your fitness journey.</p>
                     </div>
+                    @if($isMapAllowed)
                     <div class="rounded-4 overflow-hidden border border-secondary" style="height:260px;">
                         @if(!empty($customMap) && str_contains($customMap, '<iframe'))
                             {!! str_replace('<iframe', '<iframe style="width:100%;height:260px;border:0;"', $customMap) !!}
@@ -71,8 +74,10 @@
                                     referrerpolicy="no-referrer-when-downgrade"></iframe>
                         @endif
                     </div>
+                    @endif
                 </div>
             </div>
+            @if($isContactFormAllowed)
             <div class="col-lg-7">
                 <div class="bg-white p-4 p-md-5 rounded-4 border shadow-sm h-100">
                     <h3 class="h4 fw-bold text-dark mb-1">Send a Message</h3>
@@ -109,6 +114,7 @@
                     </form>
                 </div>
             </div>
+            @endif
         </div>
 
         <div id="faq" class="bg-white p-4 rounded-4 border shadow-sm">

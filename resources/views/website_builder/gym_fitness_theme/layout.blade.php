@@ -24,6 +24,7 @@
     $classesUrl  = $isCustomDom ? url('/portfolio') : ($baseSub ? route('website-builder.subdomain.portfolio', ['subdomain' => $baseSub]) : route('website-builder.templates.gym_fitness.portfolio'));
     $aboutUrl    = $isCustomDom ? url('/about') : ($baseSub ? route('website-builder.subdomain.about', ['subdomain' => $baseSub]) : route('website-builder.templates.gym_fitness.about'));
     $blogsUrl    = $isCustomDom ? url('/blogs') : ($baseSub ? route('website-builder.subdomain.blogs', ['subdomain' => $baseSub]) : route('website-builder.templates.gym_fitness.blogs'));
+    $isBlogAllowed = !isset($agency) || (method_exists($agency, 'isFeatureEnabled') ? $agency->isFeatureEnabled('blog', $customer ?? null) : true);
     $contactUrl  = $isCustomDom ? url('/contact') : ($baseSub ? route('website-builder.subdomain.contact', ['subdomain' => $baseSub]) : route('website-builder.templates.gym_fitness.contact'));
     $privacyUrl  = $isCustomDom ? url('/policy/privacy-policy') : ($baseSub ? route('website-builder.subdomain.policy', ['subdomain' => $baseSub, 'slug' => 'privacy-policy']) : route('website-builder.templates.gym_fitness.policy', ['slug' => 'privacy-policy']));
     $termsUrl    = $isCustomDom ? url('/policy/terms-and-conditions') : ($baseSub ? route('website-builder.subdomain.policy', ['subdomain' => $baseSub, 'slug' => 'terms-and-conditions']) : route('website-builder.templates.gym_fitness.policy', ['slug' => 'terms-and-conditions']));
@@ -66,7 +67,7 @@
             <a href="{{ $homeUrl }}#trainers">Trainers</a>
             <a href="{{ $classesUrl }}" class="{{ str_contains(request()->url(), '/portfolio') ? 'active' : '' }}">Classes</a>
             <a href="{{ $homeUrl }}#pricing">Pricing</a>
-            <a href="{{ $blogsUrl }}" class="{{ str_contains(request()->url(), '/blog') ? 'active' : '' }}">Blog</a>
+            @if($isBlogAllowed)<a href="{{ $blogsUrl }}" class="{{ str_contains(request()->url(), '/blog') ? 'active' : '' }}">Blog</a>@endif
             <a href="{{ $contactUrl }}" class="{{ str_contains(request()->url(), '/contact') ? 'active' : '' }}">Contact</a>
         </nav>
 
@@ -97,7 +98,7 @@
             <a href="{{ $homeUrl }}#trainers" onclick="gfToggleDrawer(false)">Trainers</a>
             <a href="{{ $classesUrl }}" onclick="gfToggleDrawer(false)">Classes</a>
             <a href="{{ $homeUrl }}#pricing" onclick="gfToggleDrawer(false)">Pricing</a>
-            <a href="{{ $blogsUrl }}" onclick="gfToggleDrawer(false)">Blog</a>
+            @if($isBlogAllowed)<a href="{{ $blogsUrl }}" onclick="gfToggleDrawer(false)">Blog</a>@endif
             <a href="{{ $contactUrl }}" onclick="gfToggleDrawer(false)">Contact</a>
         </div>
     </div>

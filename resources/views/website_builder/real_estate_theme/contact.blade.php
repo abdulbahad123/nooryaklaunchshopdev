@@ -14,6 +14,8 @@
         ['q' => 'Are there any hidden brokerage or consultation charges?', 'a' => 'No hidden charges. All pricing, taxes, and advisory terms are shared transparently upfront.'],
     ];
     $mapQuery = urlencode($address);
+    $isContactFormAllowed = isset($agency) && method_exists($agency, 'isFeatureEnabled') ? $agency->isFeatureEnabled('contact_form', $customer ?? null) : true;
+    $isMapAllowed         = isset($agency) && method_exists($agency, 'isFeatureEnabled') ? $agency->isFeatureEnabled('map_section', $customer ?? null) : true;
 @endphp
 
 <section class="re-subpage-hero">
@@ -71,10 +73,12 @@
                     <p style="color:#cbd5e1;font-size:14px;line-height:1.6;margin:0 0 18px;">Speak directly with our senior property &amp; land acquisition advisors for private site tours, legal verification reports, and investment projections.</p>
                 </div>
 
+                @if($isMapAllowed)
                 <div style="border-radius:14px;overflow:hidden;border:1px solid rgba(231,182,87,0.3);height:240px;background:#06101f;">
                     <iframe title="Office Map" width="100%" height="100%" style="border:0;" loading="lazy"
                             src="https://maps.google.com/maps?q={{ $mapQuery }}&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
                 </div>
+                @endif
 
                 <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding-top:12px;border-top:1px solid rgba(255,255,255,0.12);font-size:12.5px;color:#e2e8f0;">
                     <span><i class="fa-solid fa-circle-check" style="color:#e7b657;margin-right:6px;"></i>Free Legal Consultation</span>
@@ -83,6 +87,7 @@
                 </div>
             </div>
 
+            @if($isContactFormAllowed)
             <div class="re-visit-card" style="padding:28px;">
                 <div class="re-visit-head">
                     <span class="re-visit-icon-box"><i class="fa-regular fa-paper-plane"></i></span>
@@ -126,6 +131,7 @@
                     </button>
                 </form>
             </div>
+            @endif
         </div>
     </div>
 </section>

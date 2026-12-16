@@ -24,6 +24,7 @@
     $galleryUrl  = $isCustomDom ? url('/portfolio') : ($baseSub ? route('website-builder.subdomain.portfolio', ['subdomain' => $baseSub]) : route('website-builder.templates.salon_spa.portfolio'));
     $aboutUrl    = $isCustomDom ? url('/about') : ($baseSub ? route('website-builder.subdomain.about', ['subdomain' => $baseSub]) : route('website-builder.templates.salon_spa.about'));
     $blogsUrl    = $isCustomDom ? url('/blogs') : ($baseSub ? route('website-builder.subdomain.blogs', ['subdomain' => $baseSub]) : route('website-builder.templates.salon_spa.blogs'));
+    $isBlogAllowed = !isset($agency) || (method_exists($agency, 'isFeatureEnabled') ? $agency->isFeatureEnabled('blog', $customer ?? null) : true);
     $contactUrl  = $isCustomDom ? url('/contact') : ($baseSub ? route('website-builder.subdomain.contact', ['subdomain' => $baseSub]) : route('website-builder.templates.salon_spa.contact'));
     $privacyUrl  = $isCustomDom ? url('/policy/privacy-policy') : ($baseSub ? route('website-builder.subdomain.policy', ['subdomain' => $baseSub, 'slug' => 'privacy-policy']) : route('website-builder.templates.salon_spa.policy', ['slug' => 'privacy-policy']));
     $termsUrl    = $isCustomDom ? url('/policy/terms-and-conditions') : ($baseSub ? route('website-builder.subdomain.policy', ['subdomain' => $baseSub, 'slug' => 'terms-and-conditions']) : route('website-builder.templates.salon_spa.policy', ['slug' => 'terms-and-conditions']));
@@ -69,7 +70,7 @@
             <a href="{{ $servicesUrl }}" class="{{ str_contains(request()->url(), '/services') ? 'active' : '' }}">Our Services</a>
             <a href="{{ $galleryUrl }}" class="{{ str_contains(request()->url(), '/portfolio') ? 'active' : '' }}">Gallery</a>
             <a href="{{ $aboutUrl }}" class="{{ str_contains(request()->url(), '/about') ? 'active' : '' }}">About Us</a>
-            <a href="{{ $blogsUrl }}" class="{{ str_contains(request()->url(), '/blog') ? 'active' : '' }}">Blog</a>
+            @if($isBlogAllowed)<a href="{{ $blogsUrl }}" class="{{ str_contains(request()->url(), '/blog') ? 'active' : '' }}">Blog</a>@endif
             <a href="{{ $contactUrl }}" class="{{ str_contains(request()->url(), '/contact') ? 'active' : '' }}">Contact</a>
         </nav>
 
@@ -101,7 +102,7 @@
         <a href="{{ $servicesUrl }}" onclick="ssToggleDrawer(false)"><i class="fa-solid fa-spa me-2"></i> Our Services</a>
         <a href="{{ $galleryUrl }}" onclick="ssToggleDrawer(false)"><i class="fa-solid fa-images me-2"></i> Gallery</a>
         <a href="{{ $aboutUrl }}" onclick="ssToggleDrawer(false)"><i class="fa-solid fa-circle-info me-2"></i> About Us</a>
-        <a href="{{ $blogsUrl }}" onclick="ssToggleDrawer(false)"><i class="fa-solid fa-newspaper me-2"></i> Blog</a>
+        @if($isBlogAllowed)<a href="{{ $blogsUrl }}" onclick="ssToggleDrawer(false)"><i class="fa-solid fa-newspaper me-2"></i> Blog</a>@endif
         <a href="{{ $contactUrl }}" onclick="ssToggleDrawer(false)"><i class="fa-solid fa-headset me-2"></i> Contact</a>
     </div>
     <div class="ss-drawer-footer">

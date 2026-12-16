@@ -6,6 +6,8 @@
     $baseSub = !empty($subdomain) ? $subdomain : null;
     $submitUrl = $isCustomDom ? url('/contact') : route('website-builder.templates.doctor_clinic.contact.submit');
     $mapQuery = urlencode($agency->address ?? '123 Healthcare Blvd, New York, NY 10001');
+    $isContactFormAllowed = isset($agency) && method_exists($agency, 'isFeatureEnabled') ? $agency->isFeatureEnabled('contact_form', $customer ?? null) : true;
+    $isMapAllowed         = isset($agency) && method_exists($agency, 'isFeatureEnabled') ? $agency->isFeatureEnabled('map_section', $customer ?? null) : true;
 @endphp
 
 <section style="background:linear-gradient(135deg,#0A2540 0%,#004C99 100%); color:#fff; padding:56px 0;">
@@ -33,11 +35,14 @@
                     <p class="mb-3"><i class="fa-solid fa-envelope text-primary me-2"></i><strong>Email:</strong> {{ $agency->email ?? 'info@careplus.com' }}</p>
                     <p class="mb-3"><i class="fa-solid fa-location-dot text-primary me-2"></i><strong>Address:</strong> {{ $agency->address ?? '123 Healthcare Blvd, New York, NY 10001' }}</p>
                     <p class="mb-4"><i class="fa-regular fa-clock text-primary me-2"></i><strong>Hours:</strong> {{ $agency->working_hours ?? 'Mon – Sun: 8:00 AM – 9:00 PM' }}</p>
+                    @if($isMapAllowed)
                     <div class="rounded-4 overflow-hidden border" style="height:220px;">
                         <iframe width="100%" height="100%" style="border:0;" loading="lazy" src="https://maps.google.com/maps?q={{ $mapQuery }}&t=&z=14&ie=UTF8&iwloc=&output=embed"></iframe>
                     </div>
+                    @endif
                 </div>
             </div>
+            @if($isContactFormAllowed)
             <div class="col-lg-7">
                 <div class="border rounded-4 p-4 shadow-sm bg-white">
                     <h4 class="fw-bold mb-3">Send Us a Message</h4>
@@ -72,6 +77,7 @@
                     </form>
                 </div>
             </div>
+            @endif
         </div>
     </div>
 </section>

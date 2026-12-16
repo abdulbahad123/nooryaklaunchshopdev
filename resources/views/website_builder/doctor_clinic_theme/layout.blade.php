@@ -40,6 +40,7 @@
         $footerLogoRaw = trim((string)($agency->footer_logo ?: $logoRaw));
         $footerLogoUrl = $footerLogoRaw !== '' ? (str_starts_with($footerLogoRaw, 'http') ? $footerLogoRaw : asset(ltrim($footerLogoRaw, '/'))) : $logoUrl;
         $logoType = $agency->logo_type ?? ($logoUrl ? 'image' : 'text');
+        $isBlogAllowed = !isset($agency) || (method_exists($agency, 'isFeatureEnabled') ? $agency->isFeatureEnabled('blog', $customer ?? null) : true);
         $social = \App\Models\WebsiteBuilder\WbAgencySetting::safeJsonDecodeArray($agency->social_links ?? []);
     @endphp
     <title>{{ $siteName }} — Medical &amp; Healthcare</title>
@@ -71,7 +72,7 @@
             <a href="{{ $servicesUrl }}" class="{{ str_contains(request()->url(), '/services') ? 'active' : '' }}">Services</a>
             <a href="{{ $doctorsUrl }}" class="{{ str_contains(request()->url(), '/portfolio') ? 'active' : '' }}">Our Doctors</a>
             <a href="{{ $aboutUrl }}" class="{{ str_contains(request()->url(), '/about') ? 'active' : '' }}">About</a>
-            <a href="{{ $blogsUrl }}" class="{{ str_contains(request()->url(), '/blog') ? 'active' : '' }}">Blog</a>
+            @if($isBlogAllowed)<a href="{{ $blogsUrl }}" class="{{ str_contains(request()->url(), '/blog') ? 'active' : '' }}">Blog</a>@endif
             <a href="{{ $contactUrl }}" class="{{ str_contains(request()->url(), '/contact') ? 'active' : '' }}">Contact</a>
         </nav>
 
@@ -99,7 +100,7 @@
             <a href="{{ $servicesUrl }}" class="{{ str_contains(request()->url(), '/services') ? 'active' : '' }}">Services</a>
             <a href="{{ $doctorsUrl }}" class="{{ str_contains(request()->url(), '/portfolio') ? 'active' : '' }}">Our Doctors</a>
             <a href="{{ $aboutUrl }}" class="{{ str_contains(request()->url(), '/about') ? 'active' : '' }}">About</a>
-            <a href="{{ $blogsUrl }}" class="{{ str_contains(request()->url(), '/blog') ? 'active' : '' }}">Blog</a>
+            @if($isBlogAllowed)<a href="{{ $blogsUrl }}" class="{{ str_contains(request()->url(), '/blog') ? 'active' : '' }}">Blog</a>@endif
             <a href="{{ $contactUrl }}" class="{{ str_contains(request()->url(), '/contact') ? 'active' : '' }}">Contact</a>
         </div>
     </div>

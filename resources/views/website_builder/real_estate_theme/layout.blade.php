@@ -8,6 +8,7 @@
     $portfolioUrl = $sub ? route('website-builder.subdomain.portfolio', ['subdomain' => $sub]) : route('website-builder.templates.real_estate.portfolio');
     $contactUrl = $sub ? route('website-builder.subdomain.contact', ['subdomain' => $sub]) : route('website-builder.templates.real_estate.contact');
     $blogsUrl = $sub ? route('website-builder.subdomain.blogs', ['subdomain' => $sub]) : route('website-builder.templates.real_estate.blogs');
+    $isBlogAllowed = !isset($agency) || (method_exists($agency, 'isFeatureEnabled') ? $agency->isFeatureEnabled('blog', $customer ?? null) : true);
     $privacyUrl = $sub ? route('website-builder.subdomain.policy', ['subdomain' => $sub, 'slug' => 'privacy-policy']) : route('website-builder.templates.real_estate.policy', ['slug' => 'privacy-policy']);
     $termsUrl = $sub ? route('website-builder.subdomain.policy', ['subdomain' => $sub, 'slug' => 'terms-conditions']) : route('website-builder.templates.real_estate.policy', ['slug' => 'terms-conditions']);
 
@@ -73,7 +74,7 @@
             <a href="{{ $portfolioUrl }}?filter=Land" class="re-nav-link {{ request('filter') === 'Land' ? 'active' : '' }}">{{ $navLand }}</a>
             <a href="{{ $servicesUrl }}" class="re-nav-link {{ request()->routeIs('*services*') ? 'active' : '' }}">{{ $navServices }}</a>
             <a href="{{ $aboutUrl }}" class="re-nav-link {{ request()->routeIs('*about*') ? 'active' : '' }}">{{ $navAbout }}</a>
-            <a href="{{ $blogsUrl }}" class="re-nav-link {{ request()->routeIs('*blog*') ? 'active' : '' }}">Blogs</a>
+            @if($isBlogAllowed)<a href="{{ $blogsUrl }}" class="re-nav-link {{ request()->routeIs('*blog*') ? 'active' : '' }}">Blogs</a>@endif
             <a href="{{ $contactUrl }}" class="re-nav-link {{ request()->routeIs('*contact*') ? 'active' : '' }}">{{ $navContact }}</a>
         </nav>
 
@@ -98,7 +99,7 @@
         <a href="{{ $portfolioUrl }}?filter=Land">{{ $navLand }} &amp; Plots</a>
         <a href="{{ $servicesUrl }}">{{ $navServices }}</a>
         <a href="{{ $aboutUrl }}">{{ $navAbout }}</a>
-        <a href="{{ $blogsUrl }}">Insights &amp; Blogs</a>
+        @if($isBlogAllowed)<a href="{{ $blogsUrl }}">Insights &amp; Blogs</a>@endif
         <a href="{{ $contactUrl }}">{{ $navContact }}</a>
         <div class="re-drawer-cta">
             <a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}" class="re-drawer-phone">
@@ -179,7 +180,7 @@
                         <li><a href="{{ $portfolioUrl }}?filter=Land">{{ $navLand }}</a></li>
                         <li><a href="{{ $servicesUrl }}">{{ $navServices }}</a></li>
                         <li><a href="{{ $aboutUrl }}">{{ $navAbout }}</a></li>
-                        <li><a href="{{ $blogsUrl }}">Insights &amp; Blogs</a></li>
+                        @if($isBlogAllowed)<li><a href="{{ $blogsUrl }}">Insights &amp; Blogs</a></li>@endif
                         <li><a href="{{ $contactUrl }}">{{ $navContact }}</a></li>
                     @endif
                 </ul>
