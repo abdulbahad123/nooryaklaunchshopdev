@@ -192,10 +192,28 @@ class FrontendController extends Controller
                     ]
                 );
 
+                WbTemplate::firstOrCreate(
+                    ['slug' => 'doctor_clinic'],
+                    [
+                        'name'          => 'CarePlus Medical & Healthcare',
+                        'slug'          => 'doctor_clinic',
+                        'category'      => 'Medical, Clinic & Healthcare',
+                        'description'   => 'Clean medical clinic & doctor healthcare template with hero slider, comprehensive services, doctor team, patient testimonials, and appointment booking.',
+                        'preview_image' => asset('assets/website_builder/Templates/Doctor_clinic/hero_doctors.jpg'),
+                        'demo_url'      => route('website-builder.templates.doctor_clinic'),
+                        'price'         => 0.00,
+                        'is_free'       => true,
+                        'is_featured'   => true,
+                        'is_active'     => true,
+                        'sort_order'    => 9,
+                    ]
+                );
+
                 WbTemplate::where('slug', 'real_estate')->where('name', '!=', 'Elite Real Estate')->update(['name' => 'Elite Real Estate']);
                 WbTemplate::where('slug', 'salon_spa')->where('name', '!=', 'GlowStudio Salon & Spa')->update(['name' => 'GlowStudio Salon & Spa']);
                 WbTemplate::where('slug', 'gym_fitness')->where('name', '!=', 'FitZone Gym & Fitness')->update(['name' => 'FitZone Gym & Fitness']);
-                WbTemplate::whereIn('slug', ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness'])->where('price', '>', 0)->update(['price' => 0.00, 'is_free' => true]);
+                WbTemplate::where('slug', 'doctor_clinic')->where('name', '!=', 'CarePlus Medical & Healthcare')->update(['name' => 'CarePlus Medical & Healthcare']);
+                WbTemplate::whereIn('slug', ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness', 'doctor_clinic'])->where('price', '>', 0)->update(['price' => 0.00, 'is_free' => true]);
             }
         } catch (\Throwable $e) {
             // fail-safe fallback
@@ -262,6 +280,7 @@ class FrontendController extends Controller
         elseif (in_array($rawPurchasedTmpl, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $purchasedSlug = 'real_estate';
         elseif (in_array($rawPurchasedTmpl, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $purchasedSlug = 'salon_spa';
         elseif (in_array($rawPurchasedTmpl, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $purchasedSlug = 'gym_fitness';
+        elseif (in_array($rawPurchasedTmpl, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) $purchasedSlug = 'doctor_clinic';
         else $purchasedSlug = 'digital_agency';
 
         $purchasedName = [
@@ -273,6 +292,7 @@ class FrontendController extends Controller
             'real_estate'    => 'Elite Real Estate',
             'salon_spa'      => 'GlowStudio Salon & Spa',
             'gym_fitness'    => 'FitZone Gym & Fitness',
+            'doctor_clinic'  => 'CarePlus Medical & Healthcare',
         ][$purchasedSlug] ?? 'Digital Agency';
 
         try {
@@ -322,6 +342,8 @@ class FrontendController extends Controller
                             $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createSalonSpaDefaultInstance($customer->id);
                         } elseif ($purchasedSlug === 'gym_fitness') {
                             $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createGymFitnessDefaultInstance($customer->id);
+                        } elseif ($purchasedSlug === 'doctor_clinic') {
+                            $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createDoctorClinicDefaultInstance($customer->id);
                         } else {
                             $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createDefaultInstance($customer->id);
                         }
@@ -415,7 +437,7 @@ class FrontendController extends Controller
             return redirect()->route('website-builder.admin.login')->with('error', 'Admin authorization required to access demo template admin panel.');
         }
 
-        if (!in_array($template, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness'])) {
+        if (!in_array($template, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness', 'doctor_clinic'])) {
             $template = 'digital_agency';
         }
 
@@ -434,6 +456,7 @@ class FrontendController extends Controller
             'real_estate'    => 'Elite Real Estate',
             'salon_spa'      => 'GlowStudio Salon & Spa',
             'gym_fitness'    => 'FitZone Gym & Fitness',
+            'doctor_clinic'  => 'CarePlus Medical & Healthcare',
         ];
 
         $templateName = $templateNames[$template] ?? 'Demo';
@@ -716,6 +739,7 @@ class FrontendController extends Controller
         elseif (in_array($rawTmpl, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $templateSlug = 'real_estate';
         elseif (in_array($rawTmpl, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $templateSlug = 'salon_spa';
         elseif (in_array($rawTmpl, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $templateSlug = 'gym_fitness';
+        elseif (in_array($rawTmpl, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) $templateSlug = 'doctor_clinic';
         else $templateSlug = 'digital_agency';
 
         session(['selected_template' => $templateSlug]);
@@ -1155,6 +1179,7 @@ class FrontendController extends Controller
         elseif (in_array($rawTmpl, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $templateSlug = 'real_estate';
         elseif (in_array($rawTmpl, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $templateSlug = 'salon_spa';
         elseif (in_array($rawTmpl, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $templateSlug = 'gym_fitness';
+        elseif (in_array($rawTmpl, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) $templateSlug = 'doctor_clinic';
         else $templateSlug = 'digital_agency';
 
         // Fail-safe: if customer already has an existing agency setting or subdomain or purchase with non-default theme
@@ -1168,6 +1193,7 @@ class FrontendController extends Controller
                 elseif (str_contains($subLow, 'real_estate') || str_contains($subLow, 'realestate') || str_contains($subLow, 'elitenest')) $templateSlug = 'real_estate';
                 elseif (str_contains($subLow, 'salon') || str_contains($subLow, 'spa') || str_contains($subLow, 'glowstudio')) $templateSlug = 'salon_spa';
                 elseif (str_contains($subLow, 'gym') || str_contains($subLow, 'fitness') || str_contains($subLow, 'fitzone')) $templateSlug = 'gym_fitness';
+                elseif (str_contains($subLow, 'doctor') || str_contains($subLow, 'clinic') || str_contains($subLow, 'careplus') || str_contains($subLow, 'medical')) $templateSlug = 'doctor_clinic';
                 elseif (str_contains($subLow, 'interior')) $templateSlug = 'interior';
                 elseif (str_contains($subLow, 'texigo') || str_contains($subLow, 'taxi')) $templateSlug = 'texigo';
                 elseif (str_contains($subLow, 'construction') || str_contains($subLow, 'build')) $templateSlug = 'construction';
@@ -1184,6 +1210,7 @@ class FrontendController extends Controller
             'real_estate'    => 'Elite Real Estate',
             'salon_spa'      => 'GlowStudio Salon & Spa',
             'gym_fitness'    => 'FitZone Gym & Fitness',
+            'doctor_clinic'  => 'CarePlus Medical & Healthcare',
         ];
         $templateName = $templateNames[$templateSlug] ?? 'Digital Agency';
 
@@ -1241,6 +1268,8 @@ class FrontendController extends Controller
                             $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createSalonSpaDefaultInstance($customer->id);
                         } elseif ($templateSlug === 'gym_fitness') {
                             $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createGymFitnessDefaultInstance($customer->id);
+                        } elseif ($templateSlug === 'doctor_clinic') {
+                            $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createDoctorClinicDefaultInstance($customer->id);
                         } else {
                             $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createDefaultInstance($customer->id);
                         }
@@ -2095,6 +2124,158 @@ class FrontendController extends Controller
         return back()->with('success', 'Your free trial & membership request has been received! Our FitZone coach will contact you shortly.');
     }
 
+    public function doctorClinicTemplate()
+    {
+        session(['selected_template' => 'doctor_clinic']);
+        $agency = $this->resolveFrontendAgencySetting('doctor_clinic');
+        $interior = $agency;
+        return view('website_builder.doctor_clinic_theme.index', compact('agency', 'interior'));
+    }
+
+    public function doctorClinicAbout()
+    {
+        $agency = $this->resolveFrontendAgencySetting('doctor_clinic');
+        $interior = $agency;
+        return view('website_builder.doctor_clinic_theme.about', compact('agency', 'interior'));
+    }
+
+    public function doctorClinicServices()
+    {
+        $agency = $this->resolveFrontendAgencySetting('doctor_clinic');
+        $interior = $agency;
+        return view('website_builder.doctor_clinic_theme.services', compact('agency', 'interior'));
+    }
+
+    public function doctorClinicPortfolio()
+    {
+        $agency = $this->resolveFrontendAgencySetting('doctor_clinic');
+        $interior = $agency;
+        return view('website_builder.doctor_clinic_theme.portfolio', compact('agency', 'interior'));
+    }
+
+    public function doctorClinicContact()
+    {
+        $agency = $this->resolveFrontendAgencySetting('doctor_clinic');
+        $interior = $agency;
+        return view('website_builder.doctor_clinic_theme.contact', compact('agency', 'interior'));
+    }
+
+    public function doctorClinicBlogs()
+    {
+        $agency = $this->resolveFrontendAgencySetting('doctor_clinic');
+        $interior = $agency;
+        return view('website_builder.doctor_clinic_theme.blogs', compact('agency', 'interior'));
+    }
+
+    public function doctorClinicBlogDetail($id)
+    {
+        $agency = $this->resolveFrontendAgencySetting('doctor_clinic');
+        $interior = $agency;
+        $blogs = $agency->blogs_data ?? [];
+        $blog = null;
+        foreach ($blogs as $bi => $b) {
+            if ((isset($b['id']) && $b['id'] == $id) || ($bi + 1) == $id) {
+                $blog = $b;
+                break;
+            }
+        }
+        if (!$blog && isset($blogs[$id - 1])) {
+            $blog = $blogs[$id - 1];
+        }
+        if (!$blog && !empty($blogs)) {
+            $blog = $blogs[0];
+        }
+        return view('website_builder.doctor_clinic_theme.blog_detail', compact('agency', 'interior', 'blog'));
+    }
+
+    public function doctorClinicBookAppointment(Request $request)
+    {
+        $validated = $request->validate([
+            'name'    => 'required|string|max:255',
+            'email'   => 'required|email|max:255',
+            'phone'   => 'nullable|string|max:50',
+            'service' => 'required|string|max:255',
+            'doctor'  => 'nullable|string|max:255',
+            'date'    => 'nullable|string|max:100',
+            'notes'   => 'nullable|string|max:1000',
+        ]);
+
+        $subdomain = trim((string) $request->input('subdomain', ''));
+        $customer = null;
+        $agencySetting = null;
+
+        if ($subdomain !== '') {
+            [$customer, $agencySetting] = $this->resolveCustomerAndAgency($subdomain);
+        } elseif (session('wb_customer_id')) {
+            $customer = \App\Models\WebsiteBuilder\WbCustomer::find(session('wb_customer_id'));
+            $agencySetting = \App\Models\WebsiteBuilder\WbAgencySetting::where('customer_id', session('wb_customer_id'))->first();
+        }
+
+        if (!$agencySetting) {
+            $agencySetting = \App\Models\WebsiteBuilder\WbAgencySetting::where('template_type', 'doctor_clinic')->first()
+                ?? new \App\Models\WebsiteBuilder\WbAgencySetting();
+        }
+
+        $serviceName = trim((string) $validated['service']);
+        $doctorName = trim((string) ($validated['doctor'] ?? 'Any Available Specialist'));
+        $datePref = trim((string) ($validated['date'] ?? 'Flexible'));
+        $phone = trim((string) ($validated['phone'] ?? 'Not Provided'));
+        $notes = trim((string) ($validated['notes'] ?? ''));
+
+        $subject = "Medical Appointment Request: {$serviceName}";
+        $messageLines = [
+            "Service: {$serviceName}",
+            "Preferred Doctor: {$doctorName}",
+            "Preferred Date: {$datePref}",
+            "Patient Name: {$validated['name']}",
+            "Patient Email: {$validated['email']}",
+            "Patient Phone: {$phone}",
+        ];
+        if ($notes !== '') {
+            $messageLines[] = "Notes: {$notes}";
+        }
+        $formattedMessage = implode("\n", $messageLines);
+
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('wb_agency_inquiries')) {
+                \App\Models\WebsiteBuilder\WbAgencyInquiry::create([
+                    'customer_id' => $customer ? $customer->id : ($agencySetting->customer_id ?? null),
+                    'name'        => $validated['name'],
+                    'email'       => $validated['email'],
+                    'phone'       => $phone,
+                    'subject'     => $subject,
+                    'message'     => $formattedMessage,
+                    'status'      => 'new',
+                ]);
+            }
+            if (\Illuminate\Support\Facades\Schema::hasTable('wb_contacts')) {
+                $hasMsgCol = \Illuminate\Support\Facades\Schema::hasColumn('wb_contacts', 'message');
+                $contactPayload = [
+                    'customer_id' => $customer ? $customer->id : ($agencySetting->customer_id ?? null),
+                    'name'        => $validated['name'],
+                    'email'       => $validated['email'],
+                    'phone'       => $phone,
+                    'subject'     => $subject,
+                ];
+                if ($hasMsgCol) {
+                    $contactPayload['message'] = $formattedMessage;
+                }
+                \App\Models\WebsiteBuilder\WbContact::create($contactPayload);
+            }
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Doctor clinic appointment save warning: ' . $e->getMessage());
+        }
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Your appointment request has been received! Our CarePlus clinic coordinator will confirm shortly.',
+            ]);
+        }
+
+        return back()->with('success', 'Your appointment request has been received! Our CarePlus clinic coordinator will confirm shortly.');
+    }
+
     public function salonSpaTemplate()
     {
         session(['selected_template' => 'salon_spa']);
@@ -2448,6 +2629,11 @@ class FrontendController extends Controller
                     'gymfitness'        => 'gym_fitness',
                     'fitzone'           => 'gym_fitness',
                     'gym_fitness_theme' => 'gym_fitness',
+                    'doctor_clinic'       => 'doctor_clinic',
+                    'doctor-clinic'       => 'doctor_clinic',
+                    'doctorclinic'        => 'doctor_clinic',
+                    'careplus'            => 'doctor_clinic',
+                    'doctor_clinic_theme' => 'doctor_clinic',
                     'interior'          => 'interior',
                     'interiorcraft'     => 'interior',
                     'interior_template' => 'interior',
@@ -2545,6 +2731,7 @@ class FrontendController extends Controller
                 elseif (in_array($targetTheme, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $targetTheme = 'real_estate';
                 elseif (in_array($targetTheme, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $targetTheme = 'salon_spa';
                 elseif (in_array($targetTheme, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $targetTheme = 'gym_fitness';
+                elseif (in_array($targetTheme, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) $targetTheme = 'doctor_clinic';
                 elseif (in_array($targetTheme, ['interior', 'interiorcraft', 'interior_template'])) $targetTheme = 'interior';
                 elseif (in_array($targetTheme, ['texigo', 'taxigo', 'texigo_agency', 'taxi', 'tex'])) $targetTheme = 'texigo';
                 elseif (in_array($targetTheme, ['construction', 'buildcraft', 'construction_agency', 'build', 'construction_theme'])) $targetTheme = 'construction';
@@ -2821,6 +3008,7 @@ class FrontendController extends Controller
             elseif (in_array($subLow, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency']) || str_contains($subLow, 'real_estate') || str_contains($subLow, 'realestate') || str_contains($subLow, 'elitenest')) $targetTemplate = 'real_estate';
             elseif (in_array($subLow, ['salon_spa', 'salon-spa', 'salonspa', 'glowstudio', 'salon_spa_theme']) || str_contains($subLow, 'salon') || str_contains($subLow, 'glowstudio')) $targetTemplate = 'salon_spa';
             elseif (in_array($subLow, ['gym_fitness', 'gym-fitness', 'gymfitness', 'fitzone', 'gym_fitness_theme']) || str_contains($subLow, 'gym') || str_contains($subLow, 'fitness') || str_contains($subLow, 'fitzone')) $targetTemplate = 'gym_fitness';
+            elseif (in_array($subLow, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'careplus', 'doctor_clinic_theme']) || str_contains($subLow, 'doctor') || str_contains($subLow, 'clinic') || str_contains($subLow, 'careplus') || str_contains($subLow, 'medical')) $targetTemplate = 'doctor_clinic';
             elseif (in_array($subLow, ['interior', 'interiorcraft', 'interior_template']) || str_contains($subLow, 'interior')) $targetTemplate = 'interior';
             elseif (in_array($subLow, ['texigo', 'taxigo', 'texigo_agency', 'taxi']) || str_contains($subLow, 'texigo') || str_contains($subLow, 'taxigo')) $targetTemplate = 'texigo';
             elseif (in_array($subLow, ['construction', 'buildcraft', 'construction_agency']) || str_contains($subLow, 'construction') || str_contains($subLow, 'buildcraft')) $targetTemplate = 'construction';
@@ -2844,6 +3032,7 @@ class FrontendController extends Controller
         elseif (in_array($targetTemplate, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $targetTemplate = 'real_estate';
         elseif (in_array($targetTemplate, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $targetTemplate = 'salon_spa';
         elseif (in_array($targetTemplate, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $targetTemplate = 'gym_fitness';
+        elseif (in_array($targetTemplate, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) $targetTemplate = 'doctor_clinic';
         else $targetTemplate = 'digital_agency';
 
         // Apply and persist target template to agency settings database
@@ -2856,6 +3045,7 @@ class FrontendController extends Controller
             elseif (in_array($currentAgencyType, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $currentAgencyType = 'real_estate';
             elseif (in_array($currentAgencyType, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $currentAgencyType = 'salon_spa';
             elseif (in_array($currentAgencyType, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $currentAgencyType = 'gym_fitness';
+            elseif (in_array($currentAgencyType, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) $currentAgencyType = 'doctor_clinic';
             elseif (in_array($currentAgencyType, ['digital_agency', 'agency', 'design_agency', 'agency_template'])) $currentAgencyType = 'digital_agency';
 
             if ($currentAgencyType !== $targetTemplate) {
@@ -2914,6 +3104,11 @@ class FrontendController extends Controller
             return view('website_builder.gym_fitness_theme.index', compact('interior', 'agency', 'customer', 'subdomain'));
         }
 
+        if (in_array($tmplType, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) {
+            $interior = $agency;
+            return view('website_builder.doctor_clinic_theme.index', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
+
         if (in_array($tmplType, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) {
             return view('website_builder.construction_theme.index', compact('agency', 'customer', 'subdomain'));
         }
@@ -2964,6 +3159,10 @@ class FrontendController extends Controller
             $interior = $agency;
             return view('website_builder.gym_fitness_theme.about', compact('interior', 'agency', 'customer', 'subdomain'));
         }
+        if (in_array($ttype, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) {
+            $interior = $agency;
+            return view('website_builder.doctor_clinic_theme.about', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
         if (in_array($ttype, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) {
             return view('website_builder.construction_theme.about', compact('agency', 'customer', 'subdomain'));
         }
@@ -3010,6 +3209,10 @@ class FrontendController extends Controller
         if (in_array($ttype, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) {
             $interior = $agency;
             return view('website_builder.gym_fitness_theme.contact', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
+        if (in_array($ttype, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) {
+            $interior = $agency;
+            return view('website_builder.doctor_clinic_theme.contact', compact('interior', 'agency', 'customer', 'subdomain'));
         }
         if (in_array($ttype, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) {
             return view('website_builder.construction_theme.contact', compact('agency', 'customer', 'subdomain'));
@@ -3059,6 +3262,10 @@ class FrontendController extends Controller
         if (in_array($ttype, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) {
             $interior = $agency;
             return view('website_builder.gym_fitness_theme.portfolio', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
+        if (in_array($ttype, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) {
+            $interior = $agency;
+            return view('website_builder.doctor_clinic_theme.portfolio', compact('interior', 'agency', 'customer', 'subdomain'));
         }
         if (in_array($ttype, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) {
             return view('website_builder.construction_theme.portfolio', compact('agency', 'customer', 'subdomain'));
@@ -3125,6 +3332,10 @@ class FrontendController extends Controller
             $interior = $agency;
             return view('website_builder.gym_fitness_theme.services', compact('interior', 'agency', 'customer', 'subdomain'));
         }
+        if (in_array($ttype, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) {
+            $interior = $agency;
+            return view('website_builder.doctor_clinic_theme.services', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
         if (in_array($ttype, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi'])) {
             return view('website_builder.texigo_theme.services', compact('agency', 'customer', 'subdomain'));
         }
@@ -3175,6 +3386,10 @@ class FrontendController extends Controller
         if (in_array($ttype, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) {
             $interior = $agency;
             return view('website_builder.gym_fitness_theme.blogs', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
+        if (in_array($ttype, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) {
+            $interior = $agency;
+            return view('website_builder.doctor_clinic_theme.blogs', compact('interior', 'agency', 'customer', 'subdomain'));
         }
         if (in_array($ttype, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi'])) {
             return view('website_builder.texigo_theme.blogs', compact('agency', 'customer', 'subdomain'));
@@ -3264,6 +3479,10 @@ class FrontendController extends Controller
         if (in_array($ttype, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) {
             $interior = $agency;
             return view('website_builder.gym_fitness_theme.blog_detail', compact('interior', 'agency', 'customer', 'subdomain', 'blog'));
+        }
+        if (in_array($ttype, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) {
+            $interior = $agency;
+            return view('website_builder.doctor_clinic_theme.blog_detail', compact('interior', 'agency', 'customer', 'subdomain', 'blog'));
         }
         if (in_array($ttype, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi'])) {
             return view('website_builder.texigo_theme.blog_detail', compact('agency', 'customer', 'subdomain', 'blog'));
@@ -3704,11 +3923,13 @@ class FrontendController extends Controller
             $demoTemplate = 'salon_spa';
         } elseif (str_contains($currentRoute, 'templates.gym_fitness')) {
             $demoTemplate = 'gym_fitness';
+        } elseif (str_contains($currentRoute, 'templates.doctor_clinic')) {
+            $demoTemplate = 'doctor_clinic';
         } elseif (str_contains($currentRoute, 'templates.digital_agency')) {
             $demoTemplate = 'digital_agency';
         } else {
             $segment = request()->segment(2);
-            $demoTemplate = in_array($segment, ['interior', 'texigo', 'construction', 'evently', 'real_estate', 'real-estate', 'salon_spa', 'salon-spa', 'gym_fitness', 'gym-fitness', 'digital_agency']) ? ($segment === 'real-estate' ? 'real_estate' : ($segment === 'salon-spa' ? 'salon_spa' : ($segment === 'gym-fitness' ? 'gym_fitness' : $segment))) : session('demo_template', 'digital_agency');
+            $demoTemplate = in_array($segment, ['interior', 'texigo', 'construction', 'evently', 'real_estate', 'real-estate', 'salon_spa', 'salon-spa', 'gym_fitness', 'gym-fitness', 'doctor_clinic', 'doctor-clinic', 'digital_agency']) ? ($segment === 'real-estate' ? 'real_estate' : ($segment === 'salon-spa' ? 'salon_spa' : ($segment === 'gym-fitness' ? 'gym_fitness' : ($segment === 'doctor-clinic' ? 'doctor_clinic' : $segment)))) : session('demo_template', 'digital_agency');
         }
 
         $agency = \App\Models\WebsiteBuilder\WbAgencySetting::getDemoDefaults($demoTemplate);
@@ -3727,6 +3948,7 @@ class FrontendController extends Controller
             'real_estate'    => 'website_builder.real_estate_theme.policy',
             'salon_spa'      => 'website_builder.salon_spa_theme.policy',
             'gym_fitness'    => 'website_builder.gym_fitness_theme.policy',
+            'doctor_clinic'  => 'website_builder.doctor_clinic_theme.policy',
             'digital_agency' => 'website_builder.agency_template.policy',
         ];
         $view = $templateViewMap[$demoTemplate] ?? 'website_builder.agency_template.policy';
@@ -3739,7 +3961,7 @@ class FrontendController extends Controller
         [$customer, $agency] = $this->resolveCustomerAndAgency($subdomain);
         if ($suspendedView = $this->checkCustomerSubscription($customer, $subdomain)) { return $suspendedView; }
         if (!$agency) {
-            if (in_array($subdomain, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness', 'demo'])) {
+            if (in_array($subdomain, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness', 'doctor_clinic', 'demo'])) {
                 $tmpl = ($subdomain === 'demo') ? 'digital_agency' : $subdomain;
                 $agency = \App\Models\WebsiteBuilder\WbAgencySetting::getDemoDefaults($tmpl);
             } else {
@@ -3750,7 +3972,7 @@ class FrontendController extends Controller
 
         $interior = $agency;
         $evData = $agency;
-        $tmpl = $customer->template_slug ?? $agency->template_slug ?? $agency->template_type ?? (in_array($subdomain, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness']) ? $subdomain : 'digital_agency');
+        $tmpl = $customer->template_slug ?? $agency->template_slug ?? $agency->template_type ?? (in_array($subdomain, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness', 'doctor_clinic']) ? $subdomain : 'digital_agency');
 
         $templateViewMap = [
             'interior'       => 'website_builder.interior_template.policy',
@@ -3760,6 +3982,7 @@ class FrontendController extends Controller
             'real_estate'    => 'website_builder.real_estate_theme.policy',
             'salon_spa'      => 'website_builder.salon_spa_theme.policy',
             'gym_fitness'    => 'website_builder.gym_fitness_theme.policy',
+            'doctor_clinic'  => 'website_builder.doctor_clinic_theme.policy',
             'digital_agency' => 'website_builder.agency_template.policy',
         ];
         $view = $templateViewMap[$tmpl] ?? 'website_builder.agency_template.policy';
@@ -3850,6 +4073,7 @@ class FrontendController extends Controller
             elseif (in_array($rawT, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $tslug = 'real_estate';
             elseif (in_array($rawT, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $tslug = 'salon_spa';
             elseif (in_array($rawT, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $tslug = 'gym_fitness';
+            elseif (in_array($rawT, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) $tslug = 'doctor_clinic';
 
             // Dynamic theme assignment without hardcoded emails
 
@@ -3886,6 +4110,8 @@ class FrontendController extends Controller
                         $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createSalonSpaDefaultInstance($customer->id);
                     } elseif ($tslug === 'gym_fitness') {
                         $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createGymFitnessDefaultInstance($customer->id);
+                    } elseif ($tslug === 'doctor_clinic') {
+                        $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createDoctorClinicDefaultInstance($customer->id);
                     } else {
                         $agency = \App\Models\WebsiteBuilder\WbAgencySetting::createDefaultInstance($customer->id);
                     }

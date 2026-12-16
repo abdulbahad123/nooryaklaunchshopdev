@@ -67,6 +67,7 @@ class WbAgencySetting extends Model
         'real_estate_data',
         'salon_spa_data',
         'gym_fitness_data',
+        'doctor_clinic_data',
         'services_badge',
         'services_title',
         'services_subtitle',
@@ -491,6 +492,24 @@ class WbAgencySetting extends Model
         $this->setJsonArrayAttribute('gym_fitness_data', $value);
     }
 
+    public function getDoctorClinicDataAttribute($value): array
+    {
+        $decoded = self::safeJsonDecodeArray($value ?? ($this->attributes['doctor_clinic_data'] ?? null));
+        if (empty($decoded)) {
+            $rawSocial = parent::getAttribute('social_links');
+            $social = self::safeJsonDecodeArray($rawSocial);
+            if (!empty($social['_custom_fields']['doctor_clinic_data'])) {
+                $decoded = self::safeJsonDecodeArray($social['_custom_fields']['doctor_clinic_data']);
+            }
+        }
+        return $decoded;
+    }
+
+    public function setDoctorClinicDataAttribute($value): void
+    {
+        $this->setJsonArrayAttribute('doctor_clinic_data', $value);
+    }
+
     public function getTrustBarDataAttribute($value): array
     {
         return self::safeJsonDecodeArray($value ?? ($this->attributes['trust_bar_data'] ?? null));
@@ -615,7 +634,7 @@ class WbAgencySetting extends Model
         'event_highlight_desc', 'event_highlight_btn_text', 'event_highlight_btn_url', 'event_highlight_image',
         'event_highlight_attendees',
         'stats_data', 'about_hero_image', 'hero_image',
-        'fare_calculator_data', 'real_estate_data', 'salon_spa_data', 'gym_fitness_data', 'google_map_api_key', 'google_maps_api_key',
+        'fare_calculator_data', 'real_estate_data', 'salon_spa_data', 'gym_fitness_data', 'doctor_clinic_data', 'google_map_api_key', 'google_maps_api_key',
         'smtp_host', 'smtp_port', 'smtp_username', 'smtp_password', 'smtp_encryption',
         'contact_receiver_email', 'contact_receiver_subject',
         'recaptcha_site_key', 'recaptcha_secret_key',
@@ -847,6 +866,9 @@ class WbAgencySetting extends Model
                     }
                     if (!\Illuminate\Support\Facades\Schema::hasColumn('wb_agency_settings', 'gym_fitness_data')) {
                         $table->json('gym_fitness_data')->nullable();
+                    }
+                    if (!\Illuminate\Support\Facades\Schema::hasColumn('wb_agency_settings', 'doctor_clinic_data')) {
+                        $table->json('doctor_clinic_data')->nullable();
                     }
                     if (!\Illuminate\Support\Facades\Schema::hasColumn('wb_agency_settings', 'services_badge')) {
                         $table->string('services_badge')->nullable();
@@ -1286,6 +1308,9 @@ class WbAgencySetting extends Model
         if (in_array($s, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'], true) || str_contains($s, 'gym') || str_contains($s, 'fitzone') || str_contains($s, 'fitness')) {
             return 'gym_fitness';
         }
+        if (in_array($s, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'], true) || str_contains($s, 'doctor') || str_contains($s, 'clinic') || str_contains($s, 'careplus') || str_contains($s, 'medical')) {
+            return 'doctor_clinic';
+        }
         return 'digital_agency';
     }
 
@@ -1300,6 +1325,7 @@ class WbAgencySetting extends Model
             'real_estate' => ['real_estate', 'realestate', 'real-estate', 'EliteNest Real Estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'],
             'salon_spa' => ['salon_spa', 'salon-spa', 'salonspa', 'GlowStudio Salon & Spa', 'glowstudio', 'salon_spa_theme', 'salon', 'spa'],
             'gym_fitness' => ['gym_fitness', 'gym-fitness', 'gymfitness', 'FitZone Gym & Fitness', 'fitzone', 'gym_fitness_theme', 'gym', 'fitness'],
+            'doctor_clinic' => ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'CarePlus Medical & Healthcare', 'careplus', 'doctor_clinic_theme', 'doctor', 'clinic', 'medical', 'healthcare'],
             'digital_agency' => ['digital_agency', 'Digital Agency', 'digital agency', 'agency', 'design_agency', 'agency_template'],
         ];
         return $map[$type] ?? [$type];
@@ -1682,6 +1708,16 @@ class WbAgencySetting extends Model
                     $this->gym_fitness_data = $gfArr;
                     $dirty = true;
                 }
+            }
+        }
+        if ($theme === 'doctor_clinic') {
+            if (empty($this->hero_image)) {
+                $this->hero_image = 'assets/website_builder/Templates/Doctor_clinic/hero_doctors.jpg';
+                $dirty = true;
+            }
+            if (empty($this->doctor_clinic_data)) {
+                $this->doctor_clinic_data = $dummy->doctor_clinic_data;
+                $dirty = true;
             }
         }
         if ($theme === 'evently') {
@@ -3263,6 +3299,8 @@ class WbAgencySetting extends Model
             return self::createSalonSpaDefaultInstance($customerId);
         } elseif (in_array($templateType, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) {
             return self::createGymFitnessDefaultInstance($customerId);
+        } elseif (in_array($templateType, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) {
+            return self::createDoctorClinicDefaultInstance($customerId);
         }
         return self::createDefaultInstance($customerId);
     }
@@ -4057,6 +4095,187 @@ class WbAgencySetting extends Model
         return $setting;
     }
 
+    public static function createDoctorClinicDefaultInstance($customerId = null): self
+    {
+        $setting = new self();
+        $setting->customer_id = $customerId;
+        $setting->template_type = 'doctor_clinic';
+        $setting->site_title = 'CarePlus';
+        $setting->logo_type = 'text';
+        $setting->primary_color = '#0066CC';
+        $setting->secondary_color = '#0A2540';
+        $setting->phone = '+1 555 123 4567';
+        $setting->email = 'info@careplus.com';
+        $setting->address = '123 Healthcare Blvd, New York, NY 10001';
+        $setting->working_hours = 'Mon – Sun: 8:00 AM – 9:00 PM';
+        $setting->footer_text = 'Your trusted partner in health and wellness. We are here to care, always.';
+
+        $setting->hero_badge = 'Trusted Healthcare Partner';
+        $setting->hero_title = "Your Health\nOur Priority";
+        $setting->hero_subtitle = 'Expert care from Doctors, Dentists and Physicians — all under one roof.';
+        $setting->hero_image = 'assets/website_builder/Templates/Doctor_clinic/hero_doctors.jpg';
+        $setting->primary_btn_text = 'Book Appointment';
+        $setting->primary_btn_url = '#book-appointment';
+        $setting->secondary_btn_text = 'Watch Video';
+        $setting->secondary_btn_url = '#about-careplus';
+
+        $setting->services_badge = 'Our Services';
+        $setting->services_title = 'Comprehensive Healthcare Services';
+        $setting->services_subtitle = 'From preventive care to specialized treatments, we\'ve got you covered.';
+
+        $setting->portfolio_badge = 'Our Doctors';
+        $setting->portfolio_title = 'Meet Our Medical Team';
+        $setting->portfolio_subtitle = 'Experienced. Certified. Caring.';
+
+        $setting->about_hero_title = 'Compassionate Care for a Healthier Tomorrow';
+        $setting->about_hero_subtitle = 'We combine expertise, advanced technology and a patient-first approach to deliver the best healthcare services for you and your family.';
+        $setting->story_title = 'Compassionate Care for a Healthier Tomorrow';
+        $setting->story_text = 'We combine expertise, advanced technology and a patient-first approach to deliver the best healthcare services for you and your family.';
+
+        $setting->stats_data = [
+            ['number' => 'Trusted', 'label' => '& Secure', 'icon' => 'fa-shield-halved'],
+            ['number' => '50K+', 'label' => 'Happy Patients', 'icon' => 'fa-users'],
+            ['number' => '4.9/5', 'label' => 'Patient Rating', 'icon' => 'fa-star'],
+        ];
+
+        $setting->services_data = [
+            ['title' => 'General Medicine', 'desc' => 'Primary & family healthcare consultations', 'icon' => 'fa-stethoscope'],
+            ['title' => 'Dental Care', 'desc' => 'Preventive, cosmetic & restorative dentistry', 'icon' => 'fa-tooth'],
+            ['title' => 'Specialist Consultation', 'desc' => 'Cardiology, pediatrics & orthopedics', 'icon' => 'fa-user-doctor'],
+            ['title' => 'Vaccination & Immunization', 'desc' => 'Safe & timely immunizations for all ages', 'icon' => 'fa-syringe'],
+            ['title' => 'Diagnostics Services', 'desc' => 'Accurate lab testing & digital imaging', 'icon' => 'fa-microscope'],
+            ['title' => 'Wellness Programs', 'desc' => 'Holistic preventive health checkups', 'icon' => 'fa-heart-pulse'],
+        ];
+
+        $setting->team_members_data = [
+            ['name' => 'Dr. Michael Brown', 'role' => 'General Physician', 'rating' => '4.9 (2k+)', 'image' => 'assets/website_builder/Templates/Doctor_clinic/doctor_1.jpg', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
+            ['name' => 'Dr. Sarah Wilson', 'role' => 'Dentist', 'rating' => '4.8 (1.5k+)', 'image' => 'assets/website_builder/Templates/Doctor_clinic/doctor_2.jpg', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
+            ['name' => 'Dr. James Taylor', 'role' => 'Cardiologist', 'rating' => '4.8 (1.2k+)', 'image' => 'assets/website_builder/Templates/Doctor_clinic/doctor_3.jpg', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
+            ['name' => 'Dr. Emily Davis', 'role' => 'Pediatrician', 'rating' => '4.9 (1.8k+)', 'image' => 'assets/website_builder/Templates/Doctor_clinic/doctor_4.jpg', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
+        ];
+
+        $setting->doctor_clinic_data = [
+            'logo_tagline' => 'Health for a Better Life',
+            'header_cta_text' => 'Book Appointment',
+            'hero_slides' => [
+                [
+                    'eyebrow' => 'Trusted Healthcare Partner',
+                    'title' => "Your Health\nOur Priority",
+                    'subtitle' => 'Expert care from Doctors, Dentists and Physicians — all under one roof.',
+                    'btn_text' => 'Book Appointment',
+                    'secondary_btn_text' => 'Watch Video',
+                    'image' => 'assets/website_builder/Templates/Doctor_clinic/hero_doctors.jpg',
+                ],
+                [
+                    'eyebrow' => '24/7 Modern Clinic & Diagnostics',
+                    'title' => "Compassionate\nMedical Care",
+                    'subtitle' => 'Personalized preventive checkups, dental care, and specialist consultations with minimal wait times.',
+                    'btn_text' => 'Book Appointment',
+                    'secondary_btn_text' => 'Our Services',
+                    'image' => 'assets/website_builder/Templates/Doctor_clinic/about_clinic.jpg',
+                ],
+            ],
+            'about_eyebrow' => 'About CarePlus',
+            'about_title' => 'Compassionate Care for a Healthier Tomorrow',
+            'about_desc' => 'We combine expertise, advanced technology and a patient-first approach to deliver the best healthcare services for you and your family.',
+            'about_image' => 'assets/website_builder/Templates/Doctor_clinic/about_clinic.jpg',
+            'about_video_url' => '#services',
+            'about_btn_text' => 'Learn More',
+            'about_highlights' => [
+                ['icon' => 'fa-heart-pulse', 'title' => 'Expert Medical Team', 'subtitle' => 'Skilled & Certified'],
+                ['icon' => 'fa-clock', 'title' => '24/7 Support', 'subtitle' => 'Always Here for You'],
+                ['icon' => 'fa-shield-halved', 'title' => 'Advanced Facilities', 'subtitle' => 'State-of-the-Art Care'],
+            ],
+            'doctors_badge' => 'Our Doctors',
+            'doctors_title' => 'Meet Our Medical Team',
+            'doctors_subtitle' => 'Experienced. Certified. Caring.',
+            'testimonials_badge' => 'Testimonials',
+            'testimonials_title' => 'What Our Patients Say',
+            'testimonials_subtitle' => 'Real stories. Real care.',
+            'cta_title' => 'Ready to Prioritize Your Health?',
+            'cta_subtitle' => 'Book an appointment today and take the first step towards better health.',
+            'cta_btn_text' => 'Book Appointment',
+            'newsletter_title' => 'Book Your Consultation',
+            'newsletter_subtitle' => 'Get priority appointments, health tips, and specialist care.',
+            'newsletter_btn_text' => 'Book Appointment',
+        ];
+
+        $setting->testimonials_data = [
+            [
+                'name' => 'Jessica Miller',
+                'role' => 'Patient',
+                'rating' => 5,
+                'quote' => 'CarePlus has been a blessing for our family. The doctors are incredible and the care is outstanding!',
+                'comment' => 'CarePlus has been a blessing for our family. The doctors are incredible and the care is outstanding!',
+                'avatar' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=300&auto=format&fit=crop',
+            ],
+            [
+                'name' => 'Robert Chen',
+                'role' => 'Dental Patient',
+                'rating' => 5,
+                'quote' => 'Clean facilities, zero wait time, and genuinely caring physicians who listen carefully to every concern.',
+                'comment' => 'Clean facilities, zero wait time, and genuinely caring physicians who listen carefully to every concern.',
+                'avatar' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=300&auto=format&fit=crop',
+            ],
+            [
+                'name' => 'Amanda Davis',
+                'role' => 'Parent',
+                'rating' => 5,
+                'quote' => 'Dr. Emily Davis is wonderful with kids! Booking appointments online is effortless and fast.',
+                'comment' => 'Dr. Emily Davis is wonderful with kids! Booking appointments online is effortless and fast.',
+                'avatar' => 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=300&auto=format&fit=crop',
+            ],
+        ];
+
+        $setting->blogs_data = [
+            [
+                'id' => 1,
+                'title' => 'Why Annual Preventive Health Checkups Matter',
+                'category' => 'Preventive Care',
+                'date' => 'Apr 25, 2025',
+                'author' => 'Dr. Michael Brown',
+                'image' => 'assets/website_builder/Templates/Doctor_clinic/blog_checkup.jpg',
+                'excerpt' => 'Early detection through routine screenings helps prevent chronic conditions before symptoms start.',
+                'content' => 'Scheduling an annual physical checkup allows your physician to track blood pressure, cholesterol, and key metabolic markers early for lifelong wellness.',
+            ],
+            [
+                'id' => 2,
+                'title' => '5 Daily Habits for Lifelong Dental Health',
+                'category' => 'Dental Care',
+                'date' => 'Apr 20, 2025',
+                'author' => 'Dr. Sarah Wilson',
+                'image' => 'assets/website_builder/Templates/Doctor_clinic/blog_dental.jpg',
+                'excerpt' => 'Simple brushing, flossing, and bi-annual checkup habits to keep your smile healthy and bright.',
+                'content' => 'Preventive dental cleanings every six months combined with gentle fluoride care protect enamel and gum health at every age.',
+            ],
+            [
+                'id' => 3,
+                'title' => 'Heart-Healthy Nutrition Tips from Our Cardiologists',
+                'category' => 'Wellness',
+                'date' => 'Apr 15, 2025',
+                'author' => 'Dr. James Taylor',
+                'image' => 'assets/website_builder/Templates/Doctor_clinic/blog_wellness.jpg',
+                'excerpt' => 'Balanced meals rich in fiber, omega-3s, and antioxidants to support cardiovascular vitality.',
+                'content' => 'Incorporate leafy greens, whole grains, and lean proteins into daily meals while staying hydrated and active for optimal heart health.',
+            ],
+        ];
+
+        $setting->social_links = [
+            'facebook' => 'https://facebook.com',
+            'twitter' => 'https://x.com',
+            'linkedin' => 'https://linkedin.com',
+            'youtube' => 'https://youtube.com',
+            'instagram' => 'https://instagram.com',
+        ];
+
+        $setting->enable_call_btn = true;
+        $setting->call_phone_number = '+1 555 123 4567';
+        $setting->enable_whatsapp_btn = true;
+        $setting->whatsapp_number = '+15551234567';
+
+        return $setting;
+    }
+
     public function applyTemplateDefaults($templateType = 'digital_agency', $force = false): self
     {
         $templateType = strtolower(trim($templateType));
@@ -4074,6 +4293,8 @@ class WbAgencySetting extends Model
             $templateType = 'salon_spa';
         } elseif (in_array($templateType, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) {
             $templateType = 'gym_fitness';
+        } elseif (in_array($templateType, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) {
+            $templateType = 'doctor_clinic';
         } elseif (in_array($templateType, ['digital_agency', 'agency', 'design_agency', 'agency_template'])) {
             $templateType = 'digital_agency';
         } else {
@@ -4088,6 +4309,7 @@ class WbAgencySetting extends Model
         elseif (in_array($currentType, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $currentType = 'real_estate';
         elseif (in_array($currentType, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $currentType = 'salon_spa';
         elseif (in_array($currentType, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $currentType = 'gym_fitness';
+        elseif (in_array($currentType, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) $currentType = 'doctor_clinic';
         elseif (in_array($currentType, ['digital_agency', 'agency', 'design_agency', 'agency_template'])) $currentType = 'digital_agency';
 
         // If not forced, heal theme defaults while strictly preserving user customizations!
@@ -4261,6 +4483,10 @@ class WbAgencySetting extends Model
 
         if (!empty($dummy->gym_fitness_data) && (empty($this->gym_fitness_data) || $force)) {
             $this->gym_fitness_data = $dummy->gym_fitness_data;
+        }
+
+        if (!empty($dummy->doctor_clinic_data) && (empty($this->doctor_clinic_data) || $force)) {
+            $this->doctor_clinic_data = $dummy->doctor_clinic_data;
         }
 
         if (!empty($dummy->fare_calculator_data) && (empty($this->fare_calculator_data) || $force)) {

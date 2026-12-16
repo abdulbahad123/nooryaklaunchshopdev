@@ -47,6 +47,9 @@ class AgencyAdminController extends Controller
         if (in_array($s, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'], true) || str_contains($s, 'gym') || str_contains($s, 'fitzone') || str_contains($s, 'fitness')) {
             return 'gym_fitness';
         }
+        if (in_array($s, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'], true) || str_contains($s, 'doctor') || str_contains($s, 'clinic') || str_contains($s, 'careplus') || str_contains($s, 'medical')) {
+            return 'doctor_clinic';
+        }
         return 'digital_agency';
     }
 
@@ -159,6 +162,7 @@ class AgencyAdminController extends Controller
                 'real_estate'  => route('website-builder.templates.real_estate'),
                 'salon_spa'    => route('website-builder.templates.salon_spa'),
                 'gym_fitness'  => route('website-builder.templates.gym_fitness'),
+                'doctor_clinic' => route('website-builder.templates.doctor_clinic'),
                 'digital_agency' => route('website-builder.templates.digital_agency'),
             ];
             return $demoRouteMap[$demoTmpl] ?? route('website-builder.templates.digital_agency');
@@ -758,6 +762,145 @@ class AgencyAdminController extends Controller
             ->with('success', 'Item removed successfully!');
     }
 
+    public function doctorClinicPage()
+    {
+        $agency = $this->getAgencySetting();
+        $activeTheme = self::normalizeTemplateSlug($agency->template_type ?? session('demo_template', 'digital_agency'));
+        if ($activeTheme !== 'doctor_clinic') {
+            return redirect()->route('website-builder.agency-admin.index')
+                ->with('error', 'Doctor & Healthcare settings are only available for the CarePlus Medical & Healthcare theme.');
+        }
+        $customer = $this->getAuthenticatedCustomer();
+        $liveUrl = $this->getLiveUrl($customer);
+        return view('website_builder.agency_template.admin.pages.doctor_clinic', compact('agency', 'customer', 'liveUrl'));
+    }
+
+    public function doctorClinicItemForm(Request $request)
+    {
+        $agency = $this->getAgencySetting();
+        $activeTheme = self::normalizeTemplateSlug($agency->template_type ?? session('demo_template', 'digital_agency'));
+        if ($activeTheme !== 'doctor_clinic') {
+            return redirect()->route('website-builder.agency-admin.index')
+                ->with('error', 'Doctor & Healthcare settings are only available for the CarePlus Medical & Healthcare theme.');
+        }
+        $rawKind = $request->query('kind', 'hero_slide');
+        $kind = in_array($rawKind, ['hero_slide', 'about_highlight'], true) ? $rawKind : 'hero_slide';
+        $index = $request->has('index') && $request->query('index') !== '' ? (int) $request->query('index') : null;
+        $dc = WbAgencySetting::safeJsonDecodeArray($agency->doctor_clinic_data);
+        $defaults = WbAgencySetting::createDoctorClinicDefaultInstance()->doctor_clinic_data;
+        $keyMap = ['hero_slide' => 'hero_slides', 'about_highlight' => 'about_highlights'];
+        $key = $keyMap[$kind];
+        $list = !empty($dc[$key]) ? $dc[$key] : ($defaults[$key] ?? []);
+        $item = ($index !== null && isset($list[$index])) ? $list[$index] : [];
+        $customer = $this->getAuthenticatedCustomer();
+        $liveUrl = $this->getLiveUrl($customer);
+        return view('website_builder.agency_template.admin.pages.doctor_clinic_item', compact('agency', 'customer', 'liveUrl', 'kind', 'index', 'item'));
+    }
+
+    public function saveDoctorClinicItem(Request $request)
+    {
+        if (session('wb_demo_admin')) {
+            return redirect()->back()->with('error', 'Demo Admin is read-only. Please sign in with a customer account to save changes.');
+        }
+        $setting = $this->getAgencySetting();
+        $rawKind = $request->input('kind', 'hero_slide');
+        $kind = in_array($rawKind, ['hero_slide', 'about_highlight'], true) ? $rawKind : 'hero_slide';
+        $index = $request->filled('index') ? (int) $request->input('index') : null;
+
+        $dc = WbAgencySetting::safeJsonDecodeArray($setting->doctor_clinic_data);
+        $defaults = WbAgencySetting::createDoctorClinicDefaultInstance()->doctor_clinic_data;
+        $keyMap = ['hero_slide' => 'hero_slides', 'about_highlight' => 'about_highlights'];
+        $key = $keyMap[$kind];
+        $list = !empty($dc[$key]) ? array_values($dc[$key]) : ($defaults[$key] ?? []);
+
+        $itemData = $request->input('item', []);
+        if (!is_array($itemData)) $itemData = [];
+        if ($index !== null && isset($list[$index]) && is_array($list[$index])) {
+            $itemData = array_merge($list[$index], $itemData);
+        }
+
+        if ($request->hasFile('image_file')) {
+            $f = $request->file('image_file');
+            if ($f && $f->isValid()) {
+                $dest = public_path('uploads/website_builder');
+                if (!file_exists($dest)) @mkdir($dest, 0775, true);
+                $fname = 'dc_' . $kind . '_' . time() . '_' . rand(100, 999) . '.' . $f->getClientOriginalExtension();
+                $f->move($dest, $fname);
+                $itemData['image'] = 'uploads/website_builder/' . $fname;
+            }
+        }
+
+        if ($index !== null && isset($list[$index])) {
+            $list[$index] = $itemData;
+        } else {
+            $list[] = $itemData;
+        }
+        $dc[$key] = array_values($list);
+        $setting->doctor_clinic_data = $dc;
+
+        $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+        if (!isset($curSocial['_custom_fields']) || !is_array($curSocial['_custom_fields'])) {
+            $curSocial['_custom_fields'] = [];
+        }
+        $curSocial['_custom_fields']['doctor_clinic_data'] = $dc;
+        $setting->social_links = $curSocial;
+
+        try {
+            $setting->save();
+        } catch (\Throwable $e) {
+            WbAgencySetting::ensureColumnsExist();
+            $setting->save();
+        }
+        try {
+            $dbCols = \Illuminate\Support\Facades\Schema::getColumnListing('wb_agency_settings');
+            if (in_array('doctor_clinic_data', $dbCols, true)) {
+                \Illuminate\Support\Facades\DB::table('wb_agency_settings')
+                    ->where('id', $setting->id)
+                    ->update(['doctor_clinic_data' => json_encode($dc)]);
+            }
+        } catch (\Throwable $e) {}
+
+        return redirect()->route('website-builder.agency-admin.doctor_clinic')
+            ->with('success', ucfirst(str_replace('_', ' ', $kind)) . ' saved successfully!');
+    }
+
+    public function deleteDoctorClinicItem(Request $request)
+    {
+        if (session('wb_demo_admin')) {
+            return redirect()->back()->with('error', 'Demo Admin is read-only.');
+        }
+        $setting = $this->getAgencySetting();
+        $rawKind = $request->input('kind', 'hero_slide');
+        $kind = in_array($rawKind, ['hero_slide', 'about_highlight'], true) ? $rawKind : 'hero_slide';
+        $index = (int) $request->input('index', -1);
+
+        $dc = WbAgencySetting::safeJsonDecodeArray($setting->doctor_clinic_data);
+        $defaults = WbAgencySetting::createDoctorClinicDefaultInstance()->doctor_clinic_data;
+        $keyMap = ['hero_slide' => 'hero_slides', 'about_highlight' => 'about_highlights'];
+        $key = $keyMap[$kind];
+        $list = !empty($dc[$key]) ? array_values($dc[$key]) : ($defaults[$key] ?? []);
+        if (isset($list[$index])) {
+            unset($list[$index]);
+            $dc[$key] = array_values($list);
+            $setting->doctor_clinic_data = $dc;
+            $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+            $curSocial['_custom_fields']['doctor_clinic_data'] = $dc;
+            $setting->social_links = $curSocial;
+            $setting->save();
+            try {
+                $dbCols = \Illuminate\Support\Facades\Schema::getColumnListing('wb_agency_settings');
+                if (in_array('doctor_clinic_data', $dbCols, true)) {
+                    \Illuminate\Support\Facades\DB::table('wb_agency_settings')
+                        ->where('id', $setting->id)
+                        ->update(['doctor_clinic_data' => json_encode($dc)]);
+                }
+            } catch (\Throwable $e) {}
+        }
+
+        return redirect()->route('website-builder.agency-admin.doctor_clinic')
+            ->with('success', 'Item removed successfully!');
+    }
+
     private function getSectionSchema(string $type): array
     {
         $map = [
@@ -858,6 +1001,7 @@ class AgencyAdminController extends Controller
         elseif ($tmpl === 'real_estate') $dummy = WbAgencySetting::createRealEstateDefaultInstance();
         elseif ($tmpl === 'salon_spa') $dummy = WbAgencySetting::createSalonSpaDefaultInstance();
         elseif ($tmpl === 'gym_fitness') $dummy = WbAgencySetting::createGymFitnessDefaultInstance();
+        elseif ($tmpl === 'doctor_clinic') $dummy = WbAgencySetting::createDoctorClinicDefaultInstance();
         else $dummy = WbAgencySetting::getDemoDefaults();
 
         $fallback = WbAgencySetting::safeJsonDecodeArray($dummy->{$schema['field']} ?? null);
@@ -1674,6 +1818,29 @@ class AgencyAdminController extends Controller
                 $curSocial['_custom_fields'] = [];
             }
             $curSocial['_custom_fields']['gym_fitness_data'] = $mergedGf;
+            $setting->social_links = $curSocial;
+        }
+        if ($request->has('doctor_clinic_data') || $request->has('doctor_clinic_data_present')) {
+            $existingDc = WbAgencySetting::safeJsonDecodeArray($setting->doctor_clinic_data);
+            $dcInput = $request->input('doctor_clinic_data', []);
+            if (!is_array($dcInput)) $dcInput = [];
+            $mergedDc = array_merge($existingDc, $dcInput);
+            if ($request->hasFile('doctor_clinic_about_image')) {
+                $file = $request->file('doctor_clinic_about_image');
+                if ($file && $file->isValid()) {
+                    $dest = public_path('uploads/website_builder');
+                    if (!file_exists($dest)) @mkdir($dest, 0775, true);
+                    $fname = 'dc_about_' . time() . '_' . rand(100, 999) . '.' . $file->getClientOriginalExtension();
+                    $file->move($dest, $fname);
+                    $mergedDc['about_image'] = 'uploads/website_builder/' . $fname;
+                }
+            }
+            $setting->doctor_clinic_data = $mergedDc;
+            $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+            if (!isset($curSocial['_custom_fields']) || !is_array($curSocial['_custom_fields'])) {
+                $curSocial['_custom_fields'] = [];
+            }
+            $curSocial['_custom_fields']['doctor_clinic_data'] = $mergedDc;
             $setting->social_links = $curSocial;
         }
         if ($request->has('services_data') || $request->has('services_data_present')) {

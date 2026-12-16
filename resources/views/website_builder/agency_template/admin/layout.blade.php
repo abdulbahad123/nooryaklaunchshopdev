@@ -201,6 +201,7 @@
           'real_estate'    => 'Elite Real Estate',
           'salon_spa'      => 'GlowStudio Salon & Spa',
           'gym_fitness'    => 'FitZone Gym & Fitness',
+          'doctor_clinic'  => 'CarePlus Medical & Healthcare',
         ];
         if (session('wb_demo_admin')) {
           $currDemoSlug = session('demo_template', $agency->template_type ?? 'digital_agency');
@@ -240,6 +241,7 @@
           'real_estate'    => 'Elite Real Estate',
           'salon_spa'      => 'GlowStudio Salon & Spa',
           'gym_fitness'    => 'FitZone Gym & Fitness',
+          'doctor_clinic'  => 'CarePlus Medical & Healthcare',
         ];
         $currTmplSlug = $agency->template_type ?? null;
         if (empty($currTmplSlug) || $currTmplSlug === 'digital_agency') {
@@ -257,7 +259,7 @@
             $currTmplSlug = session('demo_template', 'digital_agency');
         }
         $currTmplName = $tmplNameMap[$currTmplSlug] ?? ucfirst(str_replace('_', ' ', $currTmplSlug));
-        $badgeBg = ($currTmplSlug === 'evently') ? '#6C3CE1' : (($currTmplSlug === 'real_estate') ? '#0B1D38' : (($currTmplSlug === 'salon_spa') ? '#4A153B' : (($currTmplSlug === 'gym_fitness') ? '#4D7C0F' : (($currTmplSlug === 'texigo') ? '#D97706' : (($currTmplSlug === 'interior') ? '#059669' : (($currTmplSlug === 'construction') ? '#DC2626' : '#2563EB'))))));
+        $badgeBg = ($currTmplSlug === 'evently') ? '#6C3CE1' : (($currTmplSlug === 'real_estate') ? '#0B1D38' : (($currTmplSlug === 'salon_spa') ? '#4A153B' : (($currTmplSlug === 'gym_fitness') ? '#4D7C0F' : (($currTmplSlug === 'doctor_clinic') ? '#0066CC' : (($currTmplSlug === 'texigo') ? '#D97706' : (($currTmplSlug === 'interior') ? '#059669' : (($currTmplSlug === 'construction') ? '#DC2626' : '#2563EB')))))));
       @endphp
       <div class="mb-3 p-2 rounded-3" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);">
         <div class="text-white-50 small mb-1 px-1 fw-bold" style="font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase;">
@@ -313,6 +315,11 @@
              class="badge text-decoration-none p-2 text-start d-flex align-items-center justify-content-between {{ $activeDemoTmpl === 'gym_fitness' ? 'text-white fw-bold' : 'bg-dark text-white-50' }}" style="font-size: 11.5px; font-weight: 600; {{ $activeDemoTmpl === 'gym_fitness' ? 'background: #4D7C0F !important; border: 1px solid #A3E635;' : '' }}">
             <span><i class="fa-solid fa-dumbbell me-1 text-warning"></i> FitZone Gym &amp; Fitness</span>
             @if($activeDemoTmpl === 'gym_fitness')<i class="fa-solid fa-check text-warning"></i>@endif
+          </a>
+          <a href="{{ route('website-builder.demo-admin', ['template' => 'doctor_clinic']) }}" 
+             class="badge text-decoration-none p-2 text-start d-flex align-items-center justify-content-between {{ $activeDemoTmpl === 'doctor_clinic' ? 'text-white fw-bold' : 'bg-dark text-white-50' }}" style="font-size: 11.5px; font-weight: 600; {{ $activeDemoTmpl === 'doctor_clinic' ? 'background: #0066CC !important; border: 1px solid #93C5FD;' : '' }}">
+            <span><i class="fa-solid fa-stethoscope me-1 text-warning"></i> CarePlus Medical &amp; Clinic</span>
+            @if($activeDemoTmpl === 'doctor_clinic')<i class="fa-solid fa-check text-warning"></i>@endif
           </a>
         </div>
       </div>
@@ -403,11 +410,12 @@
         $isRealEstateTheme = ($resolvedRealEstateCheck === 'real_estate');
         $isSalonSpaTheme = ($resolvedRealEstateCheck === 'salon_spa');
         $isGymFitnessTheme = ($resolvedRealEstateCheck === 'gym_fitness');
+        $isDoctorClinicTheme = ($resolvedRealEstateCheck === 'doctor_clinic');
         $isEventlyTheme = ($resolvedRealEstateCheck === 'evently');
       @endphp
 
       <div class="collapse {{ $wbIsLocked ? '' : 'show' }} sidebar-sub-menu" id="pagesSubMenu">
-        @if(!$isGymFitnessTheme)
+        @if(!$isGymFitnessTheme && !$isDoctorClinicTheme)
         <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.home') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.home') ? 'active' : '' }}">
           Home Page
           @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
@@ -476,6 +484,12 @@
         @if($isGymFitnessTheme)
         <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.gym_fitness') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.gym_fitness*') ? 'active' : '' }}">
           <i class="fa-solid fa-dumbbell me-1 text-warning"></i> FitZone Gym Studio
+          @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
+        </a>
+        @endif
+        @if($isDoctorClinicTheme)
+        <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.doctor_clinic') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.doctor_clinic*') ? 'active' : '' }}">
+          <i class="fa-solid fa-stethoscope me-1 text-warning"></i> CarePlus Clinic Studio
           @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
         </a>
         @endif

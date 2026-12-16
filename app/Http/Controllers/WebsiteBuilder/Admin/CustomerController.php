@@ -78,6 +78,8 @@ class CustomerController extends Controller
                         $specificTheme = 'salon_spa';
                     } elseif (str_contains($subLow, 'gym') || str_contains($subLow, 'fitness') || str_contains($subLow, 'fitzone')) {
                         $specificTheme = 'gym_fitness';
+                    } elseif (str_contains($subLow, 'doctor') || str_contains($subLow, 'clinic') || str_contains($subLow, 'careplus') || str_contains($subLow, 'medical')) {
+                        $specificTheme = 'doctor_clinic';
                     }
                 }
 
@@ -89,6 +91,7 @@ class CustomerController extends Controller
                     elseif (in_array($specificTheme, ['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'])) $specificTheme = 'real_estate';
                     elseif (in_array($specificTheme, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $specificTheme = 'salon_spa';
                     elseif (in_array($specificTheme, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $specificTheme = 'gym_fitness';
+                    elseif (in_array($specificTheme, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) $specificTheme = 'doctor_clinic';
                 }
 
                 if ($existingPurch) {

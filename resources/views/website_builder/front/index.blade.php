@@ -1623,6 +1623,7 @@
         $isRealEstate   = in_array($tmpl->slug, ['real_estate', 'realestate', 'real-estate', 'elitenest']);
         $isSalonSpa     = in_array($tmpl->slug, ['salon_spa', 'salon-spa', 'salonspa', 'glowstudio']);
         $isGymFitness   = in_array($tmpl->slug, ['gym_fitness', 'gym-fitness', 'gymfitness', 'fitzone']);
+        $isDoctorClinic = in_array($tmpl->slug, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'careplus']);
 
         if ($isConstruction) {
             $demoUrl = route('website-builder.templates.construction');
@@ -1659,6 +1660,11 @@
             $previewImg = asset('assets/website_builder/Templates/Gym_fitness/hero_fitness.jpg');
             $badgeText = 'GYM & FITNESS';
             $badgeBg = '#65A30D';
+        } elseif ($isDoctorClinic) {
+            $demoUrl = route('website-builder.templates.doctor_clinic');
+            $previewImg = asset('assets/website_builder/Templates/Doctor_clinic/hero_doctors.jpg');
+            $badgeText = 'MEDICAL & CLINIC';
+            $badgeBg = '#0066CC';
         } else {
             $demoUrl = route('website-builder.templates.digital_agency');
             $previewImg = asset('assets/website_builder/Templates/Digital_agency/hero_banner.png');

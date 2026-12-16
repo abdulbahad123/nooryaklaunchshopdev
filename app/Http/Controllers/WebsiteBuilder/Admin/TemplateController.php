@@ -118,9 +118,22 @@ class TemplateController extends Controller
                         'is_active'     => true,
                         'sort_order'    => 8,
                     ],
+                    [
+                        'slug'          => 'doctor_clinic',
+                        'name'          => 'CarePlus Medical & Healthcare',
+                        'category'      => 'Medical, Clinic & Healthcare',
+                        'description'   => 'Clean medical clinic & doctor healthcare template with hero slider, comprehensive services, doctor team, patient testimonials, and appointment booking.',
+                        'preview_image' => 'assets/website_builder/Templates/Doctor_clinic/hero_doctors.jpg',
+                        'demo_url'      => route('website-builder.templates.doctor_clinic'),
+                        'price'         => 0.00,
+                        'is_free'       => true,
+                        'is_featured'   => true,
+                        'is_active'     => true,
+                        'sort_order'    => 9,
+                    ],
                 ];
 
-                $officialSlugs = ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness'];
+                $officialSlugs = ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness', 'doctor_clinic'];
 
                 // Automatically purge obsolete dummy/starter templates across all agency tenant databases
                 WbTemplate::whereNotIn('slug', $officialSlugs)->delete();
@@ -137,7 +150,7 @@ class TemplateController extends Controller
         } catch (\Throwable $e) {
         }
 
-        $officialSlugs = ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness'];
+        $officialSlugs = ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness', 'doctor_clinic'];
         $templates = WbTemplate::whereIn('slug', $officialSlugs)->orderBy('sort_order', 'asc')->get();
         $totalCount = $templates->count();
         $activeCount = $templates->where('is_active', true)->count();
