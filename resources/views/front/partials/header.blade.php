@@ -1,11 +1,16 @@
 <!-- Header Start -->
+@php
+  $legacyLsLogos = ['be75f2df4b53f461fbaaa90384cf9c7b7f339673.png', 'e2930b94145ac45e59bdeb2794673813aec3f781.png', 'c2df32a0b7cdb73d49d8fcc4cbc3350223a04dfb.png'];
+  $hdrLogoFile = (!empty($bs->logo) && !in_array($bs->logo, $legacyLsLogos, true) && file_exists(public_path('assets/front/img/' . $bs->logo))) ? $bs->logo : 'ecom_logo.png';
+  $hdrLogoSrc = asset('assets/front/img/' . $hdrLogoFile);
+@endphp
 <header class="header-area header-inner-page">
   <div class="main-responsive-nav">
     <div class="container">
       <div class="main-responsive-menu">
         <div class="logo">
           <a href="{{ Route::has('front.index') ? route('front.index') : url('/') }}">
-            <img src="{{ asset('assets/front/img/' . $bs->logo) }}" onerror="this.onerror=null;this.src='{{ asset('images/logo.png') }}'" alt="logo">
+            <img src="{{ $hdrLogoSrc }}" onerror="this.onerror=null;this.src='{{ asset('assets/front/img/ecom_logo.png') }}'" alt="logo">
           </a>
         </div>
       </div>
@@ -16,7 +21,7 @@
       <nav class="navbar navbar-expand-lg">
         <!-- Logo -->
         <a class="navbar-brand" href="{{ Route::has('front.index') ? route('front.index') : url('/') }}">
-          <img src="{{ asset('assets/front/img/' . $bs->logo) }}" onerror="this.onerror=null;this.src='{{ asset('images/logo.png') }}'" alt="Logo">
+          <img src="{{ $hdrLogoSrc }}" onerror="this.onerror=null;this.src='{{ asset('assets/front/img/ecom_logo.png') }}'" alt="Logo">
         </a>
         <!-- Navigation items -->
         <div class="collapse navbar-collapse mean-menu">

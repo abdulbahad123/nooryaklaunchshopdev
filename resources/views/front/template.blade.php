@@ -396,15 +396,15 @@
                 <div class="card-image-wrap">
                   <span class="category-badge {{ $badgeClass }}">{{ $displayName }}</span>
                   <a href="{{ $previewUrl }}" target="_blank" class="image-viewport">
-                    @if (!empty($template->template_img))
-                      <img class="lazyload scrolling-img" src="{{ asset('assets/front/images/placeholder.png') }}"
-                        data-src="{{ asset('assets/front/img/template-previews/' . $template->template_img) }}"
-                        alt="{{ $displayName }} Theme" />
-                    @else
-                      <img class="lazyload scrolling-img" src="{{ asset('assets/front/images/placeholder.png') }}"
-                        data-src="{{ asset('assets/front/img/template-previews/placeholder.png') }}"
-                        alt="Placeholder Theme" />
-                    @endif
+                    @php
+                      $isFachloTheme = in_array(strtolower((string)($themeName ?? '')), ['fashion', 'apparel', 'fashclo', 'fachlo']);
+                      $tplPreviewSrc = $isFachloTheme
+                          ? asset('assets/front/img/fachlotheme.webp')
+                          : (!empty($template->template_img) ? asset('assets/front/img/template-previews/' . $template->template_img) : asset('assets/front/img/template-previews/placeholder.png'));
+                    @endphp
+                    <img class="lazyload scrolling-img" src="{{ asset('assets/front/images/placeholder.png') }}"
+                      data-src="{{ $tplPreviewSrc }}"
+                      alt="{{ $displayName }} Theme" />
                   </a>
                 </div>
                 

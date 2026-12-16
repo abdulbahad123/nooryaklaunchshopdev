@@ -123,7 +123,7 @@
               <img src="{{ asset('assets/front/img/template-previews/9ddfc4ab6f359c15bda0ee04b184ae092e5e3fbf.png') }}" alt="Grocery theme">
             </div>
             <div class="shops-mockup-frame frame-4">
-              <img src="{{ asset('assets/front/img/template-previews/964fb0768f8e185c53dc1ea1058a3ad8dbadaacf.png') }}" alt="Fashion theme">
+              <img src="{{ asset('assets/front/img/fachlotheme.webp') }}" alt="Fashion theme">
             </div>
           </div>
         </div>

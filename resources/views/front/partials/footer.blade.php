@@ -6,10 +6,12 @@
         <div class="col-lg-3 col-md-12">
           <div class="footer-widget" data-aos="fade-up" data-aos-delay="100">
             @php
+              $legacyLsLogos = ['be75f2df4b53f461fbaaa90384cf9c7b7f339673.png', 'e2930b94145ac45e59bdeb2794673813aec3f781.png', 'c2df32a0b7cdb73d49d8fcc4cbc3350223a04dfb.png'];
               $ftrLogoFile = !empty($bs->footer_logo) ? $bs->footer_logo : (!empty($bs->logo) ? $bs->logo : null);
+              if (in_array($ftrLogoFile, $legacyLsLogos, true)) { $ftrLogoFile = 'ecom_logo.png'; }
               $ftrLogoImg = !empty($ftrLogoFile) && file_exists(public_path('assets/front/img/' . $ftrLogoFile))
                           ? asset('assets/front/img/' . $ftrLogoFile)
-                          : asset('images/launchshop_icon.png');
+                          : asset('assets/front/img/ecom_logo.png');
             @endphp
             <div style="margin-bottom: 8px;">
               <a href="{{ \Illuminate\Support\Facades\Route::has('front.index') ? route('front.index') : url('/') }}">

@@ -171,7 +171,7 @@
                   <label class="font-weight-bold text-dark mb-2">{{ __('Main Header Logo') }}</label>
                   @php
                     $hasHdrLogo = !empty($abs->logo) && file_exists(public_path('assets/front/img/' . $abs->logo));
-                    $hdrLogoSrc = $hasHdrLogo ? asset('assets/front/img/' . $abs->logo) : asset('images/launchshop_icon.png');
+                    $hdrLogoSrc = $hasHdrLogo ? asset('assets/front/img/' . $abs->logo) : asset('assets/front/img/ecom_logo.png');
                   @endphp
                   <div class="showImage mb-3">
                     <img src="{{ $hdrLogoSrc }}" alt="Header Logo Preview" class="img-fluid">
@@ -258,7 +258,7 @@
                     $hasFtrLogo = !empty($abs->footer_logo) && file_exists(public_path('assets/front/img/' . $abs->footer_logo));
                     $ftrLogoSrc = $hasFtrLogo 
                                 ? asset('assets/front/img/' . $abs->footer_logo) 
-                                : (!empty($abs->logo) && file_exists(public_path('assets/front/img/' . $abs->logo)) ? asset('assets/front/img/' . $abs->logo) : asset('images/launchshop_icon.png'));
+                                : (!empty($abs->logo) && file_exists(public_path('assets/front/img/' . $abs->logo)) ? asset('assets/front/img/' . $abs->logo) : asset('assets/front/img/ecom_logo.png'));
                   @endphp
                   <div class="showImage mb-3">
                     <img src="{{ $ftrLogoSrc }}" alt="Footer Logo Preview" class="img-fluid" style="background: transparent;">
