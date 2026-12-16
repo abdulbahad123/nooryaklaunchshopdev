@@ -20,7 +20,7 @@
     $testimonials = !empty($agency->testimonials_data) && is_array($agency->testimonials_data) ? $agency->testimonials_data : \App\Models\WebsiteBuilder\WbAgencySetting::createDoctorClinicDefaultInstance()->testimonials_data;
     $blogs = !empty($agency->blogs_data) && is_array($agency->blogs_data) ? $agency->blogs_data : \App\Models\WebsiteBuilder\WbAgencySetting::createDoctorClinicDefaultInstance()->blogs_data;
 
-    $aboutImgRaw = trim((string)($dc['about_image'] ?? 'assets/website_builder/Templates/Doctor_clinic/about_clinic.jpg'));
+    $aboutImgRaw = trim((string)($dc['about_image'] ?? 'assets/website_builder/Templates/Doctor_clinic/aboutus.webp'));
     $aboutImg = str_replace(' ', '%20', str_starts_with($aboutImgRaw, 'http') ? $aboutImgRaw : asset(ltrim($aboutImgRaw, '/')));
 @endphp
 
@@ -29,7 +29,7 @@
     <div class="dc-hero-slider" id="dcHeroSlider">
         @foreach($heroSlides as $sIdx => $slide)
             @php
-                $sImgRaw = trim((string)($slide['image'] ?? 'assets/website_builder/Templates/Doctor_clinic/hero_doctors.jpg'));
+                $sImgRaw = trim((string)($slide['image'] ?? 'assets/website_builder/Templates/Doctor_clinic/hero_banner.webp'));
                 $sImgUrl = str_replace(' ', '%20', str_starts_with($sImgRaw, 'http') ? $sImgRaw : asset(ltrim($sImgRaw, '/')));
                 $rawTitle = (string)($slide['title'] ?? "Your Health\nOur Priority");
                 $titleLines = preg_split('/\r?\n/', $rawTitle, 2);

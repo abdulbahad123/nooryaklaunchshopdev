@@ -46,7 +46,7 @@
                 </div>
                 <div class="col-md-6">
                     <label class="form-label fw-semibold small">Or Hero Image URL / Path</label>
-                    <input type="text" class="form-control" name="item[image]" value="{{ $item['image'] ?? 'assets/website_builder/Templates/Doctor_clinic/hero_doctors.jpg' }}">
+                    <input type="text" class="form-control" name="item[image]" value="{{ $item['image'] ?? 'assets/website_builder/Templates/Doctor_clinic/hero_banner.webp' }}">
                 </div>
             </div>
         @else

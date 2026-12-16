@@ -1711,13 +1711,28 @@ class WbAgencySetting extends Model
             }
         }
         if ($theme === 'doctor_clinic') {
-            if (empty($this->hero_image)) {
-                $this->hero_image = 'assets/website_builder/Templates/Doctor_clinic/hero_doctors.jpg';
+            if (empty($this->hero_image) || $this->hero_image === 'assets/website_builder/Templates/Doctor_clinic/hero_doctors.jpg') {
+                $this->hero_image = 'assets/website_builder/Templates/Doctor_clinic/hero_banner.webp';
                 $dirty = true;
             }
             if (empty($this->doctor_clinic_data)) {
                 $this->doctor_clinic_data = $dummy->doctor_clinic_data;
                 $dirty = true;
+            } else {
+                $dcArr = self::safeJsonDecodeArray($this->doctor_clinic_data);
+                $dcChanged = false;
+                if (!empty($dcArr['hero_slides'][0]['image']) && $dcArr['hero_slides'][0]['image'] === 'assets/website_builder/Templates/Doctor_clinic/hero_doctors.jpg') {
+                    $dcArr['hero_slides'] = $dummy->doctor_clinic_data['hero_slides'];
+                    $dcChanged = true;
+                }
+                if (empty($dcArr['about_image']) || $dcArr['about_image'] === 'assets/website_builder/Templates/Doctor_clinic/about_clinic.jpg') {
+                    $dcArr['about_image'] = $dummy->doctor_clinic_data['about_image'];
+                    $dcChanged = true;
+                }
+                if ($dcChanged) {
+                    $this->doctor_clinic_data = $dcArr;
+                    $dirty = true;
+                }
             }
         }
         if ($theme === 'evently') {
@@ -4113,7 +4128,7 @@ class WbAgencySetting extends Model
         $setting->hero_badge = 'Trusted Healthcare Partner';
         $setting->hero_title = "Your Health\nOur Priority";
         $setting->hero_subtitle = 'Expert care from Doctors, Dentists and Physicians — all under one roof.';
-        $setting->hero_image = 'assets/website_builder/Templates/Doctor_clinic/hero_doctors.jpg';
+        $setting->hero_image = 'assets/website_builder/Templates/Doctor_clinic/hero_banner.webp';
         $setting->primary_btn_text = 'Book Appointment';
         $setting->primary_btn_url = '#book-appointment';
         $setting->secondary_btn_text = 'Watch Video';
@@ -4164,7 +4179,7 @@ class WbAgencySetting extends Model
                     'subtitle' => 'Expert care from Doctors, Dentists and Physicians — all under one roof.',
                     'btn_text' => 'Book Appointment',
                     'secondary_btn_text' => 'Watch Video',
-                    'image' => 'assets/website_builder/Templates/Doctor_clinic/hero_doctors.jpg',
+                    'image' => 'assets/website_builder/Templates/Doctor_clinic/hero_banner.webp',
                 ],
                 [
                     'eyebrow' => '24/7 Modern Clinic & Diagnostics',
@@ -4172,13 +4187,13 @@ class WbAgencySetting extends Model
                     'subtitle' => 'Personalized preventive checkups, dental care, and specialist consultations with minimal wait times.',
                     'btn_text' => 'Book Appointment',
                     'secondary_btn_text' => 'Our Services',
-                    'image' => 'assets/website_builder/Templates/Doctor_clinic/about_clinic.jpg',
+                    'image' => 'assets/website_builder/Templates/Doctor_clinic/hero_banner2.webp',
                 ],
             ],
             'about_eyebrow' => 'About CarePlus',
             'about_title' => 'Compassionate Care for a Healthier Tomorrow',
             'about_desc' => 'We combine expertise, advanced technology and a patient-first approach to deliver the best healthcare services for you and your family.',
-            'about_image' => 'assets/website_builder/Templates/Doctor_clinic/about_clinic.jpg',
+            'about_image' => 'assets/website_builder/Templates/Doctor_clinic/aboutus.webp',
             'about_video_url' => '#services',
             'about_btn_text' => 'Learn More',
             'about_highlights' => [

@@ -6,7 +6,7 @@
     $dc = array_merge($dcDefaults, \App\Models\WebsiteBuilder\WbAgencySetting::safeJsonDecodeArray($agency->doctor_clinic_data ?? []));
     $stats = !empty($agency->stats_data) && is_array($agency->stats_data) ? $agency->stats_data : \App\Models\WebsiteBuilder\WbAgencySetting::createDoctorClinicDefaultInstance()->stats_data;
     $highlights = !empty($dc['about_highlights']) && is_array($dc['about_highlights']) ? $dc['about_highlights'] : ($dcDefaults['about_highlights'] ?? []);
-    $aboutImgRaw = trim((string)($dc['about_image'] ?? 'assets/website_builder/Templates/Doctor_clinic/about_clinic.jpg'));
+    $aboutImgRaw = trim((string)($dc['about_image'] ?? 'assets/website_builder/Templates/Doctor_clinic/aboutus.webp'));
     $aboutImg = str_replace(' ', '%20', str_starts_with($aboutImgRaw, 'http') ? $aboutImgRaw : asset(ltrim($aboutImgRaw, '/')));
 @endphp
 

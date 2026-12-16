@@ -123,7 +123,7 @@ class TemplateController extends Controller
                         'name'          => 'CarePlus Medical & Healthcare',
                         'category'      => 'Medical, Clinic & Healthcare',
                         'description'   => 'Clean medical clinic & doctor healthcare template with hero slider, comprehensive services, doctor team, patient testimonials, and appointment booking.',
-                        'preview_image' => 'assets/website_builder/Templates/Doctor_clinic/hero_doctors.jpg',
+                        'preview_image' => 'assets/website_builder/Templates/Doctor_clinic/hero_banner.webp',
                         'demo_url'      => route('website-builder.templates.doctor_clinic'),
                         'price'         => 0.00,
                         'is_free'       => true,

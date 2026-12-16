@@ -1662,7 +1662,7 @@
             $badgeBg = '#65A30D';
         } elseif ($isDoctorClinic) {
             $demoUrl = route('website-builder.templates.doctor_clinic');
-            $previewImg = asset('assets/website_builder/Templates/Doctor_clinic/hero_doctors.jpg');
+            $previewImg = asset('assets/website_builder/Templates/Doctor_clinic/hero_banner.webp');
             $badgeText = 'MEDICAL & CLINIC';
             $badgeBg = '#0066CC';
         } else {
