@@ -270,13 +270,13 @@ body.dc-body {
 /* Section Pill & Title */
 .dc-sec-pill {
   display: inline-block;
-  padding: 5px 14px;
+  padding: 7px 18px;
   border-radius: 999px;
   background: #E8F2FF;
   color: var(--dc-blue);
-  font-size: 12px;
-  font-weight: 700;
-  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 10px;
 }
 .dc-sec-title {
   font-size: clamp(22px, 2.7vw, 30px);
@@ -314,9 +314,9 @@ body.dc-body {
   min-width: 160px;
   scroll-snap-align: start;
   background: #FFFFFF;
-  border: 1px solid #EEF2F6;
+  border: 1.5px solid #D8E0EA;
   border-radius: 18px;
-  padding: 22px 14px 16px;
+  padding: 26px 16px 18px;
   text-align: center;
   text-decoration: none;
   color: var(--dc-navy);
@@ -329,18 +329,18 @@ body.dc-body {
 }
 .dc-svc-card:hover { transform: translateY(-4px); border-color: var(--dc-blue); box-shadow: 0 16px 34px rgba(0, 102, 204, 0.14); }
 .dc-svc-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
   background: var(--dc-sky);
   color: var(--dc-blue);
-  font-size: 22px;
+  font-size: 28px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
-.dc-svc-title { font-size: 13.5px; font-weight: 800; margin: 0 0 10px; color: var(--dc-navy); line-height: 1.3; }
+.dc-svc-title { font-size: 15.5px; font-weight: 800; margin: 0 0 12px; color: var(--dc-navy); line-height: 1.3; }
 .dc-svc-arrow {
   width: 26px;
   height: 26px;
@@ -355,48 +355,49 @@ body.dc-body {
 }
 
 /* About CarePlus 3-Column */
-.dc-about-section { padding: 36px 0 46px; background: #FFFFFF; }
+.dc-about-section { padding: 48px 0 56px; background: #FFFFFF; }
 .dc-about-3col {
   display: grid;
-  grid-template-columns: 1.08fr 1.12fr 0.9fr;
-  gap: 28px;
+  grid-template-columns: 1.12fr 1.12fr 0.92fr;
+  gap: 32px;
   align-items: center;
 }
 .dc-about-photo {
   width: 100%;
-  height: 270px;
+  height: 315px;
   object-fit: cover;
-  border-radius: 20px;
+  border-radius: 22px;
   box-shadow: 0 18px 36px rgba(10, 37, 64, 0.14);
 }
+.dc-about-section .dc-sec-sub { font-size: 15px; }
 .dc-highlights-col {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
   border-left: 1px solid #E2E8F0;
-  padding-left: 26px;
+  padding-left: 28px;
 }
 .dc-highlight-card {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 15px;
   background: transparent;
   padding: 4px 0;
 }
 .dc-highlight-icon {
-  width: 46px;
-  height: 46px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
   background: #E8F2FF;
   color: var(--dc-blue);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 22px;
   flex-shrink: 0;
 }
-.dc-highlight-card strong { display: block; font-size: 14.5px; font-weight: 800; color: var(--dc-navy); }
-.dc-highlight-card small { font-size: 12px; color: var(--dc-muted); }
+.dc-highlight-card strong { display: block; font-size: 16px; font-weight: 800; color: var(--dc-navy); }
+.dc-highlight-card small { font-size: 13px; color: var(--dc-muted); }
 
 /* Doctors 4-Column Horizontal Slider */
 .dc-doctors-section { padding: 44px 0; background: #FFFFFF; }
