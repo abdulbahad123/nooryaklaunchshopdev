@@ -7,7 +7,7 @@
         $dcDefaults = \App\Models\WebsiteBuilder\WbAgencySetting::createDoctorClinicDefaultInstance()->doctor_clinic_data;
         $dc = array_merge($dcDefaults, \App\Models\WebsiteBuilder\WbAgencySetting::safeJsonDecodeArray($agency->doctor_clinic_data ?? []));
         $siteName = trim((string)($agency->site_title ?? 'CarePlus'));
-        if ($siteName === '' || in_array(strtolower($siteName), ['designagency', 'digital agency', 'my agency'])) $siteName = 'CarePlus';
+        if ($siteName === '' || in_array(strtolower($siteName), ['designagency', 'digital agency', 'my agency', 'elitenest real estate', 'elitenest', 'elite real estate', 'fitzone', 'fitzone gym & fitness', 'glowstudio', 'glowstudio salon & spa', 'evently', 'buildcraft', 'buildcraft construction', 'taxigo', 'texigo', 'interiorcraft'])) $siteName = 'CarePlus';
         $isCustomDom = request()->attributes->get('is_wb_agency_custom_domain') || request()->attributes->get('wb_custom_domain_resolved');
         $baseSub = !empty($subdomain) ? $subdomain : null;
 
@@ -19,6 +19,8 @@
         $contactUrl   = $isCustomDom ? url('/contact') : ($baseSub ? route('website-builder.subdomain.contact', ['subdomain' => $baseSub]) : route('website-builder.templates.doctor_clinic.contact'));
         $privacyUrl   = $isCustomDom ? url('/policy/privacy-policy') : ($baseSub ? route('website-builder.subdomain.policy', ['subdomain' => $baseSub, 'slug' => 'privacy-policy']) : route('website-builder.templates.doctor_clinic.policy', ['slug' => 'privacy-policy']));
         $termsUrl     = $isCustomDom ? url('/policy/terms-and-conditions') : ($baseSub ? route('website-builder.subdomain.policy', ['subdomain' => $baseSub, 'slug' => 'terms-and-conditions']) : route('website-builder.templates.doctor_clinic.policy', ['slug' => 'terms-and-conditions']));
+        $cookieUrl    = $isCustomDom ? url('/policy/cookie-policy') : ($baseSub ? route('website-builder.subdomain.policy', ['subdomain' => $baseSub, 'slug' => 'cookie-policy']) : route('website-builder.templates.doctor_clinic.policy', ['slug' => 'cookie-policy']));
+        $refundUrl    = $isCustomDom ? url('/policy/refund-policy') : ($baseSub ? route('website-builder.subdomain.policy', ['subdomain' => $baseSub, 'slug' => 'refund-policy']) : route('website-builder.templates.doctor_clinic.policy', ['slug' => 'refund-policy']));
 
         $servicesList = !empty($agency->services_data) && is_array($agency->services_data) ? $agency->services_data : \App\Models\WebsiteBuilder\WbAgencySetting::createDoctorClinicDefaultInstance()->services_data;
         $doctorsList  = !empty($agency->team_members_data) && is_array($agency->team_members_data) ? $agency->team_members_data : \App\Models\WebsiteBuilder\WbAgencySetting::createDoctorClinicDefaultInstance()->team_members_data;
@@ -60,7 +62,6 @@
         </nav>
 
         <div class="dc-header-right">
-            <a href="{{ $servicesUrl }}" class="dc-search-btn" title="Explore Services"><i class="fa-solid fa-magnifying-glass"></i></a>
             <button type="button" class="dc-btn-primary" onclick="dcOpenApptModal('')">
                 {{ $dc['header_cta_text'] ?? 'Book Appointment' }} <i class="fa-solid fa-arrow-right"></i>
             </button>
@@ -149,11 +150,13 @@
             </div>
 
             <div>
-                <h5>{{ $dc['newsletter_title'] ?? 'Book Your Consultation' }}</h5>
-                <p class="small mb-3" style="color:rgba(255,255,255,0.72);">{{ $dc['newsletter_subtitle'] ?? 'Get priority appointments, health tips, and specialist care.' }}</p>
-                <button type="button" class="dc-btn-primary w-100 py-2" onclick="dcOpenApptModal('')">
-                    {{ $dc['newsletter_btn_text'] ?? 'Book Appointment' }} <i class="fa-solid fa-arrow-right"></i>
-                </button>
+                <h5>Policies</h5>
+                <ul class="dc-footer-links">
+                    <li><a href="{{ $privacyUrl }}">Privacy Policy</a></li>
+                    <li><a href="{{ $termsUrl }}">Terms &amp; Conditions</a></li>
+                    <li><a href="{{ $cookieUrl }}">Cookie Policy</a></li>
+                    <li><a href="{{ $refundUrl }}">Refund Policy</a></li>
+                </ul>
             </div>
         </div>
 

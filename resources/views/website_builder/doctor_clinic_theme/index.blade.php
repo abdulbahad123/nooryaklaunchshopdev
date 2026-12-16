@@ -208,25 +208,7 @@
     </div>
 </section>
 
-<!-- 6. READY TO PRIORITIZE YOUR HEALTH CTA BANNER -->
-<section class="dc-cta-section" id="book-appointment">
-    <div class="dc-container">
-        <div class="dc-cta-banner">
-            <div class="d-flex align-items-center gap-3" style="flex:1; min-width:260px;">
-                <span class="dc-cta-icon"><i class="fa-regular fa-calendar-check"></i></span>
-                <div>
-                    <h3 class="fw-extrabold fs-4 mb-1">{{ $dc['cta_title'] ?? 'Ready to Prioritize Your Health?' }}</h3>
-                    <p class="small mb-0" style="color:rgba(255,255,255,0.88);">{{ $dc['cta_subtitle'] ?? 'Book an appointment today and take the first step towards better health.' }}</p>
-                </div>
-            </div>
-            <button type="button" class="dc-cta-btn-white" onclick="dcOpenApptModal('')">
-                {{ $dc['cta_btn_text'] ?? 'Book Appointment' }} <i class="fa-solid fa-arrow-right"></i>
-            </button>
-        </div>
-    </div>
-</section>
-
-<!-- 7. HEALTH ARTICLES & BLOGS -->
+<!-- 6. HEALTH ARTICLES & BLOGS -->
 @if(count($blogs) > 0)
 <section class="dc-blogs-section">
     <div class="dc-container">
@@ -258,6 +240,24 @@
     </div>
 </section>
 @endif
+
+<!-- 7. READY TO PRIORITIZE YOUR HEALTH CTA BANNER (ABOVE FOOTER) -->
+<section class="dc-cta-section" id="book-appointment">
+    <div class="dc-container">
+        <div class="dc-cta-banner">
+            <div class="d-flex align-items-center gap-3" style="flex:1; min-width:260px;">
+                <span class="dc-cta-icon"><i class="fa-regular fa-calendar-check"></i></span>
+                <div>
+                    <h3 class="fw-extrabold fs-4 mb-1">{{ $dc['cta_title'] ?? 'Ready to Prioritize Your Health?' }}</h3>
+                    <p class="small mb-0" style="color:rgba(255,255,255,0.88);">{{ $dc['cta_subtitle'] ?? 'Book an appointment today and take the first step towards better health.' }}</p>
+                </div>
+            </div>
+            <button type="button" class="dc-cta-btn-white" onclick="dcOpenApptModal('')">
+                {{ $dc['cta_btn_text'] ?? 'Book Appointment' }} <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+</section>
 @endsection
 
 @section('scripts')
