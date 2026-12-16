@@ -15,6 +15,23 @@
       $allFeatures = collect();
   }
 
+  $yearlyAllPkgs = \App\Models\Package::whereRaw('LOWER(term) = ?', ['yearly'])->get();
+  $monthlyAllPkgs = \App\Models\Package::whereRaw('LOWER(term) = ?', ['monthly'])->get();
+
+  // Auto-clone missing Monthly counterparts for active Yearly plans (only if no row with same title exists)
+  foreach ($yearlyAllPkgs->where('status', '1') as $yPkg) {
+      $yTitleLow = strtolower(trim((string) $yPkg->title));
+      $hasMonthlyRow = $monthlyAllPkgs->contains(fn($m) => strtolower(trim((string) $m->title)) === $yTitleLow);
+      if (!$hasMonthlyRow) {
+          try {
+              $cloned = $yPkg->replicate();
+              $cloned->term = 'monthly';
+              $cloned->price = max(99, round(((float) $yPkg->price) / 10));
+              $cloned->save();
+          } catch (\Throwable $e) {}
+      }
+  }
+
   $yearlyActivePkgs = \App\Models\Package::where('status', '1')
       ->whereRaw('LOWER(term) = ?', ['yearly'])
       ->get();
@@ -24,13 +41,13 @@
       ->get();
 
   $buildTermPlans = function ($pkgs) {
-      $std = $pkgs->first(fn($p) => stripos($p->title, 'standard') !== false);
-      $prm = $pkgs->first(fn($p) => stripos($p->title, 'premium') !== false);
-      $out = collect();
-      if ($std) $out->push($std);
-      if ($prm) $out->push($prm);
-      if ($out->isEmpty()) $out = $pkgs->take(2)->values();
-      return $out;
+      return $pkgs->sortBy(function ($p) {
+          $t = strtolower(trim((string) ($p->title ?? '')));
+          if (str_contains($t, 'basic')) return 1;
+          if (str_contains($t, 'standard')) return 2;
+          if (str_contains($t, 'premium')) return 3;
+          return 4;
+      })->values();
   };
 
   $yearlyPlans = $buildTermPlans($yearlyActivePkgs);
@@ -38,6 +55,7 @@
   $hasMonthlyPlans = $monthlyPlans->isNotEmpty();
   $hasYearlyPlans = $yearlyPlans->isNotEmpty();
   $defaultTerm = $hasYearlyPlans ? 'yearly' : 'monthly';
+  $activeCountForGrid = max($yearlyPlans->count(), $monthlyPlans->count()) + ($showEnterprise ? 1 : 0);
   $plans = $yearlyPlans->map(fn($p) => ['pkg' => $p, 'term' => 'yearly'])
       ->concat($monthlyPlans->map(fn($p) => ['pkg' => $p, 'term' => 'monthly']));
 
@@ -185,18 +203,19 @@
 
   <!-- Laptop: 3-Column Row (Ecom Standard | Ecom Premium | Enterprise) -->
   <!-- Mobile: 2-Column Row (Ecom Standard | Ecom Premium) + Enterprise Full Width Below -->
-  <div class="ls-plans-grid {{ $showEnterprise ? 'has-enterprise' : '' }}">
+  <div class="ls-plans-grid {{ $showEnterprise ? 'has-enterprise' : '' }} {{ $activeCountForGrid >= 4 ? 'has-four-cards' : '' }}">
     @foreach ($plans as $planItem)
       @php
         $package = $planItem['pkg'];
         $planTermGroup = $planItem['term'];
         $rawPkgTitle = trim((string) ($package->title ?? ''));
         $titleKey = strtolower($rawPkgTitle);
+        $isBasic = str_contains($titleKey, 'basic');
         $isPremium = str_contains($titleKey, 'premium');
         $displayTitle = $rawPkgTitle !== ''
             ? (stripos($rawPkgTitle, 'ecom ') === 0 ? __($rawPkgTitle) : 'Ecom ' . __($rawPkgTitle))
-            : ($isPremium ? __('Ecom Premium') : __('Ecom Standard'));
-        $defaultPrice = $isPremium ? 7999 : 3999;
+            : ($isPremium ? __('Ecom Premium') : ($isBasic ? __('Ecom Basic') : __('Ecom Standard')));
+        $defaultPrice = $isPremium ? 7999 : ($isBasic ? 1999 : 3999);
         $rawPrice = (is_numeric($package->price) && (float) $package->price > 0) ? (float) $package->price : $defaultPrice;
         $formattedPrice = number_format($rawPrice, 0);
         $isMonthlyTerm = strtolower((string) ($package->term ?? '')) === 'monthly';
@@ -206,7 +225,9 @@
             ? $customSummary
             : ($isPremium
                 ? __('Best for growing brands needing full customization, automation, and a free domain.')
-                : __('Launch your complete online store with products, checkout, and custom domain support.'));
+                : ($isBasic
+                    ? __('Start your online store with essential products, categories, and subdomain support.')
+                    : __('Launch your complete online store with products, checkout, and custom domain support.')));
 
         $planVisual = asset('assets/front/img/' . ($isPremium ? 'plan-ecom-premium.webp' : 'plan-ecom-standard.webp'));
         $cardClasses = $isPremium
@@ -230,7 +251,7 @@
             <h3 class="ls-plan-title">{{ $displayTitle }}</h3>
           </span>
           <span class="ls-plan-pill {{ $isPremium ? 'ls-plan-pill-premium' : 'ls-plan-pill-standard' }}">
-            {{ $isPremium ? $premiumBadgeText : $standardBadgeText }}
+            {{ $isPremium ? $premiumBadgeText : ($isBasic ? __('STARTER') : $standardBadgeText) }}
           </span>
         </div>
 

@@ -54,6 +54,10 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 22px;
   }
+  .ls-plans-grid.has-four-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
 
   .ls-plans-grid.has-enterprise .ls-plan-card {
     padding: 22px 20px 20px;
