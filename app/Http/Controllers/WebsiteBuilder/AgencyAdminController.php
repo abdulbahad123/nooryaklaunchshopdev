@@ -233,9 +233,9 @@ class AgencyAdminController extends Controller
             if (Schema::hasTable('wb_agency_inquiries')) {
                 $baseQuery = WbAgencyInquiry::query();
                 if ($customer && !session('wb_demo_admin')) {
-                    $baseQuery->where(function ($q) use ($customer) {
-                        $q->where('customer_id', $customer->id)->orWhereNull('customer_id');
-                    });
+                    $baseQuery->where('customer_id', $customer->id);
+                } elseif (session('wb_demo_admin')) {
+                    $baseQuery->whereNull('customer_id');
                 }
                 $inquiriesCount = (clone $baseQuery)->count();
                 $recentInquiries = (clone $baseQuery)->latest()->take(5)->get();
@@ -1165,9 +1165,9 @@ class AgencyAdminController extends Controller
             if (Schema::hasTable('wb_agency_inquiries')) {
                 $query = WbAgencyInquiry::query();
                 if ($customer && !session('wb_demo_admin')) {
-                    $query->where(function ($q) use ($customer) {
-                        $q->where('customer_id', $customer->id)->orWhereNull('customer_id');
-                    });
+                    $query->where('customer_id', $customer->id);
+                } elseif (session('wb_demo_admin')) {
+                    $query->whereNull('customer_id');
                 }
                 
                 if ($request->has('date_filter') && !empty($request->date_filter)) {
@@ -1203,7 +1203,12 @@ class AgencyAdminController extends Controller
 
         try {
             if (Schema::hasTable('wb_agency_inquiries')) {
-                WbAgencyInquiry::where('id', $id)->delete();
+                $customer = $this->getAuthenticatedCustomer();
+                $delQ = WbAgencyInquiry::where('id', $id);
+                if ($customer) {
+                    $delQ->where('customer_id', $customer->id);
+                }
+                $delQ->delete();
             }
         } catch (\Throwable $e) {
             // handle fallback
