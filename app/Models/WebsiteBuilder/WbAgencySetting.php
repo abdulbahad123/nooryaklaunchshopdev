@@ -1619,6 +1619,29 @@ class WbAgencySetting extends Model
             $dirty = true;
         }
 
+        // Safely expand uncustomized default slider arrays (services, testimonials, blogs) to include extra demo items
+        if (is_array($this->services_data) && is_array($dummy->services_data) && count($this->services_data) <= 6 && count($dummy->services_data) > count($this->services_data)) {
+            $firstTitle = $this->services_data[0]['title'] ?? null;
+            if ($firstTitle && $firstTitle === ($dummy->services_data[0]['title'] ?? null)) {
+                $this->services_data = $dummy->services_data;
+                $dirty = true;
+            }
+        }
+        if (is_array($this->testimonials_data) && is_array($dummy->testimonials_data) && count($this->testimonials_data) <= 3 && count($dummy->testimonials_data) > count($this->testimonials_data)) {
+            $firstName = $this->testimonials_data[0]['name'] ?? null;
+            if ($firstName && $firstName === ($dummy->testimonials_data[0]['name'] ?? null)) {
+                $this->testimonials_data = $dummy->testimonials_data;
+                $dirty = true;
+            }
+        }
+        if (is_array($this->blogs_data) && is_array($dummy->blogs_data) && count($this->blogs_data) <= 3 && count($dummy->blogs_data) > count($this->blogs_data)) {
+            $firstBlog = $this->blogs_data[0]['title'] ?? null;
+            if ($firstBlog && $firstBlog === ($dummy->blogs_data[0]['title'] ?? null)) {
+                $this->blogs_data = $dummy->blogs_data;
+                $dirty = true;
+            }
+        }
+
         // Hero image: only heal if empty or default digital agency asset, never touch user uploads!
         if (self::isDigitalAgencyPlaceholder('hero_image', $this->hero_image)) {
             $this->hero_image = $dummy->hero_image;
@@ -2062,6 +2085,9 @@ class WbAgencySetting extends Model
             ['icon' => 'fa-bullhorn',        'title' => 'Digital Marketing','desc' => 'Data-driven marketing strategies that boost your visibility.', 'image' => 'assets/website_builder/wb_card_startup.png'],
             ['icon' => 'fa-magnifying-glass','title' => 'SEO Optimization', 'desc' => 'Improve your search rankings and drive organic traffic.', 'image' => 'assets/website_builder/wb_card_events.png'],
             ['icon' => 'fa-mobile-screen',   'title' => 'App Development',  'desc' => 'Powerful and scalable apps for iOS & Android platforms.', 'image' => 'assets/website_builder/wb_card_restaurant.png'],
+            ['icon' => 'fa-cart-shopping',   'title' => 'E-Commerce Solutions','desc' => 'High-converting online stores with seamless checkout.', 'image' => 'assets/website_builder/wb_card_ecommerce.png'],
+            ['icon' => 'fa-cloud',           'title' => 'Cloud & DevOps',   'desc' => 'Fast, resilient cloud hosting and CI/CD automation.', 'image' => 'assets/website_builder/wb_card_startup.png'],
+            ['icon' => 'fa-chart-pie',       'title' => 'Analytics & CRO',  'desc' => 'Turn visitor insights into measurable conversion growth.', 'image' => 'assets/website_builder/wb_card_agency.png'],
         ];
         $setting->portfolio_data = [
             ['title' => 'Fintech Website Redesign', 'category' => 'Web Design • UI/UX',          'image' => 'assets/website_builder/wb_card_agency.png',    'link' => '#'],
@@ -2078,6 +2104,9 @@ class WbAgencySetting extends Model
             ['name' => 'John Smith',    'role' => 'CEO, Fineva',       'rating' => 5, 'comment' => 'DesignAGENCY transformed our website and brand identity. The team is professional, creative, and results-driven!', 'avatar' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop'],
             ['name' => 'Sarah Johnson', 'role' => 'Marketing Director, Digitech', 'rating' => 5, 'comment' => 'Amazing experience from start to finish. They understood our needs and delivered beyond our expectations.', 'avatar' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop'],
             ['name' => 'David Brown',   'role' => 'Founder, Shopious', 'rating' => 5, 'comment' => 'Their designs are modern, clean, and user-friendly. Our customers love the new experience!', 'avatar' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=200&auto=format&fit=crop'],
+            ['name' => 'Emily Watson',  'role' => 'VP Product, CloudScale', 'rating' => 5, 'comment' => 'Our SaaS conversion rate doubled within 60 days of launching the redesigned web platform!', 'avatar' => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop'],
+            ['name' => 'Arjun Mehta',   'role' => 'Co-Founder, PayFlow', 'rating' => 5, 'comment' => 'Responsive communication, crisp UI systems, and rock-solid engineering from day one.', 'avatar' => 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=200&auto=format&fit=crop'],
+            ['name' => 'Claire Dupont', 'role' => 'Brand Lead, Lumiere', 'rating' => 5, 'comment' => 'They captured our brand voice effortlessly and built an e-commerce flagship our buyers adore.', 'avatar' => 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=200&auto=format&fit=crop'],
         ];
         $setting->about_hero_title = 'We Are A Creative Digital Solutions Agency';
         $setting->about_hero_subtitle = 'We help brands thrive in the digital world through innovative design, smart strategy, and cutting-edge technology.';
@@ -2289,6 +2318,24 @@ class WbAgencySetting extends Model
                 'image' => 'assets/website_builder/Templates/Interior_agency/service_landscape.png',
                 'icon'  => 'fa-tree'
             ],
+            [
+                'title' => 'Modular Kitchen & Wardrobes',
+                'desc'  => 'Ergonomic German-hardware kitchens, walk-in closets, and seamless concealed cabinetry.',
+                'image' => 'https://images.unsplash.com/photo-1556911220-bff31c812dba?q=80&w=800&auto=format&fit=crop',
+                'icon'  => 'fa-kitchen-set'
+            ],
+            [
+                'title' => '3D Visualization & Walkthroughs',
+                'desc'  => 'Photorealistic 3D renders and virtual tours before construction begins.',
+                'image' => 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=800&auto=format&fit=crop',
+                'icon'  => 'fa-cubes'
+            ],
+            [
+                'title' => 'Turnkey Renovation & Fit-Out',
+                'desc'  => 'End-to-end civil, electrical, flooring, and bespoke finishing under one roof.',
+                'image' => 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=800&auto=format&fit=crop',
+                'icon'  => 'fa-paint-roller'
+            ],
         ];
 
         $setting->portfolio_data = [
@@ -2369,6 +2416,30 @@ class WbAgencySetting extends Model
                 'role'    => 'Founder, Sterling Capital',
                 'comment' => 'From initial 3D renderings to final furniture delivery, the execution was flawless. Our corporate headquarters now radiates prestige and ergonomic comfort.',
                 'avatar'  => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop'
+            ],
+            [
+                'name'    => 'Ananya Rao',
+                'role'    => 'Villa Owner, Jubilee Hills',
+                'comment' => 'Every room feels cohesive, airy, and timeless. Their turnkey fit-out team delivered two weeks ahead of schedule!',
+                'avatar'  => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop'
+            ],
+            [
+                'name'    => 'Daniel Brooks',
+                'role'    => 'Restaurateur, Bistro Verde',
+                'comment' => 'Our dining room acoustics and warm architectural lighting doubled guest dwell time and compliments.',
+                'avatar'  => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=200&auto=format&fit=crop'
+            ],
+            [
+                'name'    => 'Sophia Kapoor',
+                'role'    => 'Boutique Hotelier',
+                'comment' => 'Custom walnut millwork and curated linen palettes gave every suite a five-star signature look.',
+                'avatar'  => 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=200&auto=format&fit=crop'
+            ],
+            [
+                'name'    => 'Vikram Malhotra',
+                'role'    => 'Tech Executive',
+                'comment' => 'The 3D walkthrough matched the finished home down to the last brass fixture. Truly world-class studio.',
+                'avatar'  => 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=200&auto=format&fit=crop'
             ],
         ];
 
@@ -2554,6 +2625,24 @@ class WbAgencySetting extends Model
                 'image' => 'assets/website_builder/Templates/Texigo_agency/service_luxury.png',
                 'icon'  => 'fa-user-tie'
             ],
+            [
+                'title' => 'Wedding & Event Fleet',
+                'desc'  => 'Coordinated luxury cars and guest shuttles for weddings and grand events.',
+                'image' => 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?q=80&w=800&auto=format&fit=crop',
+                'icon'  => 'fa-champagne-glasses'
+            ],
+            [
+                'title' => 'Hourly City Rentals',
+                'desc'  => 'Flexible multi-stop hourly cab packages for shopping and meetings.',
+                'image' => 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=800&auto=format&fit=crop',
+                'icon'  => 'fa-clock'
+            ],
+            [
+                'title' => 'EV Green Cabs',
+                'desc'  => 'Whisper-quiet zero-emission electric sedans for eco-conscious commuters.',
+                'image' => 'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?q=80&w=800&auto=format&fit=crop',
+                'icon'  => 'fa-bolt'
+            ],
         ];
 
         $setting->portfolio_data = [
@@ -2613,6 +2702,24 @@ class WbAgencySetting extends Model
                 'role'    => 'Regular Customer',
                 'comment' => 'Great service and very clean cars. I always choose TaxiGo for my family trips!',
                 'avatar'  => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop'
+            ],
+            [
+                'name'    => 'Karthik Nair',
+                'role'    => 'Corporate Travel Manager',
+                'comment' => 'Automated monthly billing and zero-cancellation pickups make TaxiGo ideal for our executive team.',
+                'avatar'  => 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=200&auto=format&fit=crop'
+            ],
+            [
+                'name'    => 'Olivia Bennett',
+                'role'    => 'Weekend Explorer',
+                'comment' => 'Booked an outstation SUV for our hill-station trip — spotless interior and super courteous driver.',
+                'avatar'  => 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=200&auto=format&fit=crop'
+            ],
+            [
+                'name'    => 'David Morales',
+                'role'    => 'Daily Commuter',
+                'comment' => 'Their EV Green Cabs arrive in under 4 minutes every morning with transparent upfront fares.',
+                'avatar'  => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=200&auto=format&fit=crop'
             ],
         ];
 
@@ -2809,6 +2916,24 @@ class WbAgencySetting extends Model
                 'image' => 'assets/website_builder/Templates/Construction_agency/service_structural.png',
                 'icon'  => 'fa-drafting-compass'
             ],
+            [
+                'title' => 'Green & Solar Buildings',
+                'desc'  => 'LEED-certified sustainable structures with rooftop solar and rainwater harvesting.',
+                'image' => 'https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=600&auto=format&fit=crop',
+                'icon'  => 'fa-solar-panel'
+            ],
+            [
+                'title' => 'Industrial Warehousing',
+                'desc'  => 'Heavy-duty steel structures, logistics hubs, and manufacturing plants.',
+                'image' => 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=600&auto=format&fit=crop',
+                'icon'  => 'fa-warehouse'
+            ],
+            [
+                'title' => 'Interior Civil & Fit-Out',
+                'desc'  => 'Precision MEP, flooring, acoustic partitions, and turnkey commercial interiors.',
+                'image' => 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?q=80&w=600&auto=format&fit=crop',
+                'icon'  => 'fa-trowel-bricks'
+            ],
         ];
 
         $setting->portfolio_data = [
@@ -2872,6 +2997,24 @@ class WbAgencySetting extends Model
                 'role'    => 'Real Estate Developer',
                 'comment' => 'Professional engineers and excellent project delivery. Truly a great experience!',
                 'avatar'  => 'assets/website_builder/Templates/Construction_agency/team_3.png'
+            ],
+            [
+                'name'    => 'Elena Brooks',
+                'role'    => 'Hospitality Group Director',
+                'comment' => 'Their structural quality and zero-delay milestone tracking saved us months on our resort build.',
+                'avatar'  => 'assets/website_builder/Templates/Construction_agency/team_4.png'
+            ],
+            [
+                'name'    => 'Rajesh Sharma',
+                'role'    => 'Industrial Park Owner',
+                'comment' => 'Transparent budgeting and top-notch site safety across our 80,000 sq ft logistics warehouse.',
+                'avatar'  => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop'
+            ],
+            [
+                'name'    => 'Hannah Reed',
+                'role'    => 'Custom Homeowner',
+                'comment' => 'From foundation to final handover, BuildCraft turned our architectural blueprint into reality.',
+                'avatar'  => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop'
             ],
         ];
 
@@ -3133,6 +3276,24 @@ class WbAgencySetting extends Model
                 'image' => 'assets/website_builder/Templates/Evently/service_catering.png',
                 'icon'  => 'fa-utensils'
             ],
+            [
+                'title' => 'Destination Event Logistics',
+                'desc'  => 'VIP hospitality, airport transfers, resort buyouts, and concierge guest care.',
+                'image' => 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=600&auto=format&fit=crop',
+                'icon'  => 'fa-plane-arrival'
+            ],
+            [
+                'title' => 'Stage Lighting & AV Production',
+                'desc'  => 'Concert-grade LED walls, spatial audio, and synchronized light shows.',
+                'image' => 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=600&auto=format&fit=crop',
+                'icon'  => 'fa-sliders'
+            ],
+            [
+                'title' => 'Brand Activations & Launches',
+                'desc'  => 'Experiential pop-ups, red-carpet press walls, and interactive product reveals.',
+                'image' => 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=600&auto=format&fit=crop',
+                'icon'  => 'fa-bullhorn'
+            ],
         ];
 
         $setting->portfolio_data = [
@@ -3192,6 +3353,30 @@ class WbAgencySetting extends Model
                 'role'    => 'VP Marketing, Nexus Global',
                 'comment' => 'Flawless organization for our corporate summit. The team is professional, creative, and extremely organized.',
                 'avatar'  => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop'
+            ],
+            [
+                'name'    => 'Meera & Rohan Kapoor',
+                'role'    => 'Destination Wedding Clients',
+                'comment' => 'From airport hospitality to the floral mandap and after-party DJ, Evently orchestrated 400 guests effortlessly!',
+                'avatar'  => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop'
+            ],
+            [
+                'name'    => 'Liam O\'Connor',
+                'role'    => 'Festival Producer',
+                'comment' => 'Incredible stage production and crowd logistics. Zero audio hiccups across three full festival nights.',
+                'avatar'  => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=200&auto=format&fit=crop'
+            ],
+            [
+                'name'    => 'Chloe Bennett',
+                'role'    => 'Brand Director, LuxeCo',
+                'comment' => 'Our product launch gala looked straight out of a magazine. Press and VIP guests were blown away.',
+                'avatar'  => 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=200&auto=format&fit=crop'
+            ],
+            [
+                'name'    => 'Siddharth Verma',
+                'role'    => 'Gala Chair, Hope Foundation',
+                'comment' => 'Their gourmet catering and lighting ambiance helped us set an all-time fundraising record.',
+                'avatar'  => 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=200&auto=format&fit=crop'
             ],
         ];
 
@@ -3626,6 +3811,9 @@ class WbAgencySetting extends Model
             ['title' => 'Investment Advisory', 'description' => 'Smart investment guidance.', 'icon' => 'fa-chart-line'],
             ['title' => 'Property Management', 'description' => 'Hassle-free management services.', 'icon' => 'fa-gear'],
             ['title' => 'Legal Assistance', 'description' => 'Complete legal support for peace of mind.', 'icon' => 'fa-scale-balanced'],
+            ['title' => 'Home Loan & Valuation', 'description' => 'Fast bank tie-ups and certified property appraisals.', 'icon' => 'fa-landmark'],
+            ['title' => 'NRI Property Desk', 'description' => 'Dedicated remote buying, leasing, and tax guidance.', 'icon' => 'fa-globe'],
+            ['title' => 'Commercial Leasing', 'description' => 'Prime office floors, retail showrooms, and tech parks.', 'icon' => 'fa-building'],
         ];
 
         $setting->real_estate_data = [
@@ -3900,6 +4088,27 @@ class WbAgencySetting extends Model
                 'rating' => 5,
                 'avatar' => 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&auto=format&fit=crop',
             ],
+            [
+                'name' => 'Vikram Nair',
+                'role' => 'Land Investor',
+                'text' => 'Clear title verification and transparent pricing gave us total confidence in our highway plot purchase.',
+                'rating' => 5,
+                'avatar' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop',
+            ],
+            [
+                'name' => 'Anjali Deshmukh',
+                'role' => 'Penthouse Owner',
+                'text' => 'Their chauffeur site visits and bank loan coordination made closing effortless from start to finish.',
+                'rating' => 5,
+                'avatar' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop',
+            ],
+            [
+                'name' => 'Rohan Malhotra',
+                'role' => 'Commercial Buyer',
+                'text' => 'Found a prime commercial tech park plot with strong rental yield projections in just two weeks.',
+                'rating' => 5,
+                'avatar' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop',
+            ],
         ];
 
         $setting->blogs_data = [
@@ -4112,6 +4321,9 @@ class WbAgencySetting extends Model
             ['name' => 'Priya Sharma', 'role' => 'Bridal Client', 'rating' => 5, 'quote' => 'An amazing experience! The staff is so professional and the results are stunning. Highly recommended!', 'comment' => 'An amazing experience! The staff is so professional and the results are stunning. Highly recommended!', 'avatar' => 'assets/website_builder/Templates/Salon_spa/svc_hair.jpg', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_hair.jpg'],
             ['name' => 'Neha Kapoor', 'role' => 'Bridal Client', 'rating' => 5, 'quote' => 'The bridal makeup was absolutely perfect. I felt like a queen on my special day!', 'comment' => 'The bridal makeup was absolutely perfect. I felt like a queen on my special day!', 'avatar' => 'assets/website_builder/Templates/Salon_spa/svc_bridal.jpg', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_bridal.jpg'],
             ['name' => 'Sneha Reddy', 'role' => 'Spa Member', 'rating' => 5, 'quote' => 'Best salon and spa in town. Relaxing ambience and excellent service!', 'comment' => 'Best salon and spa in town. Relaxing ambience and excellent service!', 'avatar' => 'assets/website_builder/Templates/Salon_spa/svc_skin.jpg', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_skin.jpg'],
+            ['name' => 'Aarti Verma', 'role' => 'Keratin Client', 'rating' => 5, 'quote' => 'My hair has never looked silkier! The keratin ritual lasted for months without frizz.', 'comment' => 'My hair has never looked silkier! The keratin ritual lasted for months without frizz.', 'avatar' => 'assets/website_builder/Templates/Salon_spa/svc_keratin.webp', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_keratin.webp'],
+            ['name' => 'Kavya Nair', 'role' => 'Couple Spa Guest', 'rating' => 5, 'quote' => 'Booked the Couple Spa Retreat for our anniversary — pure serenity and aromatic bliss!', 'comment' => 'Booked the Couple Spa Retreat for our anniversary — pure serenity and aromatic bliss!', 'avatar' => 'assets/website_builder/Templates/Salon_spa/pkg_couple_spa.webp', 'image' => 'assets/website_builder/Templates/Salon_spa/pkg_couple_spa.webp'],
+            ['name' => 'Meera Joshi', 'role' => 'Facial Regular', 'rating' => 5, 'quote' => 'The 24K Gold Facial gave me an instant glass-skin glow before my sister\'s reception.', 'comment' => 'The 24K Gold Facial gave me an instant glass-skin glow before my sister\'s reception.', 'avatar' => 'assets/website_builder/Templates/Salon_spa/svc_gold_facial.webp', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_gold_facial.webp'],
         ];
 
         $setting->blogs_data = [
@@ -4144,6 +4356,36 @@ class WbAgencySetting extends Model
                 'image' => 'assets/website_builder/Templates/Salon_spa/svc_spa.jpg',
                 'excerpt' => 'Learn how warm basalt stones and pure essential oils release deep tension and restore restful sleep.',
                 'content' => 'Modern schedules leave little room for true rest. A 75-minute hot stone aromatherapy ritual calms the nervous system, improves circulation, and leaves your skin velvety soft.',
+            ],
+            [
+                'id' => 4,
+                'title' => 'Keratin vs Hair Botox: Which Smoothing Ritual Fits Your Hair?',
+                'category' => 'Hair & Styling',
+                'date' => 'April 18, 2025',
+                'author' => 'GlowStudio Stylists',
+                'image' => 'assets/website_builder/Templates/Salon_spa/svc_keratin.webp',
+                'excerpt' => 'Compare shine longevity, frizz control, and deep protein repair before your next salon visit.',
+                'content' => 'Choosing the right smoothing ritual depends on hair porosity and curl pattern. Our stylists customize sulfate-free keratin blends for mirror-like shine.',
+            ],
+            [
+                'id' => 5,
+                'title' => '24K Gold Facials: The Secret Behind Red-Carpet Radiance',
+                'category' => 'Skin Care',
+                'date' => 'April 10, 2025',
+                'author' => 'Skin Care Team',
+                'image' => 'assets/website_builder/Templates/Salon_spa/svc_gold_facial.webp',
+                'excerpt' => 'Boost collagen luminosity and calm skin inflammation ahead of weddings and festive events.',
+                'content' => 'Micro-gold leaf infusions paired with lymphatic massage brighten dull complexions and lock in dewy hydration for days.',
+            ],
+            [
+                'id' => 6,
+                'title' => 'How to Plan a Relaxing Couple Spa Day Retreat',
+                'category' => 'Spa & Wellness',
+                'date' => 'April 02, 2025',
+                'author' => 'Wellness Desk',
+                'image' => 'assets/website_builder/Templates/Salon_spa/pkg_couple_spa.webp',
+                'excerpt' => 'From rose-petal foot soaks to lavender candle massages, unwind together in private luxury.',
+                'content' => 'A curated couple spa suite pairs synchronized full-body massage with herbal tea service for unforgettable quality time.',
             ],
         ];
 
@@ -4345,6 +4587,38 @@ class WbAgencySetting extends Model
                 'comment' => 'Best strength and conditioning equipment in town. My deadlift and stamina improved dramatically in 3 months!',
                 'avatar' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=300&auto=format&fit=crop',
             ],
+            [
+                'name' => 'Priya Menon',
+                'role' => 'HIIT & Yoga Member',
+                'rating' => 5,
+                'quote' => 'The morning HIIT and mobility classes keep me energized all week. Spotless locker rooms and friendly coaches!',
+                'comment' => 'The morning HIIT and mobility classes keep me energized all week. Spotless locker rooms and friendly coaches!',
+                'avatar' => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=300&auto=format&fit=crop',
+            ],
+            [
+                'name' => 'Rohan Deshmukh',
+                'role' => 'Transformation Member',
+                'rating' => 5,
+                'quote' => 'Lost 12 kg in 16 weeks with personalized macro coaching and structured strength sessions.',
+                'comment' => 'Lost 12 kg in 16 weeks with personalized macro coaching and structured strength sessions.',
+                'avatar' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=300&auto=format&fit=crop',
+            ],
+            [
+                'name' => 'Chloe Bennett',
+                'role' => 'Boxing Member',
+                'rating' => 5,
+                'quote' => 'Boxing & conditioning sessions are the ultimate stress buster after work. Love the high-energy atmosphere!',
+                'comment' => 'Boxing & conditioning sessions are the ultimate stress buster after work. Love the high-energy atmosphere!',
+                'avatar' => 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=300&auto=format&fit=crop',
+            ],
+            [
+                'name' => 'Arjun Kapoor',
+                'role' => 'Elite Plan Member',
+                'rating' => 5,
+                'quote' => 'Having dedicated recovery guidance alongside heavy lifting took my athletic performance to the next level.',
+                'comment' => 'Having dedicated recovery guidance alongside heavy lifting took my athletic performance to the next level.',
+                'avatar' => 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=300&auto=format&fit=crop',
+            ],
         ];
 
         $setting->blogs_data = [
@@ -4377,6 +4651,36 @@ class WbAgencySetting extends Model
                 'image' => 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=700&auto=format&fit=crop',
                 'excerpt' => 'Practical goal-setting frameworks and habit trackers used by our top transformation members.',
                 'content' => 'Focus on small weekly milestones rather than overnight perfection. Training with a coach or community group boosts long-term adherence by over 70%.',
+            ],
+            [
+                'id' => 4,
+                'title' => 'Strength vs Cardio: Finding Your Optimal Weekly Split',
+                'category' => 'Training',
+                'date' => 'Apr 10, 2025',
+                'author' => 'Marcus Vance',
+                'image' => 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=700&auto=format&fit=crop',
+                'excerpt' => 'Balance progressive overload with zone-2 cardio for lean muscle and cardiovascular endurance.',
+                'content' => 'Three strength days paired with two conditioning sessions builds sustainable strength without burnout.',
+            ],
+            [
+                'id' => 5,
+                'title' => 'Why Mobility & Foam Rolling Prevent Gym Injuries',
+                'category' => 'Recovery',
+                'date' => 'Apr 04, 2025',
+                'author' => 'Rachel Kim',
+                'image' => 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=700&auto=format&fit=crop',
+                'excerpt' => 'Spend 10 minutes before and after lifting to unlock hip, shoulder, and ankle range of motion.',
+                'content' => 'Dynamic warm-ups and targeted mobility drills keep joints healthy as your training weights increase.',
+            ],
+            [
+                'id' => 6,
+                'title' => 'Boxing Conditioning: Burn Fat & Build Explosive Power',
+                'category' => 'Combat Fitness',
+                'date' => 'Mar 28, 2025',
+                'author' => 'Chloe Bennett',
+                'image' => 'https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?q=80&w=700&auto=format&fit=crop',
+                'excerpt' => 'High-tempo bag rounds sharpen footwork, core rotation, and anaerobic stamina.',
+                'content' => 'Boxing intervals engage your entire kinetic chain while delivering unmatched calorie burn and mental focus.',
             ],
         ];
 
@@ -4530,6 +4834,30 @@ class WbAgencySetting extends Model
                 'quote' => 'Dr. Emily Davis is wonderful with kids! Booking appointments online is effortless and fast.',
                 'comment' => 'Dr. Emily Davis is wonderful with kids! Booking appointments online is effortless and fast.',
                 'avatar' => 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=300&auto=format&fit=crop',
+            ],
+            [
+                'name' => 'Suresh Iyer',
+                'role' => 'Cardiology Patient',
+                'rating' => 5,
+                'quote' => 'Dr. James Taylor explained my ECG and preventive plan with patience and clarity. Truly reassuring.',
+                'comment' => 'Dr. James Taylor explained my ECG and preventive plan with patience and clarity. Truly reassuring.',
+                'avatar' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=300&auto=format&fit=crop',
+            ],
+            [
+                'name' => 'Neha Kulkarni',
+                'role' => 'Dermatology Patient',
+                'rating' => 5,
+                'quote' => 'Modern diagnostic lab under the same roof saved me multiple trips. Highly recommend CarePlus!',
+                'comment' => 'Modern diagnostic lab under the same roof saved me multiple trips. Highly recommend CarePlus!',
+                'avatar' => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=300&auto=format&fit=crop',
+            ],
+            [
+                'name' => 'Daniel Park',
+                'role' => 'Orthopedic Patient',
+                'rating' => 5,
+                'quote' => 'After my sports knee injury, Dr. Ethan Brooks\' physiotherapy plan got me back to running in 6 weeks.',
+                'comment' => 'After my sports knee injury, Dr. Ethan Brooks\' physiotherapy plan got me back to running in 6 weeks.',
+                'avatar' => 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=300&auto=format&fit=crop',
             ],
         ];
 

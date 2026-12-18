@@ -429,9 +429,15 @@
             <h2 class="re-sec-title">{{ $agency->testimonials_title ?? 'What Our Clients Say' }}</h2>
         </div>
 
-        <div class="re-testi-wrap">
-            <div class="re-testi-grid">
-                @foreach(array_slice($testimonials, 0, 3) as $t)
+        @php $isTestiSlider = count($testimonials) > 3; @endphp
+        <div class="re-testi-wrap {{ $isTestiSlider ? 're-carousel-box' : '' }}">
+            @if($isTestiSlider)
+                <button type="button" class="re-slide-arrow prev" onclick="reSlideTrack('reTestiTrack', -1)" aria-label="Previous testimonials">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+            @endif
+            <div class="re-testi-grid {{ $isTestiSlider ? 're-testi-slider' : '' }}" id="reTestiTrack">
+                @foreach($testimonials as $t)
                     <div class="re-testi-card">
                         <img src="{{ !empty($t['avatar']) ? (str_starts_with($t['avatar'], 'http') ? $t['avatar'] : asset($t['avatar'])) : 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=180&auto=format&fit=crop' }}"
                              alt="{{ $t['name'] ?? 'Client' }}" class="re-testi-avatar">
@@ -445,6 +451,11 @@
                     </div>
                 @endforeach
             </div>
+            @if($isTestiSlider)
+                <button type="button" class="re-slide-arrow next" onclick="reSlideTrack('reTestiTrack', 1)" aria-label="Next testimonials">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            @endif
         </div>
     </div>
 </section>
@@ -454,7 +465,8 @@
     $reBlogsRaw = !empty($agency->blogs_data) && is_array($agency->blogs_data)
         ? $agency->blogs_data
         : (\App\Models\WebsiteBuilder\WbAgencySetting::createRealEstateDefaultInstance()->blogs_data ?? []);
-    $reBlogs = array_slice(array_values($reBlogsRaw), 0, 3);
+    $reBlogs = array_values($reBlogsRaw);
+    $isBlogsSlider = count($reBlogs) > 3;
     $reBlogsPageUrl = $sub
         ? route('website-builder.subdomain.blogs', ['subdomain' => $sub])
         : route('website-builder.templates.real_estate.blogs');
@@ -467,7 +479,13 @@
             <h2 class="re-sec-title">{{ $agency->blogs_title ?? 'Latest Real Estate Insights' }}</h2>
         </div>
 
-        <div class="re-blogs-grid">
+        <div class="{{ $isBlogsSlider ? 're-carousel-box' : '' }}">
+            @if($isBlogsSlider)
+                <button type="button" class="re-slide-arrow prev" onclick="reSlideTrack('reBlogsTrack', -1)" aria-label="Previous articles">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+            @endif
+            <div class="re-blogs-grid {{ $isBlogsSlider ? 're-blogs-slider' : '' }}" id="reBlogsTrack">
             @foreach($reBlogs as $bIdx => $bItem)
                 @php
                     $bImg = !empty($bItem['image'])
@@ -497,6 +515,12 @@
                     </div>
                 </article>
             @endforeach
+            </div>
+            @if($isBlogsSlider)
+                <button type="button" class="re-slide-arrow next" onclick="reSlideTrack('reBlogsTrack', 1)" aria-label="Next articles">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            @endif
         </div>
 
         <div style="text-align:center;margin-top:26px;">
