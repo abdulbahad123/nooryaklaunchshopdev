@@ -1800,21 +1800,18 @@
       @php
         $comingSoonDesigns = [
           [
-            'name' => 'BistroHub Restaurant & Cafe',
-            'badge' => 'COMING SOON',
-            'desc' => 'Modern dining, digital menu showcase, chef specials, and instant table reservation template.',
+            'name' => 'Coming Soon',
+            'desc' => 'A brand-new professionally designed template is launching soon. Register now for early access.',
             'image' => asset('assets/website_builder/wb_card_restaurant.png'),
           ],
           [
-            'name' => 'WanderLuxe Travel & Tours',
-            'badge' => 'COMING SOON',
-            'desc' => 'Curated holiday packages, itinerary highlights, destination galleries, and trip inquiry booking.',
+            'name' => 'Coming Soon',
+            'desc' => 'A brand-new professionally designed template is launching soon. Register now for early access.',
             'image' => asset('assets/website_builder/wb_card_events.png'),
           ],
           [
-            'name' => 'EduSpark Academy & Coaching',
-            'badge' => 'COMING SOON',
-            'desc' => 'Online courses, mentor profiles, batch schedules, and student enrollment landing page.',
+            'name' => 'Coming Soon',
+            'desc' => 'A brand-new professionally designed template is launching soon. Register now for early access.',
             'image' => asset('assets/website_builder/wb_card_startup.png'),
           ],
         ];
@@ -1823,14 +1820,13 @@
       <div class="template-card">
         <div class="template-thumb" style="position: relative; overflow: hidden;">
           <img src="{{ $cs['image'] }}"
-               alt="{{ $cs['name'] }}" loading="lazy"
+               alt="Coming Soon" loading="lazy"
                style="object-fit: cover; object-position: center; filter: blur(6px); transform: scale(1.08);">
           <div style="position: absolute; inset: 0; background: rgba(15, 23, 42, 0.35); display: flex; align-items: center; justify-content: center;">
             <span style="background: rgba(255,255,255,0.92); color: #0F172A; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; padding: 6px 14px; border-radius: 999px; box-shadow: 0 4px 12px rgba(0,0,0,0.18); text-transform: uppercase;">
               <i class="fa-regular fa-clock me-1" style="color: #4F46E5;"></i> Coming Soon
             </span>
           </div>
-          <span class="template-new-badge" style="background: #4F46E5;">{{ $cs['badge'] }}</span>
         </div>
         <div class="template-body">
           <div class="template-name">{{ $cs['name'] }}</div>
