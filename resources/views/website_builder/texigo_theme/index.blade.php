@@ -575,10 +575,9 @@
         <h2 class="tx-heading mb-2" style="font-size:clamp(26px,3.2vw,38px);">{{ !empty($agency->portfolio_title) ? $agency->portfolio_title : 'Choose Your Perfect Ride' }}</h2>
         <p style="color:var(--tx-text-muted);font-size:14.5px;margin:0;">{{ !empty($agency->portfolio_subtitle) ? $agency->portfolio_subtitle : 'A wide range of vehicles to suit your needs and budget.' }}</p>
       </div>
-      <div class="d-flex align-items-center gap-2">
-        <a href="{{ $contactUrl }}" class="tx-btn tx-btn-outline-dark px-4 py-2" style="font-size:13.5px;font-weight:700;border-width:1.5px;">
-          View All Vehicles <i class="fa-solid fa-arrow-right ms-1"></i>
-        </a>
+      <div class="d-none d-lg-flex align-items-center gap-2">
+        <button type="button" class="tx-slider-btn" onclick="document.getElementById('fleetGridContainer').scrollBy({left: -320, behavior: 'smooth'});" aria-label="Previous vehicles"><i class="fa-solid fa-chevron-left"></i></button>
+        <button type="button" class="tx-slider-btn" onclick="document.getElementById('fleetGridContainer').scrollBy({left: 320, behavior: 'smooth'});" aria-label="Next vehicles"><i class="fa-solid fa-chevron-right"></i></button>
       </div>
     </div>
 
@@ -591,10 +590,10 @@
       ];
     @endphp
 
-    <div class="row g-2 g-md-4" id="fleetGridContainer">
+    <div class="tx-srv-track d-flex gap-3 overflow-auto py-2" id="fleetGridContainer" style="scroll-behavior: smooth; scrollbar-width: none; -ms-overflow-style: none;">
       @foreach($fleet as $fl)
-      <div class="col-6 col-lg-3">
-        <div class="tx-fleet-card">
+      <div class="tx-srv-card-wrap flex-shrink-0" style="flex: 0 0 calc(25% - 14px); max-width: 310px;">
+        <div class="tx-fleet-card h-100">
           <div class="tx-fleet-img-wrap">
             <img src="{{ str_starts_with($fl['image'] ?? '', 'http') ? $fl['image'] : asset(ltrim($fl['image'] ?? '', '/')) }}"
                  alt="{{ $fl['title'] ?? '' }}" loading="lazy">

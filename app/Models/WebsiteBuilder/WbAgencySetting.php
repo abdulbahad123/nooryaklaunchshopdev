@@ -1641,6 +1641,13 @@ class WbAgencySetting extends Model
                 $dirty = true;
             }
         }
+        if (is_array($this->portfolio_data) && is_array($dummy->portfolio_data) && count($this->portfolio_data) <= 5 && count($dummy->portfolio_data) > count($this->portfolio_data)) {
+            $firstPort = $this->portfolio_data[0]['title'] ?? null;
+            if ($firstPort && $firstPort === ($dummy->portfolio_data[0]['title'] ?? null)) {
+                $this->portfolio_data = $dummy->portfolio_data;
+                $dirty = true;
+            }
+        }
 
         // Hero image: only heal if empty or default digital agency asset, never touch user uploads!
         if (self::isDigitalAgencyPlaceholder('hero_image', $this->hero_image)) {
@@ -1663,9 +1670,16 @@ class WbAgencySetting extends Model
         }
 
         // Theme specific sections
-        if ($theme === 'texigo' && empty($this->fare_calculator_data)) {
-            $this->fare_calculator_data = $dummy->fare_calculator_data;
-            $dirty = true;
+        if ($theme === 'texigo') {
+            if (empty($this->fare_calculator_data)) {
+                $this->fare_calculator_data = $dummy->fare_calculator_data;
+                $dirty = true;
+            } elseif (is_array($this->fare_calculator_data['vehicles'] ?? null) && count($this->fare_calculator_data['vehicles']) <= 4 && ($this->fare_calculator_data['vehicles'][0]['name'] ?? '') === ($dummy->fare_calculator_data['vehicles'][0]['name'] ?? '')) {
+                $fc = $this->fare_calculator_data;
+                $fc['vehicles'] = $dummy->fare_calculator_data['vehicles'];
+                $this->fare_calculator_data = $fc;
+                $dirty = true;
+            }
         }
         if ($theme === 'construction' && empty($this->construction_data)) {
             $this->construction_data = $dummy->construction_data;
@@ -2701,6 +2715,33 @@ class WbAgencySetting extends Model
                 'bags'     => '3 Bags',
                 'icon'     => 'fa-car-rear'
             ],
+            [
+                'title'    => 'Electric Sedan',
+                'category' => 'Eco EV',
+                'desc'     => 'Whisper-quiet zero-emission EVs for smooth city commutes.',
+                'image'    => 'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?q=80&w=800&auto=format&fit=crop',
+                'seats'    => '4 Seats',
+                'bags'     => '3 Bags',
+                'icon'     => 'fa-bolt'
+            ],
+            [
+                'title'    => 'Luxury Van',
+                'category' => 'Group Travel',
+                'desc'     => 'Spacious 8-seater executive van for group & airport transfers.',
+                'image'    => 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?q=80&w=800&auto=format&fit=crop',
+                'seats'    => '8 Seats',
+                'bags'     => '6 Bags',
+                'icon'     => 'fa-van-shuttle'
+            ],
+            [
+                'title'    => 'Executive Limo',
+                'category' => 'Chauffeur VIP',
+                'desc'     => 'Flagship chauffeur-driven limousine for weddings & VIPs.',
+                'image'    => 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=800&auto=format&fit=crop',
+                'seats'    => '4 Seats',
+                'bags'     => '4 Bags',
+                'icon'     => 'fa-crown'
+            ],
         ];
 
         $setting->testimonials_data = [
@@ -2761,10 +2802,13 @@ class WbAgencySetting extends Model
             'title'    => 'Estimate Your Trip Fare',
             'subtitle' => 'Instant, transparent pricing with no hidden charges. Select your route and vehicle.',
             'vehicles' => [
-                ['name' => 'Sedan',     'rate' => 20, 'base_fare' => 50, 'seats' => '4 Seats', 'bags' => '3 Bags', 'icon' => 'fa-car'],
-                ['name' => 'SUV',       'rate' => 30, 'base_fare' => 50, 'seats' => '6 Seats', 'bags' => '4 Bags', 'icon' => 'fa-truck-monster'],
-                ['name' => 'Premium',   'rate' => 50, 'base_fare' => 50, 'seats' => '4 Seats', 'bags' => '3 Bags', 'icon' => 'fa-crown'],
-                ['name' => 'Hatchback', 'rate' => 15, 'base_fare' => 50, 'seats' => '4 Seats', 'bags' => '2 Bags', 'icon' => 'fa-car-side'],
+                ['name' => 'Sedan',          'rate' => 20, 'base_fare' => 50,  'seats' => '4 Seats', 'bags' => '3 Bags', 'icon' => 'fa-car'],
+                ['name' => 'SUV',            'rate' => 30, 'base_fare' => 50,  'seats' => '6 Seats', 'bags' => '4 Bags', 'icon' => 'fa-truck-monster'],
+                ['name' => 'Premium',        'rate' => 50, 'base_fare' => 50,  'seats' => '4 Seats', 'bags' => '3 Bags', 'icon' => 'fa-crown'],
+                ['name' => 'Hatchback',      'rate' => 15, 'base_fare' => 50,  'seats' => '4 Seats', 'bags' => '2 Bags', 'icon' => 'fa-car-side'],
+                ['name' => 'Electric Sedan', 'rate' => 18, 'base_fare' => 45,  'seats' => '4 Seats', 'bags' => '3 Bags', 'icon' => 'fa-bolt'],
+                ['name' => 'Luxury Van',     'rate' => 42, 'base_fare' => 80,  'seats' => '8 Seats', 'bags' => '6 Bags', 'icon' => 'fa-van-shuttle'],
+                ['name' => 'Executive Limo', 'rate' => 75, 'base_fare' => 120, 'seats' => '4 Seats', 'bags' => '4 Bags', 'icon' => 'fa-gem'],
             ],
         ];
 
@@ -2995,6 +3039,30 @@ class WbAgencySetting extends Model
                 'image'    => 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?q=80&w=800&auto=format&fit=crop',
                 'year'     => '2022',
                 'location' => 'Dallas, USA'
+            ],
+            [
+                'title'    => 'Metro Tech Park',
+                'category' => 'Commercial',
+                'desc'     => 'Smart glass corporate campus with solar canopies and central atrium.',
+                'image'    => 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=800&auto=format&fit=crop',
+                'year'     => '2024',
+                'location' => 'Seattle, USA'
+            ],
+            [
+                'title'    => 'Horizon Medical Center',
+                'category' => 'Healthcare',
+                'desc'     => 'Multi-specialty hospital wing engineered with seismic base isolation.',
+                'image'    => 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=800&auto=format&fit=crop',
+                'year'     => '2024',
+                'location' => 'Boston, USA'
+            ],
+            [
+                'title'    => 'Harborview Pier Plaza',
+                'category' => 'Infrastructure',
+                'desc'     => 'Marine-grade waterfront promenade and mixed-use retail pavilion.',
+                'image'    => 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?q=80&w=800&auto=format&fit=crop',
+                'year'     => '2023',
+                'location' => 'San Diego, USA'
             ],
         ];
 

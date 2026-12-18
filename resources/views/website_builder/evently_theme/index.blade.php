@@ -621,9 +621,15 @@
           {{ !empty($evData->portfolio_subtitle) ? $evData->portfolio_subtitle : ($evData->upcoming_desc ?? 'Discover and be a part of our events. From business conferences to gala nights, there\'s always something exciting happening.') }}
         </p>
       </div>
-      <a href="{{ $portfolioUrl }}" class="ev-btn ev-btn-primary">
-        View All Events <i class="fa-solid fa-arrow-right"></i>
-      </a>
+      <div class="d-flex align-items-center gap-2">
+        <div class="ev-nav-arrows d-none d-lg-flex">
+          <button class="ev-arrow-btn" type="button" onclick="document.getElementById('evEventsSlider').scrollBy({left: -340, behavior: 'smooth'});" aria-label="Previous events"><i class="fa-solid fa-arrow-left"></i></button>
+          <button class="ev-arrow-btn" type="button" onclick="document.getElementById('evEventsSlider').scrollBy({left: 340, behavior: 'smooth'});" aria-label="Next events"><i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+        <a href="{{ $portfolioUrl }}" class="ev-btn ev-btn-primary">
+          View All Events <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
     </div>
 
     @php
@@ -665,9 +671,9 @@
       ]);
     @endphp
 
-    <div class="row g-2 g-md-4">
+    <div class="d-flex gap-4 overflow-auto py-2 service-scroll-track" id="evEventsSlider" style="scrollbar-width: none; -ms-overflow-style: none;">
       @foreach($upcomingEvents as $idx => $ev)
-        <div class="col-6 col-lg-3">
+        <div class="ev-cat-card-wrap flex-shrink-0">
           <div class="ev-event-date-card">
             <div class="ev-event-img-wrap">
               <img src="{{ str_starts_with($ev['image'] ?? '', 'http') ? ($ev['image'] ?? '') : ($ev['image'] ?? asset('assets/website_builder/Templates/Evently/event_corporate_gala.png')) }}"

@@ -367,14 +367,20 @@
         <h2 class="cn-section-heading">{{ !empty($agency->portfolio_title) ? $agency->portfolio_title : 'Featured Projects' }}</h2>
         <p class="cn-section-sub">{{ !empty($agency->portfolio_subtitle) ? $agency->portfolio_subtitle : 'Explore some of our recently completed projects across various sectors.' }}</p>
       </div>
+      @if(count($portfolio) > 4)
+      <div class="d-none d-lg-flex align-items-center gap-2">
+        <button class="cn-nav-arrow" type="button" aria-label="Previous projects" onclick="document.getElementById('cnProjectsTrack').scrollBy({left: -320, behavior: 'smooth'});"><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="cn-nav-arrow" type="button" aria-label="Next projects" onclick="document.getElementById('cnProjectsTrack').scrollBy({left: 320, behavior: 'smooth'});"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+      @endif
     </div>
 
-    <div class="cn-projects-grid-5">
-      @foreach(array_slice($portfolio, 0, 5) as $project)
+    <div class="d-flex gap-3 overflow-auto py-2 service-scroll-track" id="cnProjectsTrack" style="scroll-behavior: smooth; scrollbar-width: none; -ms-overflow-style: none;">
+      @foreach($portfolio as $project)
       @php
         $prjImg = $project['image'] ?? $project['img'] ?? 'assets/website_builder/Templates/Construction_agency/service_residential.png';
       @endphp
-      <div class="cn-project-card-ref">
+      <div class="cn-project-card-ref flex-shrink-0" style="flex: 0 0 calc(20% - 10px); min-width: 240px;">
         <div class="cn-project-img-wrap">
           <img src="{{ str_starts_with($prjImg, 'http') ? $prjImg : asset(ltrim($prjImg, '/')) }}" alt="{{ $project['title'] ?? '' }}" class="cn-project-ref-img" loading="lazy">
           <span class="cn-project-badge">{{ $project['category'] ?? 'Construction' }}</span>
