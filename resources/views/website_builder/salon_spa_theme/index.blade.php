@@ -136,21 +136,25 @@
             <p class="ss-sec-sub">{{ $ss['services_subtitle'] ?? 'Indulge in a world of beauty, relaxation and elegance' }}</p>
         </div>
 
-        <div class="ss-services-grid">
-            @foreach($services as $svc)
-                @php
-                    $imgRaw = trim((string)($svc['image'] ?? 'assets/website_builder/Templates/Salon_spa/svc_hair.jpg'));
-                    $imgUrl = str_starts_with($imgRaw, 'http') ? $imgRaw : asset($imgRaw);
-                @endphp
-                <a href="{{ $servicesUrl }}" class="ss-svc-card">
-                    <img src="{{ $imgUrl }}" alt="{{ $svc['title'] ?? 'Service' }}" class="ss-svc-img">
-                    <div class="ss-svc-body">
-                        <h3 class="ss-svc-title">{{ $svc['title'] ?? '' }}</h3>
-                        <p class="ss-svc-sub">{{ $svc['subtitle'] ?? '' }}</p>
-                        <span class="ss-svc-link">Explore <i class="fa-solid fa-arrow-right ms-1"></i></span>
-                    </div>
-                </a>
-            @endforeach
+        <div class="ss-slider-wrap">
+            <button type="button" class="ss-slide-arrow prev" onclick="ssSlideTrack('ssServicesTrack', -1)" aria-label="Previous services"><i class="fa-solid fa-arrow-left"></i></button>
+            <div class="ss-services-grid" id="ssServicesTrack">
+                @foreach($services as $svc)
+                    @php
+                        $imgRaw = trim((string)($svc['image'] ?? 'assets/website_builder/Templates/Salon_spa/svc_hair.jpg'));
+                        $imgUrl = str_starts_with($imgRaw, 'http') ? $imgRaw : asset($imgRaw);
+                    @endphp
+                    <a href="{{ $servicesUrl }}" class="ss-svc-card">
+                        <img src="{{ $imgUrl }}" alt="{{ $svc['title'] ?? 'Service' }}" class="ss-svc-img">
+                        <div class="ss-svc-body">
+                            <h3 class="ss-svc-title">{{ $svc['title'] ?? '' }}</h3>
+                            <p class="ss-svc-sub">{{ $svc['subtitle'] ?? '' }}</p>
+                            <span class="ss-svc-link">Explore <i class="fa-solid fa-arrow-right ms-1"></i></span>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+            <button type="button" class="ss-slide-arrow next" onclick="ssSlideTrack('ssServicesTrack', 1)" aria-label="Next services"><i class="fa-solid fa-arrow-right"></i></button>
         </div>
     </div>
 </section>

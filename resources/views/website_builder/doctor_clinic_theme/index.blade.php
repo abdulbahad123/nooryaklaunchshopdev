@@ -91,16 +91,28 @@
             <p class="dc-sec-sub">{{ $agency->services_subtitle ?? "From preventive care to specialized treatments, we've got you covered." }}</p>
         </div>
 
-        <div class="dc-services-grid">
-            @foreach($services as $svc)
-                <a href="{{ $servicesUrl }}" class="dc-svc-card">
-                    <div>
-                        <span class="dc-svc-icon"><i class="fa-solid {{ $svc['icon'] ?? 'fa-stethoscope' }}"></i></span>
-                        <h3 class="dc-svc-title">{{ $svc['title'] ?? '' }}</h3>
-                    </div>
-                    <span class="dc-svc-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-                </a>
-            @endforeach
+        <div class="position-relative">
+            @if(count($services) > 6)
+                <button type="button" class="btn btn-light rounded-circle shadow border position-absolute top-50 start-0 translate-middle-y d-none d-lg-flex align-items-center justify-content-center" style="width:40px;height:40px;left:-16px;z-index:10;color:#0066CC;" onclick="dcSlideTrack('dcServicesTrack', -1)" aria-label="Previous services">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+            @endif
+            <div class="dc-services-grid" id="dcServicesTrack">
+                @foreach($services as $svc)
+                    <a href="{{ $servicesUrl }}" class="dc-svc-card">
+                        <div>
+                            <span class="dc-svc-icon"><i class="fa-solid {{ $svc['icon'] ?? 'fa-stethoscope' }}"></i></span>
+                            <h3 class="dc-svc-title">{{ $svc['title'] ?? '' }}</h3>
+                        </div>
+                        <span class="dc-svc-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                    </a>
+                @endforeach
+            </div>
+            @if(count($services) > 6)
+                <button type="button" class="btn btn-light rounded-circle shadow border position-absolute top-50 end-0 translate-middle-y d-none d-lg-flex align-items-center justify-content-center" style="width:40px;height:40px;right:-16px;z-index:10;color:#0066CC;" onclick="dcSlideTrack('dcServicesTrack', 1)" aria-label="Next services">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            @endif
         </div>
     </div>
 </section>

@@ -478,8 +478,8 @@
           View All Services <i class="fa-solid fa-arrow-right ms-1"></i>
         </a>
         @if($servicesCount > 4)
-          <button id="srvPrevBtn" class="tx-slider-btn"><i class="fa-solid fa-chevron-left"></i></button>
-          <button id="srvNextBtn" class="tx-slider-btn"><i class="fa-solid fa-chevron-right"></i></button>
+          <button id="srvPrevBtn" class="tx-slider-btn d-none d-lg-inline-flex"><i class="fa-solid fa-chevron-left"></i></button>
+          <button id="srvNextBtn" class="tx-slider-btn d-none d-lg-inline-flex"><i class="fa-solid fa-chevron-right"></i></button>
         @endif
       </div>
     </div>

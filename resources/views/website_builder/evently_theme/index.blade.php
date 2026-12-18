@@ -546,7 +546,7 @@
       <div class="d-flex flex-column align-items-md-end justify-content-end text-md-end gap-3" style="max-width: 480px; flex: 1 1 280px;">
         <p class="ev-section-subtitle mb-0" style="line-height: 1.6;">{{ !empty($evData->services_subtitle) ? $evData->services_subtitle : 'Whatever the occasion, we have the expertise to make it extraordinary.' }}</p>
         @if($categoriesCount > 4)
-        <div class="ev-nav-arrows mt-1">
+        <div class="ev-nav-arrows d-none d-lg-flex mt-1">
           <button class="ev-arrow-btn" id="catPrev" type="button" onclick="document.getElementById('catSlider').scrollBy({left: -320, behavior: 'smooth'});" aria-label="Previous"><i class="fa-solid fa-arrow-left"></i></button>
           <button class="ev-arrow-btn" id="catNext" type="button" onclick="document.getElementById('catSlider').scrollBy({left: 320, behavior: 'smooth'});" aria-label="Next"><i class="fa-solid fa-arrow-right"></i></button>
         </div>

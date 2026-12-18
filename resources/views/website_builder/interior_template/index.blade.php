@@ -236,7 +236,7 @@
         <p class="text-muted fs-6 mb-0">{{ !empty($interior->services_subtitle) ? $interior->services_subtitle : 'We provide a complete range of interior design solutions to transform your space into something extraordinary.' }}</p>
       </div>
       @if(count($services) > 4)
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-none d-lg-flex align-items-center gap-2">
           <button type="button" class="btn btn-light rounded-circle shadow-sm border d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;" onclick="scrollTrackStep('icServicesTrack', -1);">
             <i class="fa-solid fa-chevron-left text-dark"></i>
           </button>

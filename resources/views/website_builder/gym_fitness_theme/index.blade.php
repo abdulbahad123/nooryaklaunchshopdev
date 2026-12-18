@@ -101,14 +101,26 @@
             </a>
         </div>
 
-        <div class="gf-services-grid">
-            @foreach($services as $svc)
-                <a href="{{ $servicesUrl }}" class="gf-svc-card">
-                    <span class="gf-svc-icon"><i class="fa-solid {{ $svc['icon'] ?? 'fa-dumbbell' }}"></i></span>
-                    <h3 class="gf-svc-title">{{ $svc['title'] ?? '' }}</h3>
-                    <p class="gf-svc-desc">{{ $svc['desc'] ?? ($svc['description'] ?? '') }}</p>
-                </a>
-            @endforeach
+        <div class="position-relative">
+            @if(count($services) > 5)
+                <button type="button" class="btn btn-light rounded-circle shadow border position-absolute top-50 start-0 translate-middle-y d-none d-lg-flex align-items-center justify-content-center" style="width:40px;height:40px;left:-16px;z-index:10;color:#66BB1A;" onclick="gfSlideTrack('gfServicesTrack', -1)" aria-label="Previous services">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+            @endif
+            <div class="gf-services-grid" id="gfServicesTrack">
+                @foreach($services as $svc)
+                    <a href="{{ $servicesUrl }}" class="gf-svc-card">
+                        <span class="gf-svc-icon"><i class="fa-solid {{ $svc['icon'] ?? 'fa-dumbbell' }}"></i></span>
+                        <h3 class="gf-svc-title">{{ $svc['title'] ?? '' }}</h3>
+                        <p class="gf-svc-desc">{{ $svc['desc'] ?? ($svc['description'] ?? '') }}</p>
+                    </a>
+                @endforeach
+            </div>
+            @if(count($services) > 5)
+                <button type="button" class="btn btn-light rounded-circle shadow border position-absolute top-50 end-0 translate-middle-y d-none d-lg-flex align-items-center justify-content-center" style="width:40px;height:40px;right:-16px;z-index:10;color:#66BB1A;" onclick="gfSlideTrack('gfServicesTrack', 1)" aria-label="Next services">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            @endif
         </div>
     </div>
 </section>

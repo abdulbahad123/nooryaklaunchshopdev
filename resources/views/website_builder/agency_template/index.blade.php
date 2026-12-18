@@ -181,12 +181,12 @@
 
       @if(count($services) > 4)
         <!-- Left Arrow -->
-        <button type="button" class="btn btn-light rounded-circle shadow border position-absolute top-50 start-0 translate-middle-y d-none d-md-flex align-items-center justify-content-center" style="width: 46px; height: 46px; left: -22px; z-index: 10;" onclick="scrollServicesTrack(-320)">
+        <button type="button" class="btn btn-light rounded-circle shadow border position-absolute top-50 start-0 translate-middle-y d-none d-lg-flex align-items-center justify-content-center" style="width: 46px; height: 46px; left: -22px; z-index: 10;" onclick="scrollServicesTrack(-320)">
           <i class="fa-solid fa-chevron-left text-success fs-5"></i>
         </button>
 
         <!-- Right Arrow -->
-        <button type="button" class="btn btn-light rounded-circle shadow border position-absolute top-50 end-0 translate-middle-y d-none d-md-flex align-items-center justify-content-center" style="width: 46px; height: 46px; right: -22px; z-index: 10;" onclick="scrollServicesTrack(320)">
+        <button type="button" class="btn btn-light rounded-circle shadow border position-absolute top-50 end-0 translate-middle-y d-none d-lg-flex align-items-center justify-content-center" style="width: 46px; height: 46px; right: -22px; z-index: 10;" onclick="scrollServicesTrack(320)">
           <i class="fa-solid fa-chevron-right text-success fs-5"></i>
         </button>
       @endif

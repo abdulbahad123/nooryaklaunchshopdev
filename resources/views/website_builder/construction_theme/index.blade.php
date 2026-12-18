@@ -205,7 +205,7 @@
         <p class="cn-section-sub">{{ !empty($agency->services_subtitle) ? $agency->services_subtitle : 'From innovative buildings to critical infrastructure, we deliver excellence in every project.' }}</p>
       </div>
       @if($servicesCount > 4)
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-none d-lg-flex align-items-center gap-2">
         <button class="cn-nav-arrow" type="button" aria-label="Previous" onclick="document.getElementById('cnServicesTrack').scrollBy({left: -320, behavior: 'smooth'});"><i class="fa-solid fa-chevron-left"></i></button>
         <button class="cn-nav-arrow" type="button" aria-label="Next" onclick="document.getElementById('cnServicesTrack').scrollBy({left: 320, behavior: 'smooth'});"><i class="fa-solid fa-chevron-right"></i></button>
       </div>
