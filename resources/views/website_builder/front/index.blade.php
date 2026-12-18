@@ -1801,17 +1801,17 @@
         $comingSoonDesigns = [
           [
             'name' => 'Coming Soon',
-            'desc' => 'A brand-new professionally designed template is launching soon. Register now for early access.',
+            'desc' => 'A brand-new professionally designed template is launching soon.',
             'image' => asset('assets/website_builder/wb_card_restaurant.png'),
           ],
           [
             'name' => 'Coming Soon',
-            'desc' => 'A brand-new professionally designed template is launching soon. Register now for early access.',
+            'desc' => 'A brand-new professionally designed template is launching soon.',
             'image' => asset('assets/website_builder/wb_card_events.png'),
           ],
           [
             'name' => 'Coming Soon',
-            'desc' => 'A brand-new professionally designed template is launching soon. Register now for early access.',
+            'desc' => 'A brand-new professionally designed template is launching soon.',
             'image' => asset('assets/website_builder/wb_card_startup.png'),
           ],
         ];
