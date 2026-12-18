@@ -26,6 +26,31 @@
         }
     }
     $galleryImgs = array_slice(array_values(array_unique($galleryImgs)), 0, 20);
+    if (count($galleryImgs) < 6) {
+        $padPool = $kind === 'land'
+            ? [
+                asset('assets/website_builder/Templates/Real_estate/land_plot_1.jpg'),
+                asset('assets/website_builder/Templates/Real_estate/land_plot_2.jpg'),
+                asset('assets/website_builder/Templates/Real_estate/land_plot_3.webp'),
+                asset('assets/website_builder/Templates/Real_estate/land_plot_4.webp'),
+                asset('assets/website_builder/Templates/Real_estate/land_plot_5.webp'),
+                'https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=900&auto=format&fit=crop',
+            ]
+            : [
+                asset('assets/website_builder/Templates/Real_estate/prop_interior_1.webp'),
+                asset('assets/website_builder/Templates/Real_estate/property_villa.jpg'),
+                asset('assets/website_builder/Templates/Real_estate/property_apartment.jpg'),
+                asset('assets/website_builder/Templates/Real_estate/property_home.jpg'),
+                asset('assets/website_builder/Templates/Real_estate/hero_villa.jpg'),
+                'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=900&auto=format&fit=crop',
+            ];
+        foreach ($padPool as $padUrl) {
+            if (count($galleryImgs) >= 6) break;
+            if (!in_array($padUrl, $galleryImgs, true)) {
+                $galleryImgs[] = $padUrl;
+            }
+        }
+    }
 
     $desc = trim((string)($item['description'] ?? ($defaultFallback['description'] ?? '')));
     $amenitiesRaw = trim((string)($item['amenities'] ?? ($defaultFallback['amenities'] ?? '')));

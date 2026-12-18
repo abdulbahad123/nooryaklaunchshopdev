@@ -1656,6 +1656,32 @@ class WbAgencySetting extends Model
             if (empty($this->real_estate_data)) {
                 $this->real_estate_data = $dummy->real_estate_data;
                 $dirty = true;
+            } else {
+                $reData = $this->real_estate_data;
+                $reChanged = false;
+                if (!empty($reData['lands']) && is_array($reData['lands']) && isset($reData['lands'][2]['image']) && $reData['lands'][2]['image'] === 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg' && ($reData['lands'][2]['title'] ?? '') === 'Lakeside Villa Plot') {
+                    foreach ($reData['lands'] as $idx => &$landItem) {
+                        if (isset($dummy->real_estate_data['lands'][$idx]) && ($landItem['title'] ?? '') === ($dummy->real_estate_data['lands'][$idx]['title'] ?? '')) {
+                            $landItem['image'] = $dummy->real_estate_data['lands'][$idx]['image'];
+                            $landItem['gallery'] = $dummy->real_estate_data['lands'][$idx]['gallery'];
+                            $reChanged = true;
+                        }
+                    }
+                    unset($landItem);
+                }
+                if (!empty($reData['properties']) && is_array($reData['properties']) && isset($reData['properties'][0]['gallery']) && count((array)$reData['properties'][0]['gallery']) < 6) {
+                    foreach ($reData['properties'] as $idx => &$propItem) {
+                        if (isset($dummy->real_estate_data['properties'][$idx]) && ($propItem['title'] ?? '') === ($dummy->real_estate_data['properties'][$idx]['title'] ?? '')) {
+                            $propItem['gallery'] = $dummy->real_estate_data['properties'][$idx]['gallery'];
+                            $reChanged = true;
+                        }
+                    }
+                    unset($propItem);
+                }
+                if ($reChanged) {
+                    $this->real_estate_data = $reData;
+                    $dirty = true;
+                }
             }
             if (empty($this->why_bullets_data) || $this->why_bullets_data === 'null' || $this->why_bullets_data === '[]') {
                 $this->why_bullets_data = $dummy->why_bullets_data;
@@ -2068,6 +2094,9 @@ class WbAgencySetting extends Model
             ['name' => 'Sarah Johnson',   'role' => 'Creative Director',     'image' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop'],
             ['name' => 'Daniel Smith',    'role' => 'Head of Development',  'image' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop'],
             ['name' => 'Jessica Brown',   'role' => 'Marketing Manager',     'image' => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=400&auto=format&fit=crop'],
+            ['name' => 'Liam Carter',     'role' => 'Lead UI/UX Architect', 'image' => 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=400&auto=format&fit=crop'],
+            ['name' => 'Sophia Chen',     'role' => 'SEO & Growth Strategist','image' => 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400&auto=format&fit=crop'],
+            ['name' => 'Noah Patel',      'role' => 'Full-Stack Engineer',   'image' => 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=400&auto=format&fit=crop'],
         ];
         $setting->contact_title = "Ready to Grow Your Business?";
         $setting->contact_subtitle = "Let's work together to create something amazing for your brand.";
@@ -2124,6 +2153,36 @@ class WbAgencySetting extends Model
                 'image'       => 'assets/website_builder/wb_card_startup.png',
                 'excerpt'     => 'A complete guide to optimizing site speed, technical SEO, and organic ranking strategies.',
                 'content'     => 'Organic search traffic remains one of the highest-converting marketing channels available today. By focusing on technical site architecture, keyword relevance, and high-quality informative content, businesses can secure reliable long-term visibility.',
+            ],
+            [
+                'id'          => 4,
+                'title'       => 'Building High-Converting SaaS Landing Pages in 2026',
+                'category'    => 'Conversion',
+                'author'      => 'Liam Carter',
+                'date'        => 'Aug 02, 2026',
+                'image'       => 'assets/website_builder/wb_card_ecommerce.png',
+                'excerpt'     => 'Learn the layout hierarchy, social proof placement, and speed tactics that double signups.',
+                'content'     => 'High-converting landing pages pair crisp value propositions with interactive product previews and frictionless onboarding flows.',
+            ],
+            [
+                'id'          => 5,
+                'title'       => 'Why Mobile-First Performance Matters for Every Brand',
+                'category'    => 'Engineering',
+                'author'      => 'Noah Patel',
+                'date'        => 'Jul 22, 2026',
+                'image'       => 'assets/website_builder/wb_card_events.png',
+                'excerpt'     => 'Core Web Vitals, WebP optimization, and responsive micro-interactions explained.',
+                'content'     => 'Over 70% of web traffic originates on mobile devices. Sub-second page loads directly improve retention and search rankings.',
+            ],
+            [
+                'id'          => 6,
+                'title'       => 'Scaling Omnichannel Campaigns with AI Analytics',
+                'category'    => 'Growth',
+                'author'      => 'Sophia Chen',
+                'date'        => 'Jul 10, 2026',
+                'image'       => 'assets/website_builder/wb_card_restaurant.png',
+                'excerpt'     => 'Unify paid search, social media, and email attribution for predictable ROI.',
+                'content'     => 'Data-backed attribution helps marketing teams allocate budgets toward the highest-converting customer touchpoints.',
             ],
         ];
 
@@ -2318,6 +2377,9 @@ class WbAgencySetting extends Model
             ['name' => 'Rahul Mehta',   'role' => 'Creative Director & Architect', 'image' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop'],
             ['name' => 'Anjali Verma',  'role' => 'Head of Spatial Styling',     'image' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop'],
             ['name' => 'Daniel Smith',  'role' => 'Project & Fit-Out Manager',    'image' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop'],
+            ['name' => 'Meera Nair',    'role' => 'Senior Lighting Specialist',   'image' => 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400&auto=format&fit=crop'],
+            ['name' => 'Arjun Kapoor',  'role' => '3D Visualization Lead',        'image' => 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=400&auto=format&fit=crop'],
+            ['name' => 'Kavya Menon',   'role' => 'Bespoke Furniture Curator',    'image' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=400&auto=format&fit=crop'],
         ];
 
         $setting->contact_title = 'Ready to Transform Your Space?';
@@ -2354,6 +2416,36 @@ class WbAgencySetting extends Model
                 'image'       => 'assets/website_builder/Templates/Interior_agency/service_smart_home.png',
                 'excerpt'     => 'A complete guide to architectural lighting layers, warm LED dimming, and window placement.',
                 'content'     => 'Lighting dictates spatial mood and visual scale. Layering ambient downlights with accent LED strips brings depth and elegance to any room.',
+            ],
+            [
+                'id'          => 4,
+                'title'       => 'Warm Minimalism: Balancing Wood, Stone & Linen Textures',
+                'category'    => 'Materials',
+                'author'      => 'Priya Sharma',
+                'date'        => 'Aug 05, 2026',
+                'image'       => 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=800&auto=format&fit=crop',
+                'excerpt'     => 'Create inviting minimalist rooms using natural oak, travertine stone, and layered linen fabrics.',
+                'content'     => 'Warm minimalism blends clean architectural lines with tactile organic materials so rooms feel both curated and lived-in.',
+            ],
+            [
+                'id'          => 5,
+                'title'       => 'Smart Kitchen Layouts for Modern Urban Apartments',
+                'category'    => 'Kitchen Design',
+                'author'      => 'Rahul Mehta',
+                'date'        => 'Jul 24, 2026',
+                'image'       => 'https://images.unsplash.com/photo-1556911220-bff31c812dba?q=80&w=800&auto=format&fit=crop',
+                'excerpt'     => 'Hidden storage, island ergonomics, and durable quartz countertops for compact luxury kitchens.',
+                'content'     => 'Efficient work triangles and concealed pantry cabinetry maximize usable counter space in contemporary apartments.',
+            ],
+            [
+                'id'          => 6,
+                'title'       => 'Biophilic Interiors: Bringing Calm Greenery Indoors',
+                'category'    => 'Wellness Spaces',
+                'author'      => 'Anjali Verma',
+                'date'        => 'Jul 12, 2026',
+                'image'       => 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=800&auto=format&fit=crop',
+                'excerpt'     => 'How indoor planters, courtyard views, and natural ventilation elevate daily wellbeing.',
+                'content'     => 'Integrating living greenery and natural cross-ventilation reduces stress and softens hard architectural surfaces.',
             ],
         ];
 
@@ -2529,6 +2621,9 @@ class WbAgencySetting extends Model
             ['name' => 'Rahul Mehta',   'role' => 'Founder & Fleet Director',  'image' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop'],
             ['name' => 'Anjali Verma',  'role' => 'Head of Customer Success',  'image' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop'],
             ['name' => 'Daniel Smith',  'role' => 'Head of Dispatch Tech',     'image' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop'],
+            ['name' => 'Vikram Rao',    'role' => 'Safety & Compliance Lead',  'image' => 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=400&auto=format&fit=crop'],
+            ['name' => 'Neha Gupta',    'role' => 'Corporate Accounts Head',   'image' => 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400&auto=format&fit=crop'],
+            ['name' => 'Rohan Das',     'role' => 'EV Fleet Specialist',       'image' => 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=400&auto=format&fit=crop'],
         ];
 
         $setting->contact_title = 'Ready to Book Your Next Ride?';
@@ -2577,6 +2672,36 @@ class WbAgencySetting extends Model
                 'image'       => 'assets/website_builder/Templates/Texigo_agency/services/service_corporate_travel.png',
                 'excerpt'     => 'Transitioning to eco-friendly electric rides to reduce carbon footprints and lower ride fares.',
                 'content'     => 'Clean mobility is transforming city transit. Electric vehicle fleets deliver whisper-quiet rides while significantly lowering operating costs.',
+            ],
+            [
+                'id'          => 4,
+                'title'       => 'Weekend Outstation Road Trips: Best Routes & Tips',
+                'category'    => 'Outstation',
+                'author'      => 'Travel Desk',
+                'date'        => 'Aug 04, 2026',
+                'image'       => 'assets/website_builder/Templates/Texigo_agency/services/service_outstation_trips.png',
+                'excerpt'     => 'Plan comfortable multi-city road trips with transparent per-kilometer cab packages.',
+                'content'     => 'Whether heading to hill stations or coastal resorts, booking a dedicated outstation SUV guarantees comfort and flexible stops.',
+            ],
+            [
+                'id'          => 5,
+                'title'       => 'Express Same-Day Parcel Delivery for Local Businesses',
+                'category'    => 'Logistics',
+                'author'      => 'Dispatch Team',
+                'date'        => 'Jul 21, 2026',
+                'image'       => 'assets/website_builder/Templates/Texigo_agency/services/service_parcel_delivery.png',
+                'excerpt'     => 'Fast door-to-door courier rides with live GPS tracking and instant proof of delivery.',
+                'content'     => 'Local retailers and offices rely on on-demand parcel cabs for urgent documents and fragile packages across the city.',
+            ],
+            [
+                'id'          => 6,
+                'title'       => 'Executive Chauffeur Etiquette for Corporate Events',
+                'category'    => 'VIP Travel',
+                'author'      => 'VIP Operations',
+                'date'        => 'Jul 09, 2026',
+                'image'       => 'assets/website_builder/Templates/Texigo_agency/service_luxury.png',
+                'excerpt'     => 'How trained chauffeurs and luxury sedans elevate client hospitality.',
+                'content'     => 'Punctual arrivals, immaculately maintained sedans, and discreet professional drivers make every executive transfer effortless.',
             ],
         ];
 
@@ -2775,6 +2900,24 @@ class WbAgencySetting extends Model
                 'image'  => 'assets/website_builder/Templates/Construction_agency/team_4.png',
                 'social' => ['linkedin' => '#', 'facebook' => '#', 'twitter' => '#', 'instagram' => '#']
             ],
+            [
+                'name'   => 'Robert Hayes',
+                'role'   => 'Structural Lead',
+                'image'  => 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=400&auto=format&fit=crop',
+                'social' => ['linkedin' => '#', 'facebook' => '#', 'twitter' => '#', 'instagram' => '#']
+            ],
+            [
+                'name'   => 'Laura Jenkins',
+                'role'   => 'Site Safety Director',
+                'image'  => 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400&auto=format&fit=crop',
+                'social' => ['linkedin' => '#', 'facebook' => '#', 'twitter' => '#', 'instagram' => '#']
+            ],
+            [
+                'name'   => 'Marcus Cole',
+                'role'   => 'Senior Project Manager',
+                'image'  => 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=400&auto=format&fit=crop',
+                'social' => ['linkedin' => '#', 'facebook' => '#', 'twitter' => '#', 'instagram' => '#']
+            ],
         ];
 
         $setting->about_hero_title    = 'More Than Just Construction We Build Better Lives';
@@ -2827,6 +2970,36 @@ class WbAgencySetting extends Model
                 'image'       => 'assets/website_builder/Templates/Construction_agency/service_residential.png',
                 'excerpt'     => 'Maintaining zero-accident site safety with equipment checks and daily compliance protocols.',
                 'content'     => 'Safety is non-negotiable on any construction job site. Protective gear enforcement and structural scaffolding checks protect crew and visitors.',
+            ],
+            [
+                'id'          => 4,
+                'title'       => 'BIM Modeling: Eliminating Cost Overruns Before Groundbreak',
+                'category'    => 'Engineering',
+                'author'      => 'David Thompson',
+                'date'        => 'Aug 04, 2026',
+                'image'       => 'assets/website_builder/Templates/Construction_agency/service_structural.png',
+                'excerpt'     => 'How 3D digital twins detect structural clashes and optimize material scheduling.',
+                'content'     => 'Building Information Modeling lets architects, structural engineers, and contractors coordinate every beam and utility conduit before pouring concrete.',
+            ],
+            [
+                'id'          => 5,
+                'title'       => 'Smart Concrete & Seismic Resilience in High-Rise Towers',
+                'category'    => 'Innovation',
+                'author'      => 'Robert Hayes',
+                'date'        => 'Jul 20, 2026',
+                'image'       => 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?q=80&w=800&auto=format&fit=crop',
+                'excerpt'     => 'Modern reinforcement alloys and damping foundations built to endure extreme weather.',
+                'content'     => 'High-performance concrete mixes and base-isolation systems ensure multi-story commercial towers exceed international safety codes.',
+            ],
+            [
+                'id'          => 6,
+                'title'       => 'Renovating Heritage Commercial Buildings Without Losing Charm',
+                'category'    => 'Renovation',
+                'author'      => 'Emily Davis',
+                'date'        => 'Jul 08, 2026',
+                'image'       => 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=800&auto=format&fit=crop',
+                'excerpt'     => 'Blending classic masonry facades with modern HVAC, glazing, and smart energy systems.',
+                'content'     => 'Adaptive reuse preserves architectural heritage while upgrading structural integrity and thermal efficiency for modern tenants.',
             ],
         ];
 
@@ -2984,6 +3157,27 @@ class WbAgencySetting extends Model
                 'image'    => 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=800&auto=format&fit=crop',
                 'location' => 'Austin, TX'
             ],
+            [
+                'title'    => 'Metropolis Design Expo 2025',
+                'category' => 'Exhibition',
+                'desc'     => 'Interactive architectural showcase with 120+ custom exhibition pavilions.',
+                'image'    => 'assets/website_builder/Templates/Evently/service_exhibition.png',
+                'location' => 'Chicago, IL'
+            ],
+            [
+                'title'    => 'Starlight Charity Gala Dinner',
+                'category' => 'Private Gala',
+                'desc'     => 'Black-tie fundraising evening with Michelin-curated five-course dining.',
+                'image'    => 'assets/website_builder/Templates/Evently/service_catering.png',
+                'location' => 'New York, NY'
+            ],
+            [
+                'title'    => 'Horizon Rooftop Launch Party',
+                'category' => 'Brand Launch',
+                'desc'     => 'Immersive VIP product reveal with panoramic skyline lighting and live DJ.',
+                'image'    => 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=800&auto=format&fit=crop',
+                'location' => 'Miami, FL'
+            ],
         ];
 
         $setting->testimonials_data = [
@@ -3006,6 +3200,9 @@ class WbAgencySetting extends Model
             ['name' => 'Rahul Mehta',   'role' => 'Creative & Lighting Director', 'image' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop'],
             ['name' => 'Anjali Verma',  'role' => 'Luxury Wedding Coordinator',   'image' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop'],
             ['name' => 'Daniel Smith',  'role' => 'Stage & AV Operations Manager', 'image' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop'],
+            ['name' => 'Elena Rostova', 'role' => 'Floral & Decor Architect',     'image' => 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400&auto=format&fit=crop'],
+            ['name' => 'Marcus Grant',  'role' => 'Culinary & Banquet Lead',      'image' => 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=400&auto=format&fit=crop'],
+            ['name' => 'Tara Singh',    'role' => 'Guest Experience Director',    'image' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=400&auto=format&fit=crop'],
         ];
 
         $setting->about_hero_title    = 'We Turn Extraordinary Concepts Into Unforgettable Reality';
@@ -3046,6 +3243,36 @@ class WbAgencySetting extends Model
                 'image'       => 'https://images.unsplash.com/photo-1527529482837-4698179dc6ce?q=80&w=800&auto=format&fit=crop',
                 'excerpt'     => 'Discover ambient uplighting, floral arches, and immersive ceiling installations.',
                 'content'     => 'Event styling relies on dramatic lighting and tactile floral textures. Custom stage backdrops transform standard banquet halls into magical settings.',
+            ],
+            [
+                'id'          => 4,
+                'title'       => 'Curating Memorable Banquet Menus for 500+ Guests',
+                'category'    => 'Catering',
+                'author'      => 'Marcus Grant',
+                'date'        => 'Aug 01, 2026',
+                'image'       => 'assets/website_builder/Templates/Evently/service_catering.png',
+                'excerpt'     => 'Balance live culinary stations, dietary inclusivity, and seamless table service.',
+                'content'     => 'Great hospitality leaves a lasting impression. Interactive chef stations paired with timed plated service keep large galas running smoothly.',
+            ],
+            [
+                'id'          => 5,
+                'title'       => 'Stage Acoustics & Live Streaming for Hybrid Conferences',
+                'category'    => 'Production',
+                'author'      => 'Daniel Smith',
+                'date'        => 'Jul 19, 2026',
+                'image'       => 'assets/website_builder/Templates/Evently/service_exhibition.png',
+                'excerpt'     => 'Deliver crystal-clear keynote audio and broadcast-grade visuals to global audiences.',
+                'content'     => 'Modern summits unite in-person attendees and remote viewers through multi-camera switching and redundant audio rigs.',
+            ],
+            [
+                'id'          => 6,
+                'title'       => 'Outdoor Festival Logistics: Crowd Flow & VIP Lounges',
+                'category'    => 'Festivals',
+                'author'      => 'Priya Sharma',
+                'date'        => 'Jul 05, 2026',
+                'image'       => 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=800&auto=format&fit=crop',
+                'excerpt'     => 'Design intuitive entry gates, shaded hospitality zones, and seamless stage transitions.',
+                'content'     => 'Thoughtful site mapping prevents bottlenecks and ensures VIP and general admission guests enjoy every performance.',
             ],
         ];
 
@@ -3456,7 +3683,7 @@ class WbAgencySetting extends Model
                     'amenities' => 'Infinity Swimming Pool, Smart Home Automation, Private Landscaped Lawn, Modular Chef Kitchen, 24/7 Gated Security, Home Theater',
                     'description' => 'An architectural masterpiece featuring floor-to-ceiling glass facades, a heated infinity pool, Italian marble flooring, and expansive indoor-outdoor entertaining decks in a prestigious gated enclave.',
                     'image' => 'assets/website_builder/Templates/Real_estate/property_villa.jpg',
-                    'gallery' => 'assets/website_builder/Templates/Real_estate/hero_villa.jpg, assets/website_builder/Templates/Real_estate/property_home.jpg',
+                    'gallery' => 'assets/website_builder/Templates/Real_estate/prop_interior_1.webp, assets/website_builder/Templates/Real_estate/hero_villa.jpg, assets/website_builder/Templates/Real_estate/property_home.jpg, assets/website_builder/Templates/Real_estate/property_apartment.jpg, https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=900&auto=format&fit=crop',
                 ],
                 [
                     'title' => 'Modern Apartment',
@@ -3474,7 +3701,7 @@ class WbAgencySetting extends Model
                     'amenities' => 'Rooftop Sky Lounge, Fitness Studio, Concierge Desk, High-Speed Elevators, Video Door Security, Clubhouse',
                     'description' => 'Sunlit corner apartment featuring wrap-around glass balconies, acoustic double-glazed windows, custom millwork, and direct access to rooftop wellness amenities.',
                     'image' => 'assets/website_builder/Templates/Real_estate/property_apartment.jpg',
-                    'gallery' => 'assets/website_builder/Templates/Real_estate/property_villa.jpg',
+                    'gallery' => 'assets/website_builder/Templates/Real_estate/prop_interior_1.webp, assets/website_builder/Templates/Real_estate/property_villa.jpg, assets/website_builder/Templates/Real_estate/property_home.jpg, https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=900&auto=format&fit=crop, https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?q=80&w=900&auto=format&fit=crop',
                 ],
                 [
                     'title' => 'Elegant Family Home',
@@ -3492,7 +3719,7 @@ class WbAgencySetting extends Model
                     'amenities' => 'Private Front Lawn, Family Study Room, Solar Water Heating, Pet-Friendly Backyard, Near Top Schools',
                     'description' => 'Warm contemporary two-story family residence set on a quiet tree-lined avenue with an open-concept kitchen, sunlit living room, and landscaped backyard patio.',
                     'image' => 'assets/website_builder/Templates/Real_estate/property_home.jpg',
-                    'gallery' => 'assets/website_builder/Templates/Real_estate/property_villa.jpg',
+                    'gallery' => 'assets/website_builder/Templates/Real_estate/prop_interior_1.webp, assets/website_builder/Templates/Real_estate/property_villa.jpg, assets/website_builder/Templates/Real_estate/property_apartment.jpg, https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=900&auto=format&fit=crop, https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?q=80&w=900&auto=format&fit=crop',
                 ],
                 [
                     'title' => 'Skyline Glass Residence',
@@ -3510,7 +3737,7 @@ class WbAgencySetting extends Model
                     'amenities' => 'Resort Pool Deck, Smart Lighting, Private Bar Lounge, Backup Power, 24/7 CCTV',
                     'description' => 'Designed for effortless luxury, this glass-and-steel residence blends waterfront serenity with contemporary architectural lines and bespoke interior finishes.',
                     'image' => 'assets/website_builder/Templates/Real_estate/hero_villa.jpg',
-                    'gallery' => 'assets/website_builder/Templates/Real_estate/property_villa.jpg',
+                    'gallery' => 'assets/website_builder/Templates/Real_estate/prop_interior_1.webp, assets/website_builder/Templates/Real_estate/property_villa.jpg, assets/website_builder/Templates/Real_estate/property_apartment.jpg, assets/website_builder/Templates/Real_estate/property_home.jpg, https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=900&auto=format&fit=crop',
                 ],
                 [
                     'title' => 'Oceanfront Penthouse',
@@ -3528,7 +3755,7 @@ class WbAgencySetting extends Model
                     'amenities' => 'Private Lift Lobby, Wrap-Around Terrace, Jacuzzi, Wine Cellar, Valet Parking',
                     'description' => 'Commanding panoramic skyline and coastal views from the top floor, complete with a private sky terrace, designer kitchen, and dedicated elevator access.',
                     'image' => 'assets/website_builder/Templates/Real_estate/property_apartment.jpg',
-                    'gallery' => 'assets/website_builder/Templates/Real_estate/hero_villa.jpg',
+                    'gallery' => 'assets/website_builder/Templates/Real_estate/prop_interior_1.webp, assets/website_builder/Templates/Real_estate/hero_villa.jpg, assets/website_builder/Templates/Real_estate/property_villa.jpg, assets/website_builder/Templates/Real_estate/property_home.jpg, https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=900&auto=format&fit=crop',
                 ],
                 [
                     'title' => 'Sunset Ridge Manor',
@@ -3546,7 +3773,7 @@ class WbAgencySetting extends Model
                     'amenities' => 'Heated Courtyard Pool, Outdoor BBQ Lounge, Smart Climate Control, EV Charging',
                     'description' => 'An inviting desert-modern manor crafted with natural stone, warm timber accents, and seamless indoor-outdoor living spaces.',
                     'image' => 'assets/website_builder/Templates/Real_estate/property_villa.jpg',
-                    'gallery' => 'assets/website_builder/Templates/Real_estate/property_home.jpg',
+                    'gallery' => 'assets/website_builder/Templates/Real_estate/prop_interior_1.webp, assets/website_builder/Templates/Real_estate/property_home.jpg, assets/website_builder/Templates/Real_estate/hero_villa.jpg, assets/website_builder/Templates/Real_estate/property_apartment.jpg, https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?q=80&w=900&auto=format&fit=crop',
                 ],
             ],
             'lands' => [
@@ -3563,7 +3790,7 @@ class WbAgencySetting extends Model
                     'amenities' => '100% Clear Title, RERA Approved, Underground Electricity, Municipal Water Line, Gated Perimeter',
                     'description' => 'Prime corner residential land parcel with clear marketable title, immediate registration, and direct 60-foot paved road frontage inside a fast-appreciating residential corridor.',
                     'image' => 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg',
-                    'gallery' => 'assets/website_builder/Templates/Real_estate/land_plot_2.jpg',
+                    'gallery' => 'assets/website_builder/Templates/Real_estate/land_plot_2.jpg, assets/website_builder/Templates/Real_estate/land_plot_3.webp, assets/website_builder/Templates/Real_estate/land_plot_4.webp, assets/website_builder/Templates/Real_estate/land_plot_5.webp, https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=900&auto=format&fit=crop',
                 ],
                 [
                     'title' => 'Investment Land',
@@ -3578,7 +3805,7 @@ class WbAgencySetting extends Model
                     'amenities' => 'Highway Touch, High Appreciation Zone, 3-Phase Power Available, Ready Boundary Demarcation',
                     'description' => 'Expansive 5-acre investment-grade land tract positioned directly along the upcoming commercial growth belt, ideal for plotted development, warehousing, or long-term capital appreciation.',
                     'image' => 'assets/website_builder/Templates/Real_estate/land_plot_2.jpg',
-                    'gallery' => 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg',
+                    'gallery' => 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg, assets/website_builder/Templates/Real_estate/land_plot_3.webp, assets/website_builder/Templates/Real_estate/land_plot_4.webp, assets/website_builder/Templates/Real_estate/land_plot_5.webp, https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=900&auto=format&fit=crop',
                 ],
                 [
                     'title' => 'Prime Highway Acreage',
@@ -3592,8 +3819,8 @@ class WbAgencySetting extends Model
                     'road_width' => '100 ft Express Corridor',
                     'amenities' => 'Clear Encumbrance Certificate, Levelled Terrain, Dual Road Access',
                     'description' => 'Strategic highway-facing acreage offering unmatched visibility and connectivity for commercial hubs or institutional projects.',
-                    'image' => 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg',
-                    'gallery' => 'assets/website_builder/Templates/Real_estate/land_plot_2.jpg',
+                    'image' => 'assets/website_builder/Templates/Real_estate/land_plot_4.webp',
+                    'gallery' => 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg, assets/website_builder/Templates/Real_estate/land_plot_2.jpg, assets/website_builder/Templates/Real_estate/land_plot_3.webp, assets/website_builder/Templates/Real_estate/land_plot_5.webp, https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=900&auto=format&fit=crop',
                 ],
                 [
                     'title' => 'Lakeside Villa Plot',
@@ -3607,8 +3834,8 @@ class WbAgencySetting extends Model
                     'road_width' => '40 ft Avenue Road',
                     'amenities' => 'Scenic Lake Views, Avenue Plantation, Clubhouse Access, 24/7 Security',
                     'description' => 'Serene lakeside residential plot ideal for building a bespoke luxury farmhouse or weekend retreat.',
-                    'image' => 'assets/website_builder/Templates/Real_estate/land_plot_2.jpg',
-                    'gallery' => 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg',
+                    'image' => 'assets/website_builder/Templates/Real_estate/land_plot_3.webp',
+                    'gallery' => 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg, assets/website_builder/Templates/Real_estate/land_plot_2.jpg, assets/website_builder/Templates/Real_estate/land_plot_4.webp, assets/website_builder/Templates/Real_estate/land_plot_5.webp, https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=900&auto=format&fit=crop',
                 ],
                 [
                     'title' => 'Commercial Tech Park Plot',
@@ -3622,8 +3849,8 @@ class WbAgencySetting extends Model
                     'road_width' => '80 ft Main Boulevard',
                     'amenities' => 'Fiber Optic Ready, High FSI Potential, Clear Legal Due Diligence',
                     'description' => 'High-FSI commercial plot situated in a thriving business district with strong rental and resale potential.',
-                    'image' => 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg',
-                    'gallery' => 'assets/website_builder/Templates/Real_estate/land_plot_2.jpg',
+                    'image' => 'assets/website_builder/Templates/Real_estate/land_plot_5.webp',
+                    'gallery' => 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg, assets/website_builder/Templates/Real_estate/land_plot_2.jpg, assets/website_builder/Templates/Real_estate/land_plot_3.webp, assets/website_builder/Templates/Real_estate/land_plot_4.webp, https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=900&auto=format&fit=crop',
                 ],
                 [
                     'title' => 'Greenfield Farm Estate',
@@ -3637,8 +3864,8 @@ class WbAgencySetting extends Model
                     'road_width' => '40 ft Paved Road',
                     'amenities' => 'Fertile Soil, Borewell Water Supply, Fenced Boundary, Solar Ready',
                     'description' => 'Lush 8-acre greenfield estate with natural water table and ready road access for eco-living or farm retreats.',
-                    'image' => 'assets/website_builder/Templates/Real_estate/land_plot_2.jpg',
-                    'gallery' => 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg',
+                    'image' => 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=900&auto=format&fit=crop',
+                    'gallery' => 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg, assets/website_builder/Templates/Real_estate/land_plot_2.jpg, assets/website_builder/Templates/Real_estate/land_plot_3.webp, assets/website_builder/Templates/Real_estate/land_plot_4.webp, assets/website_builder/Templates/Real_estate/land_plot_5.webp',
                 ],
             ],
         ];
@@ -3705,6 +3932,36 @@ class WbAgencySetting extends Model
                 'image' => 'assets/website_builder/Templates/Real_estate/property_apartment.jpg',
                 'excerpt' => 'A step-by-step overview of encumbrance checks, land conversion certificates, and transparent escrow closing.',
                 'content' => 'Transparent documentation protects your capital. At EliteNest Real Estate, every property and land parcel undergoes independent legal due diligence before ever reaching our featured showcase.',
+            ],
+            [
+                'id' => 4,
+                'title' => 'Smart Home Features That Boost Rental Yields in 2025',
+                'category' => 'Rental Insights',
+                'date' => 'April 18, 2025',
+                'author' => 'Priya Sharma',
+                'image' => 'assets/website_builder/Templates/Real_estate/property_home.jpg',
+                'excerpt' => 'Keyless entry, solar backup, and fiber-ready workspaces attract long-term premium tenants.',
+                'content' => 'Upgrading rental properties with energy-efficient appliances and smart security locks reduces vacancy rates and increases monthly yield.',
+            ],
+            [
+                'id' => 5,
+                'title' => 'Why Highway-Frontage Commercial Plots Outperform Urban Retail',
+                'category' => 'Commercial Land',
+                'date' => 'April 10, 2025',
+                'author' => 'Rahul Mehta',
+                'image' => 'assets/website_builder/Templates/Real_estate/land_plot_3.webp',
+                'excerpt' => 'High visibility, flexible zoning, and logistics connectivity drive strong capital appreciation.',
+                'content' => 'Commercial tech parks and highway-frontage acreage continue to attract institutional tenants and retail flagship developments.',
+            ],
+            [
+                'id' => 6,
+                'title' => 'Designing Eco-Friendly Farm Estates for Weekend Retreats',
+                'category' => 'Lifestyle Estates',
+                'date' => 'April 02, 2025',
+                'author' => 'Sneha Kapoor',
+                'image' => 'assets/website_builder/Templates/Real_estate/land_plot_5.webp',
+                'excerpt' => 'Rainwater harvesting, organic orchards, and off-grid solar villas in serene greenbelts.',
+                'content' => 'Gated farm estates offer families peaceful weekend sanctuaries while preserving long-term agricultural and land value.',
             ],
         ];
 
@@ -3807,6 +4064,9 @@ class WbAgencySetting extends Model
                 ['title' => 'Bridal Makeup', 'subtitle' => 'Your Dream Look', 'description' => 'HD & airbrush bridal artistry, saree/dupatta draping, and pre-bridal radiance programs.', 'price' => '₹14,999', 'duration' => '3 hrs', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_bridal.jpg'],
                 ['title' => 'Nail Services', 'subtitle' => 'Manicure & Pedicure', 'description' => 'Luxury spa manicure, gel extensions, French tips, and soothing foot reflexology.', 'price' => '₹899', 'duration' => '50 mins', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_nails.jpg'],
                 ['title' => 'Body Care', 'subtitle' => 'Slim & Tone', 'description' => 'Body polishing, organic scrubs, detox wraps, and toning wellness therapies.', 'price' => '₹1,799', 'duration' => '60 mins', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_body.jpg'],
+                ['title' => 'Aromatherapy', 'subtitle' => 'Essential Oil Ritual', 'description' => 'Warm candlelit aromatherapy massage using pure botanical oils for deep relaxation.', 'price' => '₹2,299', 'duration' => '75 mins', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_aromatherapy.webp'],
+                ['title' => 'Keratin Hair Spa', 'subtitle' => 'Silky Smooth Shine', 'description' => 'Frizz-control keratin infusion and nourishing hair spa for mirror-like gloss.', 'price' => '₹3,499', 'duration' => '90 mins', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_keratin.webp'],
+                ['title' => '24K Gold Facial', 'subtitle' => 'Luxury Radiance', 'description' => 'Botanical 24K gold radiance mask that firms, brightens, and rejuvenates dull skin.', 'price' => '₹2,799', 'duration' => '60 mins', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_gold_facial.webp'],
             ],
             'packages_title' => 'Our Exclusive Packages',
             'packages_subtitle' => 'Pamper yourself with our curated beauty & wellness packages',
@@ -3814,6 +4074,9 @@ class WbAgencySetting extends Model
                 ['title' => 'Salon Glow Package', 'subtitle' => 'Haircut + Hair Spa + Blow Dry', 'price' => '₹2,499', 'old_price' => '₹3,500', 'badge' => 'Popular', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_hair.jpg'],
                 ['title' => 'Spa Bliss Package', 'subtitle' => 'Full Body Massage + Facial', 'price' => '₹3,999', 'old_price' => '₹5,500', 'badge' => 'Best Seller', 'image' => 'assets/website_builder/Templates/Salon_spa/pkg_spa_massage.jpg'],
                 ['title' => 'Bridal Elegance Package', 'subtitle' => 'Bridal Makeup + Hair + Nail', 'price' => '₹15,999', 'old_price' => '₹20,000', 'badge' => 'Bridal Special', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_bridal.jpg'],
+                ['title' => 'Couple Spa Retreat', 'subtitle' => 'Aromatherapy + Private Suite', 'price' => '₹6,499', 'old_price' => '₹8,500', 'badge' => 'Couple Special', 'image' => 'assets/website_builder/Templates/Salon_spa/pkg_couple_spa.webp'],
+                ['title' => 'Gold Radiance Package', 'subtitle' => '24K Gold Facial + Manicure', 'price' => '₹3,299', 'old_price' => '₹4,400', 'badge' => 'Glow Deal', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_gold_facial.webp'],
+                ['title' => 'Keratin Luxe Package', 'subtitle' => 'Keratin Smoothing + Haircut', 'price' => '₹4,499', 'old_price' => '₹6,000', 'badge' => 'Trending', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_keratin.webp'],
             ],
             'about_badge' => 'ABOUT GLOWSTUDIO',
             'about_title' => 'Where Beauty Meets Confidence',
@@ -3836,6 +4099,9 @@ class WbAgencySetting extends Model
                 ['title' => 'Signature Bridal Look', 'category' => 'Bridal', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_bridal.jpg'],
                 ['title' => 'Serene Spa Ritual', 'category' => 'Spa & Wellness', 'image' => 'assets/website_builder/Templates/Salon_spa/pkg_spa_massage.jpg'],
                 ['title' => 'Luxury Gel Manicure', 'category' => 'Nail Studio', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_nails.jpg'],
+                ['title' => 'Aromatherapy Candle Ritual', 'category' => 'Spa & Wellness', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_aromatherapy.webp'],
+                ['title' => 'Couple Spa Suite', 'category' => 'Spa & Wellness', 'image' => 'assets/website_builder/Templates/Salon_spa/pkg_couple_spa.webp'],
+                ['title' => 'Glossy Keratin Finish', 'category' => 'Hair & Styling', 'image' => 'assets/website_builder/Templates/Salon_spa/svc_keratin.webp'],
             ],
             'newsletter_title' => 'Get Exclusive Offers & Beauty Tips!',
             'newsletter_subtitle' => 'Subscribe to our newsletter for special discounts.',
@@ -3946,6 +4212,9 @@ class WbAgencySetting extends Model
             ['title' => 'Health Assessment', 'desc' => 'Body & goal tracking', 'icon' => 'fa-heart-pulse'],
             ['title' => 'Yoga & Meditation', 'desc' => 'Mind & flexibility', 'icon' => 'fa-spa'],
             ['title' => 'Fitness Programs', 'desc' => 'Structured 12-week plans', 'icon' => 'fa-person-running'],
+            ['title' => 'Boxing & Cardio', 'desc' => 'High-intensity bag work', 'icon' => 'fa-hand-fist'],
+            ['title' => 'Mobility & Recovery', 'desc' => 'Guided stretch & foam roll', 'icon' => 'fa-bolt'],
+            ['title' => 'CrossFit Conditioning', 'desc' => 'Functional strength circuits', 'icon' => 'fa-fire'],
         ];
 
         $setting->team_members_data = [
@@ -3954,6 +4223,9 @@ class WbAgencySetting extends Model
             ['name' => 'Emily Davis', 'role' => 'Yoga Trainer', 'image' => 'assets/website_builder/Templates/Gym_fitness/trainer_3.jpg', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
             ['name' => 'David Wilson', 'role' => 'HIIT Trainer', 'image' => 'assets/website_builder/Templates/Gym_fitness/trainer_4.jpg', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
             ['name' => 'Anna Taylor', 'role' => 'Wellness Coach', 'image' => 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=600&auto=format&fit=crop', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
+            ['name' => 'Chloe Bennett', 'role' => 'Pilates & Mobility', 'image' => 'assets/website_builder/Templates/Gym_fitness/trainer_5.webp', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
+            ['name' => 'Marcus Vance', 'role' => 'Boxing & Conditioning', 'image' => 'assets/website_builder/Templates/Gym_fitness/trainer_6.webp', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
+            ['name' => 'Rachel Kim', 'role' => 'Nutrition & Strength', 'image' => 'https://images.unsplash.com/photo-1594381898411-846e7d193883?q=80&w=600&auto=format&fit=crop', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
         ];
 
         $setting->gym_fitness_data = [
@@ -3997,6 +4269,9 @@ class WbAgencySetting extends Model
                 ['title' => 'Zumba Fitness', 'category' => 'Dance Cardio', 'schedule' => 'Tue / Thu • 6:00 PM', 'image' => 'https://images.unsplash.com/photo-1518611012118-696072aa579a?q=80&w=700&auto=format&fit=crop'],
                 ['title' => 'Cardio Blast', 'category' => 'Endurance', 'schedule' => 'Mon / Thu • 7:30 PM', 'image' => 'https://images.unsplash.com/photo-1538805060514-97d9cc17730c?q=80&w=700&auto=format&fit=crop'],
                 ['title' => 'HIIT Workouts', 'category' => 'High Intensity', 'schedule' => 'Tue / Sat • 8:00 AM', 'image' => 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=700&auto=format&fit=crop'],
+                ['title' => 'Boxing & Conditioning', 'category' => 'Combat Fitness', 'schedule' => 'Mon / Fri • 6:30 PM', 'image' => 'https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?q=80&w=700&auto=format&fit=crop'],
+                ['title' => 'CrossFit Power', 'category' => 'Functional', 'schedule' => 'Wed / Sat • 7:00 AM', 'image' => 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=700&auto=format&fit=crop'],
+                ['title' => 'Pilates & Core', 'category' => 'Flexibility', 'schedule' => 'Thu / Sun • 8:30 AM', 'image' => 'https://images.unsplash.com/photo-1518611012118-696072aa579a?q=80&w=700&auto=format&fit=crop'],
             ],
             'pricing_title' => 'Our Pricing Plans',
             'pricing_subtitle' => 'Flexible plans to fit your fitness goals.',
@@ -4030,6 +4305,16 @@ class WbAgencySetting extends Model
                     'is_popular' => false,
                     'popular_badge' => '',
                     'features' => "Personal Training\nNutrition Plan\nVIP Support",
+                    'btn_text' => 'Get Started',
+                ],
+                [
+                    'name' => 'Couple & Pro Plan',
+                    'tagline' => 'Train together & save more',
+                    'monthly_price' => '₹5,499',
+                    'yearly_price' => '₹4,399',
+                    'is_popular' => false,
+                    'popular_badge' => '',
+                    'features' => "Dual Membership Access\nDedicated Coach\nRecovery & Sauna",
                     'btn_text' => 'Get Started',
                 ],
             ],
@@ -4160,6 +4445,9 @@ class WbAgencySetting extends Model
             ['title' => 'Vaccination & Immunization', 'desc' => 'Safe & timely immunizations for all ages', 'icon' => 'fa-syringe'],
             ['title' => 'Diagnostics Services', 'desc' => 'Accurate lab testing & digital imaging', 'icon' => 'fa-microscope'],
             ['title' => 'Wellness Programs', 'desc' => 'Holistic preventive health checkups', 'icon' => 'fa-heart-pulse'],
+            ['title' => 'Cardiology Care', 'desc' => 'Comprehensive heart health & ECG screening', 'icon' => 'fa-heartbeat'],
+            ['title' => 'Pediatrics & Child Care', 'desc' => 'Dedicated care for infants, kids & teens', 'icon' => 'fa-baby'],
+            ['title' => 'Orthopedic & Physio', 'desc' => 'Joint care, sports injury & rehabilitation', 'icon' => 'fa-bone'],
         ];
 
         $setting->team_members_data = [
@@ -4167,6 +4455,9 @@ class WbAgencySetting extends Model
             ['name' => 'Dr. Sarah Wilson', 'role' => 'Dentist', 'rating' => '4.8 (1.5k+)', 'image' => 'assets/website_builder/Templates/Doctor_clinic/doctor_2.jpg', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
             ['name' => 'Dr. James Taylor', 'role' => 'Cardiologist', 'rating' => '4.8 (1.2k+)', 'image' => 'assets/website_builder/Templates/Doctor_clinic/doctor_3.jpg', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
             ['name' => 'Dr. Emily Davis', 'role' => 'Pediatrician', 'rating' => '4.9 (1.8k+)', 'image' => 'assets/website_builder/Templates/Doctor_clinic/doctor_4.jpg', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
+            ['name' => 'Dr. Olivia Martin', 'role' => 'Dermatologist', 'rating' => '4.9 (1.4k+)', 'image' => 'assets/website_builder/Templates/Doctor_clinic/doctor_5.webp', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
+            ['name' => 'Dr. Ethan Brooks', 'role' => 'Orthopedic Specialist', 'rating' => '4.8 (1.1k+)', 'image' => 'assets/website_builder/Templates/Doctor_clinic/doctor_6.webp', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
+            ['name' => 'Dr. Sophia Patel', 'role' => 'Neurologist', 'rating' => '4.9 (1.6k+)', 'image' => 'assets/website_builder/Templates/Doctor_clinic/doctor_7.webp', 'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#'],
         ];
 
         $setting->doctor_clinic_data = [
@@ -4272,6 +4563,36 @@ class WbAgencySetting extends Model
                 'image' => 'assets/website_builder/Templates/Doctor_clinic/blog_wellness.jpg',
                 'excerpt' => 'Balanced meals rich in fiber, omega-3s, and antioxidants to support cardiovascular vitality.',
                 'content' => 'Incorporate leafy greens, whole grains, and lean proteins into daily meals while staying hydrated and active for optimal heart health.',
+            ],
+            [
+                'id' => 4,
+                'title' => 'How Quality Sleep Boosts Your Immune System',
+                'category' => 'Preventive Care',
+                'date' => 'Apr 10, 2025',
+                'author' => 'Dr. Olivia Martin',
+                'image' => 'https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?q=80&w=700&auto=format&fit=crop',
+                'excerpt' => 'Consistent restorative sleep strengthens immunity, mood, and metabolic balance.',
+                'content' => 'Adults need 7 to 9 hours of quality sleep per night to allow immune cells to regenerate and reduce systemic inflammation.',
+            ],
+            [
+                'id' => 5,
+                'title' => 'Pediatric Vaccination Schedule: A Parent Guide',
+                'category' => 'Pediatrics',
+                'date' => 'Apr 05, 2025',
+                'author' => 'Dr. Emily Davis',
+                'image' => 'https://images.unsplash.com/photo-1584515933487-779824d29309?q=80&w=700&auto=format&fit=crop',
+                'excerpt' => 'Stay on track with essential childhood immunizations for lifelong protection.',
+                'content' => 'Timely childhood vaccinations protect against preventable illnesses and support healthy growth milestones.',
+            ],
+            [
+                'id' => 6,
+                'title' => 'Managing Blood Pressure Through Mindful Movement',
+                'category' => 'Cardiology',
+                'date' => 'Apr 01, 2025',
+                'author' => 'Dr. Ethan Brooks',
+                'image' => 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=700&auto=format&fit=crop',
+                'excerpt' => 'Daily low-impact exercise and stress management help maintain healthy blood pressure.',
+                'content' => 'Thirty minutes of brisk walking, stretching, or breathing exercises daily significantly improves vascular elasticity.',
             ],
         ];
 
