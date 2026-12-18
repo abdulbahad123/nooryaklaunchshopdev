@@ -177,26 +177,38 @@
                 {{ $gf['trainers_btn_text'] ?? 'View All Trainers' }} <i class="fa-solid fa-arrow-right ms-1"></i>
             </a>
         </div>
-        <div class="gf-hscroll-5">
-            @foreach($trainers as $tr)
-                @php
-                    $trImgRaw = trim((string)($tr['image'] ?? 'assets/website_builder/Templates/Gym_fitness/trainer_1.jpg'));
-                    $trImgUrl = str_starts_with($trImgRaw, 'http') ? $trImgRaw : asset(ltrim($trImgRaw, '/'));
-                @endphp
-                <div class="gf-trainer-card">
-                    <img src="{{ $trImgUrl }}" alt="{{ $tr['name'] ?? 'Trainer' }}" class="gf-trainer-img">
-                    <div class="gf-trainer-body">
-                        <h3 class="gf-trainer-name">{{ $tr['name'] ?? '' }}</h3>
-                        <p class="gf-trainer-role">{{ $tr['role'] ?? '' }}</p>
-                        <div class="gf-trainer-socials">
-                            <a href="{{ $tr['facebook'] ?? '#' }}" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
-                            <a href="{{ $tr['instagram'] ?? '#' }}" target="_blank"><i class="fa-brands fa-instagram"></i></a>
-                            <a href="{{ $tr['youtube'] ?? '#' }}" target="_blank"><i class="fa-brands fa-youtube"></i></a>
-                            <a href="{{ $tr['linkedin'] ?? '#' }}" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+        <div class="position-relative">
+            @if(count($trainers) > 5)
+                <button type="button" class="btn btn-light rounded-circle shadow border position-absolute top-50 start-0 translate-middle-y d-none d-lg-flex align-items-center justify-content-center" style="width:40px;height:40px;left:-16px;z-index:10;color:#66BB1A;" onclick="gfSlideTrack('gfTrainersTrack', -1)" aria-label="Previous trainers">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+            @endif
+            <div class="gf-hscroll-5" id="gfTrainersTrack">
+                @foreach($trainers as $tr)
+                    @php
+                        $trImgRaw = trim((string)($tr['image'] ?? 'assets/website_builder/Templates/Gym_fitness/trainer_1.jpg'));
+                        $trImgUrl = str_starts_with($trImgRaw, 'http') ? $trImgRaw : asset(ltrim($trImgRaw, '/'));
+                    @endphp
+                    <div class="gf-trainer-card">
+                        <img src="{{ $trImgUrl }}" alt="{{ $tr['name'] ?? 'Trainer' }}" class="gf-trainer-img">
+                        <div class="gf-trainer-body">
+                            <h3 class="gf-trainer-name">{{ $tr['name'] ?? '' }}</h3>
+                            <p class="gf-trainer-role">{{ $tr['role'] ?? '' }}</p>
+                            <div class="gf-trainer-socials">
+                                <a href="{{ $tr['facebook'] ?? '#' }}" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+                                <a href="{{ $tr['instagram'] ?? '#' }}" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                                <a href="{{ $tr['youtube'] ?? '#' }}" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+                                <a href="{{ $tr['linkedin'] ?? '#' }}" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+                            </div>
                         </div>
                     </div>
-                </div>
-            @endforeach
+                @endforeach
+            </div>
+            @if(count($trainers) > 5)
+                <button type="button" class="btn btn-light rounded-circle shadow border position-absolute top-50 end-0 translate-middle-y d-none d-lg-flex align-items-center justify-content-center" style="width:40px;height:40px;right:-16px;z-index:10;color:#66BB1A;" onclick="gfSlideTrack('gfTrainersTrack', 1)" aria-label="Next trainers">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            @endif
         </div>
     </div>
 </section>
@@ -213,20 +225,32 @@
                 {{ $gf['classes_btn_text'] ?? 'View All Classes' }} <i class="fa-solid fa-arrow-right ms-1"></i>
             </a>
         </div>
-        <div class="gf-hscroll-5">
-            @foreach($classes as $cls)
-                @php
-                    $cImgRaw = trim((string)($cls['image'] ?? 'assets/website_builder/Templates/Gym_fitness/class_strength.jpg'));
-                    $cImgUrl = str_starts_with($cImgRaw, 'http') ? $cImgRaw : asset(ltrim($cImgRaw, '/'));
-                @endphp
-                <a href="{{ $classesUrl }}" class="gf-class-card">
-                    <img src="{{ $cImgUrl }}" alt="{{ $cls['title'] ?? 'Class' }}">
-                    <div class="gf-class-overlay">
-                        <span class="gf-class-title">{{ $cls['title'] ?? '' }}</span>
-                        <span class="gf-class-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-                    </div>
-                </a>
-            @endforeach
+        <div class="position-relative">
+            @if(count($classes) > 5)
+                <button type="button" class="btn btn-light rounded-circle shadow border position-absolute top-50 start-0 translate-middle-y d-none d-lg-flex align-items-center justify-content-center" style="width:40px;height:40px;left:-16px;z-index:10;color:#66BB1A;" onclick="gfSlideTrack('gfClassesTrack', -1)" aria-label="Previous classes">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+            @endif
+            <div class="gf-hscroll-5" id="gfClassesTrack">
+                @foreach($classes as $cls)
+                    @php
+                        $cImgRaw = trim((string)($cls['image'] ?? 'assets/website_builder/Templates/Gym_fitness/class_strength.jpg'));
+                        $cImgUrl = str_starts_with($cImgRaw, 'http') ? $cImgRaw : asset(ltrim($cImgRaw, '/'));
+                    @endphp
+                    <a href="{{ $classesUrl }}" class="gf-class-card">
+                        <img src="{{ $cImgUrl }}" alt="{{ $cls['title'] ?? 'Class' }}">
+                        <div class="gf-class-overlay">
+                            <span class="gf-class-title">{{ $cls['title'] ?? '' }}</span>
+                            <span class="gf-class-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+            @if(count($classes) > 5)
+                <button type="button" class="btn btn-light rounded-circle shadow border position-absolute top-50 end-0 translate-middle-y d-none d-lg-flex align-items-center justify-content-center" style="width:40px;height:40px;right:-16px;z-index:10;color:#66BB1A;" onclick="gfSlideTrack('gfClassesTrack', 1)" aria-label="Next classes">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            @endif
         </div>
     </div>
 </section>
@@ -252,34 +276,46 @@
                 </button>
             </div>
 
-            <div class="gf-plans-3">
-                @foreach($plans as $pl)
-                    @php
-                        $isPop = !empty($pl['is_popular']);
-                        $feats = array_filter(array_map('trim', preg_split('/\r?\n/', (string)($pl['features'] ?? ''))));
-                    @endphp
-                    <div class="gf-plan-card {{ $isPop ? 'popular' : '' }}">
-                        @if($isPop)
-                            <span class="gf-popular-badge">{{ $pl['popular_badge'] ?: 'Most Popular' }}</span>
-                        @endif
-                        <div>
-                            <div class="fw-bold fs-6 text-dark">{{ $pl['name'] ?? '' }}</div>
-                            <div class="small text-muted">{{ $pl['tagline'] ?? '' }}</div>
-                                <div class="gf-plan-price">
-                                    <span class="gf-price-val" data-monthly="{{ $pl['monthly_price'] ?? '₹1,499' }}" data-yearly="{{ $pl['yearly_price'] ?? '₹1,199' }}">{{ $pl['monthly_price'] ?? '₹1,499' }}</span>
-                                    <small>/month</small>
-                                </div>
-                            <ul class="gf-plan-features">
-                                @foreach($feats as $ft)
-                                    <li><i class="fa-solid fa-check"></i>{{ $ft }}</li>
-                                @endforeach
-                            </ul>
+            <div class="position-relative" style="min-width:0;">
+                @if(count($plans) > 3)
+                    <button type="button" class="btn btn-light rounded-circle shadow border position-absolute top-50 start-0 translate-middle-y d-none d-lg-flex align-items-center justify-content-center" style="width:36px;height:36px;left:-14px;z-index:10;color:#66BB1A;" onclick="gfSlideTrack('gfPlansTrack', -1)" aria-label="Previous plans">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                @endif
+                <div class="gf-plans-3" id="gfPlansTrack">
+                    @foreach($plans as $pl)
+                        @php
+                            $isPop = !empty($pl['is_popular']);
+                            $feats = array_filter(array_map('trim', preg_split('/\r?\n/', (string)($pl['features'] ?? ''))));
+                        @endphp
+                        <div class="gf-plan-card {{ $isPop ? 'popular' : '' }}">
+                            @if($isPop)
+                                <span class="gf-popular-badge">{{ $pl['popular_badge'] ?: 'Most Popular' }}</span>
+                            @endif
+                            <div>
+                                <div class="fw-bold fs-6 text-dark">{{ $pl['name'] ?? '' }}</div>
+                                <div class="small text-muted">{{ $pl['tagline'] ?? '' }}</div>
+                                    <div class="gf-plan-price">
+                                        <span class="gf-price-val" data-monthly="{{ $pl['monthly_price'] ?? '₹1,499' }}" data-yearly="{{ $pl['yearly_price'] ?? '₹1,199' }}">{{ $pl['monthly_price'] ?? '₹1,499' }}</span>
+                                        <small>/month</small>
+                                    </div>
+                                <ul class="gf-plan-features">
+                                    @foreach($feats as $ft)
+                                        <li><i class="fa-solid fa-check"></i>{{ $ft }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                            <button type="button" class="{{ $isPop ? 'gf-btn-lime' : 'gf-btn-outline' }} w-100 py-2" onclick="gfOpenJoinModal('{{ addslashes($pl['name'] ?? '') }}')">
+                                {{ $pl['btn_text'] ?? 'Get Started' }}
+                            </button>
                         </div>
-                        <button type="button" class="{{ $isPop ? 'gf-btn-lime' : 'gf-btn-outline' }} w-100 py-2" onclick="gfOpenJoinModal('{{ addslashes($pl['name'] ?? '') }}')">
-                            {{ $pl['btn_text'] ?? 'Get Started' }}
-                        </button>
-                    </div>
-                @endforeach
+                    @endforeach
+                </div>
+                @if(count($plans) > 3)
+                    <button type="button" class="btn btn-light rounded-circle shadow border position-absolute top-50 end-0 translate-middle-y d-none d-lg-flex align-items-center justify-content-center" style="width:36px;height:36px;right:-14px;z-index:10;color:#66BB1A;" onclick="gfSlideTrack('gfPlansTrack', 1)" aria-label="Next plans">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                @endif
             </div>
 
             @php

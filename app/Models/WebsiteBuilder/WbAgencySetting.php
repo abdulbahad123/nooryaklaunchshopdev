@@ -1735,6 +1735,25 @@ class WbAgencySetting extends Model
                 $this->gym_fitness_data = $dummy->gym_fitness_data;
                 $dirty = true;
             } else {
+                $gfData = $this->gym_fitness_data;
+                $gfChanged = false;
+                if (is_array($gfData['classes'] ?? null) && count($gfData['classes']) <= 5 && ($gfData['classes'][0]['title'] ?? '') === ($dummy->gym_fitness_data['classes'][0]['title'] ?? '')) {
+                    $gfData['classes'] = $dummy->gym_fitness_data['classes'];
+                    $gfChanged = true;
+                }
+                if (is_array($gfData['plans'] ?? null) && count($gfData['plans']) <= 3 && ($gfData['plans'][0]['name'] ?? '') === ($dummy->gym_fitness_data['plans'][0]['name'] ?? '')) {
+                    $gfData['plans'] = $dummy->gym_fitness_data['plans'];
+                    $gfChanged = true;
+                }
+                if ($gfChanged) {
+                    $this->gym_fitness_data = $gfData;
+                    $dirty = true;
+                }
+            }
+            if (is_array($this->team_members_data) && count($this->team_members_data) <= 5 && ($this->team_members_data[0]['name'] ?? '') === ($dummy->team_members_data[0]['name'] ?? '')) {
+                $this->team_members_data = $dummy->team_members_data;
+                $dirty = true;
+            } else {
                 $gfArr = self::safeJsonDecodeArray($this->gym_fitness_data);
                 $gfChanged = false;
                 if (!empty($gfArr['hero_slides'][0]['image']) && $gfArr['hero_slides'][0]['image'] === 'assets/website_builder/Templates/Gym_fitness/hero_fitness.jpg') {
