@@ -35,7 +35,7 @@ class ResolveWbCustomDomain
             || str_starts_with($cleanHost, 'whatsapp.')
             || str_starts_with($cleanHost, 'wa.');
 
-        if ($cleanHost === '' || $isProductSubdomain || $this->isInfrastructureHost($cleanHost, $host) || $request->attributes->get('is_launchshop_custom_domain') || (app()->bound('is_launchshop_custom_domain') && app('is_launchshop_custom_domain')) || $this->isLaunchShopCustomDomain($cleanHost, $host)) {
+        if ($cleanHost === '' || $isProductSubdomain || $this->isInfrastructureHost($cleanHost, $host)) {
             return $next($request);
         }
 
@@ -45,6 +45,13 @@ class ResolveWbCustomDomain
         }
 
         $resolved = $this->resolve($cleanHost);
+
+        // Connected WB custom domain takes priority over any stale LaunchShop custom domain entry
+        if (!$resolved || empty($resolved['is_connected'])) {
+            if ($request->attributes->get('is_launchshop_custom_domain') || (app()->bound('is_launchshop_custom_domain') && app('is_launchshop_custom_domain')) || $this->isLaunchShopCustomDomain($cleanHost, $host)) {
+                return $next($request);
+            }
+        }
         if (!$resolved) {
             return $next($request);
         }

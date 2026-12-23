@@ -31,8 +31,8 @@ class CustomDomainDatabaseMiddleware
      */
     public function handle(Request $request, Closure $next)
     {
-        // Skip if already resolved by another middleware
-        if ($request->attributes->get('custom_domain_db_resolved')) {
+        // Skip if already resolved by another middleware (including WB custom domain)
+        if ($request->attributes->get('custom_domain_db_resolved') || $request->attributes->get('wb_custom_domain_resolved')) {
             return $next($request);
         }
 

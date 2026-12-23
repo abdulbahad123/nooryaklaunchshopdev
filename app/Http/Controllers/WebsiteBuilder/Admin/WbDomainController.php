@@ -288,14 +288,11 @@ class WbDomainController extends Controller
             $cleanDom = rtrim($cleanDom, '/');
 
             foreach ($allDbs as $dbName) {
-                if ($targetDbName && $dbName === $targetDbName) {
-                    continue;
-                }
                 if (!$this->tryConnectDb($dbName)) {
                     continue;
                 }
                 try {
-                    if (Schema::hasTable('wb_agency_settings')) {
+                    if ((!$targetDbName || $dbName !== $targetDbName) && Schema::hasTable('wb_agency_settings')) {
                         $rows = WbAgencySetting::whereNotNull('custom_domain')->where('custom_domain', '!=', '')->get();
                         foreach ($rows as $r) {
                             $rDom = strtolower(trim(preg_replace('#^https?://#', '', $r->custom_domain ?? '')));
@@ -305,6 +302,19 @@ class WbDomainController extends Controller
                                 $r->custom_domain = null;
                                 $r->custom_domain_status = 0;
                                 $r->save();
+                            }
+                        }
+                    }
+
+                    // Also deactivate any conflicting LaunchShop custom domain entry so WB site loads cleanly
+                    if (Schema::hasTable('user_custom_domains')) {
+                        $ucdRows = DB::table('user_custom_domains')->where('status', 1)->get();
+                        foreach ($ucdRows as $uRow) {
+                            $uDom = strtolower(trim(preg_replace('#^https?://#', '', $uRow->requested_domain ?? '')));
+                            $uDom = preg_replace('#^www\.#', '', $uDom);
+                            $uDom = rtrim($uDom, '/');
+                            if ($uDom === $cleanDom) {
+                                DB::table('user_custom_domains')->where('id', $uRow->id)->update(['status' => 0]);
                             }
                         }
                     }

@@ -997,19 +997,23 @@ if (!function_exists('isLaunchShopCustomDomain')) {
 if (!function_exists('isWbAgencyCustomDomain')) {
     function isWbAgencyCustomDomain($host = null)
     {
-        if (request() && request()->attributes->get('is_launchshop_custom_domain')) {
-            return null;
-        }
+        $wbResolved = app()->bound('wb_custom_domain_resolved') && app('wb_custom_domain_resolved');
 
-        if (app()->bound('is_launchshop_custom_domain') && app('is_launchshop_custom_domain')) {
-            return null;
+        if (!$wbResolved) {
+            if (request() && request()->attributes->get('is_launchshop_custom_domain')) {
+                return null;
+            }
+
+            if (app()->bound('is_launchshop_custom_domain') && app('is_launchshop_custom_domain')) {
+                return null;
+            }
         }
 
         if (empty($host)) {
             $host = request()->getHost() ?: ($_SERVER['HTTP_HOST'] ?? '');
         }
 
-        if (function_exists('isLaunchShopCustomDomain') && isLaunchShopCustomDomain($host)) {
+        if (!$wbResolved && function_exists('isLaunchShopCustomDomain') && isLaunchShopCustomDomain($host)) {
             return null;
         }
 
