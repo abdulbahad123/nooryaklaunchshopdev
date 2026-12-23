@@ -1441,9 +1441,9 @@
   <div class="container">
     <a href="{{ route('website-builder.index') }}" class="wb-logo">
       @if($settings->header_logo ?? null)
-        <img src="{{ asset($settings->header_logo) }}" alt="{{ $settings->brand_name ?? 'website builder' }}" style="max-height: 50px; width: auto; object-fit: contain;">
+        <img src="{{ asset($settings->header_logo) }}" alt="{{ $settings->brand_name ?? 'website builder' }}" style="max-height: 60px; width: auto; object-fit: contain;">
       @else
-        <img src="{{ asset('assets/website_builder/WebsiteBuilder Gradient Logo.png') }}" alt="{{ $settings->brand_name ?? 'Website Builder' }}" style="max-height: 44px; width: auto; object-fit: contain;">
+        <img src="{{ asset('assets/website_builder/WebsiteBuilder Gradient Logo.png') }}" alt="{{ $settings->brand_name ?? 'Website Builder' }}" style="max-height: 60px; width: auto; object-fit: contain;">
       @endif
     </a>
     <div class="wb-nav-links">
@@ -2381,7 +2381,7 @@
           @elseif($settings->header_logo ?? null)
             <img src="{{ asset($settings->header_logo) }}" alt="{{ $settings->footer_brand_name ?? 'website builder' }}" style="max-height: 75px; height: 75px; width: auto; object-fit: contain;">
           @else
-            <img src="{{ asset('assets/website_builder/WebsiteBuilder Gradient Logo.png') }}" alt="{{ $settings->footer_brand_name ?? 'Website Builder' }}" style="max-height: 54px; width: auto; object-fit: contain;">
+            <img src="{{ asset('assets/website_builder/WebsiteBuilder Gradient Logo.png') }}" alt="{{ $settings->footer_brand_name ?? 'Website Builder' }}" style="max-height: 75px; height: 75px; width: auto; object-fit: contain;">
           @endif
         </a>
         <p class="footer-desc">{{ $settings->footer_text ?? 'The easiest way to build professional websites. No coding required.' }}</p>
@@ -2758,7 +2758,8 @@ function onChoosePlanClick(btn) {
 
 document.addEventListener('DOMContentLoaded', function() {
   var urlParams = new URLSearchParams(window.location.search);
-  var rawTmpl = urlParams.get('template') || urlParams.get('theme') || urlParams.get('template_slug') || localStorage.getItem('selected_wb_template');
+  var urlTmpl = urlParams.get('template') || urlParams.get('theme') || urlParams.get('template_slug');
+  var rawTmpl = urlTmpl || localStorage.getItem('selected_wb_template');
   if (rawTmpl) {
     var pslug = rawTmpl.toLowerCase().trim();
     if (['interior', 'interiorcraft', 'interior_template'].indexOf(pslug) !== -1) pslug = 'interior';
@@ -2774,7 +2775,17 @@ document.addEventListener('DOMContentLoaded', function() {
       'construction': 'BuildCraft Construction',
       'evently': 'Evently'
     };
-    selectTemplateForPurchase(pslug, names[pslug] || pslug);
+    if (urlTmpl) {
+      selectTemplateForPurchase(pslug, names[pslug] || pslug);
+    } else {
+      currentSelectedTemplate = pslug;
+      document.querySelectorAll('.pkg-choose-btn').forEach(function(btn) {
+        var plan  = btn.getAttribute('data-plan') || 'Pro';
+        var price = btn.getAttribute('data-price') || 0;
+        var baseUrl = btn.getAttribute('data-base-url') || '{{ route("website-builder.checkout") }}';
+        btn.href = baseUrl + '?template=' + encodeURIComponent(pslug) + '&plan=' + encodeURIComponent(plan) + '&price=' + price;
+      });
+    }
   }
 });
 

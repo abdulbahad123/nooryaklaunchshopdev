@@ -452,7 +452,7 @@
       @if($settings->header_logo ?? null)
         <img src="{{ asset($settings->header_logo) }}" alt="{{ $settings->brand_name ?? 'website builder' }}">
       @else
-        <img src="{{ asset('assets/website_builder/WebsiteBuilder Gradient Logo.png') }}" alt="{{ $settings->brand_name ?? 'Website Builder' }}" style="max-height: 44px; width: auto; object-fit: contain;">
+        <img src="{{ asset('assets/website_builder/WebsiteBuilder Gradient Logo.png') }}" alt="{{ $settings->brand_name ?? 'Website Builder' }}" style="max-height: 60px; width: auto; object-fit: contain;">
       @endif
     </a>
     <div class="wb-nav-links">
@@ -884,13 +884,15 @@
                                 : (str_starts_with($wbNoticeImageRaw, 'assets/') ? asset($wbNoticeImageRaw) : asset('assets/front/img/' . $wbNoticeImageRaw));
                         }
 
+                        $wbBrandTitle = !empty($wbAgencyObj->name) ? $wbAgencyObj->name : (!empty($wbActiveSettings->brand_name) ? $wbActiveSettings->brand_name : 'Website Builder');
+                        $wbDefaultNotice = 'Check Your Whatsapp For Website Builder Verification | Otp Recieve From ' . $wbBrandTitle;
                         $wbNoticeText = !empty($wbAgencyObj->otp_notice_text)
                             ? $wbAgencyObj->otp_notice_text
-                            : (!empty($wbActiveSettings->otp_notice_text)
-                                ? $wbActiveSettings->otp_notice_text
-                                : (!empty($landingSettings->otp_notice_text)
-                                    ? $landingSettings->otp_notice_text
-                                    : 'Check Your Whatsapp For Website Builder Verification | Otp Recieve From saasreselling platform'));
+                            : (!empty($wbAgencyObj->name)
+                                ? $wbDefaultNotice
+                                : (!empty($wbActiveSettings->otp_notice_text)
+                                    ? $wbActiveSettings->otp_notice_text
+                                    : (!empty($landingSettings->otp_notice_text) ? $landingSettings->otp_notice_text : $wbDefaultNotice)));
                       @endphp
                       <img src="{{ $wbNoticeImg }}"
                         alt="Logo" style="max-width: 100%; max-height: 100%; object-fit: contain;">
@@ -1078,7 +1080,7 @@
           @elseif($settings->header_logo ?? null)
             <img src="{{ asset($settings->header_logo) }}" alt="{{ $settings->footer_brand_name ?? 'website builder' }}">
           @else
-            <img src="{{ asset('assets/website_builder/WebsiteBuilder Gradient Logo.png') }}" alt="{{ $settings->footer_brand_name ?? 'Website Builder' }}" style="max-height: 54px; width: auto; object-fit: contain;">
+            <img src="{{ asset('assets/website_builder/WebsiteBuilder Gradient Logo.png') }}" alt="{{ $settings->footer_brand_name ?? 'Website Builder' }}" style="max-height: 75px; height: 75px; width: auto; object-fit: contain;">
           @endif
         </a>
         <p class="footer-desc">{{ $settings->footer_text ?? 'The easiest way to build professional websites. No coding required.' }}</p>

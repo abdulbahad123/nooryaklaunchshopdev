@@ -204,8 +204,12 @@
         <span>256-Bit SSL Encrypted &bull; Automated Instant Setup</span>
     </div>
 
-    <div>
+    <div id="cancelActionWrap">
         <a href="{!! $prevUrl !!}" class="btn-cancel"><i class="fa-solid fa-arrow-left me-1"></i> Cancel and Return to Checkout</a>
+    </div>
+
+    <div id="launchingWaitNotice" style="display:none; margin-top: 18px; padding: 10px 14px; border-radius: 10px; background: #fef3c7; border: 1px solid #fde68a; color: #92400e; font-size: 12.5px; font-weight: 700;">
+        <i class="fa-solid fa-triangle-exclamation me-1"></i> Don't Refresh, Cancel or Go Back &mdash; Just Wait...
     </div>
 </div>
 
@@ -269,6 +273,14 @@ options.handler = function (response){
     }
     if (desc) {
         desc.innerText = 'Provisioning your live domain, database, and templates. Please hold on!';
+    }
+    var cancelWrap = document.getElementById('cancelActionWrap');
+    if (cancelWrap) {
+        cancelWrap.style.display = 'none';
+    }
+    var waitNotice = document.getElementById('launchingWaitNotice');
+    if (waitNotice) {
+        waitNotice.style.display = 'block';
     }
     triggerLaunchCelebration();
 

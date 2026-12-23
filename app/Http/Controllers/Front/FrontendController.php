@@ -541,11 +541,13 @@ class FrontendController extends Controller
 
         if (empty($noticeText)) {
             $bsModel = \App\Models\BasicSetting::first();
+            $whitelabelBrand = !empty($agency->name) ? $agency->name : (!empty($bsModel->website_title) ? $bsModel->website_title : 'LaunchShop');
+            $defaultOtpNotice = 'Check Your Whatsapp and Email For Ecom Builder Verification | Otp Recieve From ' . $whitelabelBrand;
             $noticeText = !empty($agency->otp_notice_text)
                 ? $agency->otp_notice_text
-                : (!empty($bsModel->otp_notice_text)
-                    ? $bsModel->otp_notice_text
-                    : 'Check Your Whatsapp and Email For Ecom Builder Verification | Otp Recieve From Saasreselling');
+                : (!empty($agency->name)
+                    ? $defaultOtpNotice
+                    : (!empty($bsModel->otp_notice_text) ? $bsModel->otp_notice_text : $defaultOtpNotice));
             $noticeImg = !empty($agency->otp_notice_image)
                 ? $agency->otp_notice_image
                 : (!empty($bsModel->otp_notice_image) ? $bsModel->otp_notice_image : null);

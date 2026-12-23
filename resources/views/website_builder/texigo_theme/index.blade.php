@@ -221,7 +221,7 @@
               </div>
               <div class="tx-fare-input-group">
                 <i class="fa-solid fa-route tx-fare-input-icon text-warning"></i>
-                <input type="number" id="txCalcDistance" class="form-control tx-fare-input" value="15" min="1" max="1000" oninput="calculateFare()">
+                <input type="text" inputmode="decimal" id="txCalcDistance" class="form-control tx-fare-input" value="15" oninput="this.value = this.value.replace(/[^0-9.]/g, ''); calculateFare();">
               </div>
             </div>
           </div>

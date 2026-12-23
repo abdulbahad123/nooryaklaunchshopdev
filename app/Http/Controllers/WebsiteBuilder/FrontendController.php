@@ -913,9 +913,13 @@ class FrontendController extends Controller
         }
 
         $wbActiveSettings = WbLandingSetting::getSettings();
+        $wbBrandTitle = !empty($agency->name) ? $agency->name : (!empty($wbActiveSettings->brand_name) ? $wbActiveSettings->brand_name : 'Website Builder');
+        $wbDefaultNotice = 'Check Your Whatsapp For Website Builder Verification | Otp Recieve From ' . $wbBrandTitle;
         $noticeText = !empty($agency->otp_notice_text)
             ? $agency->otp_notice_text
-            : (!empty($wbActiveSettings->otp_notice_text) ? $wbActiveSettings->otp_notice_text : 'Check Your Whatsapp For Website Builder Verification | Otp Recieve From saasreselling platform');
+            : (!empty($agency->name)
+                ? $wbDefaultNotice
+                : (!empty($wbActiveSettings->otp_notice_text) ? $wbActiveSettings->otp_notice_text : $wbDefaultNotice));
 
         $noticeImgRaw = !empty($agency->otp_notice_image)
             ? $agency->otp_notice_image

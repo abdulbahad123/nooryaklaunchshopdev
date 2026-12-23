@@ -497,18 +497,29 @@ html body[data-background-color] .sidebar .nav .nav-item.active>a {
   border-radius: 12px !important;
 }
 
+html body .sidebar .nav .nav-item.active>a,
+html body .sidebar .nav .nav-item.active>a[aria-expanded="true"],
+html body .sidebar .nav .nav-item.selected>a,
+html body .sidebar .nav .nav-item>a[aria-expanded="true"],
 html body .sidebar .nav .nav-item.active>a *,
 html body .sidebar .nav .nav-item.active>a[aria-expanded="true"] *,
 html body .sidebar .nav .nav-item.selected>a *,
 html body .sidebar .nav .nav-item>a[aria-expanded="true"] *,
+html body .sidebar.sidebar-style-2 .nav .nav-item.active>a,
 html body .sidebar.sidebar-style-2 .nav .nav-item.active>a *,
+html body .sidebar.sidebar-style-2 .nav .nav-item>a[aria-expanded="true"],
 html body .sidebar.sidebar-style-2 .nav .nav-item>a[aria-expanded="true"] *,
+html body .sidebar[data-background-color] .nav .nav-item.active>a,
 html body .sidebar[data-background-color] .nav .nav-item.active>a *,
+html body .sidebar.sidebar-style-2[data-background-color] .nav .nav-item.active>a,
 html body .sidebar.sidebar-style-2[data-background-color] .nav .nav-item.active>a *,
+html body .sidebar.sidebar-style-2[data-background-color="dark2"] .nav .nav-item.active>a,
 html body .sidebar.sidebar-style-2[data-background-color="dark2"] .nav .nav-item.active>a *,
+html body .sidebar.sidebar-style-2[data-background-color="dark2"] .nav.nav-primary>.nav-item>a[aria-expanded="true"],
 html body .sidebar.sidebar-style-2[data-background-color="dark2"] .nav.nav-primary>.nav-item>a[aria-expanded="true"] *,
+html body[data-background-color] .sidebar .nav .nav-item.active>a,
 html body[data-background-color] .sidebar .nav .nav-item.active>a * {
-  color: #FFFFFF !important;
+  color: #39FF14 !important;
   opacity: 1 !important;
   font-weight: 700 !important;
 }
