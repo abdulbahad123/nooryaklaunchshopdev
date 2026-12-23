@@ -832,38 +832,49 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   };
 
-  window.fetchRouteDistance = function() {
+  window.TX_CALC_API_KEY = @json($calcApiKey ?? '');
+
+  window.fetchRouteDistance = async function() {
     const pickup = (document.getElementById('txCalcPickup')?.value || '').trim();
     const drop = (document.getElementById('txCalcDrop')?.value || '').trim();
     if (!pickup || !drop || pickup.length < 3 || drop.length < 3) return;
 
-    // 1. Check if Google Maps Distance Matrix Service is available
-    if (window.google && google.maps && google.maps.DistanceMatrixService) {
-      const service = new google.maps.DistanceMatrixService();
-      service.getDistanceMatrix({
-        origins: [pickup],
-        destinations: [drop],
-        travelMode: google.maps.TravelMode.DRIVING,
-        unitSystem: google.maps.UnitSystem.METRIC
-      }, function(response, status) {
-        if (status === 'OK' && response.rows && response.rows[0] && response.rows[0].elements[0] && response.rows[0].elements[0].status === 'OK') {
-          const meters = response.rows[0].elements[0].distance.value;
-          const km = Math.max(1, Math.round(meters / 100) / 10);
-          const distInput = document.getElementById('txCalcDistance');
-          if (distInput) {
-            distInput.value = km;
-            calculateFare();
+    // 1. Use Google Routes API (New) if API key is configured
+    if (window.TX_CALC_API_KEY) {
+      try {
+        const res = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Goog-Api-Key': window.TX_CALC_API_KEY,
+            'X-Goog-FieldMask': 'routes.distanceMeters'
+          },
+          body: JSON.stringify({
+            origin: { address: pickup },
+            destination: { address: drop },
+            travelMode: 'DRIVE'
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const meters = data?.routes?.[0]?.distanceMeters;
+          if (typeof meters === 'number' && meters > 0) {
+            const km = Math.max(1, Math.round(meters / 100) / 10);
+            const distInput = document.getElementById('txCalcDistance');
+            if (distInput) {
+              distInput.value = km;
+              if (typeof window.calculateFare === 'function') window.calculateFare();
+            }
+            window.updateStatusBadge(km + ' KM (Google Route)', true);
+            return;
           }
-          window.updateStatusBadge(km + ' KM (Google Route)', true);
-          return;
         }
-        // Fallback if Google returns ZERO_RESULTS
-        window.fetchFallbackOSRMDistance(pickup, drop);
-      });
-      return;
+      } catch (e) {
+        // Fall through to OSRM fallback
+      }
     }
 
-    // 2. Free OpenStreetMap / OSRM routing fallback if no Google API Key
+    // 2. Free OpenStreetMap / OSRM routing fallback
     window.fetchFallbackOSRMDistance(pickup, drop);
   };
 
@@ -1009,25 +1020,91 @@ document.addEventListener('DOMContentLoaded', function() {
   fetchRouteDistance();
 });
 
-// Google Places Autocomplete Callback
-window.initTexigoGooglePlaces = function() {
-  if (typeof google === 'undefined' || !google.maps || !google.maps.places) return;
-  const pInput = document.getElementById('txCalcPickup');
-  const dInput = document.getElementById('txCalcDrop');
-  if (pInput) {
-    const acP = new google.maps.places.Autocomplete(pInput);
-    acP.addListener('place_changed', () => window.fetchRouteDistance());
+// Google Places API (New) Autocomplete Callback
+window.attachTexigoPlacesAutocomplete = function(inputEl) {
+  if (!inputEl || !window.google?.maps?.places?.AutocompleteSuggestion) return;
+  const parent = inputEl.parentElement;
+  if (!parent) return;
+  if (getComputedStyle(parent).position === 'static') {
+    parent.style.position = 'relative';
   }
-  if (dInput) {
-    const acD = new google.maps.places.Autocomplete(dInput);
-    acD.addListener('place_changed', () => window.fetchRouteDistance());
+
+  let menu = parent.querySelector('.tx-places-dropdown');
+  if (!menu) {
+    menu = document.createElement('div');
+    menu.className = 'tx-places-dropdown list-group shadow-sm';
+    menu.style.cssText = 'position:absolute; top:100%; left:0; right:0; z-index:1050; max-height:220px; overflow-y:auto; display:none; margin-top:4px; border-radius:10px; background:#fff;';
+    parent.appendChild(menu);
   }
-  window.fetchRouteDistance();
+
+  let acTimer = null;
+  inputEl.addEventListener('input', function() {
+    const val = (inputEl.value || '').trim();
+    if (acTimer) clearTimeout(acTimer);
+    if (val.length < 3) {
+      menu.style.display = 'none';
+      menu.innerHTML = '';
+      return;
+    }
+    acTimer = setTimeout(async () => {
+      try {
+        const { suggestions } = await google.maps.places.AutocompleteSuggestion.fetchAutocompleteSuggestions({ input: val });
+        menu.innerHTML = '';
+        if (!suggestions || !suggestions.length) {
+          menu.style.display = 'none';
+          return;
+        }
+        suggestions.slice(0, 5).forEach((s) => {
+          const pred = s.placePrediction;
+          if (!pred) return;
+          const label = pred.text?.toString() || '';
+          if (!label) return;
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'list-group-item list-group-item-action small text-start py-2 px-3';
+          item.innerHTML = '<i class="fa-solid fa-location-dot text-muted me-2"></i>' + label.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          item.addEventListener('mousedown', (ev) => {
+            ev.preventDefault();
+            inputEl.value = label;
+            menu.style.display = 'none';
+            if (typeof window.fetchRouteDistance === 'function') {
+              window.fetchRouteDistance();
+            }
+          });
+          menu.appendChild(item);
+        });
+        menu.style.display = menu.children.length ? 'block' : 'none';
+      } catch (e) {
+        menu.style.display = 'none';
+      }
+    }, 250);
+  });
+
+  inputEl.addEventListener('blur', () => {
+    setTimeout(() => { menu.style.display = 'none'; }, 180);
+  });
+};
+
+window.initTexigoGooglePlaces = async function() {
+  if (typeof google === 'undefined' || !google.maps) return;
+  try {
+    if (!google.maps.places && typeof google.maps.importLibrary === 'function') {
+      await google.maps.importLibrary('places');
+    }
+  } catch (e) {}
+
+  if (google.maps.places?.AutocompleteSuggestion) {
+    window.attachTexigoPlacesAutocomplete(document.getElementById('txCalcPickup'));
+    window.attachTexigoPlacesAutocomplete(document.getElementById('txCalcDrop'));
+  }
+  if (typeof window.fetchRouteDistance === 'function') {
+    window.fetchRouteDistance();
+  }
 };
 </script>
 
 @if(!empty($calcApiKey))
-  <script src="https://maps.googleapis.com/maps/api/js?key={{ $calcApiKey }}&libraries=places&callback=initTexigoGooglePlaces" async defer></script>
+  <script src="https://maps.googleapis.com/maps/api/js?key={{ $calcApiKey }}&libraries=places&loading=async&callback=initTexigoGooglePlaces" async defer></script>
 @endif
 
 <!-- Book This Ride Modal (Texigo Theme) -->
