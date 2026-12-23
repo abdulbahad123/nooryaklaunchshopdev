@@ -277,7 +277,7 @@
             </div>
             <div class="ls-plan-billing-tag">
               <i class="fas fa-check-circle"></i>
-              <span>{{ $isMonthlyTerm ? __('Monthly Billing') : __('Yearly Billing') }}<span class="ls-billing-extra"> · {{ __('0% Transaction Fee') }}</span></span>
+              <span>{{ $isMonthlyTerm ? __('Monthly Billing') : __('Yearly Billing') }}</span>
             </div>
           </div>
         </header>

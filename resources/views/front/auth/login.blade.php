@@ -156,8 +156,15 @@
     max-width: 55%;
     display: flex;
     flex-direction: column;
+    align-items: center;
     justify-content: center;
-    padding: 60px 60px;
+    padding: 60px 48px;
+  }
+
+  .login-form-inner {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
   }
 
   .login-form-header {
@@ -410,6 +417,7 @@
 
       {{-- Right: Form Panel --}}
       <div class="login-form-panel">
+        <div class="login-form-inner">
         <div class="login-form-header">
           <span class="badge-label">{{ !empty($agency->name) ? $agency->name . ' Portal' : __('Merchant Portal') }}</span>
           <h1>{{ __('Sign In to Your Store') }}</h1>
@@ -469,6 +477,7 @@
             <i class="fas fa-sign-in-alt"></i> {{ __('Sign In') }}
           </button>
         </form>
+        </div>
       </div>
 
     </div>

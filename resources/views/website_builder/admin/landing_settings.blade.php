@@ -124,7 +124,7 @@
         </div>
         <div class="col-md-6">
           <label class="form-label fw-semibold small">Primary CTA Button Text</label>
-          <input type="text" class="form-control" name="cta_primary_text" value="{{ $settings->cta_primary_text ?? 'Get Started Free' }}" required>
+          <input type="text" class="form-control" name="cta_primary_text" value="{{ $settings->cta_primary_text ?? 'Launch website Now' }}" required>
         </div>
         <div class="col-md-6">
           <label class="form-label fw-semibold small">Primary CTA Button URL</label>

@@ -63,9 +63,7 @@
                         {{ __('Choose Image') }}
                         <input type="file" class="img-input" name="favicon">
                       </div>
-                      @if ($errors->has('favicon'))
-                        <p id="errfavicon" class="mb-0 text-danger em">{{ $errors->first('favicon') }}</p>
-                      @endif
+                      <p id="errfavicon" class="mb-0 text-danger em">{{ $errors->has('favicon') ? $errors->first('favicon') : '' }}</p>
                     </div>
                   </div>
                   <div class="col-md-3">
@@ -89,9 +87,7 @@
                       <p class="text-warning">
                         {{ __('Only JPG, JPEG, PNG images are allowed') }}
                       </p>
-                      @if ($errors->has('logo'))
-                        <p id="errlogo" class="mb-0 text-danger em">{{ $errors->first('logo') }}</p>
-                      @endif
+                      <p id="errlogo" class="mb-0 text-danger em">{{ $errors->has('logo') ? $errors->first('logo') : '' }}</p>
                     </div>
                   </div>
                   <div class="col-md-3">
@@ -115,9 +111,7 @@
                       <p class="text-warning">
                         {{ __('Only JPG, JPEG, PNG, WEBP images are allowed') }}
                       </p>
-                      @if ($errors->has('dark_logo'))
-                        <p id="errdark_logo" class="mb-0 text-danger em">{{ $errors->first('dark_logo') }}</p>
-                      @endif
+                      <p id="errdark_logo" class="mb-0 text-danger em">{{ $errors->has('dark_logo') ? $errors->first('dark_logo') : '' }}</p>
                     </div>
                   </div>
                   <div class="col-md-3">
@@ -142,9 +136,7 @@
                       <p class="text-warning">
                         {{ __('Only JPG, JPEG, PNG, GIF, WEBP, SVG images are allowed') }}
                       </p>
-                      @if ($errors->has('preloader'))
-                        <p id="errpreloader" class="mb-0 text-danger em">{{ $errors->first('preloader') }}</p>
-                      @endif
+                      <p id="errpreloader" class="mb-0 text-danger em">{{ $errors->has('preloader') ? $errors->first('preloader') : '' }}</p>
                     </div>
                   </div>
                   <div class="col-md-3">
@@ -195,9 +187,7 @@
                       <p class="text-info mb-0" style="font-size:12px;">
                         {{ __('Supports JPG, JPEG, PNG, WEBP. Falls back to your main Logo if left empty.') }}
                       </p>
-                      @if ($errors->has('mobile_logo'))
-                        <p id="errmobile_logo" class="mb-0 text-danger em">{{ $errors->first('mobile_logo') }}</p>
-                      @endif
+                      <p id="errmobile_logo" class="mb-0 text-danger em">{{ $errors->has('mobile_logo') ? $errors->first('mobile_logo') : '' }}</p>
                     </div>
                   </div>
                   <div class="col-md-5">
@@ -224,9 +214,7 @@
                       <p class="text-info mb-0" style="font-size:12px;">
                         {{ __('Supports JPG, JPEG, PNG, WEBP. Falls back to your store Logo if left empty.') }}
                       </p>
-                      @if ($errors->has('web_app_image'))
-                        <p id="errweb_app_image" class="mb-0 text-danger em">{{ $errors->first('web_app_image') }}</p>
-                      @endif
+                      <p id="errweb_app_image" class="mb-0 text-danger em">{{ $errors->has('web_app_image') ? $errors->first('web_app_image') : '' }}</p>
                     </div>
                   </div>
                 </div>

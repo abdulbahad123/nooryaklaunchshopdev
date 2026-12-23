@@ -222,57 +222,81 @@ class BasicController extends Controller
         }
 
         $bss = BasicSetting::where('user_id', Auth::guard('web')->user()->id)->first();
+        if (!$bss) {
+            $bss = new BasicSetting();
+            $bss->user_id = Auth::guard('web')->user()->id;
+            $bss->save();
+        }
         $dir = public_path('assets/front/img/user/');
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
         if ($request->hasFile('logo')) {
-            @unlink($dir . $bss->logo);
+            if (!empty($bss->logo)) {
+                @unlink($dir . $bss->logo);
+            }
             $filename = Uploader::upload_picture($dir, $logo);
         } else {
             $filename = $bss->logo;
         }
         if ($request->hasFile('dark_logo')) {
-            @unlink($dir . $bss->dark_logo);
+            if (!empty($bss->dark_logo)) {
+                @unlink($dir . $bss->dark_logo);
+            }
             $dark_logo_filename = Uploader::upload_picture($dir, $dark_logo);
         } else {
             $dark_logo_filename = $bss->dark_logo ?? null;
         }
         if ($request->hasFile('mobile_logo')) {
-            @unlink($dir . ($bss->mobile_logo ?? ''));
+            if (!empty($bss->mobile_logo)) {
+                @unlink($dir . $bss->mobile_logo);
+            }
             $mobile_logo_filename = Uploader::upload_picture($dir, $mobile_logo);
         } else {
             $mobile_logo_filename = $bss->mobile_logo ?? null;
         }
         if ($request->hasFile('favicon')) {
-            @unlink($dir . $bss->favicon);
+            if (!empty($bss->favicon)) {
+                @unlink($dir . $bss->favicon);
+            }
             $favicon_name = Uploader::upload_picture($dir, $favicon);
         } else {
             $favicon_name = $bss->favicon;
         }
 
         if ($request->hasFile('preloader')) {
-            @unlink($dir . $bss->preloader);
+            if (!empty($bss->preloader)) {
+                @unlink($dir . $bss->preloader);
+            }
             $preloader_filename = Uploader::upload_picture($dir, $preloader);
         } else {
             $preloader_filename = $bss->preloader;
         }
 
         if ($request->hasFile('web_app_image')) {
-            @unlink($dir . $bss->web_app_image);
+            if (!empty($bss->web_app_image)) {
+                @unlink($dir . $bss->web_app_image);
+            }
             $web_app_image_filename = Uploader::upload_picture($dir, $webAppImage);
         } else {
-            $web_app_image_filename = $bss->web_app_image;
+            $web_app_image_filename = $bss->web_app_image ?? null;
         }
 
         $updateData = [
             'base_currency_symbol_position' => $request->base_currency_symbol_position,
             'logo' => $filename,
-            'dark_logo' => $dark_logo_filename,
-            'web_app_image' => $web_app_image_filename,
             'favicon' => $favicon_name,
             'preloader' => $preloader_filename,
-            'preloader_status' => $request->preloader_status,
+            'preloader_status' => $request->preloader_status ?? ($bss->preloader_status ?? 0),
             'base_color' => $request->base_color,
             'timezone' => $request->timezone
         ];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('user_basic_settings', 'dark_logo')) {
+            $updateData['dark_logo'] = $dark_logo_filename;
+        }
+        if (\Illuminate\Support\Facades\Schema::hasColumn('user_basic_settings', 'web_app_image')) {
+            $updateData['web_app_image'] = $web_app_image_filename;
+        }
         if (\Illuminate\Support\Facades\Schema::hasColumn('user_basic_settings', 'mobile_logo')) {
             $updateData['mobile_logo'] = $mobile_logo_filename;
         }
@@ -296,7 +320,10 @@ class BasicController extends Controller
         BasicSetting::where('user_id', Auth::guard('web')->user()->id)->update($updateData);
         Session::flash('success', __('Updated Successfully'));
         if ($request->ajax()) {
-            return 'success';
+            return response()->json([
+                'status' => 'success',
+                'message' => __('Updated Successfully')
+            ]);
         }
         return back();
     }

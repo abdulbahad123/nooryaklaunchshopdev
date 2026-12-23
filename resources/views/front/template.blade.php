@@ -419,7 +419,7 @@
                       <i class="fas fa-eye me-2"></i> {{ __('Live Preview') }}
                     </a>
                     <a href="{{ $purchaseUrl }}" class="btn-template-action primary-btn" style="width: 100%; justify-content: center; display: inline-flex; align-items: center;">
-                      <i class="fas fa-shopping-cart me-2"></i> {{ __('Purchase') }}
+                      <i class="fas fa-check-circle me-2"></i> {{ __('Select Theme') }}
                     </a>
                   </div>
                 </div>

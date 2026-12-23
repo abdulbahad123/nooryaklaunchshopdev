@@ -789,7 +789,7 @@
                         <i class="fas fa-eye me-2"></i> {{ __('Live Preview') }}
                       </a>
                       <a href="{{ $purchaseUrl }}" class="btn-template-action primary-btn" style="width: 100%; justify-content: center; display: inline-flex; align-items: center; border: 1.5px solid #ff5a2c; background: #ff5a2c; color: #ffffff; border-radius: 8px; padding: 10px; font-size: 14px; font-weight: 600; text-decoration: none;">
-                        <i class="fas fa-shopping-cart me-2"></i> {{ __('Purchase') }}
+                        <i class="fas fa-check-circle me-2"></i> {{ __('Select Theme') }}
                       </a>
                     </div>
                   </div>

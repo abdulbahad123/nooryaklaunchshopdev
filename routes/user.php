@@ -233,7 +233,7 @@ Route::group(['prefix' => 'user', 'middleware' => ['auth', 'userstatus', 'Demo',
     Route::prefix('site-settings')->middleware('checkpermission:Site Settings')->group(function () {
         // general sttings route
         Route::get('/general-settings', 'User\BasicController@generalSettings')->name('user.basic_settings.general-settings');
-        Route::post('general-settings/updateinfo', 'User\BasicController@updateInfo')->name('user.general_settings.update_info')->middleware('limitCheck:items,update');
+        Route::post('general-settings/updateinfo', 'User\BasicController@updateInfo')->name('user.general_settings.update_info');
 
         Route::get('/general-settings/remove-img', 'User\BasicController@removeImage')->name('user.basic_settings.removeImage');
 

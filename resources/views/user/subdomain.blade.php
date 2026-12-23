@@ -49,6 +49,18 @@
     </div>
   @endif
 
+  @php
+    $reqHost = strtolower(preg_replace('/:\d+$/', '', (string) request()->getHost()));
+    $reqHost = preg_replace('/^www\./i', '', $reqHost);
+    if (in_array($reqHost, ['launchshop.in', 'launchshop.top', 'localhost', '127.0.0.1'], true) || str_ends_with($reqHost, '.launchshop.in')) {
+        $baseHost = in_array($reqHost, ['localhost', '127.0.0.1'], true) ? env('WEBSITE_HOST', 'launchshop.in') : 'launchshop.in';
+    } else {
+        $baseHost = !empty($reqHost) ? $reqHost : env('WEBSITE_HOST', 'launchshop.in');
+    }
+    $subdomain = strtolower(Auth::user()->username) . '.' . $baseHost;
+    $pathUrl = $baseHost . '/' . Auth::user()->username;
+  @endphp
+
   <div class="row">
     @if (cPackageHasSubdomain(Auth::user()))
       <div class="col-md-6">
@@ -74,17 +86,6 @@
                     <tbody>
                       <tr>
                         <td>
-                          @php
-                            $reqHost = request()->getHost();
-                            $cleanWhitelabel = preg_replace('/^(launchshop|ecombuilder|ecom-builder|checkout|websitebuilder|website-builder|app|www)\./i', '', $reqHost);
-                            $cleanWhitelabel = preg_replace('/:\d+$/', '', $cleanWhitelabel);
-                            if ($cleanWhitelabel === 'in' || $cleanWhitelabel === 'com' || str_ends_with($reqHost, 'launchshop.in') || in_array($reqHost, ['launchshop.in', 'www.launchshop.in', 'localhost', '127.0.0.1'])) {
-                                $baseHost = 'launchshop.in';
-                            } else {
-                                $baseHost = (!empty($cleanWhitelabel) && !in_array($cleanWhitelabel, ['localhost', '127.0.0.1'])) ? $cleanWhitelabel : env('WEBSITE_HOST', 'launchshop.in');
-                            }
-                            $subdomain = strtolower(Auth::user()->username) . '.' . $baseHost;
-                          @endphp
                           <a href="//{{ $subdomain }}" target="_blank">{{ $subdomain }}</a>
                         </td>
                       </tr>
@@ -114,10 +115,7 @@
               <tbody>
                 <tr>
                   <td>
-                    @php
-                      $url = $baseHost . '/' . Auth::user()->username;
-                    @endphp
-                    <a href="//{{ $url }}" target="_blank">{{ $url }}</a>
+                    <a href="//{{ $pathUrl }}" target="_blank">{{ $pathUrl }}</a>
                   </td>
                 </tr>
               </tbody>

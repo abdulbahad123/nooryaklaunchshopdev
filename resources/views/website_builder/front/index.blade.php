@@ -1443,8 +1443,7 @@
       @if($settings->header_logo ?? null)
         <img src="{{ asset($settings->header_logo) }}" alt="{{ $settings->brand_name ?? 'website builder' }}" style="max-height: 50px; width: auto; object-fit: contain;">
       @else
-        <div class="wb-logo-icon"><i class="fa-solid fa-tv"></i></div>
-        <span>{{ $settings->brand_name ?? 'website builder' }}</span>
+        <img src="{{ asset('assets/website_builder/WebsiteBuilder Gradient Logo.png') }}" alt="{{ $settings->brand_name ?? 'Website Builder' }}" style="max-height: 44px; width: auto; object-fit: contain;">
       @endif
     </a>
     <div class="wb-nav-links">
@@ -1495,9 +1494,15 @@
           {!! nl2br($heroTitle) !!}
         </h1>
         <p class="hero-sub">{{ $settings->hero_subtitle ?? 'Create beautiful, professional websites in minutes with our intuitive drag-and-drop builder and AI-powered features.' }}</p>
+        @php
+          $heroCtaText = $settings->cta_primary_text ?? 'Launch website Now';
+          if (in_array(strtolower(trim((string) $heroCtaText)), ['get started', 'get started free'], true)) {
+              $heroCtaText = 'Launch website Now';
+          }
+        @endphp
         <div class="hero-cta-row">
           <a href="{{ $settings->cta_primary_url ?? '#pricing' }}" class="btn-hero-primary">
-            {{ $settings->cta_primary_text ?? 'Get Started ' }}
+            {{ $heroCtaText }}
             <i class="fa-solid fa-arrow-right"></i>
           </a>
          
@@ -2228,7 +2233,7 @@
         <h2 class="cta-banner-title">{{ $settings->cta_banner_title ?? 'Start Your Professional Website Today' }}</h2>
         <p class="cta-banner-sub">{{ $settings->cta_banner_subtitle ?? 'Join thousands of successful businesses who trust website builder for their online presence.' }}</p>
         <div class="cta-banner-actions">
-          <a href="{{ $settings->cta_primary_url ?? '#pricing' }}" class="btn-cta-white">{{ $settings->cta_primary_text ?? 'Get Started Free' }} <i class="fa-solid fa-arrow-right"></i></a>
+          <a href="{{ $settings->cta_primary_url ?? '#pricing' }}" class="btn-cta-white">{{ $heroCtaText }} <i class="fa-solid fa-arrow-right"></i></a>
           <a href="{{ route('website-builder.templates') }}" class="btn-cta-outline">View Templates</a>
         </div>
         <div class="cta-trust-row">
@@ -2376,8 +2381,7 @@
           @elseif($settings->header_logo ?? null)
             <img src="{{ asset($settings->header_logo) }}" alt="{{ $settings->footer_brand_name ?? 'website builder' }}" style="max-height: 75px; height: 75px; width: auto; object-fit: contain;">
           @else
-            <div class="footer-logo-icon"><i class="fa-solid fa-tv"></i></div>
-            <span>{{ $settings->footer_brand_name ?? 'website builder' }}</span>
+            <img src="{{ asset('assets/website_builder/WebsiteBuilder Gradient Logo.png') }}" alt="{{ $settings->footer_brand_name ?? 'Website Builder' }}" style="max-height: 54px; width: auto; object-fit: contain;">
           @endif
         </a>
         <p class="footer-desc">{{ $settings->footer_text ?? 'The easiest way to build professional websites. No coding required.' }}</p>
