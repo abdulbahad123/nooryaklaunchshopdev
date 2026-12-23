@@ -57,8 +57,8 @@
     } else {
         $baseHost = !empty($reqHost) ? $reqHost : env('WEBSITE_HOST', 'launchshop.in');
     }
-    $subdomain = strtolower(Auth::user()->username) . '.' . $baseHost;
     $pathUrl = $baseHost . '/' . Auth::user()->username;
+    $subdomain = $pathUrl;
   @endphp
 
   <div class="row">

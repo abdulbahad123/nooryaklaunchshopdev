@@ -501,6 +501,13 @@ html body .sidebar .nav .nav-item.active>a,
 html body .sidebar .nav .nav-item.active>a[aria-expanded="true"],
 html body .sidebar .nav .nav-item.selected>a,
 html body .sidebar .nav .nav-item>a[aria-expanded="true"],
+html body .sidebar .nav.nav-primary>.nav-item.active>a,
+html body .sidebar .nav.nav-primary>.nav-item.active>a p,
+html body .sidebar .nav.nav-primary>.nav-item.active>a i,
+html body .sidebar .nav.nav-primary>.nav-item.active>a .caret,
+html body .sidebar .nav.nav-primary>.nav-item>a[aria-expanded="true"] p,
+html body .sidebar .nav.nav-primary>.nav-item>a[aria-expanded="true"] i,
+html body .sidebar .nav.nav-primary>.nav-item>a[aria-expanded="true"] .caret,
 html body .sidebar .nav .nav-item.active>a *,
 html body .sidebar .nav .nav-item.active>a[aria-expanded="true"] *,
 html body .sidebar .nav .nav-item.selected>a *,
@@ -522,6 +529,18 @@ html body[data-background-color] .sidebar .nav .nav-item.active>a * {
   color: #39FF14 !important;
   opacity: 1 !important;
   font-weight: 700 !important;
+}
+
+html body .sidebar .nav.nav-primary>.nav-item>a:hover,
+html body .sidebar .nav.nav-primary>.nav-item>a:hover p,
+html body .sidebar .nav.nav-primary>.nav-item>a:hover i,
+html body .sidebar .nav.nav-primary>.nav-item>a:hover .caret,
+html body .sidebar .nav.nav-primary>.nav-item>a:hover *,
+html body .sidebar .nav .nav-item.active>a:hover,
+html body .sidebar .nav .nav-item.active>a:hover *,
+html body .sidebar .nav .nav-item>a[aria-expanded="true"]:hover,
+html body .sidebar .nav .nav-item>a[aria-expanded="true"]:hover * {
+  color: #FFFFFF !important;
 }
 
 /* Unified Accordion Subnav Container & Active Subnav Highlighting (Task 2 & 4) */

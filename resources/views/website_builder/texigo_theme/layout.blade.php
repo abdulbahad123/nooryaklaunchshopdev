@@ -247,7 +247,7 @@
           $txLogoType   = $agency->logo_type ?? 'image';
         @endphp
         @if($txLogoType !== 'text')
-          <img src="{{ $txHeaderLogo }}" alt="{{ $txSiteTitle }}" class="tx-header-logo-img" style="max-height:76px; max-width:240px; object-fit:contain;">
+          <img src="{{ $txHeaderLogo }}" alt="{{ $txSiteTitle }}" class="tx-header-logo-img" style="height:58px !important; width:auto !important; max-height:none !important; max-width:240px; object-fit:contain;">
         @else
           <span style="font-size:22px; font-weight:800; color:#0d0f12; letter-spacing:-0.5px;">{{ $txSiteTitle }}</span>
         @endif
@@ -344,7 +344,7 @@
   <div class="offcanvas-header border-bottom py-3 px-4">
     <a href="{{ $homeUrl }}" class="tx-logo-img-wrap">
       @if($txLogoType !== 'text')
-        <img src="{{ $txHeaderLogo }}" alt="{{ $txSiteTitle }}" class="tx-header-logo-img" style="max-height:62px; max-width:210px; object-fit:contain;">
+        <img src="{{ $txHeaderLogo }}" alt="{{ $txSiteTitle }}" class="tx-header-logo-img" style="height:48px !important; width:auto !important; max-height:none !important; max-width:210px; object-fit:contain;">
       @else
         <span style="font-size:20px; font-weight:800; color:#0d0f12;">{{ $txSiteTitle }}</span>
       @endif
@@ -435,9 +435,9 @@
                 : asset('assets/website_builder/Templates/Texigo_agency/footer_logo.png');
           @endphp
           @if(($agency->logo_type ?? 'image') !== 'text')
-            <img src="{{ $txFooterLogo }}" alt="{{ $txSiteTitle ?? 'TaxiGo' }}" class="tx-footer-logo-img" style="max-height:75px; max-width:250px; object-fit:contain;">
+            <img src="{{ $txFooterLogo }}" alt="{{ $txSiteTitle ?? 'TaxiGo' }}" class="tx-footer-logo-img" style="height:68px !important; width:auto !important; max-height:none !important; max-width:250px; object-fit:contain;">
           @else
-            <img src="{{ asset('assets/website_builder/Templates/Texigo_agency/footer_logo.png') }}" alt="TaxiGo" class="tx-footer-logo-img" style="max-height:75px; max-width:250px; object-fit:contain;">
+            <img src="{{ asset('assets/website_builder/Templates/Texigo_agency/footer_logo.png') }}" alt="TaxiGo" class="tx-footer-logo-img" style="height:68px !important; width:auto !important; max-height:none !important; max-width:250px; object-fit:contain;">
           @endif
         </div>
         <p class="text-white-50 small mb-4" style="line-height:1.65; max-width:280px;">

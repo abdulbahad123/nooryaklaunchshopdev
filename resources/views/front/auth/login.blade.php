@@ -392,15 +392,6 @@
 
       {{-- Left: Illustration Panel --}}
       <div class="login-illustration-panel">
-        <div class="login-brand-logo text-center">
-          @if(!empty($agency->name))
-            <h3 class="text-white font-weight-bold text-uppercase tracking-wider m-0" style="font-size: 24px; color: #ffffff; letter-spacing: 1px;">
-              {{ $agency->name }}
-            </h3>
-          @else
-            <img src="{{ asset('assets/front/img/' . $bs->logo) }}" alt="{{ $bs->website_title }}">
-          @endif
-        </div>
         <img class="login-illustration-img"
           src="{{ asset('images/signup.gif') }}"
           alt="Welcome back">
