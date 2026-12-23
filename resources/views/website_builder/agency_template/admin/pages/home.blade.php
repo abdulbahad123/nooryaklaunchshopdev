@@ -130,7 +130,7 @@
           ?? ($agency->social_links['_custom_fields']['fare_calculator_data']['google_map_api_key'] ?? '')
       );
       if (session('wb_demo_admin') && empty($calcApiKey)) {
-          $calcApiKey = 'AIzaSyCk9MsSiFqzbjMveoIOzZ4yBcUnjDk6zOY';
+          $calcApiKey = 'AIzaSyCAPmjVF0WJRTVL-7cD3RYtjyvF2yFyLQc';
       }
       $calcVehiclesRaw = $calcData['vehicles'] ?? null;
       if (is_string($calcVehiclesRaw)) {

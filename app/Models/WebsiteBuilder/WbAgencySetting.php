@@ -2600,8 +2600,8 @@ class WbAgencySetting extends Model
         $setting->hero_image = 'assets/website_builder/Templates/Texigo_agency/herobanner_image.png';
         $setting->about_hero_image = 'assets/website_builder/Templates/Texigo_agency/herobanner_image.png';
         $setting->contact_image = 'https://images.unsplash.com/photo-1511527656417-089b6a6f5d1e?q=80&w=1200&auto=format&fit=crop';
-        $setting->header_logo = '';
-        $setting->footer_logo = '';
+        $setting->header_logo = 'assets/website_builder/Templates/Texigo_agency/header_logo.png';
+        $setting->footer_logo = 'assets/website_builder/Templates/Texigo_agency/footer_logo.png';
         $setting->primary_btn_text = 'Book Your Ride';
         $setting->primary_btn_url = '#book';
         $setting->secondary_btn_text = 'Explore Services';

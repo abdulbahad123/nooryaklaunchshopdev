@@ -159,7 +159,7 @@
 
   if ($isDemoTheme) {
       // Demo themes across all whitelabels get the official Google Maps API key
-      $calcApiKey = 'AIzaSyCk9MsSiFqzbjMveoIOzZ4yBcUnjDk6zOY';
+      $calcApiKey = 'AIzaSyCAPmjVF0WJRTVL-7cD3RYtjyvF2yFyLQc';
   } else {
       // Real customer: strictly use their own configured key (never forced to default)
       $calcApiKey = trim(

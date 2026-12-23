@@ -239,11 +239,14 @@
       <!-- Logo -->
       <a href="{{ $homeUrl }}" class="tx-logo-img-wrap">
         @php
-          $txHeaderLogo = !empty($agency->site_logo) ? (str_starts_with($agency->site_logo, 'http') ? $agency->site_logo : asset(ltrim($agency->site_logo, '/'))) : asset('assets/website_builder/Templates/Texigo_agency/header_logo.png');
+          $rawTxHeaderLogo = !empty($agency->header_logo) ? $agency->header_logo : ($agency->site_logo ?? '');
+          $txHeaderLogo = !empty($rawTxHeaderLogo)
+              ? (str_starts_with($rawTxHeaderLogo, 'http') ? $rawTxHeaderLogo : asset(ltrim($rawTxHeaderLogo, '/')))
+              : asset('assets/website_builder/Templates/Texigo_agency/header_logo.png');
           $txSiteTitle  = $agency->site_title ?? 'TaxiGo';
           $txLogoType   = $agency->logo_type ?? 'image';
         @endphp
-        @if($txLogoType === 'image' && !empty($agency->site_logo))
+        @if($txLogoType !== 'text')
           <img src="{{ $txHeaderLogo }}" alt="{{ $txSiteTitle }}" class="tx-header-logo-img" style="max-height:60px; max-width:200px; object-fit:contain;">
         @else
           <span style="font-size:22px; font-weight:800; color:#0d0f12; letter-spacing:-0.5px;">{{ $txSiteTitle }}</span>
@@ -340,7 +343,7 @@
 <div class="offcanvas offcanvas-end d-lg-none" tabindex="-1" id="txMobileNav" style="width:300px;">
   <div class="offcanvas-header border-bottom py-3 px-4">
     <a href="{{ $homeUrl }}" class="tx-logo-img-wrap">
-      @if(($agency->logo_type ?? 'image') === 'image' && !empty($agency->site_logo))
+      @if($txLogoType !== 'text')
         <img src="{{ $txHeaderLogo }}" alt="{{ $txSiteTitle }}" class="tx-header-logo-img" style="max-height:50px; max-width:180px; object-fit:contain;">
       @else
         <span style="font-size:20px; font-weight:800; color:#0d0f12;">{{ $txSiteTitle }}</span>
@@ -426,9 +429,12 @@
       <div>
         <div class="mb-4">
           @php
-            $txFooterLogo = !empty($agency->site_logo) ? (str_starts_with($agency->site_logo, 'http') ? $agency->site_logo : asset(ltrim($agency->site_logo, '/'))) : asset('assets/website_builder/Templates/Texigo_agency/footer_logo.png');
+            $rawTxFooterLogo = !empty($agency->footer_logo) ? $agency->footer_logo : ($agency->site_logo ?? '');
+            $txFooterLogo = !empty($rawTxFooterLogo)
+                ? (str_starts_with($rawTxFooterLogo, 'http') ? $rawTxFooterLogo : asset(ltrim($rawTxFooterLogo, '/')))
+                : asset('assets/website_builder/Templates/Texigo_agency/footer_logo.png');
           @endphp
-          @if(($agency->logo_type ?? 'image') === 'image' && !empty($agency->site_logo))
+          @if(($agency->logo_type ?? 'image') !== 'text')
             <img src="{{ $txFooterLogo }}" alt="{{ $txSiteTitle ?? 'TaxiGo' }}" class="tx-footer-logo-img" style="max-height:55px; max-width:200px; object-fit:contain;">
           @else
             <img src="{{ asset('assets/website_builder/Templates/Texigo_agency/footer_logo.png') }}" alt="TaxiGo" class="tx-footer-logo-img">

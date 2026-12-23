@@ -588,7 +588,7 @@
 
   if ($isDemoTheme) {
       // Demo themes across all whitelabels get the official Google Maps API key
-      $mapKey = 'AIzaSyCk9MsSiFqzbjMveoIOzZ4yBcUnjDk6zOY';
+      $mapKey = 'AIzaSyCAPmjVF0WJRTVL-7cD3RYtjyvF2yFyLQc';
   } else {
       // Real customer: use strictly their own configured key
       $mapKey = trim(
