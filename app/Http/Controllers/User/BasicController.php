@@ -303,6 +303,35 @@ class BasicController extends Controller
 
         // Shipped From (Sender / Warehouse) Information
         try {
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_basic_settings', 'sender_name')) {
+                \Illuminate\Support\Facades\Schema::table('user_basic_settings', function (\Illuminate\Database\Schema\Blueprint $table) {
+                    if (!\Illuminate\Support\Facades\Schema::hasColumn('user_basic_settings', 'sender_name')) {
+                        $table->string('sender_name', 255)->nullable();
+                    }
+                    if (!\Illuminate\Support\Facades\Schema::hasColumn('user_basic_settings', 'sender_email')) {
+                        $table->string('sender_email', 255)->nullable();
+                    }
+                    if (!\Illuminate\Support\Facades\Schema::hasColumn('user_basic_settings', 'sender_phone')) {
+                        $table->string('sender_phone', 100)->nullable();
+                    }
+                    if (!\Illuminate\Support\Facades\Schema::hasColumn('user_basic_settings', 'sender_address')) {
+                        $table->text('sender_address')->nullable();
+                    }
+                    if (!\Illuminate\Support\Facades\Schema::hasColumn('user_basic_settings', 'sender_city')) {
+                        $table->string('sender_city', 120)->nullable();
+                    }
+                    if (!\Illuminate\Support\Facades\Schema::hasColumn('user_basic_settings', 'sender_state')) {
+                        $table->string('sender_state', 120)->nullable();
+                    }
+                    if (!\Illuminate\Support\Facades\Schema::hasColumn('user_basic_settings', 'sender_zipcode')) {
+                        $table->string('sender_zipcode', 40)->nullable();
+                    }
+                    if (!\Illuminate\Support\Facades\Schema::hasColumn('user_basic_settings', 'sender_country')) {
+                        $table->string('sender_country', 120)->nullable();
+                    }
+                });
+            }
+
             if (\Illuminate\Support\Facades\Schema::hasColumn('user_basic_settings', 'sender_name')) {
                 $updateData['sender_name'] = $request->sender_name;
                 $updateData['sender_email'] = $request->sender_email;

@@ -378,11 +378,6 @@
 
     $ctaSideImg = $resolveCtaAsset($rawSideImg);
     $ctaBgImg = $resolveCtaAsset($rawBgImg);
-
-    // Fallback to the bundled grocery banner image whenever no valid side or background image exists on disk
-    if (empty($ctaBgImg) && empty($ctaSideImg)) {
-        $ctaSideImg = $defaultCtaSideImg;
-    }
   @endphp
   <section class="g2-newsletter-section py-4">
     <div class="container">
@@ -399,7 +394,7 @@
           </div>
           @if(!empty($ctaSideImg))
             <div class="col-lg-6 col-md-12 d-none d-lg-block g2-news-right-col">
-              <img src="{{ $ctaSideImg }}" onerror="this.onerror=null;this.src='{{ $defaultCtaSideImg }}';" alt="Newsletter Banner" class="g2-news-banner-img">
+              <img src="{{ $ctaSideImg }}" onerror="this.style.display='none';" alt="Newsletter Banner" class="g2-news-banner-img">
             </div>
           @endif
         </div>
