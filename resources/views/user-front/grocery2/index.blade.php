@@ -381,9 +381,9 @@
   @endphp
   <section class="g2-newsletter-section py-4">
     <div class="container">
-      <div class="g2-newsletter-card" @if($ctaBgImg) style="background-image: url('{{ $ctaBgImg }}'); background-size: cover; background-position: center;" @endif>
+      <div class="g2-newsletter-card">
         <div class="row align-items-center g-0">
-          <div class="{{ !empty($ctaSideImg) ? 'col-lg-6 col-md-12' : 'col-lg-8 col-md-12' }} g2-news-left-content">
+          <div class="col-lg-8 col-md-12 g2-news-left-content">
             <h2 class="g2-news-title">{{ html_entity_decode($ctaTitle, ENT_QUOTES, 'UTF-8') }}</h2>
             <p class="g2-news-subtitle">{{ html_entity_decode($ctaSubtitle, ENT_QUOTES, 'UTF-8') }}</p>
             <form action="{{ route('front.user.subscribe', getParam()) }}" method="POST" class="g2-news-form newsletter-form">
@@ -392,11 +392,6 @@
               <button type="submit" class="btn g2-news-btn">{{ $ctaBtnText }}</button>
             </form>
           </div>
-          @if(!empty($ctaSideImg))
-            <div class="col-lg-6 col-md-12 d-none d-lg-block g2-news-right-col">
-              <img src="{{ $ctaSideImg }}" onerror="this.style.display='none';" alt="Newsletter Banner" class="g2-news-banner-img">
-            </div>
-          @endif
         </div>
       </div>
     </div>
