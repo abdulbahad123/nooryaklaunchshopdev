@@ -813,6 +813,9 @@
         display: flex !important;
         justify-content: flex-start !important;
       }
+      .mobile-dark-text {
+        color: #000000 !important;
+      }
       .theme-grocery2 .g2-slider-mobile-img img {
         width: 100% !important;
         height: 220px !important;
@@ -1036,6 +1039,9 @@
         margin-top: 12px !important;
         display: flex !important;
         justify-content: flex-start !important;
+      }
+      .mobile-dark-text {
+        color: #000000 !important;
       }
       .theme-grocery2 .g2-slider-mobile-img img {
         width: 100% !important;

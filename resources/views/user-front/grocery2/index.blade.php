@@ -35,19 +35,20 @@
                   $sliderTitle = $cleanSliderText($slider->title ?? '');
                   $sliderText = $cleanSliderText($slider->text ?? '');
                   $hasContent = ($sliderSubtitle !== '' || $sliderTitle !== '' || $sliderText !== '');
+                  $isWhiteColor = static fn (?string $hex): bool => in_array(strtolower(ltrim(trim((string) $hex), '#')), ['fff', 'ffffff'], true);
                 @endphp
                 <div class="g2-slider-item {{ $hasContent ? '' : 'g2-no-content' }}" style="background-image: url('{{ asset('assets/front/img/hero_slider/' . $slider->img) }}');">
                   <div class="g2-slider-content {{ $hasContent ? '' : 'd-none d-lg-block' }}">
                     @if ($sliderSubtitle !== '')
-                      <span class="g2-badge" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ';' : '' }}">{{ html_entity_decode($slider->subtitle, ENT_QUOTES, 'UTF-8') }}</span>
+                      <span class="g2-badge {{ $isWhiteColor($slider->subtitle_color ?? null) ? 'mobile-dark-text' : '' }}" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ';' : '' }}">{{ html_entity_decode($slider->subtitle, ENT_QUOTES, 'UTF-8') }}</span>
                     @elseif ($hasContent)
-                      <span class="g2-badge" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ';' : '' }}">{{ __('Organic fruits provider') }}</span>
+                      <span class="g2-badge {{ $isWhiteColor($slider->subtitle_color ?? null) ? 'mobile-dark-text' : '' }}" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ';' : '' }}">{{ __('Organic fruits provider') }}</span>
                     @endif
                     @if ($sliderTitle !== '')
-                      <h1 class="g2-title" style="{{ !empty($slider->title_color) ? 'color: ' . format_color($slider->title_color) . ';' : '' }}">{{ html_entity_decode($slider->title, ENT_QUOTES, 'UTF-8') }}</h1>
+                      <h1 class="g2-title {{ $isWhiteColor($slider->title_color ?? null) ? 'mobile-dark-text' : '' }}" style="{{ !empty($slider->title_color) ? 'color: ' . format_color($slider->title_color) . ';' : '' }}">{{ html_entity_decode($slider->title, ENT_QUOTES, 'UTF-8') }}</h1>
                     @endif
                     @if ($sliderText !== '')
-                      <p class="g2-text" style="{{ !empty($slider->text_color) ? 'color: ' . format_color($slider->text_color) . ';' : '' }}">{{ html_entity_decode($slider->text, ENT_QUOTES, 'UTF-8') }}</p>
+                      <p class="g2-text {{ $isWhiteColor($slider->text_color ?? null) ? 'mobile-dark-text' : '' }}" style="{{ !empty($slider->text_color) ? 'color: ' . format_color($slider->text_color) . ';' : '' }}">{{ html_entity_decode($slider->text, ENT_QUOTES, 'UTF-8') }}</p>
                     @endif
                     <div class="g2-slider-btns">
                       @if ($slider->btn_url && $slider->btn_name)

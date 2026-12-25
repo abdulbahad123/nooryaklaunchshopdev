@@ -45,6 +45,7 @@
                     $sliderSubtitle = $cleanSliderText($slider->subtitle ?? '');
                     $sliderText = $cleanSliderText($slider->text ?? '');
                     $hasContent = ($sliderTitle !== '' || $sliderSubtitle !== '' || $sliderText !== '');
+                    $isWhiteColor = static fn (?string $hex): bool => in_array(strtolower(ltrim(trim((string) $hex), '#')), ['fff', 'ffffff'], true);
                   @endphp
                   <div class="slider-item ratio radius-lg {{ $hasContent ? '' : 'slider-no-content' }}">
                     <img class="bg-img" src="{{ asset('assets/front/images/placeholder.png') }}"
@@ -52,16 +53,16 @@
                     <div class="d-flex align-items-center">
                       <div class="slider-content">
                         @if ($sliderTitle !== '')
-                          <span class="sub-title" data-animation="animate__fadeInUp"
+                          <span class="sub-title {{ $isWhiteColor($slider->title_color ?? null) ? 'mobile-dark-text' : '' }}" data-animation="animate__fadeInUp"
                             data-delay=".3s" style="{{ !empty($slider->title_color) ? 'color: ' . format_color($slider->title_color) . ';' : '' }}">{{ $slider->title }}</span>
                         @endif
                         @if ($sliderSubtitle !== '')
-                          <h1 class="title lc-2" data-animation="animate__fadeInDown" data-delay=".1s" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ';' : '' }}">
+                          <h1 class="title lc-2 {{ $isWhiteColor($slider->subtitle_color ?? null) ? 'mobile-dark-text' : '' }}" data-animation="animate__fadeInDown" data-delay=".1s" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ';' : '' }}">
                             {{ $slider->subtitle }}
                           </h1>
                         @endif
                         @if ($sliderText !== '')
-                          <p class="text-lg lc-3" data-animation="animate__fadeInDown" data-delay=".2s" style="{{ !empty($slider->text_color) ? 'color: ' . format_color($slider->text_color) . ';' : '' }}">{{ $slider->text }}
+                          <p class="text-lg lc-3 {{ $isWhiteColor($slider->text_color ?? null) ? 'mobile-dark-text' : '' }}" data-animation="animate__fadeInDown" data-delay=".2s" style="{{ !empty($slider->text_color) ? 'color: ' . format_color($slider->text_color) . ';' : '' }}">{{ $slider->text }}
                           </p>
                         @endif
                         @if ($slider->btn_url && $slider->btn_name)

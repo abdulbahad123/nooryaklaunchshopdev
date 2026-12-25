@@ -7027,23 +7027,18 @@ figure.product-img.skeleton.skeleton-big-img {
     }
 
     .animated-slider .slider-item .slider-content .sub-title,
-    .home-slider .slider-item .slider-content .sub-title {
-        color: var(--color-primary, #0f5132) !important;
-        word-break: break-word !important;
-    }
-
     .animated-slider .slider-item .slider-content .title,
-    .home-slider .slider-item .slider-content .title {
-        color: #1e293b !important;
-        word-break: break-word !important;
-    }
-
     .animated-slider .slider-item .slider-content .text-lg,
     .animated-slider .slider-item .slider-content p,
+    .home-slider .slider-item .slider-content .sub-title,
+    .home-slider .slider-item .slider-content .title,
     .home-slider .slider-item .slider-content .text-lg,
     .home-slider .slider-item .slider-content p {
-        color: #475569 !important;
         word-break: break-word !important;
+    }
+
+    .mobile-dark-text {
+        color: #000000 !important;
     }
 
     .animated-slider .slider-item.slider-no-content,

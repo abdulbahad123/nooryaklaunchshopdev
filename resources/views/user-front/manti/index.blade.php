@@ -41,6 +41,7 @@
                 $sliderSubtitle = $cleanSliderText($hero_slider->subtitle ?? '');
                 $sliderText = $cleanSliderText($hero_slider->text ?? '');
                 $hasContent = ($sliderTitle !== '' || $sliderSubtitle !== '' || $sliderText !== '');
+                $isWhiteColor = static fn (?string $hex): bool => in_array(strtolower(ltrim(trim((string) $hex), '#')), ['fff', 'ffffff'], true);
               @endphp
               <div class="slider-item ratio radius-md {{ $hasContent ? '' : 'slider-no-content' }}">
                 <img class="lazyload bg-img blur-up" src="{{ asset('assets/front/images/placeholder.png') }}"
@@ -48,17 +49,17 @@
                 <div class="d-flex align-items-center">
                   <div class="slider-content">
                     @if ($sliderTitle !== '')
-                      <span class="sub-title lc-1" data-animation="animate__fadeInUp" data-delay=".3s" style="{{ !empty($hero_slider->title_color) ? 'color: ' . format_color($hero_slider->title_color) . ';' : '' }}">
+                      <span class="sub-title lc-1 {{ $isWhiteColor($hero_slider->title_color ?? null) ? 'mobile-dark-text' : '' }}" data-animation="animate__fadeInUp" data-delay=".3s" style="{{ !empty($hero_slider->title_color) ? 'color: ' . format_color($hero_slider->title_color) . ';' : '' }}">
                         {{ $hero_slider->title }}
                       </span>
                     @endif
                     @if ($sliderSubtitle !== '')
-                      <h1 class="title lc-2" data-animation="animate__fadeInDown" data-delay=".1s" style="{{ !empty($hero_slider->subtitle_color) ? 'color: ' . format_color($hero_slider->subtitle_color) . ';' : '' }}">
+                      <h1 class="title lc-2 {{ $isWhiteColor($hero_slider->subtitle_color ?? null) ? 'mobile-dark-text' : '' }}" data-animation="animate__fadeInDown" data-delay=".1s" style="{{ !empty($hero_slider->subtitle_color) ? 'color: ' . format_color($hero_slider->subtitle_color) . ';' : '' }}">
                         {{ $hero_slider->subtitle }}
                       </h1>
                     @endif
                     @if ($sliderText !== '')
-                      <p class="text-lg lc-3" data-animation="animate__fadeInDown" data-delay=".2s" style="{{ !empty($hero_slider->text_color) ? 'color: ' . format_color($hero_slider->text_color) . ';' : '' }}">
+                      <p class="text-lg lc-3 {{ $isWhiteColor($hero_slider->text_color ?? null) ? 'mobile-dark-text' : '' }}" data-animation="animate__fadeInDown" data-delay=".2s" style="{{ !empty($hero_slider->text_color) ? 'color: ' . format_color($hero_slider->text_color) . ';' : '' }}">
                         {{ $hero_slider->text }}
                       </p>
                     @endif
