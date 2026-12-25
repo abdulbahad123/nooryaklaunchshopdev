@@ -90,7 +90,7 @@
                       <p id="errlogo" class="mb-0 text-danger em">{{ $errors->has('logo') ? $errors->first('logo') : '' }}</p>
                     </div>
                   </div>
-                  <div class="col-md-3">
+                  <div class="col-md-3 d-none">
                     <div class="form-group">
                       <div class="col-12 mb-2 pl-0">
                         <label for="imageDarkLogo"><strong>{{ __('Dashboard Logo') }} </strong></label>
