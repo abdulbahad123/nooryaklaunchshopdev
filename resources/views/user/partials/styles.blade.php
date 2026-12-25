@@ -42,6 +42,34 @@
     opacity: 0.92;
   }
 
+  @php
+    $activeNonArLangCount = Auth::guard('web')->check()
+        ? \App\Models\User\Language::where('user_id', Auth::guard('web')->id())
+            ->where('code', '!=', 'ar')
+            ->where('rtl', '!=', 1)
+            ->count()
+        : 1;
+  @endphp
+  @if ($activeNonArLangCount <= 1)
+    select.lang-select-locked,
+    select[name="userLanguage"],
+    select[name="user_language_id"],
+    .card-header select[name="language"],
+    .card-body select[name="language"],
+    form select[name="language"] {
+      display: none !important;
+    }
+    .form-group:has(> select[name="user_language_id"]),
+    .form-group:has(> select.lang-select-locked),
+    .form-group:has(> select[name="language"]),
+    .col-lg-2:has(> select[name="userLanguage"]),
+    .col-lg-3:has(> select[name="userLanguage"]),
+    .col-lg-2:has(> select[name="language"]),
+    .col-lg-3:has(> select[name="language"]) {
+      display: none !important;
+    }
+  @endif
+
   /* Highlighted recommended image size notice shown above uploads */
   .recommended-size-highlight {
     display: flex !important;

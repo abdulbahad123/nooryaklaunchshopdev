@@ -718,6 +718,9 @@ class SeedTemplateCatalogForUser extends Command
 
             if ($this->tableExists((new CounterInformation)->getTable())) {
                 foreach (CounterInformation::where('user_id', $templateUser->id)->get() as $sourceCounterInformation) {
+                    if ($this->containsArabic($sourceCounterInformation->title ?? null)) {
+                        continue;
+                    }
                     $targetLangId = $this->resolveTargetLangId($sourceCounterInformation->language_id ?? null, $languageMap, $targetDefaultLangId);
                     if (is_null($targetLangId)) {
                         continue;
@@ -760,6 +763,9 @@ class SeedTemplateCatalogForUser extends Command
 
             if ($this->tableExists((new Testimonial)->getTable())) {
                 foreach (Testimonial::where('user_id', $templateUser->id)->get() as $sourceTestimonial) {
+                    if ($this->containsArabic(($sourceTestimonial->name ?? '') . ($sourceTestimonial->designation ?? '') . ($sourceTestimonial->comment ?? ''))) {
+                        continue;
+                    }
                     $targetLangId = $this->resolveTargetLangId($sourceTestimonial->language_id ?? null, $languageMap, $targetDefaultLangId);
                     if (is_null($targetLangId)) {
                         continue;

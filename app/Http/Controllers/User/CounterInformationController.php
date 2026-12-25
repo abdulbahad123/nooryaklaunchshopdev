@@ -17,14 +17,20 @@ class CounterInformationController extends Controller
     public function counter(Request $request)
     {
         $user_id = Auth::guard('web')->user()->id;
-        $lang = Language::where('code', $request->language)->where('user_id', $user_id)->first();
+        $reqLang = $request->language === 'ar' ? 'en' : $request->language;
+        $lang = Language::where('code', $reqLang)->where('user_id', $user_id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first()
+            ?? Language::where([['user_id', $user_id], ['is_default', 1]])->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first()
+            ?? Language::where('user_id', $user_id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
 
-        $data['counters'] = CounterInformation::where([['language_id', $lang->id], ['user_id', $user_id]])->orderBy('created_at','DESC')->get();
+        $data['counters'] = $lang ? CounterInformation::where([['language_id', $lang->id], ['user_id', $user_id]])
+            ->orderBy('created_at','DESC')->get()
+            ->filter(fn($c) => !preg_match('/\p{Arabic}/u', (string) ($c->title ?? '')))
+            ->values() : collect();
 
-        $data['data'] = CounterSection::where([['language_id', $lang->id], ['user_id', $user_id]])->first();
+        $data['data'] = $lang ? CounterSection::where([['language_id', $lang->id], ['user_id', $user_id]])->first() : null;
 
-        $data['userLanguages'] = Language::where('user_id', $user_id)->get();
-        $data['lang_id'] = $lang->id;
+        $data['userLanguages'] = Language::where('user_id', $user_id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
+        $data['lang_id'] = $lang ? $lang->id : null;
 
         return view('user.about.counter-section', $data);
     }

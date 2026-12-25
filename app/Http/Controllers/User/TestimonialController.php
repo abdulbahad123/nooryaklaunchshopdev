@@ -21,26 +21,33 @@ class TestimonialController extends Controller
      */
     public function index(Request $request)
     {
-        if ($request->has('language')) {
+        if ($request->has('language') && $request->language !== 'ar') {
             $lang = Language::where([
                 ['code', $request->language],
                 ['user_id', Auth::guard('web')->user()->id]
-            ])->first();
-            Session::put('currentLangCode', $request->language);
-        } else {
+            ])->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
+            if ($lang) {
+                Session::put('currentLangCode', $lang->code);
+            }
+        }
+        if (empty($lang)) {
             $lang = Language::where([
                 ['is_default', 1],
                 ['user_id', Auth::guard('web')->user()->id]
-            ])
-                ->first();
-            Session::put('currentLangCode', $lang->codel);
+            ])->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first()
+                ?? Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
+            if ($lang) {
+                Session::put('currentLangCode', $lang->code);
+            }
         }
-        $data['testimonials'] = UserTestimonial::where([
+        $data['testimonials'] = $lang ? UserTestimonial::where([
             ['lang_id', '=', $lang->id],
             ['user_id', '=', Auth::guard('web')->user()->id],
         ])
             ->orderBy('id', 'DESC')
-            ->get();
+            ->get()
+            ->filter(fn($t) => !preg_match('/\p{Arabic}/u', (string) ($t->name ?? '') . ($t->occupation ?? '') . ($t->content ?? '')))
+            ->values() : collect();
         return view('user.testimonial.index', $data);
     }
 
