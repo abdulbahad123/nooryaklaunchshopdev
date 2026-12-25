@@ -1059,6 +1059,11 @@ class SeedTemplateCatalogForUser extends Command
         $columns = \Illuminate\Support\Facades\Schema::getColumnListing($table);
         $attrs = $model->getAttributes();
         $filtered = array_intersect_key($attrs, array_flip($columns));
+        foreach ($filtered as $val) {
+            if (is_string($val) && $this->containsArabic($val)) {
+                return;
+            }
+        }
         $model->setRawAttributes($filtered);
         $model->save();
     }
