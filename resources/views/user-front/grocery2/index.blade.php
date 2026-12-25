@@ -25,13 +25,19 @@
             @if (count($sliders) > 0)
               @foreach ($sliders as $slider)
                 @php
-                  $sliderSubtitle = trim(strip_tags(html_entity_decode($slider->subtitle ?? '', ENT_QUOTES, 'UTF-8')));
-                  $sliderTitle = trim(strip_tags(html_entity_decode($slider->title ?? '', ENT_QUOTES, 'UTF-8')));
-                  $sliderText = trim(strip_tags(html_entity_decode($slider->text ?? '', ENT_QUOTES, 'UTF-8')));
+                  $cleanSliderText = static function ($value): string {
+                      $decoded = html_entity_decode((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+                      $stripped = strip_tags($decoded);
+                      $normalized = preg_replace('/[\s\x{00A0}\x{200B}-\x{200D}\x{FEFF}]+/u', ' ', $stripped);
+                      return trim((string) $normalized);
+                  };
+                  $sliderSubtitle = $cleanSliderText($slider->subtitle ?? '');
+                  $sliderTitle = $cleanSliderText($slider->title ?? '');
+                  $sliderText = $cleanSliderText($slider->text ?? '');
                   $hasContent = ($sliderSubtitle !== '' || $sliderTitle !== '' || $sliderText !== '');
                 @endphp
                 <div class="g2-slider-item {{ $hasContent ? '' : 'g2-no-content' }}" style="background-image: url('{{ asset('assets/front/img/hero_slider/' . $slider->img) }}');">
-                  <div class="g2-slider-content">
+                  <div class="g2-slider-content {{ $hasContent ? '' : 'd-none d-lg-block' }}">
                     @if ($sliderSubtitle !== '')
                       <span class="g2-badge" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ' !important;' : '' }}">{{ html_entity_decode($slider->subtitle, ENT_QUOTES, 'UTF-8') }}</span>
                     @elseif ($hasContent)

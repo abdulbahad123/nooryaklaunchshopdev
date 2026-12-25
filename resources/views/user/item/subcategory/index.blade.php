@@ -53,7 +53,7 @@
                     </div>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         @if (!is_null($userDefaultLang))
-                            @if (!empty($userLanguages))
+                            @if (!empty($userLanguages) && count($userLanguages) > 1)
                                 <select name="userLanguage" class="form-control form-control-sm mr-2" style="border-radius: 8px; width: auto; height: 36px;"
                                     onchange="window.location='{{ url()->current() . '?language=' }}'+this.value">
                                     <option value="" selected disabled>{{ __('Select a Language') }}</option>

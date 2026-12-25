@@ -237,7 +237,7 @@
               ?? ($dashboardLangs->where('dashboard_default', 1)->first()?->code ?? ($dashboardLangs->first()?->code ?? 'en'));
           $currentDashLang = $dashboardLangs->where('code', $currentDashLangCode)->first() ?? $dashboardLangs->first();
         @endphp
-        @if ($dashboardLangs->count() > 0)
+        @if (false && $dashboardLangs->count() > 0)
           <li class="nav-item dropdown hidden-caret">
             <a class="dropdown-toggle btn btn-sm btn-round d-inline-flex align-items-center justify-content-center"
               data-toggle="dropdown" href="javascript:void(0)" aria-expanded="false" title="{{ __('Dashboard Language') }}"
