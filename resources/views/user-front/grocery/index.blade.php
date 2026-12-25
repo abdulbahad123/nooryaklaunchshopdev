@@ -51,17 +51,17 @@
                     <div class="d-flex align-items-center">
                       <div class="slider-content {{ $loop->iteration == 3 ? 'third-slide-content' : '' }}">
                         @if ($sliderTitle !== '')
-                          <span class="sub-title {{ empty($slider->title_color) ? 'color-primary' : '' }}" data-animation="animate__fadeInUp" data-delay=".3s" style="{{ !empty($slider->title_color) ? 'color: ' . format_color($slider->title_color) . ' !important;' : '' }}">
+                          <span class="sub-title {{ empty($slider->title_color) ? 'color-primary' : '' }}" data-animation="animate__fadeInUp" data-delay=".3s" style="{{ !empty($slider->title_color) ? 'color: ' . format_color($slider->title_color) . ';' : '' }}">
                             {{ $slider->title }}
                           </span>
                         @endif
                         @if ($sliderSubtitle !== '')
-                          <h1 class="title lc-2" data-animation="animate__fadeInDown" data-delay=".1s" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ' !important;' : '' }}">
+                          <h1 class="title lc-2" data-animation="animate__fadeInDown" data-delay=".1s" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ';' : '' }}">
                             {{ $slider->subtitle }}
                           </h1>
                         @endif
                         @if ($sliderText !== '')
-                          <p class="text-lg lc-3 {{ empty($slider->text_color) ? 'text-dark' : '' }}" data-animation="animate__fadeInDown" data-delay=".2s" style="{{ !empty($slider->text_color) ? 'color: ' . format_color($slider->text_color) . ' !important;' : '' }}">
+                          <p class="text-lg lc-3 {{ empty($slider->text_color) ? 'text-dark' : '' }}" data-animation="animate__fadeInDown" data-delay=".2s" style="{{ !empty($slider->text_color) ? 'color: ' . format_color($slider->text_color) . ';' : '' }}">
                             {{ $slider->text }}
                           </p>
                         @endif

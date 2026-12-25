@@ -53,15 +53,15 @@
                       <div class="slider-content">
                         @if ($sliderTitle !== '')
                           <span class="sub-title" data-animation="animate__fadeInUp"
-                            data-delay=".3s" style="{{ !empty($slider->title_color) ? 'color: ' . format_color($slider->title_color) . ' !important;' : '' }}">{{ $slider->title }}</span>
+                            data-delay=".3s" style="{{ !empty($slider->title_color) ? 'color: ' . format_color($slider->title_color) . ';' : '' }}">{{ $slider->title }}</span>
                         @endif
                         @if ($sliderSubtitle !== '')
-                          <h1 class="title lc-2" data-animation="animate__fadeInDown" data-delay=".1s" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ' !important;' : '' }}">
+                          <h1 class="title lc-2" data-animation="animate__fadeInDown" data-delay=".1s" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ';' : '' }}">
                             {{ $slider->subtitle }}
                           </h1>
                         @endif
                         @if ($sliderText !== '')
-                          <p class="text-lg lc-3" data-animation="animate__fadeInDown" data-delay=".2s" style="{{ !empty($slider->text_color) ? 'color: ' . format_color($slider->text_color) . ' !important;' : '' }}">{{ $slider->text }}
+                          <p class="text-lg lc-3" data-animation="animate__fadeInDown" data-delay=".2s" style="{{ !empty($slider->text_color) ? 'color: ' . format_color($slider->text_color) . ';' : '' }}">{{ $slider->text }}
                           </p>
                         @endif
                         @if ($slider->btn_url && $slider->btn_name)
