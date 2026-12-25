@@ -28,11 +28,24 @@ class ItemCategoryController extends Controller
         }
 
         $lang_id = $lang ? $lang->id : null;
-        $current_package = UserPermissionHelper::currentPackagePermission(Auth::guard('web')->user()->id);
+        $user_id = Auth::guard('web')->user()->id;
+        $arabicCategoryIds = $lang_id ? UserItemCategory::where('language_id', $lang_id)
+            ->where('user_id', $user_id)
+            ->get(['id', 'name'])
+            ->filter(fn($c) => preg_match('/\p{Arabic}/u', (string) ($c->name ?? '')))
+            ->pluck('id')
+            ->all() : [];
+        $current_package = UserPermissionHelper::currentPackagePermission($user_id);
         $data['categories_limit'] = $current_package->categories_limit;
-        $data['total_categories'] = $lang_id ? UserItemCategory::where('language_id', $lang_id)->where('user_id', Auth::guard('web')->user()->id)->count() : 0;
+        $data['total_categories'] = $lang_id ? UserItemCategory::where('language_id', $lang_id)
+            ->where('user_id', $user_id)
+            ->when(!empty($arabicCategoryIds), fn($q) => $q->whereNotIn('id', $arabicCategoryIds))
+            ->count() : 0;
 
-        $data['itemcategories'] = $lang_id ? UserItemCategory::where('language_id', $lang_id)->where('user_id', Auth::guard('web')->user()->id)->withCount('items')->orderBy('created_at', 'DESC')->paginate(10) : collect();
+        $data['itemcategories'] = $lang_id ? UserItemCategory::where('language_id', $lang_id)
+            ->where('user_id', $user_id)
+            ->when(!empty($arabicCategoryIds), fn($q) => $q->whereNotIn('id', $arabicCategoryIds))
+            ->withCount('items')->orderBy('created_at', 'DESC')->paginate(10) : collect();
 
         $data['lang_id'] = $lang_id;
         return view('user.item.category.index', $data);
@@ -68,7 +81,8 @@ class ItemCategoryController extends Controller
             // 'image' => 'required_without:ai_generated_image',
         ];
         $languages = Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
-        $defaulLang = Language::where([['user_id', Auth::guard('web')->user()->id], ['is_default', 1]])->first();
+        $defaulLang = Language::where([['user_id', Auth::guard('web')->user()->id], ['is_default', 1]])->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first()
+            ?? Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         $rules[$defaulLang->code . '_name'] = 'required|max:255';
         $messages[$defaulLang->code . '_name.required'] = __('The category name field is required for') . ' ' . $defaulLang->name . ' ' . __('language');
 
@@ -177,7 +191,10 @@ class ItemCategoryController extends Controller
 
         $current_package = UserPermissionHelper::currentPackagePermission($user_id);
         $categories_limit = $current_package->categories_limit;
-        $lang = Language::where('code', $request->language)->where('user_id', $user_id)->first();
+        $reqLang = $request->language === 'ar' ? 'en' : $request->language;
+        $lang = Language::where('code', $reqLang)->where('user_id', $user_id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first()
+            ?? Language::where([['user_id', $user_id], ['is_default', 1]])->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first()
+            ?? Language::where('user_id', $user_id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         $lang_id = $lang->id;
         $total_categories = UserItemCategory::where('language_id', $lang_id)->where('user_id', $user_id)->count();
         if ($total_categories > $categories_limit) {
@@ -197,7 +214,8 @@ class ItemCategoryController extends Controller
             'serial_number' => 'required',
         ];
 
-        $defaulLang = Language::where([['user_id', Auth::guard('web')->user()->id], ['is_default', 1]])->first();
+        $defaulLang = Language::where([['user_id', Auth::guard('web')->user()->id], ['is_default', 1]])->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first()
+            ?? Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         $rules[$defaulLang->code . '_name'] = 'required|max:255';
         $messages[$defaulLang->code . '_name.required'] = __('The category name field is required for') . ' ' . $defaulLang->name . ' ' . __('language');
 

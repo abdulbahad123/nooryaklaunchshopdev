@@ -26,20 +26,40 @@ class ItemSubCategoryController extends Controller
             $lang = Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         }
         $lang_id = $lang ? $lang->id : null;
+        $user_id = Auth::guard('web')->user()->id;
+        $arabicCategoryIds = $lang_id ? UserItemCategory::where('language_id', $lang_id)
+            ->where('user_id', $user_id)
+            ->get(['id', 'name'])
+            ->filter(fn($c) => preg_match('/\p{Arabic}/u', (string) ($c->name ?? '')))
+            ->pluck('id')
+            ->all() : [];
+        $arabicSubCategoryIds = $lang_id ? UserItemSubCategory::where('language_id', $lang_id)
+            ->where('user_id', $user_id)
+            ->get(['id', 'name'])
+            ->filter(fn($c) => preg_match('/\p{Arabic}/u', (string) ($c->name ?? '')))
+            ->pluck('id')
+            ->all() : [];
 
         $data['categories'] = $lang_id ? UserItemCategory::where('language_id', $lang_id)
-            ->where('user_id', Auth::guard('web')->user()->id)
+            ->where('user_id', $user_id)
             ->where('status', 1)
+            ->when(!empty($arabicCategoryIds), fn($q) => $q->whereNotIn('id', $arabicCategoryIds))
             ->orderBy('name', 'ASC')->get() : collect();
 
-        $data['itemsubcategories'] = $lang_id ? UserItemSubCategory::where('language_id', $lang_id)->where('user_id', Auth::guard('web')->user()->id)
+        $data['itemsubcategories'] = $lang_id ? UserItemSubCategory::where('language_id', $lang_id)
+            ->where('user_id', $user_id)
+            ->when(!empty($arabicSubCategoryIds), fn($q) => $q->whereNotIn('id', $arabicSubCategoryIds))
+            ->when(!empty($arabicCategoryIds), fn($q) => $q->whereNotIn('category_id', $arabicCategoryIds))
             ->with('category')
             ->orderBy('created_at', 'DESC')->paginate(10) : collect();
         $data['lang_id'] = $lang_id;
 
-        $current_package = UserPermissionHelper::currentPackagePermission(Auth::guard('web')->user()->id);
+        $current_package = UserPermissionHelper::currentPackagePermission($user_id);
         $data['subcategories_limit'] = $current_package->subcategories_limit;
-        $data['total_subcategories'] = $lang_id ? UserItemSubCategory::where('language_id', $lang_id)->where('user_id', Auth::guard('web')->user()->id)->count() : 0;
+        $data['total_subcategories'] = $lang_id ? UserItemSubCategory::where('language_id', $lang_id)
+            ->where('user_id', $user_id)
+            ->when(!empty($arabicSubCategoryIds), fn($q) => $q->whereNotIn('id', $arabicSubCategoryIds))
+            ->count() : 0;
         return view('user.item.subcategory.index', $data);
     }
 
@@ -74,7 +94,8 @@ class ItemSubCategoryController extends Controller
             'serial_number' => 'required',
             'status' => 'required',
         ];
-        $defaulLang = Language::where([['user_id', Auth::guard('web')->user()->id], ['is_default', 1]])->first();
+        $defaulLang = Language::where([['user_id', Auth::guard('web')->user()->id], ['is_default', 1]])->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first()
+            ?? Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         $rules[$defaulLang->code . '_name'] = 'required|max:255';
         $messages[$defaulLang->code . '_name.required'] = __('The name feild is required for') . ' ' . $defaulLang->name . ' ' . __('language');
 
@@ -113,7 +134,10 @@ class ItemSubCategoryController extends Controller
         $data['data'] = UserItemSubCategory::where('id', $id)->where('user_id', $user_id)->firstOrFail();
         $current_package = UserPermissionHelper::currentPackagePermission($user_id);
         $subcategories_limit = $current_package->subcategories_limit;
-        $lang = Language::where('code', request('language'))->where('user_id', $user_id)->first();
+        $reqLang = request('language') === 'ar' ? 'en' : request('language');
+        $lang = Language::where('code', $reqLang)->where('user_id', $user_id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first()
+            ?? Language::where([['user_id', $user_id], ['is_default', 1]])->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first()
+            ?? Language::where('user_id', $user_id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         $lang_id = $lang->id;
         $total_subcategories = UserItemSubCategory::where('language_id', $lang_id)->where('user_id', $user_id)->count();
         if ($total_subcategories > $subcategories_limit) {
@@ -130,7 +154,8 @@ class ItemSubCategoryController extends Controller
     {
         $user_id = Auth::guard('web')->user()->id;
         $languages = Language::where('user_id', $user_id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
-        $defaulLang = Language::where([['user_id', Auth::guard('web')->user()->id], ['is_default', 1]])->first();
+        $defaulLang = Language::where([['user_id', Auth::guard('web')->user()->id], ['is_default', 1]])->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first()
+            ?? Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         $rules = [
             'status' => 'required',
             'category_id' => 'required',

@@ -88,9 +88,27 @@ class ItemController extends Controller
             $lang = Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         }
         $lang_id = $lang ? $lang->id : null;
-        $current_package = UserPermissionHelper::currentPackagePermission(Auth::guard('web')->user()->id);
+        $user_id = Auth::guard('web')->user()->id;
+        $arabicContentIds = $lang_id ? UserItemContent::where('language_id', $lang_id)
+            ->where('user_id', $user_id)
+            ->get(['id', 'title'])
+            ->filter(fn($c) => preg_match('/\p{Arabic}/u', (string) ($c->title ?? '')))
+            ->pluck('id')
+            ->all() : [];
+        $arabicCategoryIds = $lang_id ? UserItemCategory::where('language_id', $lang_id)
+            ->where('user_id', $user_id)
+            ->get(['id', 'name'])
+            ->filter(fn($c) => preg_match('/\p{Arabic}/u', (string) ($c->name ?? '')))
+            ->pluck('id')
+            ->all() : [];
+
+        $current_package = UserPermissionHelper::currentPackagePermission($user_id);
         $data['item_limit'] = $current_package->product_limit;
-        $data['total_item'] = $lang_id ? UserItemContent::where('language_id', $lang_id)->where('user_id', Auth::guard('web')->user()->id)->count() : 0;
+        $data['total_item'] = $lang_id ? UserItemContent::where('language_id', $lang_id)
+            ->where('user_id', $user_id)
+            ->when(!empty($arabicContentIds), fn($q) => $q->whereNotIn('id', $arabicContentIds))
+            ->when(!empty($arabicCategoryIds), fn($q) => $q->whereNotIn('category_id', $arabicCategoryIds))
+            ->count() : 0;
         $title = null;
         if ($request->filled('title')) {
             $title = $request->title;
@@ -106,13 +124,15 @@ class ItemController extends Controller
             }
         }
 
-        $data['items'] = $lang_id ? DB::table('user_items')->where('user_items.user_id', Auth::guard('web')->user()->id)
+        $data['items'] = $lang_id ? DB::table('user_items')->where('user_items.user_id', $user_id)
             ->Join('user_item_contents', 'user_items.id', '=', 'user_item_contents.item_id')
             ->join('user_item_categories', 'user_item_contents.category_id', '=', 'user_item_categories.id')
             ->select('user_items.*', 'user_items.id AS item_id', 'user_item_contents.*', 'user_item_categories.name AS category')
             ->orderBy('user_items.id', 'DESC')
             ->where('user_item_contents.language_id', '=', $lang_id)
             ->where('user_item_categories.language_id', '=', $lang_id)
+            ->when(!empty($arabicContentIds), fn($q) => $q->whereNotIn('user_item_contents.id', $arabicContentIds))
+            ->when(!empty($arabicCategoryIds), fn($q) => $q->whereNotIn('user_item_categories.id', $arabicCategoryIds))
             ->when($title, function ($query) use ($title) {
                 return $query->where('user_item_contents.title', 'LIKE', '%' . $title . '%');
             })
@@ -150,7 +170,9 @@ class ItemController extends Controller
             ->where('user_id', Auth::guard('web')->user()->id)
             ->where('status', 1)
             ->orderBy('name', 'asc')
-            ->get();
+            ->get()
+            ->filter(fn($c) => !preg_match('/\p{Arabic}/u', (string) ($c->name ?? '')))
+            ->values();
 
         return view('user.item.create', $data);
     }
@@ -847,7 +869,12 @@ class ItemController extends Controller
 
     public function variations($id, Request $request)
     {
-        $currentLang = Language::where('code', $request->language)->pluck('id')->firstOrFail();
+        $reqLang = $request->language === 'ar' ? 'en' : $request->language;
+        $currentLang = Language::where('code', $reqLang)
+            ->where('user_id', Auth::guard('web')->user()->id)
+            ->where('code', '!=', 'ar')->where('rtl', '!=', 1)
+            ->pluck('id')->first()
+            ?? Language::where('user_id', Auth::guard('web')->user()->id)->where('is_default', 1)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->pluck('id')->firstOrFail();
         $current_package = UserPermissionHelper::currentPackagePermission(Auth::guard('web')->user()->id);
         $item_limit = $current_package->product_limit;
         $total_item = UserItem::where('user_id', Auth::guard('web')->user()->id)->count();
@@ -912,7 +939,7 @@ class ItemController extends Controller
         }
 
         $user_id = Auth::guard('web')->user()->id;
-        $languages = Language::where('user_id', $user_id)->get();
+        $languages = Language::where('user_id', $user_id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
         $item_id = $request->item_id;
         $unique_ids = $request->unique_id;
         if (!is_null($unique_ids)) {
@@ -1356,9 +1383,11 @@ class ItemController extends Controller
     public function exportCsv(Request $request)
     {
         $userId = Auth::guard('web')->user()->id;
-        $lang = Language::where('code', $request->language)->where('user_id', $userId)->first();
+        $reqLang = $request->language === 'ar' ? 'en' : $request->language;
+        $lang = Language::where('code', $reqLang)->where('user_id', $userId)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         if (!$lang) {
-            $lang = Language::where('user_id', $userId)->where('is_default', 1)->first();
+            $lang = Language::where('user_id', $userId)->where('is_default', 1)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first()
+                ?? Language::where('user_id', $userId)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         }
         $langId = $lang ? $lang->id : null;
 
@@ -1663,7 +1692,7 @@ class ItemController extends Controller
             return strtolower(trim(str_replace("\xEF\xBB\xBF", '', $h)));
         }, $header);
 
-        $languages = Language::where('user_id', $userId)->get();
+        $languages = Language::where('user_id', $userId)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
         $userCurrency = UserCurrency::where('is_default', 1)->where('user_id', $userId)->first();
         $currencyId = $userCurrency ? $userCurrency->id : 1;
 
@@ -1716,6 +1745,10 @@ class ItemController extends Controller
                 $data = array_merge($data, $mappedData);
 
                 $title = trim($data['title'] ?? '');
+                if (preg_match('/\p{Arabic}/u', $title . ' ' . ($data['category_name'] ?? '') . ' ' . ($data['subcategory_name'] ?? ''))) {
+                    $invalidRowsCount++;
+                    continue;
+                }
                 $type = strtolower(trim($data['type'] ?? 'physical'));
                 if (!in_array($type, ['physical', 'digital'])) {
                     $type = 'physical';

@@ -345,6 +345,9 @@ class SeedTemplateCatalogForUser extends Command
                 }
                 $newUniqueId = uniqid();
                 foreach ($categoryGroup as $sourceCategory) {
+                    if ($this->containsArabic($sourceCategory->name ?? null)) {
+                        continue;
+                    }
                     $targetLangId = $this->resolveTargetLangId($sourceCategory->language_id ?? null, $languageMap, $targetDefaultLangId);
                     if (is_null($targetLangId)) {
                         continue;
@@ -371,6 +374,9 @@ class SeedTemplateCatalogForUser extends Command
                 }
                 $hasValidCategory = false;
                 foreach ($subcategoryGroup as $sourceSubcategory) {
+                    if ($this->containsArabic($sourceSubcategory->name ?? null)) {
+                        continue;
+                    }
                     if (isset($categoryMap[$sourceSubcategory->category_id])) {
                         $hasValidCategory = true;
                         break;
@@ -382,6 +388,9 @@ class SeedTemplateCatalogForUser extends Command
 
                 $newUniqueId = uniqid();
                 foreach ($subcategoryGroup as $sourceSubcategory) {
+                    if ($this->containsArabic($sourceSubcategory->name ?? null)) {
+                        continue;
+                    }
                     if (isset($categoryMap[$sourceSubcategory->category_id])) {
                         $targetLangId = $this->resolveTargetLangId($sourceSubcategory->language_id ?? null, $languageMap, $targetDefaultLangId);
                         if (is_null($targetLangId)) {
@@ -402,6 +411,9 @@ class SeedTemplateCatalogForUser extends Command
 
             $sourceVariantContents = VariantContent::where('user_id', $templateUser->id)->orderBy('id')->get();
             foreach ($sourceVariantContents as $sourceVariantContent) {
+                if ($this->containsArabic($sourceVariantContent->name ?? null)) {
+                    continue;
+                }
                 $targetLangId = $this->resolveTargetLangId($sourceVariantContent->language_id ?? null, $languageMap, $targetDefaultLangId);
                 if (is_null($targetLangId)) {
                     continue;
@@ -418,6 +430,9 @@ class SeedTemplateCatalogForUser extends Command
 
             $sourceVariantOptions = VariantOptionContent::where('user_id', $templateUser->id)->orderBy('id')->get();
             foreach ($sourceVariantOptions as $sourceVariantOption) {
+                if ($this->containsArabic($sourceVariantOption->option_name ?? null)) {
+                    continue;
+                }
                 $targetLangId = $this->resolveTargetLangId($sourceVariantOption->language_id ?? null, $languageMap, $targetDefaultLangId);
                 if (is_null($targetLangId)) {
                     continue;
@@ -436,7 +451,12 @@ class SeedTemplateCatalogForUser extends Command
                 if ($productsCloned >= $productLimit) {
                     break;
                 }
-                $itemContents = UserItemContent::where('item_id', $sourceItem->id)->get();
+                $itemContents = UserItemContent::where('item_id', $sourceItem->id)->get()->filter(function ($content) {
+                    return !$this->containsArabic($content->title ?? null);
+                });
+                if ($itemContents->isEmpty()) {
+                    continue;
+                }
 
                 $newItem = $sourceItem->replicate();
                 $newItem->user_id = $targetUser->id;

@@ -1196,32 +1196,38 @@ onDomReady(() => {
 
         bannerRows.each(function () {
             var $row = $(this);
-            var slideCount = $row.children('[class*="col-"]').length;
+
+            if (!isMobileView) {
+                if ($row.hasClass('slick-initialized')) {
+                    $row.slick('unslick');
+                }
+                return;
+            }
+
+            var slideCount = $row.hasClass('slick-initialized')
+                ? $row.slick('getSlick').slideCount
+                : $row.children('[class*="col-"]').length;
 
             if (slideCount < 2) {
                 return;
             }
 
-            if (isMobileView) {
-                if (!$row.hasClass('slick-initialized')) {
-                    $row.slick({
-                        rtl: $('html').attr('dir') === 'rtl',
-                        arrows: true,
-                        dots: false,
-                        autoplay: true,
-                        autoplaySpeed: 2500,
-                        speed: 600,
-                        slidesToShow: 1,
-                        slidesToScroll: 1,
-                        infinite: true,
-                        pauseOnHover: false,
-                        pauseOnFocus: false,
-                        prevArrow: '<button type="button" class="btn-icon slider-btn slider-prev"><i class="fal fa-angle-left"></i></button>',
-                        nextArrow: '<button type="button" class="btn-icon slider-btn slider-next"><i class="fal fa-angle-right"></i></button>'
-                    });
-                }
-            } else if ($row.hasClass('slick-initialized')) {
-                $row.slick('unslick');
+            if (!$row.hasClass('slick-initialized')) {
+                $row.slick({
+                    rtl: $('html').attr('dir') === 'rtl',
+                    arrows: true,
+                    dots: false,
+                    autoplay: true,
+                    autoplaySpeed: 2500,
+                    speed: 600,
+                    slidesToShow: 1,
+                    slidesToScroll: 1,
+                    infinite: true,
+                    pauseOnHover: false,
+                    pauseOnFocus: false,
+                    prevArrow: '<button type="button" class="btn-icon slider-btn slider-prev"><i class="fal fa-angle-left"></i></button>',
+                    nextArrow: '<button type="button" class="btn-icon slider-btn slider-next"><i class="fal fa-angle-right"></i></button>'
+                });
             }
         });
     }

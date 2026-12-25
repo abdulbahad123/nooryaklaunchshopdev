@@ -478,10 +478,20 @@ class HomeController extends Controller
         if (empty($data['latest_items']) || $data['latest_items']->isEmpty()) {
             $data['latest_items'] = UserItem::where('user_id', $user->id)
                 ->where('status', 1)
-                ->with(['itemContents', 'sliders'])
+                ->with(['itemContents' => function ($q) use ($nonArabicLangIds) {
+                    if (!empty($nonArabicLangIds)) {
+                        $q->whereIn('language_id', $nonArabicLangIds);
+                    }
+                }, 'sliders'])
                 ->orderBy('id', 'DESC')
                 ->take(20)
-                ->get();
+                ->get()
+                ->filter(function ($it) {
+                    $nonAr = ($it->itemContents ?? collect())->filter(fn($c) => !preg_match('/\p{Arabic}/u', (string) ($c->title ?? '')))->values();
+                    $it->setRelation('itemContents', $nonAr);
+                    return $nonAr->isNotEmpty();
+                })
+                ->values();
         }
 
         if (in_array($data['ubs']->theme, ['manti', 'vegetables', 'grocery', 'grocery2', 'furniture', 'pet', 'skinflow', 'clothing'])) {

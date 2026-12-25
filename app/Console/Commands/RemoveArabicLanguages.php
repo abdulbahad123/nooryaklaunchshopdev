@@ -166,6 +166,22 @@ class RemoveArabicLanguages extends Command
             }
         }
 
+        if ($schema->hasTable('user_items') && $schema->hasTable('user_item_contents')) {
+            $orphanItemIds = $db->table('user_items')
+                ->leftJoin('user_item_contents', 'user_items.id', '=', 'user_item_contents.item_id')
+                ->whereNull('user_item_contents.id')
+                ->pluck('user_items.id')
+                ->all();
+            if (!empty($orphanItemIds)) {
+                foreach (['user_item_images', 'product_variations', 'product_variation_contents', 'product_variant_options', 'user_item_reviews', 'user_wishlists'] as $relTbl) {
+                    if ($schema->hasTable($relTbl) && $schema->hasColumn($relTbl, 'item_id')) {
+                        $db->table($relTbl)->whereIn('item_id', $orphanItemIds)->delete();
+                    }
+                }
+                $deletedRows += $db->table('user_items')->whereIn('id', $orphanItemIds)->delete();
+            }
+        }
+
         if ($schema->hasTable('languages')) {
             $db->table('languages')->where('code', 'ar')->orWhere('rtl', 1)->delete();
             $db->table('languages')->where('code', 'en')->update(['is_default' => 1, 'rtl' => 0]);

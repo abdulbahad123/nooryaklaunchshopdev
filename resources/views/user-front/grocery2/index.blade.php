@@ -24,11 +24,25 @@
           <div class="g2-hero-slider" id="g2-main-slider">
             @if (count($sliders) > 0)
               @foreach ($sliders as $slider)
-                <div class="g2-slider-item" style="background-image: url('{{ asset('assets/front/img/hero_slider/' . $slider->img) }}');">
+                @php
+                  $sliderSubtitle = trim(strip_tags(html_entity_decode($slider->subtitle ?? '', ENT_QUOTES, 'UTF-8')));
+                  $sliderTitle = trim(strip_tags(html_entity_decode($slider->title ?? '', ENT_QUOTES, 'UTF-8')));
+                  $sliderText = trim(strip_tags(html_entity_decode($slider->text ?? '', ENT_QUOTES, 'UTF-8')));
+                  $hasContent = ($sliderSubtitle !== '' || $sliderTitle !== '' || $sliderText !== '');
+                @endphp
+                <div class="g2-slider-item {{ $hasContent ? '' : 'g2-no-content' }}" style="background-image: url('{{ asset('assets/front/img/hero_slider/' . $slider->img) }}');">
                   <div class="g2-slider-content">
-                    <span class="g2-badge" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ' !important;' : '' }}">{{ !empty($slider->subtitle) ? html_entity_decode($slider->subtitle, ENT_QUOTES, 'UTF-8') : __('Organic fruits provider') }}</span>
-                    <h1 class="g2-title" style="{{ !empty($slider->title_color) ? 'color: ' . format_color($slider->title_color) . ' !important;' : '' }}">{{ html_entity_decode($slider->title ?? $slider->subtitle ?? '', ENT_QUOTES, 'UTF-8') }}</h1>
-                    <p class="g2-text" style="{{ !empty($slider->text_color) ? 'color: ' . format_color($slider->text_color) . ' !important;' : '' }}">{{ html_entity_decode($slider->text ?? '', ENT_QUOTES, 'UTF-8') }}</p>
+                    @if ($sliderSubtitle !== '')
+                      <span class="g2-badge" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ' !important;' : '' }}">{{ html_entity_decode($slider->subtitle, ENT_QUOTES, 'UTF-8') }}</span>
+                    @elseif ($hasContent)
+                      <span class="g2-badge" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ' !important;' : '' }}">{{ __('Organic fruits provider') }}</span>
+                    @endif
+                    @if ($sliderTitle !== '')
+                      <h1 class="g2-title" style="{{ !empty($slider->title_color) ? 'color: ' . format_color($slider->title_color) . ' !important;' : '' }}">{{ html_entity_decode($slider->title, ENT_QUOTES, 'UTF-8') }}</h1>
+                    @endif
+                    @if ($sliderText !== '')
+                      <p class="g2-text" style="{{ !empty($slider->text_color) ? 'color: ' . format_color($slider->text_color) . ' !important;' : '' }}">{{ html_entity_decode($slider->text, ENT_QUOTES, 'UTF-8') }}</p>
+                    @endif
                     <div class="g2-slider-btns">
                       @if ($slider->btn_url && $slider->btn_name)
                         <a href="{{ $slider->btn_url }}" class="btn g2-btn-primary" style="{{ (!empty($slider->btn_bg_color) ? 'background-color: ' . format_color($slider->btn_bg_color) . ' !important; border-color: ' . format_color($slider->btn_bg_color) . ' !important;' : '') . (!empty($slider->btn_font_color) ? 'color: ' . format_color($slider->btn_font_color) . ' !important;' : '') }}">{{ $slider->btn_name }}</a>
@@ -40,6 +54,15 @@
                   <div class="g2-slider-mobile-img d-block d-lg-none">
                     <img src="{{ asset('assets/front/img/hero_slider/' . $slider->img) }}" alt="{{ $slider->title ?? 'Hero Banner' }}">
                   </div>
+                  @if (!$hasContent)
+                    <div class="g2-slider-btns g2-slider-mobile-btns d-flex d-lg-none mt-2">
+                      @if ($slider->btn_url && $slider->btn_name)
+                        <a href="{{ $slider->btn_url }}" class="btn g2-btn-primary" style="{{ (!empty($slider->btn_bg_color) ? 'background-color: ' . format_color($slider->btn_bg_color) . ' !important; border-color: ' . format_color($slider->btn_bg_color) . ' !important;' : '') . (!empty($slider->btn_font_color) ? 'color: ' . format_color($slider->btn_font_color) . ' !important;' : '') }}">{{ $slider->btn_name }}</a>
+                      @else
+                        <a href="{{ route('front.user.shop', getParam()) }}" class="btn g2-btn-primary">{{ __('Order Now') }}</a>
+                      @endif
+                    </div>
+                  @endif
                 </div>
               @endforeach
             @else

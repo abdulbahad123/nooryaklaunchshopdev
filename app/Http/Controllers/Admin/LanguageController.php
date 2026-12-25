@@ -32,6 +32,13 @@ class LanguageController extends Controller
         $admin_data = file_get_contents(resource_path('lang/') . 'admin_default.json');
         $user_data = file_get_contents(resource_path('lang/') . 'user_default.json');
 
+        if (strtolower(trim((string) $request->code)) === 'ar' || (int) $request->direction === 1) {
+            return response()->json([
+                'status' => 'warning',
+                'message' => __('Arabic and RTL languages are disabled.')
+            ]);
+        }
+
         // create new language json files
         $json_file = trim($request->code) . '.json';
         $admin_json_file = 'admin_' . trim($request->code) . '.json';
