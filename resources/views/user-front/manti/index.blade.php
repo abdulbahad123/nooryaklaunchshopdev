@@ -30,20 +30,38 @@
           }'>
           @if (count($hero_sliders) > 0)
             @foreach ($hero_sliders as $hero_slider)
-              <div class="slider-item ratio radius-md">
+              @php
+                $cleanSliderText = static function ($value): string {
+                    $decoded = html_entity_decode((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+                    $stripped = strip_tags($decoded);
+                    $normalized = preg_replace('/[\s\x{00A0}\x{200B}-\x{200D}\x{FEFF}]+/u', ' ', $stripped);
+                    return trim((string) $normalized);
+                };
+                $sliderTitle = $cleanSliderText($hero_slider->title ?? '');
+                $sliderSubtitle = $cleanSliderText($hero_slider->subtitle ?? '');
+                $sliderText = $cleanSliderText($hero_slider->text ?? '');
+                $hasContent = ($sliderTitle !== '' || $sliderSubtitle !== '' || $sliderText !== '');
+              @endphp
+              <div class="slider-item ratio radius-md {{ $hasContent ? '' : 'slider-no-content' }}">
                 <img class="lazyload bg-img blur-up" src="{{ asset('assets/front/images/placeholder.png') }}"
                   data-src="{{ asset('assets/front/img/hero_slider/' . $hero_slider->img) }}" alt="Banner">
                 <div class="d-flex align-items-center">
                   <div class="slider-content">
-                    <span class="sub-title lc-1" data-animation="animate__fadeInUp" data-delay=".3s" style="{{ !empty($hero_slider->title_color) ? 'color: ' . format_color($hero_slider->title_color) . ' !important;' : '' }}">
-                      {{ $hero_slider->title }}
-                    </span>
-                    <h1 class="title lc-2" data-animation="animate__fadeInDown" data-delay=".1s" style="{{ !empty($hero_slider->subtitle_color) ? 'color: ' . format_color($hero_slider->subtitle_color) . ' !important;' : '' }}">
-                      {{ $hero_slider->subtitle }}
-                    </h1>
-                    <p class="text-lg lc-3" data-animation="animate__fadeInDown" data-delay=".2s" style="{{ !empty($hero_slider->text_color) ? 'color: ' . format_color($hero_slider->text_color) . ' !important;' : '' }}">
-                      {{ $hero_slider->text }}
-                    </p>
+                    @if ($sliderTitle !== '')
+                      <span class="sub-title lc-1" data-animation="animate__fadeInUp" data-delay=".3s" style="{{ !empty($hero_slider->title_color) ? 'color: ' . format_color($hero_slider->title_color) . ' !important;' : '' }}">
+                        {{ $hero_slider->title }}
+                      </span>
+                    @endif
+                    @if ($sliderSubtitle !== '')
+                      <h1 class="title lc-2" data-animation="animate__fadeInDown" data-delay=".1s" style="{{ !empty($hero_slider->subtitle_color) ? 'color: ' . format_color($hero_slider->subtitle_color) . ' !important;' : '' }}">
+                        {{ $hero_slider->subtitle }}
+                      </h1>
+                    @endif
+                    @if ($sliderText !== '')
+                      <p class="text-lg lc-3" data-animation="animate__fadeInDown" data-delay=".2s" style="{{ !empty($hero_slider->text_color) ? 'color: ' . format_color($hero_slider->text_color) . ' !important;' : '' }}">
+                        {{ $hero_slider->text }}
+                      </p>
+                    @endif
                     <a href="{{ (!empty($hero_slider->btn_url) && $hero_slider->btn_url !== '#') ? $hero_slider->btn_url : route('front.user.shop', getParam()) }}" class="btn btn-lg btn-primary radius-sm icon-end"
                       data-animation="animate__fadeInUp" data-delay=".3s"
                       style="{{ (!empty($hero_slider->btn_bg_color) ? 'background-color: ' . format_color($hero_slider->btn_bg_color) . ' !important; border-color: ' . format_color($hero_slider->btn_bg_color) . ' !important;' : '') . (!empty($hero_slider->btn_font_color) ? 'color: ' . format_color($hero_slider->btn_font_color) . ' !important;' : '') }}">
