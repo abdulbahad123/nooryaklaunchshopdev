@@ -32,21 +32,39 @@
           }'>
               @if (count($sliders) > 0)
                 @foreach ($sliders->where('is_static', 0) as $slider)
-                  <div class="slider-item radius-xl ratio">
+                  @php
+                    $cleanSliderText = static function ($value): string {
+                        $decoded = html_entity_decode((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+                        $stripped = strip_tags($decoded);
+                        $normalized = preg_replace('/[\s\x{00A0}\x{200B}-\x{200D}\x{FEFF}]+/u', ' ', $stripped);
+                        return trim((string) $normalized);
+                    };
+                    $sliderTitle = $cleanSliderText($slider->title ?? '');
+                    $sliderSubtitle = $cleanSliderText($slider->subtitle ?? '');
+                    $sliderText = $cleanSliderText($slider->text ?? '');
+                    $hasContent = ($sliderTitle !== '' || $sliderSubtitle !== '' || $sliderText !== '');
+                  @endphp
+                  <div class="slider-item radius-xl ratio {{ $hasContent ? '' : 'slider-no-content' }}">
                     <img class=" bg-img" src="{{ asset('assets/front/images/placeholder.png') }}"
                       data-src="{{ asset('assets/front/img/hero_slider/' . $slider->img) }}" alt="Banner">
 
                     <div class="d-flex align-items-center">
                       <div class="slider-content {{ $loop->iteration == 3 ? 'third-slide-content' : '' }}">
-                        <span class="sub-title {{ empty($slider->title_color) ? 'color-primary' : '' }}" data-animation="animate__fadeInUp" data-delay=".3s" style="{{ !empty($slider->title_color) ? 'color: ' . format_color($slider->title_color) . ' !important;' : '' }}">
-                          {{ $slider->title }}
-                        </span>
-                        <h1 class="title lc-2" data-animation="animate__fadeInDown" data-delay=".1s" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ' !important;' : '' }}">
-                          {{ $slider->subtitle }}
-                        </h1>
-                        <p class="text-lg lc-3 {{ empty($slider->text_color) ? 'text-dark' : '' }}" data-animation="animate__fadeInDown" data-delay=".2s" style="{{ !empty($slider->text_color) ? 'color: ' . format_color($slider->text_color) . ' !important;' : '' }}">
-                          {{ $slider->text }}
-                        </p>
+                        @if ($sliderTitle !== '')
+                          <span class="sub-title {{ empty($slider->title_color) ? 'color-primary' : '' }}" data-animation="animate__fadeInUp" data-delay=".3s" style="{{ !empty($slider->title_color) ? 'color: ' . format_color($slider->title_color) . ' !important;' : '' }}">
+                            {{ $slider->title }}
+                          </span>
+                        @endif
+                        @if ($sliderSubtitle !== '')
+                          <h1 class="title lc-2" data-animation="animate__fadeInDown" data-delay=".1s" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ' !important;' : '' }}">
+                            {{ $slider->subtitle }}
+                          </h1>
+                        @endif
+                        @if ($sliderText !== '')
+                          <p class="text-lg lc-3 {{ empty($slider->text_color) ? 'text-dark' : '' }}" data-animation="animate__fadeInDown" data-delay=".2s" style="{{ !empty($slider->text_color) ? 'color: ' . format_color($slider->text_color) . ' !important;' : '' }}">
+                            {{ $slider->text }}
+                          </p>
+                        @endif
                         @if ($slider->btn_url && $slider->btn_name)
                           <a href="{{ $slider->btn_url }}" class="btn btn-lg btn-primary radius-sm"
                             data-animation="animate__fadeInUp" data-delay=".3s"

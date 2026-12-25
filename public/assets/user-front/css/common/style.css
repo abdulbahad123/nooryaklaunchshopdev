@@ -6998,6 +6998,27 @@ figure.product-img.skeleton.skeleton-big-img {
         text-align: left !important;
     }
 
+    .animated-slider .slider-item.slider-no-content,
+    .home-slider .slider-item.slider-no-content {
+        padding-top: 10px !important;
+    }
+
+    .animated-slider .slider-item.slider-no-content img.bg-img,
+    .home-slider .slider-item.slider-no-content img.bg-img {
+        -webkit-box-ordinal-group: 2 !important;
+        -ms-flex-order: 1 !important;
+        order: 1 !important;
+        margin-top: 0 !important;
+    }
+
+    .animated-slider .slider-item.slider-no-content > div,
+    .home-slider .slider-item.slider-no-content > div {
+        -webkit-box-ordinal-group: 3 !important;
+        -ms-flex-order: 2 !important;
+        order: 2 !important;
+        margin-top: 12px !important;
+    }
+
     .animated-slider .slider-item .title,
     .home-slider .slider-item .title {
         font-size: 28px !important;
