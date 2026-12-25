@@ -2521,6 +2521,20 @@ body.show-mobile-menu .grocery2-header {
         display: block !important;
     }
 
+    .g2-slider-item.g2-no-content .g2-slider-content {
+        display: none !important;
+    }
+
+    .g2-slider-item.g2-no-content .g2-slider-mobile-img {
+        margin-top: 0 !important;
+    }
+
+    .g2-slider-mobile-btns {
+        margin-top: 12px !important;
+        display: flex !important;
+        justify-content: flex-start !important;
+    }
+
     .g2-slider-mobile-img img {
         width: 100% !important;
         height: 220px !important;
