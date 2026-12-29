@@ -1131,7 +1131,7 @@
               $('#otp-channel-label').text(@json(__('Enter OTP sent to your Whatsapp Number')) + ' *');
               var customNotice = response.notice_text || @json(!empty($agency->otp_notice_text) ? $agency->otp_notice_text : (!empty($agency->name) ? '' : (!empty($bs->otp_notice_text) ? $bs->otp_notice_text : '')));
               if (response.notice_image) { $('#otp-whatsapp-badge .whatsapp-badge-logo img').attr('src', response.notice_image); }
-              if (customNotice) { $('#otp-whatsapp-badge .badge-desc').text(customNotice); } else { $('#otp-whatsapp-badge .badge-desc').text(@json(__('Check Your Whatsapp and Email For Ecom Builder Verification | Otp Recieve From :brand', ['brand' => !empty($agency->name) ? $agency->name : (!empty($bs->website_title) ? str_ireplace('LaunchShop', 'EcomBuilder', $bs->website_title) : 'EcomBuilder')]))); }
+              if (customNotice) { $('#otp-whatsapp-badge .badge-desc').text(customNotice); } else { $('#otp-whatsapp-badge .badge-desc').text(@json(__('Check Your Whatsapp and Email For Ecom Builder Verification | Otp Recieve From :brand', ['brand' => $otpBrandTitle]))); }
             }
             
             $btn.text(@json(__('Sent')));
@@ -1202,7 +1202,7 @@
               $('#otp-channel-label').text(@json(__('Enter OTP sent to your Whatsapp Number')) + ' *');
               var customNotice = response.notice_text || @json(!empty($agency->otp_notice_text) ? $agency->otp_notice_text : (!empty($agency->name) ? '' : (!empty($bs->otp_notice_text) ? $bs->otp_notice_text : '')));
               if (response.notice_image) { $('#otp-whatsapp-badge .whatsapp-badge-logo img').attr('src', response.notice_image); }
-              if (customNotice) { $('#otp-whatsapp-badge .badge-desc').text(customNotice); } else { $('#otp-whatsapp-badge .badge-desc').text(@json(__('Check Your Whatsapp and Email For Ecom Builder Verification | Otp Recieve From :brand', ['brand' => !empty($agency->name) ? $agency->name : (!empty($bs->website_title) ? str_ireplace('LaunchShop', 'EcomBuilder', $bs->website_title) : 'EcomBuilder')]))); }
+              if (customNotice) { $('#otp-whatsapp-badge .badge-desc').text(customNotice); } else { $('#otp-whatsapp-badge .badge-desc').text(@json(__('Check Your Whatsapp and Email For Ecom Builder Verification | Otp Recieve From :brand', ['brand' => $otpBrandTitle]))); }
             }
             startOtpTimer();
           } else {
