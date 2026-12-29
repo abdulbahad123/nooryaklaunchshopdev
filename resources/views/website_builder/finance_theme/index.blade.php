@@ -250,26 +250,40 @@
     flex-shrink: 0;
   }
 
-  /* 4. Our Loan Solutions */
-  .fin-loans-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 18px;
+  /* 4. Scrollable Our Loan Solutions (Manual + Auto Scroll, Full Clickable Card) */
+  .fin-loans-scroll-wrap {
+    position: relative;
     margin-bottom: 44px;
   }
-  @media (min-width: 576px) { .fin-loans-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 992px) { .fin-loans-grid { grid-template-columns: repeat(4, 1fr); } }
+  .fin-loans-scroll {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 6px 2px 14px;
+    cursor: grab;
+  }
+  .fin-loans-scroll::-webkit-scrollbar { display: none; }
   .fin-loan-card {
+    flex: 0 0 260px;
+    scroll-snap-align: start;
     background: #FFFFFF;
     border-radius: 16px;
     overflow: hidden;
     border: 1px solid var(--fin-border);
-    box-shadow: 0 8px 24px rgba(11, 36, 71, 0.05);
+    box-shadow: 0 8px 24px rgba(11, 36, 71, 0.06);
     transition: transform 0.2s, box-shadow 0.2s;
     display: flex;
     flex-direction: column;
+    color: inherit;
+    text-decoration: none;
   }
-  .fin-loan-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(11, 36, 71, 0.11); }
+  @media (min-width: 992px) {
+    .fin-loan-card { flex: 0 0 calc(25% - 14px); min-width: 265px; }
+  }
+  .fin-loan-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(11, 36, 71, 0.12); }
   .fin-loan-thumb { position: relative; height: 155px; overflow: hidden; }
   .fin-loan-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .fin-loan-icon-badge {
@@ -294,10 +308,10 @@
     display: flex;
     flex-direction: column;
     flex: 1;
-    justify-content: space-between;
+    justify-content: center;
   }
   .fin-loan-body h4 { font-size: 17px; font-weight: 800; color: var(--fin-navy); margin-bottom: 5px; }
-  .fin-loan-body p { font-size: 13px; color: var(--fin-muted); margin-bottom: 14px; }
+  .fin-loan-body p { font-size: 13px; color: var(--fin-muted); margin-bottom: 0; }
 
   /* 5. 4th Reference Layout: EMI Calculator (left) + Why Choose Financia (mid) + Financial Freedom (right) */
   .fin-bento-top {
@@ -728,7 +742,35 @@
   </div>
 </div>
 
-<!-- 3. About Financia + Why Choose Us Card -->
+<!-- 3. Scrollable Our Loan Solutions (Right Below Hero Banner, Auto + Manual Scroll, Clickable Cards) -->
+<section class="fin-wrap fin-loans-scroll-wrap" id="loans">
+  <div class="text-center mb-3">
+    <div class="fin-eyebrow">{{ $agency->services_badge ?? 'Our Loan Solutions' }}</div>
+    <h2 style="font-weight:800;font-size:clamp(24px,3.5vw,32px);color:var(--fin-navy);">
+      {{ $agency->services_title ?? 'Choose the Right Loan for Your Life Goals' }}
+    </h2>
+  </div>
+  <div class="fin-loans-scroll" id="finLoansScroll">
+    @foreach($loans as $loan)
+      @php
+        $loanSlug = $loan['slug'] ?? \Illuminate\Support\Str::slug($loan['title'] ?? 'home-loan');
+        $loanDetailUrl = route('website-builder.templates.finance.loan', ['slug' => $loanSlug]);
+      @endphp
+      <a href="{{ $loanDetailUrl }}" class="fin-loan-card">
+        <div class="fin-loan-thumb">
+          <span class="fin-loan-icon-badge"><i class="fa-solid {{ $loan['icon'] ?? 'fa-landmark' }}"></i></span>
+          <img src="{{ resolveWebsiteBuilderImage($loan['image'] ?? 'assets/website_builder/Templates/Finance/loan_home.jpg') }}" alt="{{ $loan['title'] ?? 'Loan' }}">
+        </div>
+        <div class="fin-loan-body">
+          <h4>{{ $loan['title'] ?? 'Loan' }}</h4>
+          <p>{{ $loan['subtitle'] ?? '' }}</p>
+        </div>
+      </a>
+    @endforeach
+  </div>
+</section>
+
+<!-- 4. About Financia + Why Choose Us Card -->
 <section class="fin-wrap">
   <div class="fin-about-grid">
     <div class="fin-about-img">
@@ -757,41 +799,6 @@
         </div>
       @endforeach
     </div>
-  </div>
-</section>
-
-<!-- 4. Our Loan Solutions (Clicking Apply Now opens 5th Reference Detail Page) -->
-<section class="fin-wrap" id="loans">
-  <div class="text-center mb-4">
-    <div class="fin-eyebrow">{{ $agency->services_badge ?? 'Our Loan Solutions' }}</div>
-    <h2 style="font-weight:800;font-size:clamp(24px,3.5vw,32px);color:var(--fin-navy);">
-      {{ $agency->services_title ?? 'Find the Perfect Loan for Your Needs' }}
-    </h2>
-  </div>
-  <div class="fin-loans-grid">
-    @foreach($loans as $loan)
-      @php
-        $loanSlug = $loan['slug'] ?? \Illuminate\Support\Str::slug($loan['title'] ?? 'home-loan');
-        $loanDetailUrl = route('website-builder.templates.finance.loan', ['slug' => $loanSlug]);
-      @endphp
-      <div class="fin-loan-card">
-        <div class="fin-loan-thumb">
-          <span class="fin-loan-icon-badge"><i class="fa-solid {{ $loan['icon'] ?? 'fa-landmark' }}"></i></span>
-          <a href="{{ $loanDetailUrl }}">
-            <img src="{{ resolveWebsiteBuilderImage($loan['image'] ?? 'assets/website_builder/Templates/Finance/loan_home.jpg') }}" alt="{{ $loan['title'] ?? 'Loan' }}">
-          </a>
-        </div>
-        <div class="fin-loan-body">
-          <div>
-            <h4>{{ $loan['title'] ?? 'Loan' }}</h4>
-            <p>{{ $loan['subtitle'] ?? '' }}</p>
-          </div>
-          <a href="{{ $loanDetailUrl }}" class="fin-btn-navy w-100">
-            {{ $loan['btn_text'] ?? 'Apply Now' }} <i class="fa-solid fa-arrow-right"></i>
-          </a>
-        </div>
-      </div>
-    @endforeach
   </div>
 </section>
 
@@ -1071,6 +1078,24 @@
       var diff = e.changedTouches[0].clientX - startX;
       if (Math.abs(diff) > 40) moveFinHero(diff < 0 ? 1 : -1);
     }, { passive: true });
+  })();
+
+  (function() {
+    var box = document.getElementById('finLoansScroll');
+    if (!box) return;
+    var paused = false;
+    box.addEventListener('mouseenter', function() { paused = true; });
+    box.addEventListener('mouseleave', function() { paused = false; });
+    box.addEventListener('touchstart', function() { paused = true; }, { passive: true });
+    box.addEventListener('touchend', function() { setTimeout(function() { paused = false; }, 2000); }, { passive: true });
+    setInterval(function() {
+      if (paused || box.scrollWidth <= box.clientWidth) return;
+      if (box.scrollLeft + box.clientWidth >= box.scrollWidth - 4) {
+        box.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        box.scrollBy({ left: 280, behavior: 'smooth' });
+      }
+    }, 3200);
   })();
 
   var finCurrentRate = {{ (float)($emiLoanTypes[0]['rate'] ?? 10.5) }};
