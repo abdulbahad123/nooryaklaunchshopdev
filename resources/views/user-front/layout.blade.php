@@ -1,6 +1,6 @@
 @php
-  $user = $user ?? (app('user') ?? (object)['username' => 'LaunchShop', 'id' => 1]);
-  $userBs = $userBs ?? (app('userBs') ?? (object)['theme' => 'grocery', 'base_color' => '007bff', 'website_title' => 'LaunchShop', 'is_analytics' => 0, 'preloader_status' => 0]);
+  $user = $user ?? (app('user') ?? (object)['username' => 'EcomBuilder', 'id' => 1]);
+  $userBs = $userBs ?? (app('userBs') ?? (object)['theme' => 'grocery', 'base_color' => '007bff', 'website_title' => 'EcomBuilder', 'is_analytics' => 0, 'preloader_status' => 0]);
   $userCurrentLang = $userCurrentLang ?? (app('userCurrentLang') ?? (object)['code' => 'en', 'rtl' => 0]);
   $packagePermissions = $packagePermissions ?? [];
 @endphp
@@ -13,7 +13,7 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta content='width=device-width, initial-scale=1.0, shrink-to-fit=no' name='viewport' />
 
-  <title>@yield('page-title') | {{ $user->username ?? 'LaunchShop' }} </title>
+  <title>@yield('page-title') | {{ $user->username ?? 'EcomBuilder' }} </title>
   <link rel="icon" href="{{ !empty($userBs->favicon) ? asset('assets/front/img/user/' . $userBs->favicon) : '' }}">
 
   <meta name="description" content="@yield('meta-description')">
@@ -25,8 +25,8 @@
   @php
     $pwaIconVer = !empty($userBs->web_app_image) ? md5($userBs->web_app_image) : (!empty($userBs->logo) ? md5($userBs->logo) : '1');
   @endphp
-  <link rel="manifest" href="/site.webmanifest?u={{ $user->username ?? 'LaunchShop' }}&v={{ $pwaIconVer }}">
-  <link rel="apple-touch-icon" href="/pwa-icon/192?u={{ $user->username ?? 'LaunchShop' }}&v={{ $pwaIconVer }}">
+  <link rel="manifest" href="/site.webmanifest?u={{ $user->username ?? 'EcomBuilder' }}&v={{ $pwaIconVer }}">
+  <link rel="apple-touch-icon" href="/pwa-icon/192?u={{ $user->username ?? 'EcomBuilder' }}&v={{ $pwaIconVer }}">
   <meta name="theme-color" content="#{{ $userBs->base_color ?? '007bff' }}">
 
   {{-- PWA: capture beforeinstallprompt EARLY (fires before DOM ready, before bottom scripts) --}}
@@ -234,7 +234,7 @@
         </div>
         <div class="modal-body p-4" style="font-size: 15.5px; line-height: 1.7; color: #000000; font-weight: 500; background: #ffffff;">
           <p class="mb-0" style="color: #000000 !important; font-size: 15.5px !important; font-weight: 500 !important; line-height: 1.7 !important;">
-            launchshop.in, a brand of Nooryak Technologies, is not liable for the sale of products or materials. We provide complete DIY platform which is used to connect Merchant &amp; buyers, but any transactions or purchases made through our platform are the sole responsibility of the respective sellers and buyers. Please exercise caution and conduct due when engaging in any transactions on our website.
+            EcomBuilder is not liable for the sale of products or materials. We provide a complete DIY platform which is used to connect Merchant &amp; buyers, but any transactions or purchases made through our platform are the sole responsibility of the respective sellers and buyers. Please exercise caution and conduct due diligence when engaging in any transactions on our website.
           </p>
         </div>
         <div class="modal-footer py-2 px-4" style="background: #f8fafc; border-top: 1px solid #e2e8f0;">
@@ -269,7 +269,7 @@
           if (typeof $('#launchshopDisclaimerModal').modal === 'function') {
             $('#launchshopDisclaimerModal').modal('show');
           } else {
-            alert("launchshop.in, a brand of Nooryak Technologies, is not liable for the sale of products or materials. We provide complete DIY platform which is used to connect Merchant & buyers, but any transactions or purchases made through our platform are the sole responsibility of the respective sellers and buyers. Please exercise caution and conduct due when engaging in any transactions on our website.");
+            alert("EcomBuilder is not liable for the sale of products or materials. We provide a complete DIY platform which is used to connect Merchant & buyers, but any transactions or purchases made through our platform are the sole responsibility of the respective sellers and buyers. Please exercise caution and conduct due diligence when engaging in any transactions on our website.");
           }
         });
       }

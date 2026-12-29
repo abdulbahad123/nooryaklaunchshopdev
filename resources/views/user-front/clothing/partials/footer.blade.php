@@ -143,7 +143,8 @@
     <div class="container">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
         <p>{!! replaceBaseUrl($footer->copyright_text ?? null) ?: ('Copyright &copy; ' . date('Y') . ' ' . ($userBs->website_title ?? 'Metroshop') . '. All Rights Reserved.') !!}
-              <span class="powered-by-link"> | Powered by <a href="https://launchshop.in/" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline; font-weight: 600;">launchshop.in</a> | <a href="javascript:void(0)" class="launchshop-disclaimer-trigger" style="color: inherit; text-decoration: underline; font-weight: 600; font-size: 13.5px;"><i class="fal fa-shield-alt mr-1"></i> Disclaimer</a></span> </p>
+              @php $_ebPowered = function_exists('getEcomBuilderPoweredByInfo') ? getEcomBuilderPoweredByInfo() : ['brand_name' => 'EcomBuilder', 'brand_url' => 'https://launchshop.in/', 'is_custom_domain' => false]; @endphp
+              <span class="powered-by-link"> | Powered by <a href="{{ $_ebPowered['brand_url'] }}" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline; font-weight: 600;">{{ $_ebPowered['brand_name'] }}</a>@if(!$_ebPowered['is_custom_domain']) | <a href="javascript:void(0)" class="launchshop-disclaimer-trigger" style="color: inherit; text-decoration: underline; font-weight: 600; font-size: 13.5px;"><i class="fal fa-shield-alt mr-1"></i> Disclaimer</a>@endif</span> </p>
         <p style="font-size:12px;color:rgba(0,0,0,0.4);">
           <i class="fal fa-shield-alt" style="margin-right:6px;"></i>{{ $keywords['Secure Payments'] ?? __('Secure Payments') }}
         </p>

@@ -238,7 +238,8 @@
     <div class="container">
       <div class="row align-items-center justify-content-center">
         <div class="col-12 text-center">
-          <span class="text-muted" style="font-size: 13px;">{!! replaceBaseUrl($copyright_text) !!} <span class="powered-by-link"> | Powered by <a href="https://launchshop.in/" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline; font-weight: 600;">launchshop.in</a> | <a href="javascript:void(0)" class="launchshop-disclaimer-trigger" style="color: inherit; text-decoration: underline; font-weight: 600; font-size: 13.5px;"><i class="fal fa-shield-alt mr-1"></i> Disclaimer</a></span></span>
+          @php $_ebPowered = function_exists('getEcomBuilderPoweredByInfo') ? getEcomBuilderPoweredByInfo() : ['brand_name' => 'EcomBuilder', 'brand_url' => 'https://launchshop.in/', 'is_custom_domain' => false]; @endphp
+          <span class="text-muted" style="font-size: 13px;">{!! replaceBaseUrl($copyright_text) !!} <span class="powered-by-link"> | Powered by <a href="{{ $_ebPowered['brand_url'] }}" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline; font-weight: 600;">{{ $_ebPowered['brand_name'] }}</a>@if(!$_ebPowered['is_custom_domain']) | <a href="javascript:void(0)" class="launchshop-disclaimer-trigger" style="color: inherit; text-decoration: underline; font-weight: 600; font-size: 13.5px;"><i class="fal fa-shield-alt mr-1"></i> Disclaimer</a>@endif</span></span>
         </div>
       </div>
     </div>

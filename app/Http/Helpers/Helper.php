@@ -2834,6 +2834,68 @@ if (!function_exists('format_color')) {
     }
 }
 
+if (!function_exists('getEcomBuilderPoweredByInfo')) {
+    function getEcomBuilderPoweredByInfo(): array
+    {
+        $reqHost = strtolower((string) (request() ? request()->getHost() : ''));
+        $reqHost = preg_replace('/:\d+$/', '', $reqHost);
+
+        $isCustomDomain = (bool) (
+            (app()->bound('is_launchshop_custom_domain') && app('is_launchshop_custom_domain'))
+            || (request() && request()->attributes->get('is_launchshop_custom_domain'))
+        );
+
+        if (!$isCustomDomain && $reqHost !== '') {
+            $isPlatformHost = in_array($reqHost, ['launchshop.in', 'www.launchshop.in', 'localhost', '127.0.0.1'], true)
+                || str_ends_with($reqHost, '.launchshop.in')
+                || str_starts_with($reqHost, 'ecombuilder.')
+                || str_starts_with($reqHost, 'ecom-builder.')
+                || str_starts_with($reqHost, 'launchshop.');
+            if (!$isPlatformHost) {
+                $envHost = strtolower((string) env('WEBSITE_HOST', ''));
+                if ($envHost === '' || ($reqHost !== $envHost && !str_ends_with($reqHost, '.' . $envHost))) {
+                    $isCustomDomain = true;
+                }
+            }
+        }
+
+        $brandUrl = 'https://launchshop.in/';
+        if (str_starts_with($reqHost, 'ecombuilder.') || str_starts_with($reqHost, 'ecom-builder.') || str_starts_with($reqHost, 'launchshop.')) {
+            $normalizedHost = preg_replace('/^(launchshop|ecom-builder)\./i', 'ecombuilder.', $reqHost);
+            $brandUrl = 'https://' . $normalizedHost . '/';
+        } else {
+            try {
+                $currentDb = \Illuminate\Support\Facades\DB::connection()->getDatabaseName();
+                $sassDb = env('DB_SASS_DATABASE', 'sass_admin');
+                if (!empty($currentDb) && !empty($sassDb)) {
+                    $agency = \Illuminate\Support\Facades\DB::selectOne(
+                        "SELECT a.custom_domain, a.slug FROM `{$sassDb}`.agency_products ap INNER JOIN `{$sassDb}`.agencies a ON a.id = ap.agency_id WHERE ap.db_name = ? LIMIT 1",
+                        [$currentDb]
+                    );
+                    if ($agency && !empty($agency->custom_domain)) {
+                        $agencyDomain = preg_replace('#^https?://#i', '', trim((string) $agency->custom_domain));
+                        $agencyDomain = preg_replace('/^www\./i', '', rtrim($agencyDomain, '/'));
+                        if ($agencyDomain !== '') {
+                            $ebHost = str_starts_with(strtolower($agencyDomain), 'ecombuilder.')
+                                ? $agencyDomain
+                                : ('ecombuilder.' . $agencyDomain);
+                            $brandUrl = 'https://' . $ebHost . '/';
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Keep default fallback URL
+            }
+        }
+
+        return [
+            'brand_name' => 'EcomBuilder',
+            'brand_url' => $brandUrl,
+            'is_custom_domain' => $isCustomDomain,
+        ];
+    }
+}
+
 
 
 

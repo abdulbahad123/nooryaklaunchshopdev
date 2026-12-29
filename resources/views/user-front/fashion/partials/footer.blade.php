@@ -277,7 +277,8 @@
         <div>
           <span>
             {!! replaceBaseUrl($footer->copyright_text ?? null) ?: ('&copy; ' . date('Y') . ' ' . ($userBs->website_title ?? 'FASHCLO') . '. All rights reserved.') !!}
-            <span class="powered-by-link"> | Powered by <a href="https://launchshop.in/" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline; font-weight: 600;">launchshop.in</a> | <a href="javascript:void(0)" class="launchshop-disclaimer-trigger" style="color: inherit; text-decoration: underline; font-weight: 600;"><i class="fal fa-shield-alt mr-1"></i> Disclaimer</a></span>
+            @php $_ebPowered = function_exists('getEcomBuilderPoweredByInfo') ? getEcomBuilderPoweredByInfo() : ['brand_name' => 'EcomBuilder', 'brand_url' => 'https://launchshop.in/', 'is_custom_domain' => false]; @endphp
+            <span class="powered-by-link"> | Powered by <a href="{{ $_ebPowered['brand_url'] }}" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline; font-weight: 600;">{{ $_ebPowered['brand_name'] }}</a>@if(!$_ebPowered['is_custom_domain']) | <a href="javascript:void(0)" class="launchshop-disclaimer-trigger" style="color: inherit; text-decoration: underline; font-weight: 600;"><i class="fal fa-shield-alt mr-1"></i> Disclaimer</a>@endif</span>
           </span>
         </div>
       </div>
