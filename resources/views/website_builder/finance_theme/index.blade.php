@@ -250,7 +250,37 @@
     flex-shrink: 0;
   }
 
-  /* 4. Scrollable Our Loan Solutions (Manual + Auto Scroll, Full Clickable Card) */
+  /* 4. Existing Our Loan Solutions Grid */
+  .fin-loans-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-bottom: 44px;
+  }
+  @media (min-width: 576px) { .fin-loans-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 992px) { .fin-loans-grid { grid-template-columns: repeat(4, 1fr); } }
+  .fin-loan-card-grid {
+    background: #FFFFFF;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--fin-border);
+    box-shadow: 0 8px 24px rgba(11, 36, 71, 0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+  }
+  .fin-loan-card-grid:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(11, 36, 71, 0.11); }
+  .fin-loan-card-grid .fin-loan-body {
+    padding: 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+  }
+  .fin-loan-card-grid .fin-loan-body p { margin-bottom: 14px; }
+
+  /* 3b. New Scrollable Strip Below Hero (Manual + Auto Scroll, No Button) */
   .fin-loans-scroll-wrap {
     position: relative;
     margin-bottom: 44px;
@@ -742,12 +772,12 @@
   </div>
 </div>
 
-<!-- 3. Scrollable Our Loan Solutions (Right Below Hero Banner, Auto + Manual Scroll, Clickable Cards) -->
-<section class="fin-wrap fin-loans-scroll-wrap" id="loans">
+<!-- 3. New Scrollable Financial Services Strip Below Hero (Auto + Manual Scroll, Clickable Cards, No Know More Button) -->
+<section class="fin-wrap fin-loans-scroll-wrap">
   <div class="text-center mb-3">
     <div class="fin-eyebrow">{{ $agency->services_badge ?? 'Our Loan Solutions' }}</div>
     <h2 style="font-weight:800;font-size:clamp(24px,3.5vw,32px);color:var(--fin-navy);">
-      {{ $agency->services_title ?? 'Choose the Right Loan for Your Life Goals' }}
+      Choose the Right Loan for Your Life Goals
     </h2>
   </div>
   <div class="fin-loans-scroll" id="finLoansScroll">
@@ -799,6 +829,41 @@
         </div>
       @endforeach
     </div>
+  </div>
+</section>
+
+<!-- 5. Existing Our Loan Solutions Grid (Restored in Original Position) -->
+<section class="fin-wrap" id="loans">
+  <div class="text-center mb-4">
+    <div class="fin-eyebrow">{{ $agency->services_badge ?? 'Our Loan Solutions' }}</div>
+    <h2 style="font-weight:800;font-size:clamp(24px,3.5vw,32px);color:var(--fin-navy);">
+      {{ $agency->services_title ?? 'Find the Perfect Loan for Your Needs' }}
+    </h2>
+  </div>
+  <div class="fin-loans-grid">
+    @foreach($loans as $loan)
+      @php
+        $loanSlug = $loan['slug'] ?? \Illuminate\Support\Str::slug($loan['title'] ?? 'home-loan');
+        $loanDetailUrl = route('website-builder.templates.finance.loan', ['slug' => $loanSlug]);
+      @endphp
+      <div class="fin-loan-card-grid">
+        <div class="fin-loan-thumb">
+          <span class="fin-loan-icon-badge"><i class="fa-solid {{ $loan['icon'] ?? 'fa-landmark' }}"></i></span>
+          <a href="{{ $loanDetailUrl }}">
+            <img src="{{ resolveWebsiteBuilderImage($loan['image'] ?? 'assets/website_builder/Templates/Finance/loan_home.jpg') }}" alt="{{ $loan['title'] ?? 'Loan' }}">
+          </a>
+        </div>
+        <div class="fin-loan-body">
+          <div>
+            <h4>{{ $loan['title'] ?? 'Loan' }}</h4>
+            <p>{{ $loan['subtitle'] ?? '' }}</p>
+          </div>
+          <a href="{{ $loanDetailUrl }}" class="fin-btn-navy w-100">
+            {{ $loan['btn_text'] ?? 'Apply Now' }} <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    @endforeach
   </div>
 </section>
 
