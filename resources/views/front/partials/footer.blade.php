@@ -20,7 +20,7 @@
             <div style="margin-bottom: 8px;">
               <a href="{{ \Illuminate\Support\Facades\Route::has('front.index') ? route('front.index') : url('/') }}">
                 <img class="lazyload" src="{{ $ftrLogoImg }}"
-                  data-src="{{ $ftrLogoImg }}" alt="{{ $bs->website_title ?? 'Logo' }}" style="max-height: 45px; width: auto;">
+                  data-src="{{ $ftrLogoImg }}" alt="{{ $bs->website_title ?? 'Logo' }}" style="max-height: 75px; width: auto;">
               </a>
             </div>
             <p>{{ $bs->footer_text ?? '' }}</p>

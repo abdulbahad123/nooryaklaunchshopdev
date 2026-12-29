@@ -949,8 +949,13 @@
       <div class="container">
         <div class="row gx-xl-5 align-items-center">
           <div class="col-lg-6" data-aos="fade-right">
+            @php
+              $counterImgPath = !empty($counterSection->image) && file_exists(public_path('assets/front/img/counter-section/' . $counterSection->image))
+                  ? asset('assets/front/img/counter-section/' . $counterSection->image)
+                  : asset('images/actvment.png');
+            @endphp
             <div class="about-counter-img-wrap">
-              <img class="lazyload" src="{{ asset('assets/front/img/counter-section/' . @$counterSection->image) }}" alt="achievement">
+              <img class="lazyload" src="{{ $counterImgPath }}" onerror="this.onerror=null;this.src='{{ asset('images/actvment.png') }}'" alt="achievement">
             </div>
           </div>
           <div class="col-lg-6" data-aos="fade-left">
@@ -1086,7 +1091,7 @@
                     <div class="about-blog-img-wrap">
                       <span class="about-blog-badge">{{ $blog->bcategory->name }}</span>
                       <a href="{{ route('front.blogdetails', ['id' => $blog->id, 'slug' => $blog->slug]) }}">
-                        <img class="lazyload" src="{{ asset('assets/front/img/blogs/' . $blog->main_image) }}" alt="blog thumbnail">
+                        <img class="lazyload" src="{{ asset('assets/front/img/blogs/' . $blog->main_image) }}" onerror="this.onerror=null;this.src='{{ asset('images/blog-sm-image.png') }}'" alt="blog thumbnail">
                       </a>
                     </div>
                     <div class="about-blog-content">

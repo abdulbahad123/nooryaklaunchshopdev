@@ -402,7 +402,10 @@
       <div class="row g-4 mb-80 justify-content-center" data-aos="fade-up">
         @php
           $phones = explode(',', str_replace('6374913298', '72007 70351', $be->contact_numbers ?? '72007 70351'));
-          $mails = explode(',', $be->contact_mails ?? '');
+          $rawContactMails = !empty($be->contact_mails) ? $be->contact_mails : 'support@ecombuilder.in';
+          $rawContactMails = str_ireplace(['suppot@launchshop.in', 'support@launchshop.in', 'contact@launchshop.in', 'launchshop.in'], ['support@ecombuilder.in', 'support@ecombuilder.in', 'support@ecombuilder.in', 'ecombuilder.in'], $rawContactMails);
+          $mails = array_values(array_unique(array_filter(array_map('trim', explode(',', $rawContactMails)))));
+          if (empty($mails)) { $mails = ['support@ecombuilder.in']; }
           $addresses = explode(PHP_EOL, $be->contact_addresses ?? '');
         @endphp
         
