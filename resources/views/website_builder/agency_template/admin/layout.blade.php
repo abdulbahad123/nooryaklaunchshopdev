@@ -411,11 +411,12 @@
         $isSalonSpaTheme = ($resolvedRealEstateCheck === 'salon_spa');
         $isGymFitnessTheme = ($resolvedRealEstateCheck === 'gym_fitness');
         $isDoctorClinicTheme = ($resolvedRealEstateCheck === 'doctor_clinic');
+        $isFinanceTheme = ($resolvedRealEstateCheck === 'finance');
         $isEventlyTheme = ($resolvedRealEstateCheck === 'evently');
       @endphp
 
       <div class="collapse {{ $wbIsLocked ? '' : 'show' }} sidebar-sub-menu" id="pagesSubMenu">
-        @if(!$isGymFitnessTheme && !$isDoctorClinicTheme)
+        @if(!$isGymFitnessTheme && !$isDoctorClinicTheme && !$isFinanceTheme)
         <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.home') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.home') ? 'active' : '' }}">
           Home Page
           @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
@@ -459,7 +460,7 @@
           WhatsApp Chatbot Widget
           @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
         </a>
-        @if(!$isDoctorClinicTheme)
+        @if(!$isDoctorClinicTheme && !$isFinanceTheme)
         <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.footer-cta') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.footer-cta') ? 'active' : '' }}">
           Footer CTA Banner
           @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
@@ -492,6 +493,12 @@
         @if($isDoctorClinicTheme)
         <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.doctor_clinic') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.doctor_clinic*') ? 'active' : '' }}">
           <i class="fa-solid fa-stethoscope me-1 text-warning"></i> CarePlus Clinic Studio
+          @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
+        </a>
+        @endif
+        @if($isFinanceTheme)
+        <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.finance') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.finance*') ? 'active' : '' }}">
+          <i class="fa-solid fa-coins me-1 text-warning"></i> Financia Studio
           @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
         </a>
         @endif

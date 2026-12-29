@@ -209,11 +209,29 @@ class FrontendController extends Controller
                     ]
                 );
 
+                WbTemplate::firstOrCreate(
+                    ['slug' => 'finance'],
+                    [
+                        'name'          => 'Financia Finance & Loans',
+                        'slug'          => 'finance',
+                        'category'      => 'Finance, Banking & Loans',
+                        'description'   => 'Modern finance & loan agency template with interactive EMI calculator, loan solutions, growth highlights, workflow steps, FAQs, and loan application leads.',
+                        'preview_image' => asset('assets/website_builder/Templates/Finance/hero_couple.jpg'),
+                        'demo_url'      => route('website-builder.templates.finance'),
+                        'price'         => 0.00,
+                        'is_free'       => true,
+                        'is_featured'   => true,
+                        'is_active'     => true,
+                        'sort_order'    => 10,
+                    ]
+                );
+
                 WbTemplate::where('slug', 'real_estate')->where('name', '!=', 'Elite Real Estate')->update(['name' => 'Elite Real Estate']);
                 WbTemplate::where('slug', 'salon_spa')->where('name', '!=', 'GlowStudio Salon & Spa')->update(['name' => 'GlowStudio Salon & Spa']);
                 WbTemplate::where('slug', 'gym_fitness')->where('name', '!=', 'FitZone Gym & Fitness')->update(['name' => 'FitZone Gym & Fitness']);
                 WbTemplate::where('slug', 'doctor_clinic')->where('name', '!=', 'CarePlus Medical & Healthcare')->update(['name' => 'CarePlus Medical & Healthcare']);
-                WbTemplate::whereIn('slug', ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness', 'doctor_clinic'])->where('price', '>', 0)->update(['price' => 0.00, 'is_free' => true]);
+                WbTemplate::where('slug', 'finance')->where('name', '!=', 'Financia Finance & Loans')->update(['name' => 'Financia Finance & Loans']);
+                WbTemplate::whereIn('slug', ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness', 'doctor_clinic', 'finance'])->where('price', '>', 0)->update(['price' => 0.00, 'is_free' => true]);
             }
         } catch (\Throwable $e) {
             // fail-safe fallback
@@ -281,6 +299,7 @@ class FrontendController extends Controller
         elseif (in_array($rawPurchasedTmpl, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $purchasedSlug = 'salon_spa';
         elseif (in_array($rawPurchasedTmpl, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $purchasedSlug = 'gym_fitness';
         elseif (in_array($rawPurchasedTmpl, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) $purchasedSlug = 'doctor_clinic';
+        elseif (in_array($rawPurchasedTmpl, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'])) $purchasedSlug = 'finance';
         else $purchasedSlug = 'digital_agency';
 
         $purchasedName = [
@@ -293,6 +312,7 @@ class FrontendController extends Controller
             'salon_spa'      => 'GlowStudio Salon & Spa',
             'gym_fitness'    => 'FitZone Gym & Fitness',
             'doctor_clinic'  => 'CarePlus Medical & Healthcare',
+            'finance'        => 'Financia Finance & Loans',
         ][$purchasedSlug] ?? 'Digital Agency';
 
         try {
@@ -457,6 +477,7 @@ class FrontendController extends Controller
             'salon_spa'      => 'GlowStudio Salon & Spa',
             'gym_fitness'    => 'FitZone Gym & Fitness',
             'doctor_clinic'  => 'CarePlus Medical & Healthcare',
+            'finance'        => 'Financia Finance & Loans',
         ];
 
         $templateName = $templateNames[$template] ?? 'Demo';
@@ -740,6 +761,7 @@ class FrontendController extends Controller
         elseif (in_array($rawTmpl, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $templateSlug = 'salon_spa';
         elseif (in_array($rawTmpl, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $templateSlug = 'gym_fitness';
         elseif (in_array($rawTmpl, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) $templateSlug = 'doctor_clinic';
+        elseif (in_array($rawTmpl, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'])) $templateSlug = 'finance';
         else $templateSlug = 'digital_agency';
 
         session(['selected_template' => $templateSlug]);
@@ -1184,6 +1206,7 @@ class FrontendController extends Controller
         elseif (in_array($rawTmpl, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $templateSlug = 'salon_spa';
         elseif (in_array($rawTmpl, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $templateSlug = 'gym_fitness';
         elseif (in_array($rawTmpl, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) $templateSlug = 'doctor_clinic';
+        elseif (in_array($rawTmpl, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'])) $templateSlug = 'finance';
         else $templateSlug = 'digital_agency';
 
         // Fail-safe: if customer already has an existing agency setting or subdomain or purchase with non-default theme
@@ -1198,6 +1221,7 @@ class FrontendController extends Controller
                 elseif (str_contains($subLow, 'salon') || str_contains($subLow, 'spa') || str_contains($subLow, 'glowstudio')) $templateSlug = 'salon_spa';
                 elseif (str_contains($subLow, 'gym') || str_contains($subLow, 'fitness') || str_contains($subLow, 'fitzone')) $templateSlug = 'gym_fitness';
                 elseif (str_contains($subLow, 'doctor') || str_contains($subLow, 'clinic') || str_contains($subLow, 'careplus') || str_contains($subLow, 'medical')) $templateSlug = 'doctor_clinic';
+                elseif (str_contains($subLow, 'financ')) $templateSlug = 'finance';
                 elseif (str_contains($subLow, 'interior')) $templateSlug = 'interior';
                 elseif (str_contains($subLow, 'texigo') || str_contains($subLow, 'taxi')) $templateSlug = 'texigo';
                 elseif (str_contains($subLow, 'construction') || str_contains($subLow, 'build')) $templateSlug = 'construction';
@@ -1215,6 +1239,7 @@ class FrontendController extends Controller
             'salon_spa'      => 'GlowStudio Salon & Spa',
             'gym_fitness'    => 'FitZone Gym & Fitness',
             'doctor_clinic'  => 'CarePlus Medical & Healthcare',
+            'finance'        => 'Financia Finance & Loans',
         ];
         $templateName = $templateNames[$templateSlug] ?? 'Digital Agency';
 
@@ -2294,6 +2319,150 @@ class FrontendController extends Controller
         return back()->with('success', 'Your appointment request has been received! Our CarePlus clinic coordinator will confirm shortly.');
     }
 
+    public function financeTemplate()
+    {
+        session(['selected_template' => 'finance']);
+        $agency = $this->resolveFrontendAgencySetting('finance');
+        $interior = $agency;
+        return view('website_builder.finance_theme.index', compact('agency', 'interior'));
+    }
+
+    public function financeAbout()
+    {
+        $agency = $this->resolveFrontendAgencySetting('finance');
+        $interior = $agency;
+        return view('website_builder.finance_theme.about', compact('agency', 'interior'));
+    }
+
+    public function financeServices()
+    {
+        $agency = $this->resolveFrontendAgencySetting('finance');
+        $interior = $agency;
+        return view('website_builder.finance_theme.services', compact('agency', 'interior'));
+    }
+
+    public function financePortfolio()
+    {
+        $agency = $this->resolveFrontendAgencySetting('finance');
+        $interior = $agency;
+        return view('website_builder.finance_theme.portfolio', compact('agency', 'interior'));
+    }
+
+    public function financeContact()
+    {
+        $agency = $this->resolveFrontendAgencySetting('finance');
+        $interior = $agency;
+        return view('website_builder.finance_theme.contact', compact('agency', 'interior'));
+    }
+
+    public function financeBlogs()
+    {
+        $agency = $this->resolveFrontendAgencySetting('finance');
+        $interior = $agency;
+        return view('website_builder.finance_theme.blogs', compact('agency', 'interior'));
+    }
+
+    public function financeBlogDetail($id)
+    {
+        $agency = $this->resolveFrontendAgencySetting('finance');
+        $interior = $agency;
+        $blogs = $agency->blogs_data ?? [];
+        $blog = null;
+        foreach ($blogs as $bi => $b) {
+            if ((isset($b['id']) && $b['id'] == $id) || ($bi + 1) == $id) {
+                $blog = $b;
+                break;
+            }
+        }
+        if (!$blog && isset($blogs[$id - 1])) {
+            $blog = $blogs[$id - 1];
+        }
+        if (!$blog && !empty($blogs)) {
+            $blog = $blogs[0];
+        }
+        return view('website_builder.finance_theme.blog_detail', compact('agency', 'interior', 'blog'));
+    }
+
+    public function financeApplyLoan(Request $request)
+    {
+        $validated = $request->validate([
+            'name'        => 'required|string|max:255',
+            'email'       => 'required|email|max:255',
+            'phone'       => 'nullable|string|max:50',
+            'loan_type'   => 'required|string|max:255',
+            'loan_amount' => 'nullable|string|max:100',
+            'tenure'      => 'nullable|string|max:100',
+            'notes'       => 'nullable|string|max:1000',
+        ]);
+
+        $subdomain = trim((string) $request->input('subdomain', ''));
+        $customer = null;
+        $agencySetting = null;
+
+        if ($subdomain !== '') {
+            [$customer, $agencySetting] = $this->resolveCustomerAndAgency($subdomain);
+        } elseif (session('wb_customer_id')) {
+            $customer = \App\Models\WebsiteBuilder\WbCustomer::find(session('wb_customer_id'));
+            $agencySetting = \App\Models\WebsiteBuilder\WbAgencySetting::where('customer_id', session('wb_customer_id'))->first();
+        }
+
+        if (!$agencySetting) {
+            $agencySetting = \App\Models\WebsiteBuilder\WbAgencySetting::where('template_type', 'finance')->first()
+                ?? new \App\Models\WebsiteBuilder\WbAgencySetting();
+        }
+
+        if (method_exists($agencySetting, 'isFeatureEnabled') && !$agencySetting->isFeatureEnabled('contact_form', $customer ?? null)) {
+            $msg = 'Loan applications are currently disabled on this plan.';
+            return ($request->ajax() || $request->wantsJson()) ? response()->json(['success' => false, 'message' => $msg], 403) : back()->with('error', $msg);
+        }
+
+        $phone = $validated['phone'] ?? 'Not provided';
+        $amount = $validated['loan_amount'] ?? 'Not specified';
+        $tenure = $validated['tenure'] ?? 'Not specified';
+        $notes = $validated['notes'] ?? '';
+        $subject = 'Loan Application: ' . $validated['loan_type'];
+        $formattedMessage = "Loan Type: {$validated['loan_type']}\nAmount: {$amount}\nTenure: {$tenure}" . ($notes ? "\nNotes: {$notes}" : '');
+
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('wb_inquiries')) {
+                \App\Models\WebsiteBuilder\WbInquiry::create([
+                    'customer_id' => $customer ? $customer->id : ($agencySetting->customer_id ?? null),
+                    'name'        => $validated['name'],
+                    'email'       => $validated['email'],
+                    'phone'       => $phone,
+                    'subject'     => $subject,
+                    'message'     => $formattedMessage,
+                    'status'      => 'new',
+                ]);
+            }
+            if (\Illuminate\Support\Facades\Schema::hasTable('wb_contacts')) {
+                $hasMsgCol = \Illuminate\Support\Facades\Schema::hasColumn('wb_contacts', 'message');
+                $contactPayload = [
+                    'customer_id' => $customer ? $customer->id : ($agencySetting->customer_id ?? null),
+                    'name'        => $validated['name'],
+                    'email'       => $validated['email'],
+                    'phone'       => $phone,
+                    'subject'     => $subject,
+                ];
+                if ($hasMsgCol) {
+                    $contactPayload['message'] = $formattedMessage;
+                }
+                \App\Models\WebsiteBuilder\WbContact::create($contactPayload);
+            }
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Finance loan application save warning: ' . $e->getMessage());
+        }
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Your loan application has been received! Our Financia advisor will contact you shortly.',
+            ]);
+        }
+
+        return back()->with('success', 'Your loan application has been received! Our Financia advisor will contact you shortly.');
+    }
+
     public function salonSpaTemplate()
     {
         session(['selected_template' => 'salon_spa']);
@@ -2652,6 +2821,9 @@ class FrontendController extends Controller
                     'doctorclinic'        => 'doctor_clinic',
                     'careplus'            => 'doctor_clinic',
                     'doctor_clinic_theme' => 'doctor_clinic',
+                    'finance'             => 'finance',
+                    'financia'            => 'finance',
+                    'finance_theme'       => 'finance',
                     'interior'          => 'interior',
                     'interiorcraft'     => 'interior',
                     'interior_template' => 'interior',
@@ -2750,6 +2922,7 @@ class FrontendController extends Controller
                 elseif (in_array($targetTheme, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $targetTheme = 'salon_spa';
                 elseif (in_array($targetTheme, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $targetTheme = 'gym_fitness';
                 elseif (in_array($targetTheme, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) $targetTheme = 'doctor_clinic';
+                elseif (in_array($targetTheme, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'])) $targetTheme = 'finance';
                 elseif (in_array($targetTheme, ['interior', 'interiorcraft', 'interior_template'])) $targetTheme = 'interior';
                 elseif (in_array($targetTheme, ['texigo', 'taxigo', 'texigo_agency', 'taxi', 'tex'])) $targetTheme = 'texigo';
                 elseif (in_array($targetTheme, ['construction', 'buildcraft', 'construction_agency', 'build', 'construction_theme'])) $targetTheme = 'construction';
@@ -3027,6 +3200,7 @@ class FrontendController extends Controller
             elseif (in_array($subLow, ['salon_spa', 'salon-spa', 'salonspa', 'glowstudio', 'salon_spa_theme']) || str_contains($subLow, 'salon') || str_contains($subLow, 'glowstudio')) $targetTemplate = 'salon_spa';
             elseif (in_array($subLow, ['gym_fitness', 'gym-fitness', 'gymfitness', 'fitzone', 'gym_fitness_theme']) || str_contains($subLow, 'gym') || str_contains($subLow, 'fitness') || str_contains($subLow, 'fitzone')) $targetTemplate = 'gym_fitness';
             elseif (in_array($subLow, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'careplus', 'doctor_clinic_theme']) || str_contains($subLow, 'doctor') || str_contains($subLow, 'clinic') || str_contains($subLow, 'careplus') || str_contains($subLow, 'medical')) $targetTemplate = 'doctor_clinic';
+            elseif (in_array($subLow, ['finance', 'financia', 'finance_theme']) || str_contains($subLow, 'financ')) $targetTemplate = 'finance';
             elseif (in_array($subLow, ['interior', 'interiorcraft', 'interior_template']) || str_contains($subLow, 'interior')) $targetTemplate = 'interior';
             elseif (in_array($subLow, ['texigo', 'taxigo', 'texigo_agency', 'taxi']) || str_contains($subLow, 'texigo') || str_contains($subLow, 'taxigo')) $targetTemplate = 'texigo';
             elseif (in_array($subLow, ['construction', 'buildcraft', 'construction_agency']) || str_contains($subLow, 'construction') || str_contains($subLow, 'buildcraft')) $targetTemplate = 'construction';
@@ -3051,6 +3225,7 @@ class FrontendController extends Controller
         elseif (in_array($targetTemplate, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $targetTemplate = 'salon_spa';
         elseif (in_array($targetTemplate, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $targetTemplate = 'gym_fitness';
         elseif (in_array($targetTemplate, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) $targetTemplate = 'doctor_clinic';
+        elseif (in_array($targetTemplate, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'])) $targetTemplate = 'finance';
         else $targetTemplate = 'digital_agency';
 
         // Apply and persist target template to agency settings database
@@ -3064,6 +3239,7 @@ class FrontendController extends Controller
             elseif (in_array($currentAgencyType, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $currentAgencyType = 'salon_spa';
             elseif (in_array($currentAgencyType, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $currentAgencyType = 'gym_fitness';
             elseif (in_array($currentAgencyType, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) $currentAgencyType = 'doctor_clinic';
+            elseif (in_array($currentAgencyType, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'])) $currentAgencyType = 'finance';
             elseif (in_array($currentAgencyType, ['digital_agency', 'agency', 'design_agency', 'agency_template'])) $currentAgencyType = 'digital_agency';
 
             if ($currentAgencyType !== $targetTemplate) {
@@ -3127,6 +3303,11 @@ class FrontendController extends Controller
             return view('website_builder.doctor_clinic_theme.index', compact('interior', 'agency', 'customer', 'subdomain'));
         }
 
+        if (in_array($tmplType, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'])) {
+            $interior = $agency;
+            return view('website_builder.finance_theme.index', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
+
         if (in_array($tmplType, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) {
             return view('website_builder.construction_theme.index', compact('agency', 'customer', 'subdomain'));
         }
@@ -3181,6 +3362,11 @@ class FrontendController extends Controller
             $interior = $agency;
             return view('website_builder.doctor_clinic_theme.about', compact('interior', 'agency', 'customer', 'subdomain'));
         }
+
+        if (in_array($ttype, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'])) {
+            $interior = $agency;
+            return view('website_builder.finance_theme.about', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
         if (in_array($ttype, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) {
             return view('website_builder.construction_theme.about', compact('agency', 'customer', 'subdomain'));
         }
@@ -3231,6 +3417,11 @@ class FrontendController extends Controller
         if (in_array($ttype, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) {
             $interior = $agency;
             return view('website_builder.doctor_clinic_theme.contact', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
+
+        if (in_array($ttype, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'])) {
+            $interior = $agency;
+            return view('website_builder.finance_theme.contact', compact('interior', 'agency', 'customer', 'subdomain'));
         }
         if (in_array($ttype, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) {
             return view('website_builder.construction_theme.contact', compact('agency', 'customer', 'subdomain'));
@@ -3284,6 +3475,11 @@ class FrontendController extends Controller
         if (in_array($ttype, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) {
             $interior = $agency;
             return view('website_builder.doctor_clinic_theme.portfolio', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
+
+        if (in_array($ttype, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'])) {
+            $interior = $agency;
+            return view('website_builder.finance_theme.portfolio', compact('interior', 'agency', 'customer', 'subdomain'));
         }
         if (in_array($ttype, ['construction', 'buildcraft', 'construction_agency', 'construction_theme', 'build'])) {
             return view('website_builder.construction_theme.portfolio', compact('agency', 'customer', 'subdomain'));
@@ -3354,6 +3550,11 @@ class FrontendController extends Controller
             $interior = $agency;
             return view('website_builder.doctor_clinic_theme.services', compact('interior', 'agency', 'customer', 'subdomain'));
         }
+
+        if (in_array($ttype, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'])) {
+            $interior = $agency;
+            return view('website_builder.finance_theme.services', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
         if (in_array($ttype, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi'])) {
             return view('website_builder.texigo_theme.services', compact('agency', 'customer', 'subdomain'));
         }
@@ -3408,6 +3609,11 @@ class FrontendController extends Controller
         if (in_array($ttype, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) {
             $interior = $agency;
             return view('website_builder.doctor_clinic_theme.blogs', compact('interior', 'agency', 'customer', 'subdomain'));
+        }
+
+        if (in_array($ttype, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'])) {
+            $interior = $agency;
+            return view('website_builder.finance_theme.blogs', compact('interior', 'agency', 'customer', 'subdomain'));
         }
         if (in_array($ttype, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi'])) {
             return view('website_builder.texigo_theme.blogs', compact('agency', 'customer', 'subdomain'));
@@ -3501,6 +3707,11 @@ class FrontendController extends Controller
         if (in_array($ttype, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) {
             $interior = $agency;
             return view('website_builder.doctor_clinic_theme.blog_detail', compact('interior', 'agency', 'customer', 'subdomain', 'blog'));
+        }
+
+        if (in_array($ttype, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'])) {
+            $interior = $agency;
+            return view('website_builder.finance_theme.blog_detail', compact('interior', 'agency', 'customer', 'subdomain', 'blog'));
         }
         if (in_array($ttype, ['texigo', 'taxigo', 'texigo_agency', 'texigo_theme', 'taxi'])) {
             return view('website_builder.texigo_theme.blog_detail', compact('agency', 'customer', 'subdomain', 'blog'));
@@ -3974,6 +4185,7 @@ class FrontendController extends Controller
             'salon_spa'      => 'website_builder.salon_spa_theme.policy',
             'gym_fitness'    => 'website_builder.gym_fitness_theme.policy',
             'doctor_clinic'  => 'website_builder.doctor_clinic_theme.policy',
+            'finance'        => 'website_builder.finance_theme.policy',
             'digital_agency' => 'website_builder.agency_template.policy',
         ];
         $view = $templateViewMap[$demoTemplate] ?? 'website_builder.agency_template.policy';
@@ -3986,7 +4198,7 @@ class FrontendController extends Controller
         [$customer, $agency] = $this->resolveCustomerAndAgency($subdomain);
         if ($suspendedView = $this->checkCustomerSubscription($customer, $subdomain)) { return $suspendedView; }
         if (!$agency) {
-            if (in_array($subdomain, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness', 'doctor_clinic', 'demo'])) {
+            if (in_array($subdomain, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness', 'doctor_clinic', 'finance', 'demo'])) {
                 $tmpl = ($subdomain === 'demo') ? 'digital_agency' : $subdomain;
                 $agency = \App\Models\WebsiteBuilder\WbAgencySetting::getDemoDefaults($tmpl);
             } else {
@@ -3997,7 +4209,7 @@ class FrontendController extends Controller
 
         $interior = $agency;
         $evData = $agency;
-        $tmpl = $customer->template_slug ?? $agency->template_slug ?? $agency->template_type ?? (in_array($subdomain, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness', 'doctor_clinic']) ? $subdomain : 'digital_agency');
+        $tmpl = $customer->template_slug ?? $agency->template_slug ?? $agency->template_type ?? (in_array($subdomain, ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness', 'doctor_clinic', 'finance']) ? $subdomain : 'digital_agency');
 
         $templateViewMap = [
             'interior'       => 'website_builder.interior_template.policy',
@@ -4008,6 +4220,7 @@ class FrontendController extends Controller
             'salon_spa'      => 'website_builder.salon_spa_theme.policy',
             'gym_fitness'    => 'website_builder.gym_fitness_theme.policy',
             'doctor_clinic'  => 'website_builder.doctor_clinic_theme.policy',
+            'finance'        => 'website_builder.finance_theme.policy',
             'digital_agency' => 'website_builder.agency_template.policy',
         ];
         $view = $templateViewMap[$tmpl] ?? 'website_builder.agency_template.policy';
@@ -4099,6 +4312,7 @@ class FrontendController extends Controller
             elseif (in_array($rawT, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $tslug = 'salon_spa';
             elseif (in_array($rawT, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $tslug = 'gym_fitness';
             elseif (in_array($rawT, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) $tslug = 'doctor_clinic';
+            elseif (in_array($rawT, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'])) $tslug = 'finance';
 
             // Dynamic theme assignment without hardcoded emails
 

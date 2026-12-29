@@ -68,6 +68,7 @@ class WbAgencySetting extends Model
         'salon_spa_data',
         'gym_fitness_data',
         'doctor_clinic_data',
+        'finance_data',
         'services_badge',
         'services_title',
         'services_subtitle',
@@ -510,6 +511,24 @@ class WbAgencySetting extends Model
         $this->setJsonArrayAttribute('doctor_clinic_data', $value);
     }
 
+    public function getFinanceDataAttribute($value): array
+    {
+        $decoded = self::safeJsonDecodeArray($value ?? ($this->attributes['finance_data'] ?? null));
+        if (empty($decoded)) {
+            $rawSocial = parent::getAttribute('social_links');
+            $social = self::safeJsonDecodeArray($rawSocial);
+            if (!empty($social['_custom_fields']['finance_data'])) {
+                $decoded = self::safeJsonDecodeArray($social['_custom_fields']['finance_data']);
+            }
+        }
+        return $decoded;
+    }
+
+    public function setFinanceDataAttribute($value): void
+    {
+        $this->setJsonArrayAttribute('finance_data', $value);
+    }
+
     public function getTrustBarDataAttribute($value): array
     {
         return self::safeJsonDecodeArray($value ?? ($this->attributes['trust_bar_data'] ?? null));
@@ -634,7 +653,7 @@ class WbAgencySetting extends Model
         'event_highlight_desc', 'event_highlight_btn_text', 'event_highlight_btn_url', 'event_highlight_image',
         'event_highlight_attendees',
         'stats_data', 'about_hero_image', 'hero_image',
-        'fare_calculator_data', 'real_estate_data', 'salon_spa_data', 'gym_fitness_data', 'doctor_clinic_data', 'google_map_api_key', 'google_maps_api_key',
+        'fare_calculator_data', 'real_estate_data', 'salon_spa_data', 'gym_fitness_data', 'doctor_clinic_data', 'finance_data', 'google_map_api_key', 'google_maps_api_key',
         'smtp_host', 'smtp_port', 'smtp_username', 'smtp_password', 'smtp_encryption',
         'contact_receiver_email', 'contact_receiver_subject',
         'recaptcha_site_key', 'recaptcha_secret_key',
@@ -869,6 +888,9 @@ class WbAgencySetting extends Model
                     }
                     if (!\Illuminate\Support\Facades\Schema::hasColumn('wb_agency_settings', 'doctor_clinic_data')) {
                         $table->json('doctor_clinic_data')->nullable();
+                    }
+                    if (!\Illuminate\Support\Facades\Schema::hasColumn('wb_agency_settings', 'finance_data')) {
+                        $table->json('finance_data')->nullable();
                     }
                     if (!\Illuminate\Support\Facades\Schema::hasColumn('wb_agency_settings', 'services_badge')) {
                         $table->string('services_badge')->nullable();
@@ -1311,6 +1333,9 @@ class WbAgencySetting extends Model
         if (in_array($s, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'], true) || str_contains($s, 'doctor') || str_contains($s, 'clinic') || str_contains($s, 'careplus') || str_contains($s, 'medical')) {
             return 'doctor_clinic';
         }
+        if (in_array($s, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'], true) || str_contains($s, 'financ')) {
+            return 'finance';
+        }
         return 'digital_agency';
     }
 
@@ -1326,6 +1351,7 @@ class WbAgencySetting extends Model
             'salon_spa' => ['salon_spa', 'salon-spa', 'salonspa', 'GlowStudio Salon & Spa', 'glowstudio', 'salon_spa_theme', 'salon', 'spa'],
             'gym_fitness' => ['gym_fitness', 'gym-fitness', 'gymfitness', 'FitZone Gym & Fitness', 'fitzone', 'gym_fitness_theme', 'gym', 'fitness'],
             'doctor_clinic' => ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'CarePlus Medical & Healthcare', 'careplus', 'doctor_clinic_theme', 'doctor', 'clinic', 'medical', 'healthcare'],
+            'finance' => ['finance', 'financia', 'Financia Finance & Loans', 'finance_theme', 'financial', 'loan', 'loans'],
             'digital_agency' => ['digital_agency', 'Digital Agency', 'digital agency', 'agency', 'design_agency', 'agency_template'],
         ];
         return $map[$type] ?? [$type];
@@ -1815,6 +1841,12 @@ class WbAgencySetting extends Model
                     $this->doctor_clinic_data = $dcArr;
                     $dirty = true;
                 }
+            }
+        }
+        if ($theme === 'finance') {
+            if (empty($this->finance_data)) {
+                $this->finance_data = $dummy->finance_data;
+                $dirty = true;
             }
         }
         if ($theme === 'evently') {
@@ -3815,6 +3847,8 @@ class WbAgencySetting extends Model
             return self::createGymFitnessDefaultInstance($customerId);
         } elseif (in_array($templateType, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) {
             return self::createDoctorClinicDefaultInstance($customerId);
+        } elseif (in_array($templateType, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'])) {
+            return self::createFinanceDefaultInstance($customerId);
         }
         return self::createDefaultInstance($customerId);
     }
@@ -4785,7 +4819,6 @@ class WbAgencySetting extends Model
 
         return $setting;
     }
-
     public static function createDoctorClinicDefaultInstance($customerId = null): self
     {
         $setting = new self();
@@ -5027,6 +5060,235 @@ class WbAgencySetting extends Model
         return $setting;
     }
 
+    public static function createFinanceDefaultInstance($customerId = null): self
+    {
+        $setting = new self();
+        $setting->customer_id = $customerId;
+        $setting->template_type = 'finance';
+        $setting->site_title = 'Financia';
+        $setting->email = 'support@financia.com';
+        $setting->phone = '1800-123-4567';
+        $setting->address = '123 Finance Avenue, New Delhi, 110001';
+        $setting->footer_about = 'Your trusted financial partner for a brighter and more secure future.';
+        $setting->copyright_text = '© ' . date('Y') . ' Financia. All Rights Reserved.';
+        $setting->primary_color = '#0B2447';
+        $setting->secondary_color = '#F4C44E';
+        $setting->accent_color = '#19376D';
+
+        $setting->hero_title = "Your Financial\nGoals, Our Priority";
+        $setting->hero_subtitle = 'Get the right loan, at the right time, with the best rates. Plan. Borrow. Grow.';
+        $setting->hero_image = 'assets/website_builder/Templates/Finance/hero_couple.jpg';
+        $setting->hero_primary_btn_text = 'Apply for a Loan';
+        $setting->hero_primary_btn_url = '#apply-loan';
+        $setting->hero_secondary_btn_text = 'Watch Video';
+        $setting->hero_secondary_btn_url = '#how-it-works';
+
+        $setting->about_badge = 'About Financia';
+        $setting->about_title = 'Building a Stronger Financial Future Together';
+        $setting->about_desc_1 = 'At Financia, we believe in empowering individuals and businesses with simple, transparent and reliable financial solutions. Whether it\'s a personal loan, home loan or business growth, we\'re here to support your dreams.';
+        $setting->about_image = 'assets/website_builder/Templates/Finance/about_building.jpg';
+
+        $setting->services_badge = 'Our Loan Solutions';
+        $setting->services_title = 'Find the Perfect Loan for Your Needs';
+        $setting->services_subtitle = 'Flexible loan products tailored for homeowners, drivers, professionals, and growing businesses.';
+
+        $setting->stats_data = [
+            ['icon' => 'fa-shield-check', 'number' => 'Trusted by', 'label' => '5M+ Customers'],
+            ['icon' => 'fa-star', 'number' => '4.8/5', 'label' => 'Customer Rating'],
+            ['icon' => 'fa-handshake', 'number' => '15+ Years', 'label' => 'of Excellence'],
+            ['icon' => 'fa-landmark', 'number' => '100+ Branches', 'label' => 'Across India'],
+        ];
+
+        $setting->finance_data = [
+            'logo_tagline' => 'Grow Together',
+            'header_cta_text' => 'Apply Now',
+            'hero_bullets' => [
+                'Low Interest Rates',
+                'Fast & Easy Process',
+                'Flexible Repayment',
+            ],
+            'why_choose_card_title' => 'Why Choose Us?',
+            'why_choose_card_items' => [
+                ['icon' => 'fa-percent', 'title' => 'Competitive Interest Rates'],
+                ['icon' => 'fa-file-check', 'title' => '100% Transparent Process'],
+                ['icon' => 'fa-bolt', 'title' => 'Quick Approval'],
+                ['icon' => 'fa-headset', 'title' => 'Dedicated Support'],
+                ['icon' => 'fa-sliders', 'title' => 'Flexible Options'],
+            ],
+            'loan_solutions' => [
+                [
+                    'title' => 'Home Loan',
+                    'subtitle' => 'Turn your dream home into reality',
+                    'icon' => 'fa-house',
+                    'image' => 'assets/website_builder/Templates/Finance/loan_home.jpg',
+                    'btn_text' => 'Apply Now',
+                    'rate' => '8.5',
+                ],
+                [
+                    'title' => 'Car Loan',
+                    'subtitle' => 'Drive your dream car with ease',
+                    'icon' => 'fa-car',
+                    'image' => 'assets/website_builder/Templates/Finance/loan_car.png',
+                    'btn_text' => 'Apply Now',
+                    'rate' => '9.2',
+                ],
+                [
+                    'title' => 'Personal Loan',
+                    'subtitle' => "For life's important goals",
+                    'icon' => 'fa-user',
+                    'image' => 'assets/website_builder/Templates/Finance/loan_personal.jpg',
+                    'btn_text' => 'Apply Now',
+                    'rate' => '10.8',
+                ],
+                [
+                    'title' => 'Business Loan',
+                    'subtitle' => 'Grow your business without limits',
+                    'icon' => 'fa-briefcase',
+                    'image' => 'assets/website_builder/Templates/Finance/loan_business.jpg',
+                    'btn_text' => 'Apply Now',
+                    'rate' => '11.5',
+                ],
+            ],
+            'emi_badge' => 'EMI Calculator',
+            'emi_title' => "Calculate Your EMI\nin Seconds",
+            'emi_subtitle' => 'Plan better. Borrow smarter.',
+            'emi_image' => 'assets/website_builder/Templates/Finance/emi_calc_house.jpg',
+            'emi_btn_text' => 'Calculate EMI',
+            'emi_default_amount' => 500000,
+            'emi_default_tenure' => 5,
+            'emi_loan_types' => [
+                ['label' => 'Home Loan', 'rate' => 10.5],
+                ['label' => 'Car Loan', 'rate' => 9.5],
+                ['label' => 'Personal Loan', 'rate' => 12.0],
+            ],
+            'growth_badge' => 'Why Choose Financia?',
+            'growth_title' => 'Your Growth Partner',
+            'growth_features' => [
+                ['icon' => 'fa-percent', 'title' => 'Lowest Interest Rates'],
+                ['icon' => 'fa-bolt', 'title' => 'Instant Approval'],
+                ['icon' => 'fa-shield-halved', 'title' => '100% Secure & Transparent'],
+                ['icon' => 'fa-headset', 'title' => 'Dedicated Support'],
+                ['icon' => 'fa-calendar-check', 'title' => 'Flexible Repayment'],
+                ['icon' => 'fa-handshake', 'title' => 'No Hidden Charges'],
+            ],
+            'offer_badge' => 'Special Offer',
+            'offer_title' => "Get Up to\n₹5 Lakhs\nInstantly!",
+            'offer_subtitle' => 'Your goals, our support.',
+            'offer_btn_text' => 'Apply Now',
+            'offer_image' => 'assets/website_builder/Templates/Finance/offer_money_bag.jpg',
+            'workflow_badge' => 'How It Works',
+            'workflow_title' => 'A Simple & Hassle-Free Process',
+            'workflow_tag' => "Easy Steps.\nBig Possibilities.",
+            'workflow_steps' => [
+                ['icon' => 'fa-file-lines', 'title' => 'Fill the Online Application'],
+                ['icon' => 'fa-circle-check', 'title' => 'Get Instant Approval'],
+                ['icon' => 'fa-cloud-arrow-up', 'title' => 'Upload Documents (Securely)'],
+                ['icon' => 'fa-handshake', 'title' => 'Receive Your Funds directly'],
+            ],
+            'impact_badge' => 'Our Impact',
+            'impact_title' => 'A Legacy of Trust & Growth',
+            'impact_stats' => [
+                ['icon' => 'fa-users', 'value' => '5M+', 'label' => 'Happy Customers'],
+                ['icon' => 'fa-trophy', 'value' => '15+', 'label' => 'Years of Excellence'],
+                ['icon' => 'fa-award', 'value' => '100+', 'label' => 'Branches'],
+            ],
+            'faq_title' => 'Frequently Asked Questions',
+            'faq_subtitle' => 'Find answers to common queries',
+            'faq_image' => 'assets/website_builder/Templates/Finance/faq_man.jpg',
+            'faqs' => [
+                ['q' => 'What is the minimum salary required for a loan?', 'a' => 'Salaried applicants with a minimum monthly income of ₹20,000 and self-employed professionals with 2+ years of business continuity are eligible to apply.'],
+                ['q' => 'How long does loan approval take?', 'a' => 'Digital eligibility checks are instant, and final approval with document verification typically completes within 24 to 48 hours.'],
+                ['q' => 'Can I prepay my loan?', 'a' => 'Yes! We offer flexible part-prepayment and foreclosure options with minimal or zero charges depending on your loan product.'],
+            ],
+            'newsletter_title' => 'Subscribe to Our Newsletter',
+            'newsletter_subtitle' => 'Get the latest updates, offers and financial tips.',
+            'newsletter_btn_text' => 'Subscribe',
+        ];
+
+        $setting->testimonials_data = [
+            [
+                'name' => 'Priya Sharma',
+                'role' => 'Home Loan Customer',
+                'rating' => 5,
+                'quote' => 'Financia made my home loan process so easy! The team was supportive and the interest rate was the best I could find.',
+                'comment' => 'Financia made my home loan process so easy! The team was supportive and the interest rate was the best I could find.',
+                'avatar' => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=300&auto=format&fit=crop',
+            ],
+            [
+                'name' => 'Rahul Verma',
+                'role' => 'Business Loan Customer',
+                'rating' => 5,
+                'quote' => 'Fast disbursal and completely transparent terms. Expanded my retail warehouse without any paperwork stress.',
+                'comment' => 'Fast disbursal and completely transparent terms. Expanded my retail warehouse without any paperwork stress.',
+                'avatar' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=300&auto=format&fit=crop',
+            ],
+            [
+                'name' => 'Ananya Iyer',
+                'role' => 'Car Loan Customer',
+                'rating' => 5,
+                'quote' => 'Approved within hours at a great rate. The EMI calculator helped me pick the exact tenure for my budget.',
+                'comment' => 'Approved within hours at a great rate. The EMI calculator helped me pick the exact tenure for my budget.',
+                'avatar' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=300&auto=format&fit=crop',
+            ],
+            [
+                'name' => 'Vikram Mehta',
+                'role' => 'Personal Loan Customer',
+                'rating' => 5,
+                'quote' => 'Zero hidden charges and responsive support from application to disbursal. Truly a trustworthy partner.',
+                'comment' => 'Zero hidden charges and responsive support from application to disbursal. Truly a trustworthy partner.',
+                'avatar' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=300&auto=format&fit=crop',
+            ],
+        ];
+
+        $setting->blogs_data = [
+            [
+                'id' => 1,
+                'title' => '5 Smart Tips to Plan Your Home Loan',
+                'category' => 'Home Loans',
+                'date' => 'Apr 25, 2025',
+                'author' => 'Financia Advisory',
+                'image' => 'assets/website_builder/Templates/Finance/loan_home.jpg',
+                'excerpt' => 'Improve your credit score, compare fixed vs floating rates, and choose the right EMI tenure before applying.',
+                'content' => 'Planning a home loan starts with checking your credit score, budgeting a 20% down payment, and using our EMI calculator to balance monthly affordability with total interest.',
+            ],
+            [
+                'id' => 2,
+                'title' => 'How to Build a Stronger Financial Future',
+                'category' => 'Financial Planning',
+                'date' => 'Apr 20, 2025',
+                'author' => 'Financia Advisory',
+                'image' => 'assets/website_builder/Templates/Finance/about_building.jpg',
+                'excerpt' => 'Simple habits for emergency savings, smart borrowing, and long-term wealth building.',
+                'content' => 'Building long-term financial security relies on keeping your debt-to-income ratio healthy, automating savings, and choosing transparent credit products.',
+            ],
+            [
+                'id' => 3,
+                'title' => 'Business Loan vs Overdraft: Which Fits Your Growth?',
+                'category' => 'Business Finance',
+                'date' => 'Apr 15, 2025',
+                'author' => 'Financia Advisory',
+                'image' => 'assets/website_builder/Templates/Finance/loan_business.jpg',
+                'excerpt' => 'Understand when a term business loan beats working capital credit for equipment and expansion.',
+                'content' => 'Term business loans offer predictable EMIs for expansion and machinery, while flexible credit lines cover seasonal inventory spikes.',
+            ],
+        ];
+
+        $setting->social_links = [
+            'facebook' => 'https://facebook.com',
+            'linkedin' => 'https://linkedin.com',
+            'youtube' => 'https://youtube.com',
+            'twitter' => 'https://x.com',
+            'instagram' => 'https://instagram.com',
+        ];
+
+        $setting->enable_call_btn = true;
+        $setting->call_phone_number = '1800-123-4567';
+        $setting->enable_whatsapp_btn = true;
+        $setting->whatsapp_number = '+911800123456';
+
+        return $setting;
+    }
+
     public function applyTemplateDefaults($templateType = 'digital_agency', $force = false): self
     {
         $templateType = strtolower(trim($templateType));
@@ -5046,6 +5308,8 @@ class WbAgencySetting extends Model
             $templateType = 'gym_fitness';
         } elseif (in_array($templateType, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) {
             $templateType = 'doctor_clinic';
+        } elseif (in_array($templateType, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'])) {
+            $templateType = 'finance';
         } elseif (in_array($templateType, ['digital_agency', 'agency', 'design_agency', 'agency_template'])) {
             $templateType = 'digital_agency';
         } else {
@@ -5061,6 +5325,7 @@ class WbAgencySetting extends Model
         elseif (in_array($currentType, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $currentType = 'salon_spa';
         elseif (in_array($currentType, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $currentType = 'gym_fitness';
         elseif (in_array($currentType, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) $currentType = 'doctor_clinic';
+        elseif (in_array($currentType, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'])) $currentType = 'finance';
         elseif (in_array($currentType, ['digital_agency', 'agency', 'design_agency', 'agency_template'])) $currentType = 'digital_agency';
 
         // If not forced, heal theme defaults while strictly preserving user customizations!
@@ -5238,6 +5503,10 @@ class WbAgencySetting extends Model
 
         if (!empty($dummy->doctor_clinic_data) && (empty($this->doctor_clinic_data) || $force)) {
             $this->doctor_clinic_data = $dummy->doctor_clinic_data;
+        }
+
+        if (!empty($dummy->finance_data) && (empty($this->finance_data) || $force)) {
+            $this->finance_data = $dummy->finance_data;
         }
 
         if (!empty($dummy->fare_calculator_data) && (empty($this->fare_calculator_data) || $force)) {

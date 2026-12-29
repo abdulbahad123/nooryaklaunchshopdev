@@ -118,6 +118,17 @@ $wbRoutesGroup = function () {
     Route::post('/templates/doctor-clinic/book-appointment', [FrontendController::class, 'doctorClinicBookAppointment'])->name('templates.doctor_clinic.book_appointment');
     Route::post('/templates/doctor-clinic/contact', [FrontendController::class, 'agencyContactSubmit'])->name('templates.doctor_clinic.contact.submit');
 
+    // Finance Theme (Financia)
+    Route::get('/templates/finance', [FrontendController::class, 'financeTemplate'])->name('templates.finance');
+    Route::get('/templates/finance/about', [FrontendController::class, 'financeAbout'])->name('templates.finance.about');
+    Route::get('/templates/finance/services', [FrontendController::class, 'financeServices'])->name('templates.finance.services');
+    Route::get('/templates/finance/portfolio', [FrontendController::class, 'financePortfolio'])->name('templates.finance.portfolio');
+    Route::get('/templates/finance/contact', [FrontendController::class, 'financeContact'])->name('templates.finance.contact');
+    Route::get('/templates/finance/blogs', [FrontendController::class, 'financeBlogs'])->name('templates.finance.blogs');
+    Route::get('/templates/finance/blog/{id}', [FrontendController::class, 'financeBlogDetail'])->name('templates.finance.blog');
+    Route::post('/templates/finance/apply-loan', [FrontendController::class, 'financeApplyLoan'])->name('templates.finance.apply_loan');
+    Route::post('/templates/finance/contact', [FrontendController::class, 'agencyContactSubmit'])->name('templates.finance.contact.submit');
+
     Route::post('/templates/purchase', [FrontendController::class, 'processTemplatePurchase'])->name('templates.purchase');
 
     // Backward Compatibility Redirects & Route Aliases
@@ -173,6 +184,10 @@ $wbRoutesGroup = function () {
     Route::get('/agency-admin/doctor-clinic/item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'doctorClinicItemForm'])->name('agency-admin.doctor_clinic.item');
     Route::post('/agency-admin/doctor-clinic/item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'saveDoctorClinicItem'])->name('agency-admin.doctor_clinic.item.save');
     Route::delete('/agency-admin/doctor-clinic/item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'deleteDoctorClinicItem'])->name('agency-admin.doctor_clinic.item.delete');
+    Route::get('/agency-admin/finance', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'financePage'])->name('agency-admin.finance');
+    Route::get('/agency-admin/finance/item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'financeItemForm'])->name('agency-admin.finance.item');
+    Route::post('/agency-admin/finance/item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'saveFinanceItem'])->name('agency-admin.finance.item.save');
+    Route::delete('/agency-admin/finance/item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'deleteFinanceItem'])->name('agency-admin.finance.item.delete');
     Route::get('/agency-admin/section-item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'sectionItemForm'])->name('agency-admin.section_item');
     Route::post('/agency-admin/section-item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'saveSectionItem'])->name('agency-admin.section_item.save');
     Route::delete('/agency-admin/section-item', [\App\Http\Controllers\WebsiteBuilder\AgencyAdminController::class, 'deleteSectionItem'])->name('agency-admin.section_item.delete');
@@ -326,6 +341,7 @@ $wbRoutesGroup = function () {
     Route::get('/templates/salon-spa/policy/{slug}', [FrontendController::class, 'agencyPolicy'])->name('templates.salon_spa.policy');
     Route::get('/templates/gym-fitness/policy/{slug}', [FrontendController::class, 'agencyPolicy'])->name('templates.gym_fitness.policy');
     Route::get('/templates/doctor-clinic/policy/{slug}', [FrontendController::class, 'agencyPolicy'])->name('templates.doctor_clinic.policy');
+    Route::get('/templates/finance/policy/{slug}', [FrontendController::class, 'agencyPolicy'])->name('templates.finance.policy');
     Route::get('/{subdomain}/policy/{slug}', [FrontendController::class, 'viewSubdomainPolicy'])->name('subdomain.policy');
 };
 

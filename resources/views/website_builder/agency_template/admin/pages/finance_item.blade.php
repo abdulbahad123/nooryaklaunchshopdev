@@ -1,0 +1,83 @@
+@extends('website_builder.agency_template.admin.layout')
+
+@section('content')
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">{{ $index !== null ? 'Edit' : 'Add' }} {{ ucwords(str_replace('_', ' ', $kind)) }}</h4>
+    <a href="{{ route('website-builder.agency-admin.finance') }}" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-arrow-left me-1"></i> Back to Financia Studio</a>
+</div>
+
+<form action="{{ route('website-builder.agency-admin.finance.item.save') }}" method="POST" enctype="multipart/form-data" class="card border-0 shadow-sm rounded-4 p-4">
+    @csrf
+    <input type="hidden" name="kind" value="{{ $kind }}">
+    @if($index !== null)
+        <input type="hidden" name="index" value="{{ $index }}">
+    @endif
+
+    <div class="row g-3">
+        @if($kind === 'emi_type')
+            <div class="col-md-6">
+                <label class="form-label fw-bold small">Loan Type Label *</label>
+                <input type="text" name="item[label]" class="form-control" value="{{ $item['label'] ?? '' }}" required placeholder="e.g. Home Loan">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold small">Annual Interest Rate (%) *</label>
+                <input type="number" step="0.1" name="item[rate]" class="form-control" value="{{ $item['rate'] ?? '10.5' }}" required>
+            </div>
+        @elseif($kind === 'faq')
+            <div class="col-12">
+                <label class="form-label fw-bold small">Question *</label>
+                <input type="text" name="item[q]" class="form-control" value="{{ $item['q'] ?? '' }}" required>
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-bold small">Answer *</label>
+                <textarea name="item[a]" rows="3" class="form-control" required>{{ $item['a'] ?? '' }}</textarea>
+            </div>
+        @elseif($kind === 'impact_stat')
+            <div class="col-md-4">
+                <label class="form-label fw-bold small">Value *</label>
+                <input type="text" name="item[value]" class="form-control" value="{{ $item['value'] ?? '' }}" required placeholder="e.g. 5M+">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-bold small">Label *</label>
+                <input type="text" name="item[label]" class="form-control" value="{{ $item['label'] ?? '' }}" required placeholder="e.g. Happy Customers">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-bold small">FontAwesome Icon</label>
+                <input type="text" name="item[icon]" class="form-control" value="{{ $item['icon'] ?? 'fa-users' }}">
+            </div>
+        @else
+            <div class="col-md-6">
+                <label class="form-label fw-bold small">Title *</label>
+                <input type="text" name="item[title]" class="form-control" value="{{ $item['title'] ?? '' }}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold small">FontAwesome Icon</label>
+                <input type="text" name="item[icon]" class="form-control" value="{{ $item['icon'] ?? 'fa-check' }}" placeholder="e.g. fa-house">
+            </div>
+            @if($kind === 'loan_solution')
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small">Subtitle</label>
+                    <input type="text" name="item[subtitle]" class="form-control" value="{{ $item['subtitle'] ?? '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small">Button Text</label>
+                    <input type="text" name="item[btn_text]" class="form-control" value="{{ $item['btn_text'] ?? 'Apply Now' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small">Interest Rate (%)</label>
+                    <input type="text" name="item[rate]" class="form-control" value="{{ $item['rate'] ?? '9.5' }}">
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-bold small">Card Image</label>
+                    <input type="file" name="image_file" class="form-control" accept="image/*">
+                </div>
+            @endif
+        @endif
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary fw-bold px-4">Save Item</button>
+        <a href="{{ route('website-builder.agency-admin.finance') }}" class="btn btn-light">Cancel</a>
+    </div>
+</form>
+@endsection

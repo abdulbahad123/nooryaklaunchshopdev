@@ -131,9 +131,22 @@ class TemplateController extends Controller
                         'is_active'     => true,
                         'sort_order'    => 9,
                     ],
+                    [
+                        'slug'          => 'finance',
+                        'name'          => 'Financia Finance & Loans',
+                        'category'      => 'Finance, Banking & Loans',
+                        'description'   => 'Modern finance & loan agency template with interactive EMI calculator, loan solutions, growth highlights, workflow steps, FAQs, and loan application leads.',
+                        'preview_image' => 'assets/website_builder/Templates/Finance/hero_couple.jpg',
+                        'demo_url'      => route('website-builder.templates.finance'),
+                        'price'         => 0.00,
+                        'is_free'       => true,
+                        'is_featured'   => true,
+                        'is_active'     => true,
+                        'sort_order'    => 10,
+                    ],
                 ];
 
-                $officialSlugs = ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness', 'doctor_clinic'];
+                $officialSlugs = ['digital_agency', 'interior', 'texigo', 'construction', 'evently', 'real_estate', 'salon_spa', 'gym_fitness', 'doctor_clinic', 'finance'];
 
                 // Automatically purge obsolete dummy/starter templates across all agency tenant databases
                 WbTemplate::whereNotIn('slug', $officialSlugs)->delete();

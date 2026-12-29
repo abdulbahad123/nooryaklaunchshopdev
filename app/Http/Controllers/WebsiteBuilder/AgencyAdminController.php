@@ -50,6 +50,9 @@ class AgencyAdminController extends Controller
         if (in_array($s, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'], true) || str_contains($s, 'doctor') || str_contains($s, 'clinic') || str_contains($s, 'careplus') || str_contains($s, 'medical')) {
             return 'doctor_clinic';
         }
+        if (in_array($s, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'], true) || str_contains($s, 'financ')) {
+            return 'finance';
+        }
         return 'digital_agency';
     }
 
@@ -898,6 +901,170 @@ class AgencyAdminController extends Controller
         }
 
         return redirect()->route('website-builder.agency-admin.doctor_clinic')
+            ->with('success', 'Item removed successfully!');
+    }
+
+    public function financePage()
+    {
+        $agency = $this->getAgencySetting();
+        $activeTheme = self::normalizeTemplateSlug($agency->template_type ?? session('demo_template', 'digital_agency'));
+        if ($activeTheme !== 'finance') {
+            return redirect()->route('website-builder.agency-admin.index')
+                ->with('error', 'Finance & Loans settings are only available for the Financia theme.');
+        }
+        $customer = $this->getAuthenticatedCustomer();
+        $liveUrl = $this->getLiveUrl($customer);
+        return view('website_builder.agency_template.admin.pages.finance', compact('agency', 'customer', 'liveUrl'));
+    }
+
+    public function financeItemForm(Request $request)
+    {
+        $agency = $this->getAgencySetting();
+        $activeTheme = self::normalizeTemplateSlug($agency->template_type ?? session('demo_template', 'digital_agency'));
+        if ($activeTheme !== 'finance') {
+            return redirect()->route('website-builder.agency-admin.index')
+                ->with('error', 'Finance & Loans settings are only available for the Financia theme.');
+        }
+        $keyMap = [
+            'loan_solution'  => 'loan_solutions',
+            'why_item'       => 'why_choose_card_items',
+            'emi_type'       => 'emi_loan_types',
+            'growth_feature' => 'growth_features',
+            'workflow_step'  => 'workflow_steps',
+            'impact_stat'    => 'impact_stats',
+            'faq'            => 'faqs',
+        ];
+        $rawKind = $request->query('kind', 'loan_solution');
+        $kind = array_key_exists($rawKind, $keyMap) ? $rawKind : 'loan_solution';
+        $index = $request->has('index') && $request->query('index') !== '' ? (int) $request->query('index') : null;
+
+        $fd = WbAgencySetting::safeJsonDecodeArray($agency->finance_data);
+        $defaults = WbAgencySetting::createFinanceDefaultInstance()->finance_data;
+        $key = $keyMap[$kind];
+        $list = !empty($fd[$key]) ? $fd[$key] : ($defaults[$key] ?? []);
+        $item = ($index !== null && isset($list[$index])) ? $list[$index] : [];
+        $customer = $this->getAuthenticatedCustomer();
+        $liveUrl = $this->getLiveUrl($customer);
+        return view('website_builder.agency_template.admin.pages.finance_item', compact('agency', 'customer', 'liveUrl', 'kind', 'index', 'item'));
+    }
+
+    public function saveFinanceItem(Request $request)
+    {
+        if (session('wb_demo_admin')) {
+            return redirect()->back()->with('error', 'Demo Admin is read-only. Please sign in with a customer account to save changes.');
+        }
+        $setting = $this->getAgencySetting();
+        $keyMap = [
+            'loan_solution'  => 'loan_solutions',
+            'why_item'       => 'why_choose_card_items',
+            'emi_type'       => 'emi_loan_types',
+            'growth_feature' => 'growth_features',
+            'workflow_step'  => 'workflow_steps',
+            'impact_stat'    => 'impact_stats',
+            'faq'            => 'faqs',
+        ];
+        $rawKind = $request->input('kind', 'loan_solution');
+        $kind = array_key_exists($rawKind, $keyMap) ? $rawKind : 'loan_solution';
+        $index = $request->filled('index') ? (int) $request->input('index') : null;
+
+        $fd = WbAgencySetting::safeJsonDecodeArray($setting->finance_data);
+        $defaults = WbAgencySetting::createFinanceDefaultInstance()->finance_data;
+        $key = $keyMap[$kind];
+        $list = !empty($fd[$key]) ? array_values($fd[$key]) : ($defaults[$key] ?? []);
+
+        $itemData = $request->input('item', []);
+        if (!is_array($itemData)) $itemData = [];
+        if ($index !== null && isset($list[$index]) && is_array($list[$index])) {
+            $itemData = array_merge($list[$index], $itemData);
+        }
+
+        if ($request->hasFile('image_file')) {
+            $f = $request->file('image_file');
+            if ($f && $f->isValid()) {
+                $dest = public_path('uploads/website_builder');
+                if (!file_exists($dest)) @mkdir($dest, 0775, true);
+                $fname = 'fin_' . $kind . '_' . time() . '_' . rand(100, 999) . '.' . $f->getClientOriginalExtension();
+                $f->move($dest, $fname);
+                $itemData['image'] = 'uploads/website_builder/' . $fname;
+            }
+        }
+
+        if ($index !== null && isset($list[$index])) {
+            $list[$index] = $itemData;
+        } else {
+            $list[] = $itemData;
+        }
+        $fd[$key] = array_values($list);
+        $setting->finance_data = $fd;
+
+        $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+        if (!isset($curSocial['_custom_fields']) || !is_array($curSocial['_custom_fields'])) {
+            $curSocial['_custom_fields'] = [];
+        }
+        $curSocial['_custom_fields']['finance_data'] = $fd;
+        $setting->social_links = $curSocial;
+
+        try {
+            $setting->save();
+        } catch (\Throwable $e) {
+            WbAgencySetting::ensureColumnsExist();
+            $setting->save();
+        }
+        try {
+            $dbCols = \Illuminate\Support\Facades\Schema::getColumnListing('wb_agency_settings');
+            if (in_array('finance_data', $dbCols, true)) {
+                \Illuminate\Support\Facades\DB::table('wb_agency_settings')
+                    ->where('id', $setting->id)
+                    ->update(['finance_data' => json_encode($fd)]);
+            }
+        } catch (\Throwable $e) {}
+
+        return redirect()->route('website-builder.agency-admin.finance')
+            ->with('success', ucfirst(str_replace('_', ' ', $kind)) . ' saved successfully!');
+    }
+
+    public function deleteFinanceItem(Request $request)
+    {
+        if (session('wb_demo_admin')) {
+            return redirect()->back()->with('error', 'Demo Admin is read-only.');
+        }
+        $setting = $this->getAgencySetting();
+        $keyMap = [
+            'loan_solution'  => 'loan_solutions',
+            'why_item'       => 'why_choose_card_items',
+            'emi_type'       => 'emi_loan_types',
+            'growth_feature' => 'growth_features',
+            'workflow_step'  => 'workflow_steps',
+            'impact_stat'    => 'impact_stats',
+            'faq'            => 'faqs',
+        ];
+        $rawKind = $request->input('kind', 'loan_solution');
+        $kind = array_key_exists($rawKind, $keyMap) ? $rawKind : 'loan_solution';
+        $index = (int) $request->input('index', -1);
+
+        $fd = WbAgencySetting::safeJsonDecodeArray($setting->finance_data);
+        $defaults = WbAgencySetting::createFinanceDefaultInstance()->finance_data;
+        $key = $keyMap[$kind];
+        $list = !empty($fd[$key]) ? array_values($fd[$key]) : ($defaults[$key] ?? []);
+        if (isset($list[$index])) {
+            unset($list[$index]);
+            $fd[$key] = array_values($list);
+            $setting->finance_data = $fd;
+            $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+            $curSocial['_custom_fields']['finance_data'] = $fd;
+            $setting->social_links = $curSocial;
+            $setting->save();
+            try {
+                $dbCols = \Illuminate\Support\Facades\Schema::getColumnListing('wb_agency_settings');
+                if (in_array('finance_data', $dbCols, true)) {
+                    \Illuminate\Support\Facades\DB::table('wb_agency_settings')
+                        ->where('id', $setting->id)
+                        ->update(['finance_data' => json_encode($fd)]);
+                }
+            } catch (\Throwable $e) {}
+        }
+
+        return redirect()->route('website-builder.agency-admin.finance')
             ->with('success', 'Item removed successfully!');
     }
 
@@ -1871,6 +2038,35 @@ class AgencyAdminController extends Controller
                 $curSocial['_custom_fields'] = [];
             }
             $curSocial['_custom_fields']['doctor_clinic_data'] = $mergedDc;
+            $setting->social_links = $curSocial;
+        }
+        if ($request->has('finance_data') || $request->has('finance_data_present')) {
+            $existingFd = WbAgencySetting::safeJsonDecodeArray($setting->finance_data);
+            $fdInput = $request->input('finance_data', []);
+            if (!is_array($fdInput)) $fdInput = [];
+            if (isset($fdInput['hero_bullets_text'])) {
+                $fdInput['hero_bullets'] = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $fdInput['hero_bullets_text']))));
+                unset($fdInput['hero_bullets_text']);
+            }
+            $mergedFd = array_merge($existingFd, $fdInput);
+            foreach (['finance_emi_image' => 'emi_image', 'finance_offer_image' => 'offer_image', 'finance_faq_image' => 'faq_image'] as $fileInput => $fdKey) {
+                if ($request->hasFile($fileInput)) {
+                    $file = $request->file($fileInput);
+                    if ($file && $file->isValid()) {
+                        $dest = public_path('uploads/website_builder');
+                        if (!file_exists($dest)) @mkdir($dest, 0775, true);
+                        $fname = 'fin_' . $fdKey . '_' . time() . '_' . rand(100, 999) . '.' . $file->getClientOriginalExtension();
+                        $file->move($dest, $fname);
+                        $mergedFd[$fdKey] = 'uploads/website_builder/' . $fname;
+                    }
+                }
+            }
+            $setting->finance_data = $mergedFd;
+            $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+            if (!isset($curSocial['_custom_fields']) || !is_array($curSocial['_custom_fields'])) {
+                $curSocial['_custom_fields'] = [];
+            }
+            $curSocial['_custom_fields']['finance_data'] = $mergedFd;
             $setting->social_links = $curSocial;
         }
         if ($request->has('services_data') || $request->has('services_data_present')) {

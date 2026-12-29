@@ -1629,6 +1629,7 @@
         $isSalonSpa     = in_array($tmpl->slug, ['salon_spa', 'salon-spa', 'salonspa', 'glowstudio']);
         $isGymFitness   = in_array($tmpl->slug, ['gym_fitness', 'gym-fitness', 'gymfitness', 'fitzone']);
         $isDoctorClinic = in_array($tmpl->slug, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'careplus']);
+        $isFinance      = in_array($tmpl->slug, ['finance', 'financia', 'finance_theme']);
 
         if ($isConstruction) {
             $demoUrl = route('website-builder.templates.construction');
@@ -1670,6 +1671,11 @@
             $previewImg = asset('assets/website_builder/Templates/Doctor_clinic/hero_banner.webp');
             $badgeText = 'MEDICAL & CLINIC';
             $badgeBg = '#0066CC';
+        } elseif ($isFinance) {
+            $demoUrl = route('website-builder.templates.finance');
+            $previewImg = asset('assets/website_builder/Templates/Finance/hero_couple.jpg');
+            $badgeText = 'FINANCE & LOANS';
+            $badgeBg = '#0B2447';
         } else {
             $demoUrl = route('website-builder.templates.digital_agency');
             $previewImg = asset('assets/website_builder/Templates/Digital_agency/hero_banner.png');
@@ -1804,11 +1810,6 @@
 
       @php
         $comingSoonDesigns = [
-          [
-            'name' => 'Coming Soon',
-            'desc' => 'A brand-new professionally designed template is launching soon.',
-            'image' => asset('assets/website_builder/wb_card_restaurant.png'),
-          ],
           [
             'name' => 'Coming Soon',
             'desc' => 'A brand-new professionally designed template is launching soon.',

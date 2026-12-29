@@ -643,6 +643,10 @@
                     'title' => 'CarePlus Medical & Healthcare Theme',
                     'image' => asset('assets/website_builder/Templates/Doctor_clinic/hero_banner.webp'),
                 ],
+                'finance' => [
+                    'title' => 'Financia Finance & Loans Theme',
+                    'image' => asset('assets/website_builder/Templates/Finance/hero_couple.jpg'),
+                ],
             ];
             $currTmplKey = strtolower(trim($templateSlug ?? ''));
             if (in_array($currTmplKey, ['interior', 'interiorcraft', 'interior_template'])) $currTmplKey = 'interior';
@@ -653,6 +657,7 @@
             elseif (in_array($currTmplKey, ['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'])) $currTmplKey = 'salon_spa';
             elseif (in_array($currTmplKey, ['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'])) $currTmplKey = 'gym_fitness';
             elseif (in_array($currTmplKey, ['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'])) $currTmplKey = 'doctor_clinic';
+            elseif (in_array($currTmplKey, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'])) $currTmplKey = 'finance';
             else $currTmplKey = 'digital_agency';
 
             $currTmpl = $tmplMap[$currTmplKey] ?? $tmplMap['digital_agency'];
@@ -1917,6 +1922,9 @@
       else if (['evently', 'evently_theme', 'event', 'events'].indexOf(pslug) !== -1) pslug = 'evently';
       else if (['real_estate', 'realestate', 'real-estate', 'elitenest', 'real_estate_theme', 'real_estate_agency'].indexOf(pslug) !== -1) pslug = 'real_estate';
       else if (['salon_spa', 'salon-spa', 'salonspa', 'salon', 'spa', 'glowstudio', 'salon_spa_theme'].indexOf(pslug) !== -1) pslug = 'salon_spa';
+      else if (['gym_fitness', 'gym-fitness', 'gymfitness', 'gym', 'fitness', 'fitzone', 'gym_fitness_theme'].indexOf(pslug) !== -1) pslug = 'gym_fitness';
+      else if (['doctor_clinic', 'doctor-clinic', 'doctorclinic', 'doctor', 'clinic', 'medical', 'healthcare', 'careplus', 'doctor_clinic_theme'].indexOf(pslug) !== -1) pslug = 'doctor_clinic';
+      else if (['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans'].indexOf(pslug) !== -1) pslug = 'finance';
       else pslug = 'digital_agency';
 
       var tmplTitles = {
@@ -1926,7 +1934,10 @@
         'construction': 'BuildCraft Construction Theme',
         'evently': 'Evently Theme',
         'real_estate': 'Elite Real Estate Theme',
-        'salon_spa': 'GlowStudio Salon & Spa Theme'
+        'salon_spa': 'GlowStudio Salon & Spa Theme',
+        'gym_fitness': 'FitZone Gym & Fitness Theme',
+        'doctor_clinic': 'CarePlus Medical & Healthcare Theme',
+        'finance': 'Financia Finance & Loans Theme'
       };
       var tmplImages = {
         'digital_agency': '{{ asset("assets/website_builder/Templates/Digital_agency/hero_banner.png") }}',
@@ -1935,7 +1946,10 @@
         'construction': '{{ asset("assets/website_builder/Templates/Construction_agency/construction_herobanner.png") }}',
         'evently': 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800&auto=format&fit=crop',
         'real_estate': '{{ asset("assets/website_builder/Templates/Real_estate/herobanner_realestate.webp") }}',
-        'salon_spa': '{{ asset("assets/website_builder/Templates/Salon_spa/hero_bride.jpg") }}'
+        'salon_spa': '{{ asset("assets/website_builder/Templates/Salon_spa/hero_bride.jpg") }}',
+        'gym_fitness': '{{ asset("assets/website_builder/Templates/Gym_fitness/hero_fitness.jpg") }}',
+        'doctor_clinic': '{{ asset("assets/website_builder/Templates/Doctor_clinic/hero_banner.webp") }}',
+        'finance': '{{ asset("assets/website_builder/Templates/Finance/hero_couple.jpg") }}'
       };
 
       selectTemplate(pslug, tmplTitles[pslug] || 'Digital Agency Theme', tmplImages[pslug] || '', true);
