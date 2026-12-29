@@ -11676,19 +11676,26 @@ iframe[id^="tawkchat-"],
    TASK 2: LARGE SCREEN CONTAINER MIN-WIDTH 1300px & UNRESTRICTED SCROLL
    ============================================================ */
 html {
-    overflow-y: scroll !important;
-    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overflow-x: clip !important;
     height: auto !important;
     min-height: 100% !important;
+    scroll-behavior: auto !important;
 }
 
 body {
     overflow-y: visible !important;
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
     height: auto !important;
     min-height: 100% !important;
     position: relative !important;
-    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+}
+
+section,
+.swiper,
+.swiper-wrapper {
+    touch-action: pan-y;
 }
 
 .hero-rocket-container,

@@ -162,19 +162,20 @@
 
   <style>
     html {
-      overflow-y: scroll !important;
-      overflow-x: hidden !important;
+      overflow-x: clip !important;
+      overflow-y: auto !important;
       max-width: 100% !important;
       width: 100% !important;
-      scroll-behavior: smooth;
+      scroll-behavior: auto !important;
     }
 
     body {
+      overflow-x: clip !important;
       overflow-y: visible !important;
-      overflow-x: hidden !important;
       max-width: 100% !important;
       width: 100% !important;
       position: relative !important;
+      touch-action: pan-y !important;
     }
 
     .main-wrapper,
@@ -184,8 +185,9 @@
     section,
     header,
     footer {
-      overflow-x: hidden !important;
+      overflow-x: clip !important;
       max-width: 100% !important;
+      touch-action: pan-y;
     }
   </style>
 

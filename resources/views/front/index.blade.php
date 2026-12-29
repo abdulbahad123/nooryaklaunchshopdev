@@ -1733,7 +1733,9 @@
     function guaranteeScroll() {
       document.documentElement.style.removeProperty('overflow');
       document.body.style.removeProperty('overflow');
-      document.documentElement.style.overflowY = 'scroll';
+      document.documentElement.style.overflowX = 'clip';
+      document.body.style.overflowX = 'clip';
+      document.documentElement.style.overflowY = 'auto';
       document.body.style.overflowY = 'visible';
       document.documentElement.style.height = 'auto';
       document.body.style.height = 'auto';
