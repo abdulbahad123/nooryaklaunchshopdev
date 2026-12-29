@@ -1844,9 +1844,56 @@ class WbAgencySetting extends Model
             }
         }
         if ($theme === 'finance') {
-            if (empty($this->finance_data)) {
+            $siteLow = strtolower((string) ($this->site_title ?? ''));
+            $heroTitleLow = strtolower((string) ($this->hero_title ?? ''));
+            $heroImgLow = strtolower((string) ($this->hero_image ?? ''));
+            $isWrongThemeData = str_contains($siteLow, 'elitenest') || str_contains($siteLow, 'careplus') || str_contains($siteLow, 'fitzone') || str_contains($siteLow, 'glowstudio')
+                || str_contains($heroTitleLow, 'health') || str_contains($heroTitleLow, 'property') || str_contains($heroTitleLow, 'fitness') || str_contains($heroTitleLow, 'salon')
+                || str_contains($heroImgLow, 'doctor_clinic') || str_contains($heroImgLow, 'real_estate') || str_contains($heroImgLow, 'gym_fitness') || str_contains($heroImgLow, 'salon_spa');
+
+            if ($isWrongThemeData || empty($this->site_title)) {
+                $this->site_title = $dummy->site_title;
+                $this->email = $dummy->email;
+                $this->phone = $dummy->phone;
+                $this->address = $dummy->address;
+                $this->footer_about = $dummy->footer_about;
+                $this->copyright_text = $dummy->copyright_text;
+                $this->hero_title = $dummy->hero_title;
+                $this->hero_subtitle = $dummy->hero_subtitle;
+                $this->hero_image = $dummy->hero_image;
+                $this->about_badge = $dummy->about_badge;
+                $this->about_title = $dummy->about_title;
+                $this->about_desc_1 = $dummy->about_desc_1;
+                $this->about_image = $dummy->about_image;
+                $this->services_badge = $dummy->services_badge;
+                $this->services_title = $dummy->services_title;
+                $this->stats_data = $dummy->stats_data;
+                $this->testimonials_data = $dummy->testimonials_data;
+                $this->blogs_data = $dummy->blogs_data;
                 $this->finance_data = $dummy->finance_data;
                 $dirty = true;
+            } elseif (empty($this->finance_data)) {
+                $this->finance_data = $dummy->finance_data;
+                $dirty = true;
+            } else {
+                $fdArr = self::safeJsonDecodeArray($this->finance_data);
+                $fdChanged = false;
+                if (empty($fdArr['hero_slides'])) {
+                    $fdArr['hero_slides'] = $dummy->finance_data['hero_slides'];
+                    $fdChanged = true;
+                }
+                if (empty($fdArr['emi_bg_image'])) {
+                    $fdArr['emi_bg_image'] = $dummy->finance_data['emi_bg_image'];
+                    $fdChanged = true;
+                }
+                if (empty($fdArr['offer_bg_image'])) {
+                    $fdArr['offer_bg_image'] = $dummy->finance_data['offer_bg_image'];
+                    $fdChanged = true;
+                }
+                if ($fdChanged) {
+                    $this->finance_data = $fdArr;
+                    $dirty = true;
+                }
             }
         }
         if ($theme === 'evently') {
@@ -4819,6 +4866,7 @@ class WbAgencySetting extends Model
 
         return $setting;
     }
+
     public static function createDoctorClinicDefaultInstance($customerId = null): self
     {
         $setting = new self();
@@ -5077,7 +5125,7 @@ class WbAgencySetting extends Model
 
         $setting->hero_title = "Your Financial\nGoals, Our Priority";
         $setting->hero_subtitle = 'Get the right loan, at the right time, with the best rates. Plan. Borrow. Grow.';
-        $setting->hero_image = 'assets/website_builder/Templates/Finance/hero_couple.jpg';
+        $setting->hero_image = 'assets/website_builder/Templates/Finance/Blue Home Showcase Banner.png';
         $setting->hero_primary_btn_text = 'Apply for a Loan';
         $setting->hero_primary_btn_url = '#apply-loan';
         $setting->hero_secondary_btn_text = 'Watch Video';
@@ -5102,6 +5150,23 @@ class WbAgencySetting extends Model
         $setting->finance_data = [
             'logo_tagline' => 'Grow Together',
             'header_cta_text' => 'Apply Now',
+            'hero_slides' => [
+                [
+                    'title' => "Your Financial\nGoals, Our Priority",
+                    'subtitle' => 'Get the right loan, at the right time, with the best rates. Plan. Borrow. Grow.',
+                    'image' => 'assets/website_builder/Templates/Finance/Blue Home Showcase Banner.png',
+                ],
+                [
+                    'title' => "Turn Your Dream\nHome Into Reality",
+                    'subtitle' => 'Low-interest home loans with instant digital approval and flexible tenures up to 20 years.',
+                    'image' => 'assets/website_builder/Templates/Finance/Modern Villa Blue Gradient Banner.png',
+                ],
+                [
+                    'title' => "Plan Better.\nBorrow Smarter.",
+                    'subtitle' => 'Transparent personal, car, and business financing built for growing Indian families.',
+                    'image' => 'assets/website_builder/Templates/Finance/Optimistic Family Home Banner.png',
+                ],
+            ],
             'hero_bullets' => [
                 'Low Interest Rates',
                 'Fast & Easy Process',
@@ -5153,6 +5218,7 @@ class WbAgencySetting extends Model
             'emi_title' => "Calculate Your EMI\nin Seconds",
             'emi_subtitle' => 'Plan better. Borrow smarter.',
             'emi_image' => 'assets/website_builder/Templates/Finance/emi_calc_house.jpg',
+            'emi_bg_image' => 'assets/website_builder/Templates/Finance/emicalculateback.png',
             'emi_btn_text' => 'Calculate EMI',
             'emi_default_amount' => 500000,
             'emi_default_tenure' => 5,
@@ -5176,6 +5242,7 @@ class WbAgencySetting extends Model
             'offer_subtitle' => 'Your goals, our support.',
             'offer_btn_text' => 'Apply Now',
             'offer_image' => 'assets/website_builder/Templates/Finance/offer_money_bag.jpg',
+            'offer_bg_image' => 'assets/website_builder/Templates/Finance/financialfreedonbg.png',
             'workflow_badge' => 'How It Works',
             'workflow_title' => 'A Simple & Hassle-Free Process',
             'workflow_tag' => "Easy Steps.\nBig Possibilities.",

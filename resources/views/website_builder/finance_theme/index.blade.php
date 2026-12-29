@@ -97,23 +97,77 @@
     transition: background 0.2s;
   }
   .fin-btn-outline-white:hover { background: rgba(255,255,255,0.14); color: #fff; }
-  .fin-hero-img-wrap {
+  .fin-hero-slider {
     position: relative;
     border-radius: 22px;
     padding: 6px;
-    background: linear-gradient(135deg, var(--fin-gold) 0%, rgba(255,255,255,0.18) 100%);
+    background: linear-gradient(135deg, var(--fin-gold) 0%, rgba(255,255,255,0.22) 100%);
     box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
   }
-  .fin-hero-img-wrap img {
-    width: 100%;
-    height: 260px;
-    object-fit: cover;
+  .fin-hero-track {
+    display: flex;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     border-radius: 17px;
+    overflow: hidden;
+  }
+  .fin-hero-slide {
+    min-width: 100%;
+    position: relative;
+  }
+  .fin-hero-slide img {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
     display: block;
+    border-radius: 17px;
   }
   @media (min-width: 768px) {
-    .fin-hero-img-wrap img { height: 350px; }
+    .fin-hero-slide img { height: 360px; }
   }
+  .fin-hero-dots {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 7px;
+    z-index: 4;
+    background: rgba(7, 25, 54, 0.55);
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+  .fin-hero-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.45);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .fin-hero-dot.active { width: 22px; background: var(--fin-gold); }
+  .fin-hero-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(7, 25, 54, 0.65);
+    color: #FFFFFF;
+    border: 1px solid rgba(255,255,255,0.25);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 4;
+    transition: background 0.2s;
+  }
+  .fin-hero-arrow:hover { background: var(--fin-gold); color: var(--fin-navy-dark); }
+  .fin-hero-arrow.prev { left: 14px; }
+  .fin-hero-arrow.next { right: 14px; }
 
   /* 2. Floating 4-Stat Trust Bar (Image 1) */
   .fin-stats-bar-wrap {
@@ -267,7 +321,9 @@
     .fin-bento-top { grid-template-columns: 1.25fr 1.15fr 0.85fr; align-items: stretch; }
   }
   .fin-emi-card {
-    background: linear-gradient(145deg, #092042 0%, #103263 100%);
+    background-color: #092042;
+    background-size: cover;
+    background-position: center;
     color: #FFFFFF;
     border-radius: 20px;
     padding: 22px;
@@ -373,7 +429,9 @@
   .fin-growth-tile span { font-size: 12px; font-weight: 700; color: var(--fin-navy); line-height: 1.25; display: block; }
 
   .fin-offer-card {
-    background: linear-gradient(155deg, #071936 0%, #103263 100%);
+    background-color: #071936;
+    background-size: cover;
+    background-position: center;
     color: #FFFFFF;
     border-radius: 20px;
     padding: 22px;
@@ -598,19 +656,27 @@
   $aboutUrl = $isSubdomainView ? url('/about') : route('website-builder.templates.finance.about');
   $blogBaseUrl = $isSubdomainView ? url('/blog') : url('/templates/finance/blog');
 
-  $heroTitleLines = preg_split('/\r\n|\r|\n/', trim((string)($agency->hero_title ?? "Your Financial\nGoals, Our Priority")));
+  $heroSlides = !empty($fd['hero_slides']) && is_array($fd['hero_slides']) ? array_values($fd['hero_slides']) : [
+      ['title' => $agency->hero_title ?? "Your Financial\nGoals, Our Priority", 'subtitle' => $agency->hero_subtitle ?? '', 'image' => 'assets/website_builder/Templates/Finance/Blue Home Showcase Banner.png'],
+      ['title' => "Turn Your Dream\nHome Into Reality", 'subtitle' => 'Low-interest home loans with instant digital approval and flexible tenures.', 'image' => 'assets/website_builder/Templates/Finance/Modern Villa Blue Gradient Banner.png'],
+      ['title' => "Plan Better.\nBorrow Smarter.", 'subtitle' => 'Transparent personal, car, and business financing built for growing families.', 'image' => 'assets/website_builder/Templates/Finance/Optimistic Family Home Banner.png'],
+  ];
+  $firstSlide = $heroSlides[0];
+  $heroTitleLines = preg_split('/\r\n|\r|\n/', trim((string)($firstSlide['title'] ?? $agency->hero_title ?? "Your Financial\nGoals, Our Priority")));
+  $emiBgUrl = str_replace(' ', '%20', resolveWebsiteBuilderImage($fd['emi_bg_image'] ?? 'assets/website_builder/Templates/Finance/emicalculateback.png'));
+  $offerBgUrl = str_replace(' ', '%20', resolveWebsiteBuilderImage($fd['offer_bg_image'] ?? 'assets/website_builder/Templates/Finance/financialfreedonbg.png'));
 @endphp
 
-<!-- 1. Hero Section -->
+<!-- 1. Hero Section with Smooth Banner Slider -->
 <section class="fin-hero">
   <div class="fin-wrap">
     <div class="fin-hero-grid">
       <div>
-        <h1>
+        <h1 id="finHeroTitle">
           {{ $heroTitleLines[0] ?? 'Your Financial' }}<br>
           <span class="hl-gold">{{ $heroTitleLines[1] ?? 'Goals, Our Priority' }}</span>
         </h1>
-        <p class="fin-hero-sub">{{ $agency->hero_subtitle ?? 'Get the right loan, at the right time, with the best rates. Plan. Borrow. Grow.' }}</p>
+        <p class="fin-hero-sub" id="finHeroSub">{{ $firstSlide['subtitle'] ?? $agency->hero_subtitle ?? 'Get the right loan, at the right time, with the best rates. Plan. Borrow. Grow.' }}</p>
         <div class="fin-hero-bullets">
           @foreach(($fd['hero_bullets'] ?? ['Low Interest Rates', 'Fast & Easy Process', 'Flexible Repayment']) as $b)
             <span><i class="fa-solid fa-circle-check"></i> {{ $b }}</span>
@@ -626,8 +692,23 @@
         </div>
       </div>
       <div>
-        <div class="fin-hero-img-wrap">
-          <img src="{{ resolveWebsiteBuilderImage($agency->hero_image ?? 'assets/website_builder/Templates/Finance/hero_couple.jpg') }}" alt="Financia Hero">
+        <div class="fin-hero-slider" id="finHeroSlider">
+          <div class="fin-hero-track" id="finHeroTrack">
+            @foreach($heroSlides as $sIdx => $slide)
+              <div class="fin-hero-slide">
+                <img src="{{ str_replace(' ', '%20', resolveWebsiteBuilderImage($slide['image'] ?? 'assets/website_builder/Templates/Finance/Blue Home Showcase Banner.png')) }}" alt="Financia Slide {{ $sIdx + 1 }}">
+              </div>
+            @endforeach
+          </div>
+          @if(count($heroSlides) > 1)
+            <button type="button" class="fin-hero-arrow prev" onclick="moveFinHero(-1)" aria-label="Previous Slide"><i class="fa-solid fa-chevron-left"></i></button>
+            <button type="button" class="fin-hero-arrow next" onclick="moveFinHero(1)" aria-label="Next Slide"><i class="fa-solid fa-chevron-right"></i></button>
+            <div class="fin-hero-dots" id="finHeroDots">
+              @foreach($heroSlides as $sIdx => $slide)
+                <button type="button" class="fin-hero-dot {{ $sIdx === 0 ? 'active' : '' }}" onclick="goFinHero({{ $sIdx }})" aria-label="Slide {{ $sIdx + 1 }}"></button>
+              @endforeach
+            </div>
+          @endif
         </div>
       </div>
     </div>
@@ -709,8 +790,8 @@
 <!-- 5. Image 2 Bento: EMI Calculator + Growth Partner + Special Offer -->
 <section class="fin-wrap" id="emi-calculator">
   <div class="fin-bento-top">
-    <!-- EMI Calculator (Image 2 UI) -->
-    <div class="fin-emi-card">
+    <!-- EMI Calculator (Image 2 UI + Custom Background) -->
+    <div class="fin-emi-card" style="background-image: linear-gradient(145deg, rgba(9,32,66,0.88), rgba(16,50,99,0.82)), url('{{ $emiBgUrl }}');">
       <div class="fin-emi-top">
         <div>
           <span class="fin-pill-badge" style="background:rgba(244,196,78,0.18);color:var(--fin-gold);">
@@ -790,8 +871,8 @@
       </div>
     </div>
 
-    <!-- Special Offer Card -->
-    <div class="fin-offer-card">
+    <!-- Special Offer Card (Custom Background) -->
+    <div class="fin-offer-card" style="background-image: linear-gradient(155deg, rgba(7,25,54,0.86), rgba(16,50,99,0.82)), url('{{ $offerBgUrl }}');">
       <div>
         <span class="fin-pill-badge" style="background:rgba(244,196,78,0.2);color:var(--fin-gold);">{{ $fd['offer_badge'] ?? 'Special Offer' }}</span>
         <h3 style="font-weight:800;font-size:23px;line-height:1.22;margin-bottom:8px;">
@@ -947,6 +1028,56 @@
 
 @section('scripts')
 <script>
+  var finHeroSlides = @json($heroSlides);
+  var finHeroIdx = 0;
+  var finHeroTimer = null;
+
+  function renderFinHero() {
+    var track = document.getElementById('finHeroTrack');
+    if (track) track.style.transform = 'translateX(-' + (finHeroIdx * 100) + '%)';
+    document.querySelectorAll('#finHeroDots .fin-hero-dot').forEach(function(d, idx) {
+      d.classList.toggle('active', idx === finHeroIdx);
+    });
+    var s = finHeroSlides[finHeroIdx] || {};
+    var titleEl = document.getElementById('finHeroTitle');
+    var subEl = document.getElementById('finHeroSub');
+    if (titleEl && s.title) {
+      var parts = String(s.title).split(/\r?\n/);
+      titleEl.innerHTML = (parts[0] || '') + '<br><span class="hl-gold">' + (parts[1] || '') + '</span>';
+    }
+    if (subEl && s.subtitle) subEl.textContent = s.subtitle;
+  }
+  function moveFinHero(dir) {
+    if (!finHeroSlides.length) return;
+    finHeroIdx = (finHeroIdx + dir + finHeroSlides.length) % finHeroSlides.length;
+    renderFinHero();
+    resetFinHeroAuto();
+  }
+  function goFinHero(idx) {
+    finHeroIdx = idx;
+    renderFinHero();
+    resetFinHeroAuto();
+  }
+  function resetFinHeroAuto() {
+    if (finHeroTimer) clearInterval(finHeroTimer);
+    if (finHeroSlides.length > 1) {
+      finHeroTimer = setInterval(function() { moveFinHero(1); }, 4500);
+    }
+  }
+  resetFinHeroAuto();
+
+  // Touch swipe support on mobile for hero slider
+  (function() {
+    var slider = document.getElementById('finHeroSlider');
+    if (!slider) return;
+    var startX = 0;
+    slider.addEventListener('touchstart', function(e) { startX = e.touches[0].clientX; }, { passive: true });
+    slider.addEventListener('touchend', function(e) {
+      var diff = e.changedTouches[0].clientX - startX;
+      if (Math.abs(diff) > 40) moveFinHero(diff < 0 ? 1 : -1);
+    }, { passive: true });
+  })();
+
   var finCurrentRate = {{ (float)($emiLoanTypes[0]['rate'] ?? 10.5) }};
   function selectEmiType(btn) {
     document.querySelectorAll('#finEmiTabs .fin-emi-tab').forEach(function(b) { b.classList.remove('active'); });
