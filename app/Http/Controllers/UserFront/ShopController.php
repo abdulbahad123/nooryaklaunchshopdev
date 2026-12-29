@@ -464,7 +464,7 @@ class ShopController extends Controller
 
 
 
-        $data['uLang'] = $userCurrentLang->id;
+        $data['uLang'] = $uLang;
         $items = UserItem::join('user_item_contents', 'user_items.id', '=', 'user_item_contents.item_id')
             ->leftJoin('user_item_categories', 'user_item_categories.id', '=', 'user_item_contents.category_id')
             ->leftJoin('user_item_sub_categories', 'user_item_sub_categories.id', '=', 'user_item_contents.subcategory_id')
@@ -500,6 +500,7 @@ class ShopController extends Controller
             })
             ->select(
                 'user_items.*',
+                'user_items.id as item_id',
                 // Alias all content columns to prevent user_item_contents.id from overwriting user_items.id
                 'user_item_contents.id as content_id',
                 'user_item_contents.item_id as content_item_id',
@@ -541,7 +542,7 @@ class ShopController extends Controller
             ->where('user_items.user_id', $user->id)
             ->paginate(12);
 
-        if ($items->isEmpty()) {
+        if ($items->isEmpty() && !$category && !$subcategory && !$keyword && !$rating && !$variants && !$on_sale && $min === null && $max === null) {
             $items = UserItem::join('user_item_contents', 'user_items.id', '=', 'user_item_contents.item_id')
                 ->leftJoin('user_item_categories', 'user_item_categories.id', '=', 'user_item_contents.category_id')
                 ->leftJoin('user_item_sub_categories', 'user_item_sub_categories.id', '=', 'user_item_contents.subcategory_id')
@@ -549,6 +550,7 @@ class ShopController extends Controller
                 ->where('user_items.user_id', $user->id)
                 ->select(
                     'user_items.*',
+                    'user_items.id as item_id',
                     // Alias all content columns to prevent user_item_contents.id from overwriting user_items.id
                     'user_item_contents.id as content_id',
                     'user_item_contents.item_id as content_item_id',
@@ -569,6 +571,11 @@ class ShopController extends Controller
         }
 
         $data['items'] = $items;
+        $data['user'] = $user;
+        $data['userBs'] = app()->bound('userBs') ? app('userBs') : ($user->basic_setting ?? null);
+        $data['userCurrentLang'] = $userCurrentLang;
+        $data['userCurrentCurr'] = app()->bound('userCurrentCurr') ? app('userCurrentCurr') : null;
+        $data['keywords'] = \App\Http\Helpers\Common::get_keywords();
 
 
         if ($request->filled('view_type')) {

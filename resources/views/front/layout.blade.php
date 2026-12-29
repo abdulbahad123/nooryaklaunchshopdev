@@ -29,11 +29,21 @@
 
   <!-- Title -->
   @php
+    $metaReqHost = strtolower(request()->getHost());
+    $isLaunchShopMetaHost = in_array($metaReqHost, ['launchshop.in', 'www.launchshop.in', 'localhost', '127.0.0.1'])
+        || str_ends_with($metaReqHost, 'launchshop.in')
+        || str_contains($metaReqHost, 'launchshop');
+    $isWhitelabelMetaHost = !$isLaunchShopMetaHost;
+    $metaBrandName = $isWhitelabelMetaHost ? 'EcomBuilder' : 'Launchshop';
+    $metaSiteUrl = $isWhitelabelMetaHost ? ('https://' . $metaReqHost . '/') : 'https://launchshop.in/';
+
     $pageTitle = trim($__env->yieldContent('custom_title'));
     if (empty($pageTitle)) {
         $rawPagename = trim($__env->yieldContent('pagename'));
         $cleanedPagename = trim($rawPagename, " -\t\n\r\0\x0B");
-        $pageTitle = !empty($cleanedPagename) ? ($cleanedPagename . ' | Launchshop') : 'Launchshop | Launch Ecommerce Site in 2 minutes';
+        $pageTitle = !empty($cleanedPagename) ? ($cleanedPagename . ' | ' . $metaBrandName) : ($metaBrandName . ' | Launch Ecommerce Site in 2 minutes');
+    } elseif ($isWhitelabelMetaHost) {
+        $pageTitle = str_ireplace('Launchshop', 'EcomBuilder', $pageTitle);
     }
   @endphp
   <title>{{ $pageTitle }}</title>
@@ -45,69 +55,70 @@
     "@graph": [
       {
         "@type": "WebSite",
-        "@id": "https://launchshop.in/#website",
-        "url": "https://launchshop.in/",
-        "name": "Launchshop",
-        "description": "Build Your Ecommerce Store In Just 2 minutes with Launchshop.in | Advanced Store themes, No coding, 0% transaction fees, plans from ₹199/month. A simple Shopify alternative for Indian Sellers. Manage products, payments, and sales effortlessly.",
+        "@id": "{{ $metaSiteUrl }}#website",
+        "url": "{{ $metaSiteUrl }}",
+        "name": "{{ $metaBrandName }}",
+        "description": "Build Your Ecommerce Store In Just 2 minutes with {{ $metaBrandName }} | Advanced Store themes, No coding, 0% transaction fees, plans from ₹199/month. A simple Shopify alternative for Indian Sellers. Manage products, payments, and sales effortlessly.",
         "publisher": {
-          "@id": "https://launchshop.in/#organization"
+          "@id": "{{ $metaSiteUrl }}#organization"
         },
         "inLanguage": "en"
       },
       {
         "@type": "Organization",
-        "@id": "https://launchshop.in/#organization",
-        "name": "Launchshop",
-        "url": "https://launchshop.in/",
+        "@id": "{{ $metaSiteUrl }}#organization",
+        "name": "{{ $metaBrandName }}",
+        "url": "{{ $metaSiteUrl }}",
         "logo": {
           "@type": "ImageObject",
           "url": "{{ asset('images/logo.png') }}"
-        },
+        }@if(!$isWhitelabelMetaHost),
         "sameAs": [
           "https://www.instagram.com/launchshop.in/",
           "https://www.facebook.com/",
           "https://www.linkedin.com/",
           "https://twitter.com/"
         ]
+        @endif
       },
       {
         "@type": "ItemList",
-        "@id": "https://launchshop.in/#sitelinks",
-        "name": "Launchshop Main Navigation",
+        "@id": "{{ $metaSiteUrl }}#sitelinks",
+        "name": "{{ $metaBrandName }} Main Navigation",
         "itemListElement": [
           {
             "@type": "SiteNavigationElement",
             "position": 1,
             "name": "Stores Launched",
-            "description": "Discover successful online stores built with Launchshop. Real merchants, real success stories across fashion, grocery, beauty, and retail.",
+            "description": "Discover successful online stores built with {{ $metaBrandName }}. Real merchants, real success stories across fashion, grocery, beauty, and retail.",
             "url": "{{ Route::has('front.user.view') ? route('front.user.view') : url('/shops') }}"
           },
           {
             "@type": "SiteNavigationElement",
             "position": 2,
             "name": "Select Theme",
-            "description": "Explore responsive, high-converting ecommerce store themes for fashion, grocery, beauty, electronics, and jewellery. One-click preview and instant install on Launchshop.",
+            "description": "Explore responsive, high-converting ecommerce store themes for fashion, grocery, beauty, electronics, and jewellery. One-click preview and instant install on {{ $metaBrandName }}.",
             "url": "{{ Route::has('front.templates.view') ? route('front.templates.view') : url('/templates') }}"
           },
           {
             "@type": "SiteNavigationElement",
             "position": 3,
             "name": "Pricing Plans",
-            "description": "Affordable ecommerce plans starting at ₹199/month. Transparent pricing, no hidden costs, 0% transaction fees, and free domain with yearly plans on Launchshop.",
+            "description": "Affordable ecommerce plans starting at ₹199/month. Transparent pricing, no hidden costs, 0% transaction fees, and free domain with yearly plans on {{ $metaBrandName }}.",
             "url": "{{ Route::has('front.pricing') ? route('front.pricing') : url('/pricing') }}"
           },
           {
             "@type": "SiteNavigationElement",
             "position": 4,
             "name": "About Us",
-            "description": "Learn about Launchshop.in - empowering Indian entrepreneurs, creators, and small businesses to build and grow independent online stores effortlessly.",
+            "description": "Learn about {{ $metaBrandName }} - empowering Indian entrepreneurs, creators, and small businesses to build and grow independent online stores effortlessly.",
             "url": "{{ Route::has('front.about') ? route('front.about') : url('/about') }}"
           },
           {
             "@type": "SiteNavigationElement",
             "position": 5,
             "name": "Contact Us",
-            "description": "Get in touch with Launchshop support and sales team. We are here to help you launch, manage, and scale your online store 24/7.",
+            "description": "Get in touch with {{ $metaBrandName }} support and sales team. We are here to help you launch, manage, and scale your online store 24/7.",
             "url": "{{ Route::has('front.contact') ? route('front.contact') : url('/contact') }}"
           }
         ]

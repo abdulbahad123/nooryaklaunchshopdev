@@ -1,10 +1,14 @@
 @extends('front.layout')
 
-@section('custom_title', 'Pricing Plans | Launchshop')
+@php
+  $_pHost = strtolower(request()->getHost());
+  $_pBrand = (in_array($_pHost, ['launchshop.in', 'www.launchshop.in', 'localhost', '127.0.0.1']) || str_ends_with($_pHost, 'launchshop.in') || str_contains($_pHost, 'launchshop')) ? 'Launchshop' : 'EcomBuilder';
+@endphp
+@section('custom_title', 'Pricing Plans | ' . $_pBrand)
 @section('pagename', 'Pricing Plans')
 
-@section('meta-description', 'Transparent yearly ecommerce plans on Launchshop — Ecom Standard at ₹3,999/year and Ecom Premium at ₹7,999/year with 0% transaction fees and free domain options.')
-@section('meta-keywords', 'launchshop pricing, pricing plans, ecommerce pricing, shopify alternative india, online store plans')
+@section('meta-description', 'Transparent yearly ecommerce plans on ' . $_pBrand . ' — Ecom Standard at ₹3,999/year and Ecom Premium at ₹7,999/year with 0% transaction fees and free domain options.')
+@section('meta-keywords', strtolower($_pBrand) . ' pricing, pricing plans, ecommerce pricing, shopify alternative india, online store plans')
 
 @section('styles')
   @include('front.partials.pricing_styles')
