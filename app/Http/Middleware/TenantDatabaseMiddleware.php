@@ -281,6 +281,15 @@ class TenantDatabaseMiddleware
                         $candidates[] = $lsDb;
                         $request->attributes->set('is_launchshop_custom_domain', true);
                         app()->instance('is_launchshop_custom_domain', true);
+                        try {
+                            $cdAgencies = $this->sassQuery(
+                                "SELECT a.id, a.name, a.slug, a.custom_domain FROM agency_products ap INNER JOIN agencies a ON a.id = ap.agency_id WHERE ap.db_name = ? LIMIT 1",
+                                [$lsDb]
+                            );
+                            if (!empty($cdAgencies[0])) {
+                                app()->instance('resolved_agency', $cdAgencies[0]);
+                            }
+                        } catch (\Throwable $agEx) {}
                         Log::info("TenantMiddleware: LaunchShop custom domain '{$cleanHost}' -> DB '{$lsDb}'");
                     }
                 } catch (\Throwable $e) {
@@ -295,6 +304,9 @@ class TenantDatabaseMiddleware
                 }
 
                 if ($agency) {
+                    if (!app()->bound('resolved_agency')) {
+                        app()->instance('resolved_agency', $agency);
+                    }
                     $dbFromPivot = $this->findAgencyProductDb($agency->id, $targetProductSlug);
                     if ($dbFromPivot) {
                         $candidates[] = $dbFromPivot;

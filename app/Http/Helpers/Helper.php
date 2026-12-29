@@ -2864,27 +2864,16 @@ if (!function_exists('getEcomBuilderPoweredByInfo')) {
             $normalizedHost = preg_replace('/^(launchshop|ecom-builder)\./i', 'ecombuilder.', $reqHost);
             $brandUrl = 'https://' . $normalizedHost . '/';
         } else {
-            try {
-                $currentDb = \Illuminate\Support\Facades\DB::connection()->getDatabaseName();
-                $sassDb = env('DB_SASS_DATABASE', 'sass_admin');
-                if (!empty($currentDb) && !empty($sassDb)) {
-                    $agency = \Illuminate\Support\Facades\DB::selectOne(
-                        "SELECT a.custom_domain, a.slug FROM `{$sassDb}`.agency_products ap INNER JOIN `{$sassDb}`.agencies a ON a.id = ap.agency_id WHERE ap.db_name = ? LIMIT 1",
-                        [$currentDb]
-                    );
-                    if ($agency && !empty($agency->custom_domain)) {
-                        $agencyDomain = preg_replace('#^https?://#i', '', trim((string) $agency->custom_domain));
-                        $agencyDomain = preg_replace('/^www\./i', '', rtrim($agencyDomain, '/'));
-                        if ($agencyDomain !== '') {
-                            $ebHost = str_starts_with(strtolower($agencyDomain), 'ecombuilder.')
-                                ? $agencyDomain
-                                : ('ecombuilder.' . $agencyDomain);
-                            $brandUrl = 'https://' . $ebHost . '/';
-                        }
-                    }
+            $agency = app()->bound('resolved_agency') ? app('resolved_agency') : null;
+            if ($agency && !empty($agency->custom_domain)) {
+                $agencyDomain = preg_replace('#^https?://#i', '', trim((string) $agency->custom_domain));
+                $agencyDomain = preg_replace('/^www\./i', '', rtrim($agencyDomain, '/'));
+                if ($agencyDomain !== '') {
+                    $ebHost = str_starts_with(strtolower($agencyDomain), 'ecombuilder.')
+                        ? $agencyDomain
+                        : ('ecombuilder.' . $agencyDomain);
+                    $brandUrl = 'https://' . $ebHost . '/';
                 }
-            } catch (\Throwable $e) {
-                // Keep default fallback URL
             }
         }
 
