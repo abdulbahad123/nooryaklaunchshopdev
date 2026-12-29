@@ -309,10 +309,10 @@
 
       <nav class="fin-nav">
         <a href="{{ $homeUrl }}" class="fin-nav-link {{ request()->routeIs('website-builder.templates.finance') ? 'active' : '' }}">Home</a>
-        <a href="{{ $servicesUrl }}" class="fin-nav-link {{ request()->routeIs('website-builder.templates.finance.services') ? 'active' : '' }}">Loans <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i></a>
-        <a href="{{ $homeUrl }}#emi-calculator" class="fin-nav-link">Financial Planning <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i></a>
+        <a href="{{ $servicesUrl }}" class="fin-nav-link {{ request()->routeIs('website-builder.templates.finance.services') ? 'active' : '' }}">Loans</a>
+        <a href="{{ $homeUrl }}#emi-calculator" class="fin-nav-link">Financial Planning</a>
         <a href="{{ $aboutUrl }}" class="fin-nav-link {{ request()->routeIs('website-builder.templates.finance.about') ? 'active' : '' }}">About Us</a>
-        <a href="{{ $blogsUrl }}" class="fin-nav-link {{ request()->routeIs('website-builder.templates.finance.blogs*') ? 'active' : '' }}">Resources <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i></a>
+        <a href="{{ $blogsUrl }}" class="fin-nav-link {{ request()->routeIs('website-builder.templates.finance.blogs*') ? 'active' : '' }}">Resources</a>
         <a href="{{ $contactUrl }}" class="fin-nav-link {{ request()->routeIs('website-builder.templates.finance.contact') ? 'active' : '' }}">Contact Us</a>
       </nav>
 

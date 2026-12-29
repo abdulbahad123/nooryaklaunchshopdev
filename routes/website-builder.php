@@ -120,6 +120,7 @@ $wbRoutesGroup = function () {
 
     // Finance Theme (Financia)
     Route::get('/templates/finance', [FrontendController::class, 'financeTemplate'])->name('templates.finance');
+    Route::get('/templates/finance/loan/{slug}', [FrontendController::class, 'financeLoanDetail'])->name('templates.finance.loan');
     Route::get('/templates/finance/about', [FrontendController::class, 'financeAbout'])->name('templates.finance.about');
     Route::get('/templates/finance/services', [FrontendController::class, 'financeServices'])->name('templates.finance.services');
     Route::get('/templates/finance/portfolio', [FrontendController::class, 'financePortfolio'])->name('templates.finance.portfolio');

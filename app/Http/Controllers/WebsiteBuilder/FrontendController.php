@@ -2327,6 +2327,27 @@ class FrontendController extends Controller
         return view('website_builder.finance_theme.index', compact('agency', 'interior'));
     }
 
+    public function financeLoanDetail($slug)
+    {
+        session(['selected_template' => 'finance']);
+        $agency = $this->resolveFrontendAgencySetting('finance');
+        $interior = $agency;
+        $fd = $agency->finance_data ?? [];
+        $loans = $fd['loan_solutions'] ?? [];
+        $loan = null;
+        foreach ($loans as $l) {
+            $lSlug = $l['slug'] ?? \Illuminate\Support\Str::slug($l['title'] ?? '');
+            if ($lSlug === $slug) {
+                $loan = $l;
+                break;
+            }
+        }
+        if (!$loan && !empty($loans)) {
+            $loan = $loans[0];
+        }
+        return view('website_builder.finance_theme.loan_detail', compact('agency', 'interior', 'loan'));
+    }
+
     public function financeAbout()
     {
         $agency = $this->resolveFrontendAgencySetting('finance');

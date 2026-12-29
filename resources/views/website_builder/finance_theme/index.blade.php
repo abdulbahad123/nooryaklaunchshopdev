@@ -33,26 +33,53 @@
     margin-bottom: 10px;
   }
 
-  /* 1. Hero Section (Image 1 - Mobile First) */
+  /* 1. Full-Background Hero Slider (Mobile-First) */
   .fin-hero {
-    background: radial-gradient(circle at 80% 35%, #163E7A 0%, #0B2447 55%, #071732 100%);
-    color: #FFFFFF;
-    padding: 36px 0 68px;
     position: relative;
+    color: #FFFFFF;
+    min-height: 430px;
     overflow: hidden;
+    background: #071936;
   }
-  .fin-hero-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 28px;
-    align-items: center;
+  @media (min-width: 992px) { .fin-hero { min-height: 500px; } }
+  .fin-hero-bg-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
   }
-  @media (min-width: 992px) {
-    .fin-hero { padding: 48px 0 84px; }
-    .fin-hero-grid { grid-template-columns: 1.05fr 0.95fr; gap: 36px; }
+  .fin-hero-bg-slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center right;
+    opacity: 0;
+    transform: scale(1.03);
+    transition: opacity 0.8s ease, transform 1.2s ease;
   }
+  .fin-hero-bg-slide.active {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .fin-hero-bg-slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(7, 25, 54, 0.92) 0%, rgba(7, 25, 54, 0.72) 48%, rgba(7, 25, 54, 0.12) 100%);
+  }
+  @media (max-width: 767px) {
+    .fin-hero-bg-slide::after {
+      background: linear-gradient(180deg, rgba(7, 25, 54, 0.86) 0%, rgba(7, 25, 54, 0.72) 60%, rgba(7, 25, 54, 0.82) 100%);
+    }
+  }
+  .fin-hero-content-wrap {
+    position: relative;
+    z-index: 3;
+    padding: 48px 0 88px;
+  }
+  @media (min-width: 992px) { .fin-hero-content-wrap { padding: 66px 0 105px; } }
+  .fin-hero-left { max-width: 600px; }
   .fin-hero h1 {
-    font-size: clamp(30px, 5.5vw, 52px);
+    font-size: clamp(30px, 5.2vw, 52px);
     font-weight: 800;
     line-height: 1.12;
     letter-spacing: -0.02em;
@@ -63,7 +90,7 @@
   .fin-hero-sub {
     font-size: 15.5px;
     line-height: 1.6;
-    color: #D8E2F0;
+    color: #E2E8F0;
     max-width: 520px;
     margin-bottom: 18px;
   }
@@ -84,9 +111,9 @@
   .fin-hero-bullets i { color: var(--fin-gold); font-size: 15px; }
   .fin-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .fin-btn-outline-white {
-    border: 1.5px solid rgba(255,255,255,0.45);
+    border: 1.5px solid rgba(255,255,255,0.55);
     color: #FFFFFF;
-    background: rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.08);
     font-weight: 600;
     font-size: 13.5px;
     padding: 10px 18px;
@@ -96,45 +123,17 @@
     gap: 8px;
     transition: background 0.2s;
   }
-  .fin-btn-outline-white:hover { background: rgba(255,255,255,0.14); color: #fff; }
-  .fin-hero-slider {
-    position: relative;
-    border-radius: 22px;
-    padding: 6px;
-    background: linear-gradient(135deg, var(--fin-gold) 0%, rgba(255,255,255,0.22) 100%);
-    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
-    overflow: hidden;
-  }
-  .fin-hero-track {
-    display: flex;
-    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    border-radius: 17px;
-    overflow: hidden;
-  }
-  .fin-hero-slide {
-    min-width: 100%;
-    position: relative;
-  }
-  .fin-hero-slide img {
-    width: 100%;
-    height: 250px;
-    object-fit: cover;
-    display: block;
-    border-radius: 17px;
-  }
-  @media (min-width: 768px) {
-    .fin-hero-slide img { height: 360px; }
-  }
+  .fin-btn-outline-white:hover { background: rgba(255,255,255,0.18); color: #fff; }
   .fin-hero-dots {
     position: absolute;
-    bottom: 16px;
+    bottom: 52px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
     gap: 7px;
     z-index: 4;
     background: rgba(7, 25, 54, 0.55);
-    padding: 5px 10px;
+    padding: 5px 12px;
     border-radius: 999px;
   }
   .fin-hero-dot {
@@ -150,26 +149,27 @@
   .fin-hero-dot.active { width: 22px; background: var(--fin-gold); }
   .fin-hero-arrow {
     position: absolute;
-    top: 50%;
+    top: 45%;
     transform: translateY(-50%);
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
-    background: rgba(7, 25, 54, 0.65);
+    background: rgba(7, 25, 54, 0.55);
     color: #FFFFFF;
-    border: 1px solid rgba(255,255,255,0.25);
-    display: inline-flex;
+    border: 1px solid rgba(255,255,255,0.28);
+    display: none;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     z-index: 4;
     transition: background 0.2s;
   }
+  @media (min-width: 768px) { .fin-hero-arrow { display: inline-flex; } }
   .fin-hero-arrow:hover { background: var(--fin-gold); color: var(--fin-navy-dark); }
-  .fin-hero-arrow.prev { left: 14px; }
-  .fin-hero-arrow.next { right: 14px; }
+  .fin-hero-arrow.prev { left: 16px; }
+  .fin-hero-arrow.next { right: 16px; }
 
-  /* 2. Floating 4-Stat Trust Bar (Image 1) */
+  /* 2. Floating 4-Stat Trust Bar */
   .fin-stats-bar-wrap {
     margin-top: -36px;
     position: relative;
@@ -212,7 +212,7 @@
   .fin-stat-val { font-weight: 800; font-size: 14.5px; color: var(--fin-navy); line-height: 1.2; }
   .fin-stat-lbl { font-size: 12.5px; color: var(--fin-muted); }
 
-  /* 3. About Financia + Why Choose Us Card (Image 1) */
+  /* 3. About Financia + Why Choose Us Card */
   .fin-about-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -261,7 +261,7 @@
     flex-shrink: 0;
   }
 
-  /* 4. Our Loan Solutions (Image 1) */
+  /* 4. Our Loan Solutions */
   .fin-loans-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -310,7 +310,7 @@
   .fin-loan-body h4 { font-size: 17px; font-weight: 800; color: var(--fin-navy); margin-bottom: 5px; }
   .fin-loan-body p { font-size: 13px; color: var(--fin-muted); margin-bottom: 14px; }
 
-  /* 5. Image 2 Upper Bento Grid: EMI Calculator + Growth Partner + Special Offer */
+  /* 5. 4th Reference Layout: EMI Calculator (left) + Why Choose Financia (mid) + Financial Freedom (right) */
   .fin-bento-top {
     display: grid;
     grid-template-columns: 1fr;
@@ -318,58 +318,44 @@
     margin-bottom: 24px;
   }
   @media (min-width: 992px) {
-    .fin-bento-top { grid-template-columns: 1.25fr 1.15fr 0.85fr; align-items: stretch; }
+    .fin-bento-top { grid-template-columns: 1.45fr 1.1fr 0.72fr; align-items: stretch; }
   }
   .fin-emi-card {
     background-color: #092042;
     background-size: cover;
-    background-position: center;
+    background-position: right center;
     color: #FFFFFF;
     border-radius: 20px;
-    padding: 22px;
+    padding: 24px;
     position: relative;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    min-height: 295px;
   }
-  .fin-emi-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 14px;
-  }
-  .fin-emi-art {
-    width: 110px;
-    height: 82px;
-    border-radius: 12px;
-    object-fit: cover;
-    border: 1px solid rgba(255,255,255,0.18);
-    flex-shrink: 0;
-  }
-  @media (max-width: 420px) { .fin-emi-art { display: none; } }
+  .fin-emi-inner { position: relative; z-index: 2; max-width: 100%; }
   .fin-emi-tabs {
     display: inline-flex;
     flex-wrap: wrap;
     gap: 6px;
-    background: rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.12);
     padding: 4px;
     border-radius: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   .fin-emi-tab {
     border: none;
     background: transparent;
-    color: #CBD5E1;
-    font-size: 12.5px;
+    color: #E2E8F0;
+    font-size: 12px;
     font-weight: 700;
-    padding: 6px 12px;
+    padding: 5px 11px;
     border-radius: 7px;
     cursor: pointer;
     transition: all 0.18s;
   }
-  .fin-emi-tab.active { background: #1D4ED8; color: #FFFFFF; }
+  .fin-emi-tab.active { background: var(--fin-gold); color: var(--fin-navy-dark); }
   .fin-emi-controls {
     display: grid;
     grid-template-columns: 1fr;
@@ -377,14 +363,14 @@
     align-items: end;
   }
   @media (min-width: 576px) {
-    .fin-emi-controls { grid-template-columns: 1.25fr 0.85fr; }
+    .fin-emi-controls { grid-template-columns: 1.2fr 0.85fr; }
   }
   .fin-emi-inputs {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
-  .fin-emi-field label { font-size: 11.5px; color: #CBD5E1; font-weight: 600; display: block; margin-bottom: 4px; }
+  .fin-emi-field label { font-size: 11.5px; color: #E2E8F0; font-weight: 600; display: block; margin-bottom: 4px; }
   .fin-emi-field select {
     width: 100%;
     padding: 9px 10px;
@@ -396,20 +382,24 @@
     background: #FFFFFF;
   }
   .fin-emi-result-box {
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(7, 25, 54, 0.72);
+    border: 1px solid rgba(255,255,255,0.22);
     border-radius: 12px;
-    padding: 12px;
+    padding: 12px 10px;
     text-align: center;
+    backdrop-filter: blur(4px);
   }
-  .fin-emi-val { font-size: 24px; font-weight: 800; color: var(--fin-gold); line-height: 1.15; }
+  .fin-emi-val { font-size: 23px; font-weight: 800; color: var(--fin-gold); line-height: 1.15; }
 
   .fin-growth-card {
     background: #FFFFFF;
     border-radius: 20px;
-    padding: 22px;
+    padding: 22px 18px;
     border: 1px solid var(--fin-border);
     box-shadow: 0 8px 24px rgba(11,36,71,0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
   .fin-growth-grid {
     display: grid;
@@ -419,61 +409,79 @@
   }
   @media (min-width: 576px) { .fin-growth-grid { grid-template-columns: repeat(3, 1fr); } }
   .fin-growth-tile {
-    background: #F8FAFC;
+    background: #F4F7FB;
     border: 1px solid #E2E8F0;
     border-radius: 12px;
-    padding: 12px 10px;
+    padding: 12px 8px;
     text-align: center;
   }
-  .fin-growth-tile i { font-size: 18px; color: var(--fin-navy); margin-bottom: 6px; display: block; }
+  .fin-growth-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--fin-navy);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    margin-bottom: 7px;
+  }
   .fin-growth-tile span { font-size: 12px; font-weight: 700; color: var(--fin-navy); line-height: 1.25; display: block; }
 
   .fin-offer-card {
     background-color: #071936;
     background-size: cover;
-    background-position: center;
+    background-position: bottom center;
     color: #FFFFFF;
     border-radius: 20px;
-    padding: 22px;
+    padding: 22px 18px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
     position: relative;
     overflow: hidden;
-  }
-  .fin-offer-card img {
-    width: 96px;
-    height: 96px;
-    object-fit: cover;
-    border-radius: 14px;
-    align-self: flex-end;
-    border: 2px solid rgba(244, 196, 78, 0.45);
+    min-height: 260px;
   }
 
-  /* 6. How It Works (Image 2) */
-  .fin-workflow-card {
-    background: #FFFFFF;
+  /* 6. 4th Reference Full-Width Simple Steps Banner */
+  .fin-workflow-banner {
+    background: linear-gradient(180deg, #EAF2FD 0%, #F4F8FE 100%);
     border-radius: 20px;
-    padding: 26px 20px;
-    border: 1px solid var(--fin-border);
-    box-shadow: 0 8px 24px rgba(11,36,71,0.05);
+    padding: 28px 20px;
+    border: 1px solid #D9E6FA;
     margin-bottom: 24px;
   }
-  .fin-workflow-steps {
+  .fin-workflow-row {
     display: grid;
     grid-template-columns: 1fr;
     gap: 16px;
-    margin-top: 20px;
+    margin-top: 22px;
+    align-items: center;
   }
-  @media (min-width: 576px) { .fin-workflow-steps { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 992px) { .fin-workflow-steps { grid-template-columns: repeat(4, 1fr); } }
-  .fin-step-box {
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
-    border-radius: 14px;
-    padding: 16px 14px;
+  @media (min-width: 576px) { .fin-workflow-row { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 992px) {
+    .fin-workflow-row { grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 10px; }
+  }
+  .fin-step-arrow {
+    display: none;
+    color: #64748B;
+    font-size: 18px;
     text-align: center;
-    position: relative;
+  }
+  @media (min-width: 992px) { .fin-step-arrow { display: block; } }
+  .fin-step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 8px;
+  }
+  .fin-step-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
   }
   .fin-step-num {
     width: 24px;
@@ -481,27 +489,26 @@
     border-radius: 50%;
     background: var(--fin-navy);
     color: #FFFFFF;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 800;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 8px;
   }
   .fin-step-ico {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: var(--fin-soft-blue);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #FFFFFF;
     color: var(--fin-navy);
-    display: flex;
+    box-shadow: 0 6px 18px rgba(11, 36, 71, 0.1);
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin: 0 auto 10px;
-    font-size: 18px;
+    font-size: 19px;
   }
 
-  /* 7. Testimonials + Impact + Latest Insights (Image 2) */
+  /* 7. Testimonials + Our Impact + Latest Insights */
   .fin-bento-mid {
     display: grid;
     grid-template-columns: 1fr;
@@ -564,7 +571,7 @@
   .fin-blog-mini:hover { transform: translateY(-2px); }
   .fin-blog-mini img { width: 100%; height: 105px; object-fit: cover; display: block; }
 
-  /* 8. FAQ + Newsletter Bottom Row (Image 2) */
+  /* 8. FAQ + Newsletter Bottom Row */
   .fin-bento-bot {
     display: grid;
     grid-template-columns: 1fr;
@@ -667,60 +674,59 @@
   $offerBgUrl = str_replace(' ', '%20', resolveWebsiteBuilderImage($fd['offer_bg_image'] ?? 'assets/website_builder/Templates/Finance/financialfreedonbg.png'));
 @endphp
 
-<!-- 1. Hero Section with Smooth Banner Slider -->
-<section class="fin-hero">
-  <div class="fin-wrap">
-    <div class="fin-hero-grid">
-      <div>
-        <h1 id="finHeroTitle">
-          {{ $heroTitleLines[0] ?? 'Your Financial' }}<br>
-          <span class="hl-gold">{{ $heroTitleLines[1] ?? 'Goals, Our Priority' }}</span>
-        </h1>
-        <p class="fin-hero-sub" id="finHeroSub">{{ $firstSlide['subtitle'] ?? $agency->hero_subtitle ?? 'Get the right loan, at the right time, with the best rates. Plan. Borrow. Grow.' }}</p>
-        <div class="fin-hero-bullets">
-          @foreach(($fd['hero_bullets'] ?? ['Low Interest Rates', 'Fast & Easy Process', 'Flexible Repayment']) as $b)
-            <span><i class="fa-solid fa-circle-check"></i> {{ $b }}</span>
-          @endforeach
-        </div>
-        <div class="fin-hero-actions">
-          <button type="button" class="fin-btn-gold" style="padding:12px 22px;font-size:14.5px;" onclick="openFinLoanModal('Home Loan')">
-            {{ $agency->hero_primary_btn_text ?? 'Apply for a Loan' }} <i class="fa-solid fa-arrow-right"></i>
-          </button>
-          <a href="{{ $agency->hero_secondary_btn_url ?? '#how-it-works' }}" class="fin-btn-outline-white">
-            <i class="fa-regular fa-circle-play" style="font-size:16px;"></i> {{ $agency->hero_secondary_btn_text ?? 'Watch Video' }}
-          </a>
-        </div>
+<!-- 1. Full-Background Hero Slider -->
+<section class="fin-hero" id="finHeroSlider">
+  <div class="fin-hero-bg-layer">
+    @foreach($heroSlides as $sIdx => $slide)
+      <div class="fin-hero-bg-slide {{ $sIdx === 0 ? 'active' : '' }}"
+           style="background-image: url('{{ str_replace(' ', '%20', resolveWebsiteBuilderImage($slide['image'] ?? 'assets/website_builder/Templates/Finance/Blue Home Showcase Banner.png')) }}');"></div>
+    @endforeach
+  </div>
+
+  <div class="fin-wrap fin-hero-content-wrap">
+    <div class="fin-hero-left">
+      <h1 id="finHeroTitle">
+        {{ $heroTitleLines[0] ?? 'Your Financial' }}<br>
+        <span class="hl-gold">{{ $heroTitleLines[1] ?? 'Goals, Our Priority' }}</span>
+      </h1>
+      <p class="fin-hero-sub" id="finHeroSub">{{ $firstSlide['subtitle'] ?? $agency->hero_subtitle ?? 'Get the right loan, at the right time, with the best rates. Plan. Borrow. Grow.' }}</p>
+      <div class="fin-hero-bullets">
+        @foreach(($fd['hero_bullets'] ?? ['Low Interest Rates', 'Fast & Easy Process', 'Flexible Repayment']) as $b)
+          <span><i class="fa-solid fa-circle-check"></i> {{ $b }}</span>
+        @endforeach
       </div>
-      <div>
-        <div class="fin-hero-slider" id="finHeroSlider">
-          <div class="fin-hero-track" id="finHeroTrack">
-            @foreach($heroSlides as $sIdx => $slide)
-              <div class="fin-hero-slide">
-                <img src="{{ str_replace(' ', '%20', resolveWebsiteBuilderImage($slide['image'] ?? 'assets/website_builder/Templates/Finance/Blue Home Showcase Banner.png')) }}" alt="Financia Slide {{ $sIdx + 1 }}">
-              </div>
-            @endforeach
-          </div>
-          @if(count($heroSlides) > 1)
-            <button type="button" class="fin-hero-arrow prev" onclick="moveFinHero(-1)" aria-label="Previous Slide"><i class="fa-solid fa-chevron-left"></i></button>
-            <button type="button" class="fin-hero-arrow next" onclick="moveFinHero(1)" aria-label="Next Slide"><i class="fa-solid fa-chevron-right"></i></button>
-            <div class="fin-hero-dots" id="finHeroDots">
-              @foreach($heroSlides as $sIdx => $slide)
-                <button type="button" class="fin-hero-dot {{ $sIdx === 0 ? 'active' : '' }}" onclick="goFinHero({{ $sIdx }})" aria-label="Slide {{ $sIdx + 1 }}"></button>
-              @endforeach
-            </div>
-          @endif
-        </div>
+      <div class="fin-hero-actions">
+        <button type="button" class="fin-btn-gold" style="padding:12px 22px;font-size:14.5px;" onclick="openFinLoanModal('Home Loan')">
+          {{ $agency->hero_primary_btn_text ?? 'Apply for a Loan' }} <i class="fa-solid fa-arrow-right"></i>
+        </button>
+        <a href="{{ $agency->hero_secondary_btn_url ?? '#how-it-works' }}" class="fin-btn-outline-white">
+          <i class="fa-regular fa-circle-play" style="font-size:16px;"></i> {{ $agency->hero_secondary_btn_text ?? 'Watch Video' }}
+        </a>
       </div>
     </div>
   </div>
+
+  @if(count($heroSlides) > 1)
+    <button type="button" class="fin-hero-arrow prev" onclick="moveFinHero(-1)" aria-label="Previous Slide"><i class="fa-solid fa-chevron-left"></i></button>
+    <button type="button" class="fin-hero-arrow next" onclick="moveFinHero(1)" aria-label="Next Slide"><i class="fa-solid fa-chevron-right"></i></button>
+    <div class="fin-hero-dots" id="finHeroDots">
+      @foreach($heroSlides as $sIdx => $slide)
+        <button type="button" class="fin-hero-dot {{ $sIdx === 0 ? 'active' : '' }}" onclick="goFinHero({{ $sIdx }})" aria-label="Slide {{ $sIdx + 1 }}"></button>
+      @endforeach
+    </div>
+  @endif
 </section>
 
 <!-- 2. Floating 4-Stat Trust Bar -->
 <div class="fin-wrap fin-stats-bar-wrap">
   <div class="fin-stats-bar">
     @foreach(array_slice($stats, 0, 4) as $st)
+      @php
+        $stIcon = $st['icon'] ?? 'fa-shield-halved';
+        if ($stIcon === 'fa-shield-check') $stIcon = 'fa-shield-halved';
+      @endphp
       <div class="fin-stat-item">
-        <i class="fa-solid {{ $st['icon'] ?? 'fa-shield-check' }}"></i>
+        <i class="fa-solid {{ $stIcon }}"></i>
         <div>
           <div class="fin-stat-val">{{ $st['number'] ?? '' }}</div>
           <div class="fin-stat-lbl">{{ $st['label'] ?? '' }}</div>
@@ -749,8 +755,12 @@
     <div class="fin-why-box">
       <h4>{{ $fd['why_choose_card_title'] ?? 'Why Choose Us?' }}</h4>
       @foreach($whyCardItems as $wi)
+        @php
+          $wiIcon = $wi['icon'] ?? 'fa-check';
+          if ($wiIcon === 'fa-file-check') $wiIcon = 'fa-file-shield';
+        @endphp
         <div class="fin-why-item">
-          <i class="fa-solid {{ $wi['icon'] ?? 'fa-check' }}"></i>
+          <i class="fa-solid {{ $wiIcon }}"></i>
           <span>{{ $wi['title'] ?? '' }}</span>
         </div>
       @endforeach
@@ -758,7 +768,7 @@
   </div>
 </section>
 
-<!-- 4. Our Loan Solutions -->
+<!-- 4. Our Loan Solutions (Clicking Apply Now opens 5th Reference Detail Page) -->
 <section class="fin-wrap" id="loans">
   <div class="text-center mb-4">
     <div class="fin-eyebrow">{{ $agency->services_badge ?? 'Our Loan Solutions' }}</div>
@@ -768,44 +778,45 @@
   </div>
   <div class="fin-loans-grid">
     @foreach($loans as $loan)
+      @php
+        $loanSlug = $loan['slug'] ?? \Illuminate\Support\Str::slug($loan['title'] ?? 'home-loan');
+        $loanDetailUrl = route('website-builder.templates.finance.loan', ['slug' => $loanSlug]);
+      @endphp
       <div class="fin-loan-card">
         <div class="fin-loan-thumb">
           <span class="fin-loan-icon-badge"><i class="fa-solid {{ $loan['icon'] ?? 'fa-landmark' }}"></i></span>
-          <img src="{{ resolveWebsiteBuilderImage($loan['image'] ?? 'assets/website_builder/Templates/Finance/loan_home.jpg') }}" alt="{{ $loan['title'] ?? 'Loan' }}">
+          <a href="{{ $loanDetailUrl }}">
+            <img src="{{ resolveWebsiteBuilderImage($loan['image'] ?? 'assets/website_builder/Templates/Finance/loan_home.jpg') }}" alt="{{ $loan['title'] ?? 'Loan' }}">
+          </a>
         </div>
         <div class="fin-loan-body">
           <div>
             <h4>{{ $loan['title'] ?? 'Loan' }}</h4>
             <p>{{ $loan['subtitle'] ?? '' }}</p>
           </div>
-          <button type="button" class="fin-btn-navy w-100" onclick="openFinLoanModal('{{ addslashes($loan['title'] ?? 'Home Loan') }}')">
+          <a href="{{ $loanDetailUrl }}" class="fin-btn-navy w-100">
             {{ $loan['btn_text'] ?? 'Apply Now' }} <i class="fa-solid fa-arrow-right"></i>
-          </button>
+          </a>
         </div>
       </div>
     @endforeach
   </div>
 </section>
 
-<!-- 5. Image 2 Bento: EMI Calculator + Growth Partner + Special Offer -->
+<!-- 5. 4th Reference Bento Row: EMI Calculator + Why Choose Financia + Financial Freedom -->
 <section class="fin-wrap" id="emi-calculator">
   <div class="fin-bento-top">
-    <!-- EMI Calculator (Image 2 UI + Custom Background) -->
-    <div class="fin-emi-card" style="background-image: linear-gradient(145deg, rgba(9,32,66,0.88), rgba(16,50,99,0.82)), url('{{ $emiBgUrl }}');">
-      <div class="fin-emi-top">
-        <div>
-          <span class="fin-pill-badge" style="background:rgba(244,196,78,0.18);color:var(--fin-gold);">
-            <i class="fa-solid fa-calculator"></i> {{ $fd['emi_badge'] ?? 'EMI Calculator' }}
-          </span>
-          <h3 style="font-weight:800;font-size:clamp(22px,2.5vw,26px);line-height:1.2;margin-bottom:4px;">
-            {!! nl2br(e($fd['emi_title'] ?? "Calculate Your EMI\nin Seconds")) !!}
-          </h3>
-          <p style="font-size:13px;color:#CBD5E1;margin:0;">{{ $fd['emi_subtitle'] ?? 'Plan better. Borrow smarter.' }}</p>
-        </div>
-        <img src="{{ resolveWebsiteBuilderImage($fd['emi_image'] ?? 'assets/website_builder/Templates/Finance/emi_calc_house.jpg') }}" alt="EMI Calculator" class="fin-emi-art">
-      </div>
+    <!-- EMI Calculator (Direct Background Image, No Extra Overlay/Corner Thumb) -->
+    <div class="fin-emi-card" style="background-image: url('{{ $emiBgUrl }}');">
+      <div class="fin-emi-inner">
+        <span class="fin-pill-badge" style="background:var(--fin-gold);color:var(--fin-navy-dark);">
+          {{ $fd['emi_badge'] ?? 'EMI Calculator' }}
+        </span>
+        <h3 style="font-weight:800;font-size:clamp(22px,2.5vw,27px);line-height:1.18;margin-bottom:4px;">
+          {!! nl2br(e($fd['emi_title'] ?? "Calculate Your EMI\nin Seconds")) !!}
+        </h3>
+        <p style="font-size:13px;color:#E2E8F0;margin-bottom:12px;">{{ $fd['emi_subtitle'] ?? 'Plan better. Borrow smarter.' }}</p>
 
-      <div>
         <div class="fin-emi-tabs" id="finEmiTabs">
           @foreach($emiLoanTypes as $idx => $elt)
             <button type="button" class="fin-emi-tab {{ $idx === 0 ? 'active' : '' }}" data-rate="{{ $elt['rate'] ?? 10.5 }}" onclick="selectEmiType(this)">
@@ -847,77 +858,71 @@
           </div>
 
           <div class="fin-emi-result-box">
-            <div style="font-size:11.5px;color:#CBD5E1;">Your Monthly EMI</div>
-            <div class="fin-emi-val" id="finEmiOutput">₹ 10,736 /-</div>
-            <div style="font-size:11px;color:#94A3B8;">(Approximate Value)</div>
+            <div style="font-size:11.5px;color:#E2E8F0;">Your Monthly EMI</div>
+            <div class="fin-emi-val" id="finEmiOutput">₹ 10,747 /-</div>
+            <div style="font-size:11px;color:#CBD5E1;">(Approximate Value)</div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Why Choose Financia? Your Growth Partner -->
+    <!-- Why Choose Financia? Your Growth, Our Commitment -->
     <div class="fin-growth-card">
       <div class="text-center">
-        <span class="fin-pill-badge">{{ $fd['growth_badge'] ?? 'Why Choose Financia?' }}</span>
-        <h3 style="font-weight:800;font-size:21px;color:var(--fin-navy);margin:0;">{{ $fd['growth_title'] ?? 'Your Growth Partner' }}</h3>
+        <div class="fin-eyebrow mb-1">{{ $fd['growth_badge'] ?? 'Why Choose Financia?' }}</div>
+        <h3 style="font-weight:800;font-size:20px;color:var(--fin-navy);margin:0;">Your Growth, Our Commitment</h3>
       </div>
       <div class="fin-growth-grid">
         @foreach($growthFeatures as $gf)
           <div class="fin-growth-tile">
-            <i class="fa-solid {{ $gf['icon'] ?? 'fa-check' }}"></i>
+            <span class="fin-growth-ico"><i class="fa-solid {{ $gf['icon'] ?? 'fa-check' }}"></i></span>
             <span>{{ $gf['title'] ?? '' }}</span>
           </div>
         @endforeach
       </div>
     </div>
 
-    <!-- Special Offer Card (Custom Background) -->
-    <div class="fin-offer-card" style="background-image: linear-gradient(155deg, rgba(7,25,54,0.86), rgba(16,50,99,0.82)), url('{{ $offerBgUrl }}');">
+    <!-- Financial Freedom Card (Direct Background Image, No Extra Overlay/Corner Thumb) -->
+    <div class="fin-offer-card" style="background-image: url('{{ $offerBgUrl }}');">
       <div>
-        <span class="fin-pill-badge" style="background:rgba(244,196,78,0.2);color:var(--fin-gold);">{{ $fd['offer_badge'] ?? 'Special Offer' }}</span>
-        <h3 style="font-weight:800;font-size:23px;line-height:1.22;margin-bottom:8px;">
-          {!! nl2br(e($fd['offer_title'] ?? "Get Up to\n₹5 Lakhs\nInstantly!")) !!}
-        </h3>
-        <p style="font-size:13px;color:#CBD5E1;margin-bottom:14px;">{{ $fd['offer_subtitle'] ?? 'Your goals, our support.' }}</p>
-      </div>
-      <div class="d-flex align-items-end justify-content-between gap-2">
-        <button type="button" class="fin-btn-gold" onclick="openFinLoanModal('Personal Loan', '5,00,000', '3 Years')">
+        <h4 style="font-weight:800;font-size:19px;line-height:1.25;margin-bottom:4px;">Financial Freedom</h4>
+        <p style="font-size:12.5px;color:#E2E8F0;margin-bottom:14px;">is Closer Than You Think!</p>
+        <button type="button" class="fin-btn-gold" style="padding:8px 14px;font-size:12.5px;" onclick="openFinLoanModal('Personal Loan', '5,00,000', '3 Years')">
           {{ $fd['offer_btn_text'] ?? 'Apply Now' }} <i class="fa-solid fa-arrow-right"></i>
         </button>
-        <img src="{{ resolveWebsiteBuilderImage($fd['offer_image'] ?? 'assets/website_builder/Templates/Finance/offer_money_bag.jpg') }}" alt="Special Offer">
       </div>
     </div>
   </div>
 </section>
 
-<!-- 6. How It Works (Image 2) -->
+<!-- 6. 4th Reference Full-Width Simple Steps Banner -->
 <section class="fin-wrap" id="how-it-works">
-  <div class="fin-workflow-card">
+  <div class="fin-workflow-banner">
     <div class="text-center">
-      <span class="fin-pill-badge">{{ $fd['workflow_badge'] ?? 'How It Works' }}</span>
       <h2 style="font-weight:800;font-size:clamp(21px,3vw,26px);color:var(--fin-navy);margin:0;">
-        {{ $fd['workflow_title'] ?? 'A Simple & Hassle-Free Process' }}
+        Simple Steps to Get Your Loan
       </h2>
-      <div style="font-family:'Caveat',cursive;font-size:22px;color:#D97706;margin-top:4px;">
-        {{ str_replace(["\r", "\n"], ' ', $fd['workflow_tag'] ?? 'Easy Steps. Big Possibilities.') }}
-      </div>
     </div>
-    <div class="fin-workflow-steps">
+    <div class="fin-workflow-row">
       @foreach($workflowSteps as $idx => $step)
-        <div class="fin-step-box">
-          <span class="fin-step-num">{{ $idx + 1 }}</span>
-          <div class="fin-step-ico"><i class="fa-solid {{ $step['icon'] ?? 'fa-check' }}"></i></div>
-          <div style="font-size:13.5px;font-weight:700;color:var(--fin-navy);">{{ $step['title'] ?? '' }}</div>
+        @if($idx > 0)
+          <div class="fin-step-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        @endif
+        <div class="fin-step-item">
+          <div class="fin-step-head">
+            <span class="fin-step-num">{{ $idx + 1 }}</span>
+            <span class="fin-step-ico"><i class="fa-solid {{ $step['icon'] ?? 'fa-check' }}"></i></span>
+          </div>
+          <div style="font-size:13.5px;font-weight:700;color:var(--fin-navy);max-width:160px;">{{ $step['title'] ?? '' }}</div>
         </div>
       @endforeach
     </div>
   </div>
 </section>
 
-<!-- 7. Testimonials + Our Impact + Latest Insights (Image 2) -->
+<!-- 7. Testimonials + Our Impact + Latest Insights -->
 <section class="fin-wrap">
   <div class="fin-bento-mid">
-    <!-- Testimonials Slider -->
     <div class="fin-testi-card">
       <div>
         <h4 style="font-weight:800;font-size:20px;margin-bottom:2px;">Real People. Real Success.</h4>
@@ -941,7 +946,6 @@
       </div>
     </div>
 
-    <!-- Our Impact -->
     <div class="fin-impact-card">
       <div><span class="fin-pill-badge">{{ $fd['impact_badge'] ?? 'Our Impact' }}</span></div>
       <h4 style="font-weight:800;font-size:20px;color:var(--fin-navy);margin:0;">{{ $fd['impact_title'] ?? 'A Legacy of Trust & Growth' }}</h4>
@@ -956,7 +960,6 @@
       </div>
     </div>
 
-    <!-- Latest Insights -->
     <div class="fin-insights-card">
       <div class="d-flex justify-content-between align-items-center">
         <div>
@@ -980,7 +983,7 @@
   </div>
 </section>
 
-<!-- 8. FAQ + Subscribe to Newsletter (Image 2) -->
+<!-- 8. FAQ + Subscribe to Newsletter -->
 <section class="fin-wrap mb-4">
   <div class="fin-bento-bot">
     <div class="fin-faq-card">
@@ -1033,8 +1036,9 @@
   var finHeroTimer = null;
 
   function renderFinHero() {
-    var track = document.getElementById('finHeroTrack');
-    if (track) track.style.transform = 'translateX(-' + (finHeroIdx * 100) + '%)';
+    document.querySelectorAll('#finHeroSlider .fin-hero-bg-slide').forEach(function(el, idx) {
+      el.classList.toggle('active', idx === finHeroIdx);
+    });
     document.querySelectorAll('#finHeroDots .fin-hero-dot').forEach(function(d, idx) {
       d.classList.toggle('active', idx === finHeroIdx);
     });
@@ -1066,7 +1070,6 @@
   }
   resetFinHeroAuto();
 
-  // Touch swipe support on mobile for hero slider
   (function() {
     var slider = document.getElementById('finHeroSlider');
     if (!slider) return;
@@ -1085,7 +1088,7 @@
     finCurrentRate = parseFloat(btn.getAttribute('data-rate') || '10.5');
     calcFinEmi();
   }
-  function calcFinEmi(scrollToRes) {
+  function calcFinEmi() {
     var p = parseFloat(document.getElementById('finEmiAmount')?.value || '500000');
     var years = parseFloat(document.getElementById('finEmiTenure')?.value || '5');
     var n = years * 12;

@@ -1890,6 +1890,26 @@ class WbAgencySetting extends Model
                     $fdArr['offer_bg_image'] = $dummy->finance_data['offer_bg_image'];
                     $fdChanged = true;
                 }
+                // Ensure FontAwesome Free 6 icons (replace Pro-only icons)
+                if (!empty($this->stats_data) && is_array($this->stats_data)) {
+                    $sArr = $this->stats_data;
+                    $sChanged = false;
+                    foreach ($sArr as $si => $sv) {
+                        if (($sv['icon'] ?? '') === 'fa-shield-check') {
+                            $sArr[$si]['icon'] = 'fa-shield-halved';
+                            $sChanged = true;
+                        }
+                    }
+                    if ($sChanged) { $this->stats_data = $sArr; $dirty = true; }
+                }
+                if (!empty($fdArr['why_choose_card_items']) && is_array($fdArr['why_choose_card_items'])) {
+                    foreach ($fdArr['why_choose_card_items'] as $wi => $wv) {
+                        if (($wv['icon'] ?? '') === 'fa-file-check') {
+                            $fdArr['why_choose_card_items'][$wi]['icon'] = 'fa-file-shield';
+                            $fdChanged = true;
+                        }
+                    }
+                }
                 if ($fdChanged) {
                     $this->finance_data = $fdArr;
                     $dirty = true;
@@ -5141,7 +5161,7 @@ class WbAgencySetting extends Model
         $setting->services_subtitle = 'Flexible loan products tailored for homeowners, drivers, professionals, and growing businesses.';
 
         $setting->stats_data = [
-            ['icon' => 'fa-shield-check', 'number' => 'Trusted by', 'label' => '5M+ Customers'],
+            ['icon' => 'fa-shield-halved', 'number' => 'Trusted by', 'label' => '5M+ Customers'],
             ['icon' => 'fa-star', 'number' => '4.8/5', 'label' => 'Customer Rating'],
             ['icon' => 'fa-handshake', 'number' => '15+ Years', 'label' => 'of Excellence'],
             ['icon' => 'fa-landmark', 'number' => '100+ Branches', 'label' => 'Across India'],
@@ -5175,43 +5195,63 @@ class WbAgencySetting extends Model
             'why_choose_card_title' => 'Why Choose Us?',
             'why_choose_card_items' => [
                 ['icon' => 'fa-percent', 'title' => 'Competitive Interest Rates'],
-                ['icon' => 'fa-file-check', 'title' => '100% Transparent Process'],
+                ['icon' => 'fa-file-shield', 'title' => '100% Transparent Process'],
                 ['icon' => 'fa-bolt', 'title' => 'Quick Approval'],
                 ['icon' => 'fa-headset', 'title' => 'Dedicated Support'],
                 ['icon' => 'fa-sliders', 'title' => 'Flexible Options'],
             ],
             'loan_solutions' => [
                 [
+                    'slug' => 'home-loan',
                     'title' => 'Home Loan',
+                    'headline' => "Turn Your Dream Home\nInto Reality",
                     'subtitle' => 'Turn your dream home into reality',
                     'icon' => 'fa-house',
                     'image' => 'assets/website_builder/Templates/Finance/loan_home.jpg',
                     'btn_text' => 'Apply Now',
-                    'rate' => '8.5',
+                    'rate' => '6.50% p.a.',
+                    'max_tenure' => 'Up to 30 Years',
+                    'max_amount' => '₹5 Crore',
+                    'approval_time' => 'Within 24 Hours',
                 ],
                 [
+                    'slug' => 'car-loan',
                     'title' => 'Car Loan',
+                    'headline' => "Drive Your Dream Car\nWith Easy EMIs",
                     'subtitle' => 'Drive your dream car with ease',
                     'icon' => 'fa-car',
                     'image' => 'assets/website_builder/Templates/Finance/loan_car.png',
                     'btn_text' => 'Apply Now',
-                    'rate' => '9.2',
+                    'rate' => '8.75% p.a.',
+                    'max_tenure' => 'Up to 7 Years',
+                    'max_amount' => '₹1 Crore',
+                    'approval_time' => 'Within 12 Hours',
                 ],
                 [
+                    'slug' => 'personal-loan',
                     'title' => 'Personal Loan',
+                    'headline' => "Instant Funds For\nLife's Big Moments",
                     'subtitle' => "For life's important goals",
                     'icon' => 'fa-user',
                     'image' => 'assets/website_builder/Templates/Finance/loan_personal.jpg',
                     'btn_text' => 'Apply Now',
-                    'rate' => '10.8',
+                    'rate' => '10.50% p.a.',
+                    'max_tenure' => 'Up to 5 Years',
+                    'max_amount' => '₹25 Lakhs',
+                    'approval_time' => 'Within 4 Hours',
                 ],
                 [
+                    'slug' => 'business-loan',
                     'title' => 'Business Loan',
+                    'headline' => "Fuel Your Business\nWithout Limits",
                     'subtitle' => 'Grow your business without limits',
                     'icon' => 'fa-briefcase',
                     'image' => 'assets/website_builder/Templates/Finance/loan_business.jpg',
                     'btn_text' => 'Apply Now',
-                    'rate' => '11.5',
+                    'rate' => '11.25% p.a.',
+                    'max_tenure' => 'Up to 10 Years',
+                    'max_amount' => '₹2 Crore',
+                    'approval_time' => 'Within 24 Hours',
                 ],
             ],
             'emi_badge' => 'EMI Calculator',
