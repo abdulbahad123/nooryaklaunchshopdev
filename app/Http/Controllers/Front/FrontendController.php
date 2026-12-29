@@ -269,15 +269,44 @@ class FrontendController extends Controller
         }
         $lang_id = $currentLang->id;
 
-        $data['homeSec'] = ImageText::where('language_id', $lang_id)->first();
+        $nonArLangIds = Language::where('code', '!=', 'ar')->where('rtl', '!=', 1)->pluck('id')->all();
+
+        $data['homeSec'] = ImageText::where('language_id', $lang_id)->first()
+            ?? (!empty($nonArLangIds) ? ImageText::whereIn('language_id', $nonArLangIds)->first() : null);
 
         $data['processes'] = Process::where('language_id', $lang_id)->orderBy('serial_number', 'ASC')->get();
+        if ($data['processes']->isEmpty() && !empty($nonArLangIds)) {
+            $data['processes'] = Process::whereIn('language_id', $nonArLangIds)->orderBy('serial_number', 'ASC')->get();
+        }
+        if ($data['processes']->isEmpty()) {
+            $data['processes'] = collect([
+                (object)['title' => 'Pick a Theme', 'text' => 'Choose a conversion-ready storefront design tailored to your niche.', 'icon' => 'fas fa-palette', 'color' => 'ff5a2c'],
+                (object)['title' => 'Add Products', 'text' => 'Upload products, variants, pricing, and inventory in minutes.', 'icon' => 'fas fa-box-open', 'color' => '2563eb'],
+                (object)['title' => 'Connect Payments', 'text' => 'Enable UPI, cards, netbanking, or cash on delivery effortlessly.', 'icon' => 'fas fa-credit-card', 'color' => '059669'],
+                (object)['title' => 'Launch & Grow', 'text' => 'Publish on your custom domain and scale orders with built-in tools.', 'icon' => 'fas fa-rocket', 'color' => '7c3aed'],
+            ]);
+        }
+
         $data['features'] = Feature::where('language_id', $lang_id)->orderBy('serial_number', 'ASC')->get();
+        if ($data['features']->isEmpty() && !empty($nonArLangIds)) {
+            $data['features'] = Feature::whereIn('language_id', $nonArLangIds)->orderBy('serial_number', 'ASC')->get();
+        }
+        if ($data['features']->isEmpty()) {
+            $data['features'] = collect([
+                (object)['title' => 'Easy Dashboard', 'text' => 'Manage products, orders, customers, and analytics from one clean dashboard.'],
+                (object)['title' => 'Secure Payments', 'text' => 'Accept online payments and manual transfers safely with zero transaction fees.'],
+                (object)['title' => 'Built for Growth', 'text' => 'SEO-ready storefronts, coupons, flash sales, and fast mobile performance.'],
+                (object)['title' => '24/7 Expert Support', 'text' => 'Dedicated onboarding and technical assistance whenever you need help.'],
+            ]);
+        }
 
         $data['testimonials'] = Testimonial::where('language_id', $lang_id)
             ->orderBy('serial_number', 'ASC')
             ->get();
         $data['blogs'] = Blog::where('language_id', $lang_id)->orderBy('id', 'DESC')->take(5)->get();
+        if ($data['blogs']->isEmpty() && !empty($nonArLangIds)) {
+            $data['blogs'] = Blog::whereIn('language_id', $nonArLangIds)->orderBy('id', 'DESC')->take(5)->get();
+        }
 
         $data['partners'] = Partner::orderBy('serial_number', 'ASC')
             ->get();
@@ -285,8 +314,33 @@ class FrontendController extends Controller
         $data['seo'] = \Illuminate\Support\Facades\Schema::hasTable('seos') ? Seo::where('language_id', $lang_id)->first() : null;
 
         $data['counters'] = CounterInformation::where('language_id', $lang_id)->get();
+        if ($data['counters']->isEmpty() && !empty($nonArLangIds)) {
+            $data['counters'] = CounterInformation::whereIn('language_id', $nonArLangIds)->get();
+        }
+        if ($data['counters']->isEmpty()) {
+            $data['counters'] = collect([
+                (object)['title' => 'Active Stores', 'amount' => 1500, 'color' => 'f1f7ff'],
+                (object)['title' => 'Orders Processed', 'amount' => 50000, 'color' => 'fff9f1'],
+                (object)['title' => 'Store Themes', 'amount' => 12, 'color' => 'f3f0ff'],
+                (object)['title' => 'Happy Merchants', 'amount' => 1200, 'color' => 'ecfdf5'],
+            ]);
+        }
 
-        $data['counterSection'] = CounterSection::where('language_id', $lang_id)->first();
+        $data['counterSection'] = CounterSection::where('language_id', $lang_id)->first()
+            ?? (!empty($nonArLangIds) ? CounterSection::whereIn('language_id', $nonArLangIds)->first() : null);
+        if (empty($data['counterSection'])) {
+            $data['counterSection'] = (object)[
+                'title' => 'Powering Growing Online Businesses',
+                'text' => 'Thousands of merchants trust our platform to launch fast, mobile-first online stores without coding or hidden fees.',
+                'image' => '',
+            ];
+        }
+        if (empty($data['homeSec'])) {
+            $data['homeSec'] = (object)[];
+        }
+        if (empty($data['homeSec']->work_process_section_title)) {
+            $data['homeSec']->work_process_section_title = 'Launch Your Store in 4 Simple Steps';
+        }
 
         $sections = [
             'features_section',

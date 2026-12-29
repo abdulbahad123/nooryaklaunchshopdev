@@ -1069,7 +1069,7 @@
     @endforeach
   @endif
 
-  @if ($bs->about_blog_section_status == 1)
+  @if ($bs->about_blog_section_status == 1 && count($blogs) > 0)
     <!-- Blog Start -->
     <section class="about-blog-section">
       <div class="container">
