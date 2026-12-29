@@ -1102,6 +1102,9 @@ class SeedTemplateCatalogForUser extends Command
         $targetLangByCode = [];
         foreach ($targetLangs as $tLang) {
             $code = strtolower(trim($tLang->code ?? 'en'));
+            if ($code === 'ar' || (int) ($tLang->rtl ?? 0) === 1) {
+                continue;
+            }
             if (!empty($code)) {
                 $targetLangByCode[$code] = (int) $tLang->id;
             }
@@ -1110,6 +1113,10 @@ class SeedTemplateCatalogForUser extends Command
         $map = [];
         foreach ($sourceLangs as $sLang) {
             $code = strtolower(trim($sLang->code ?? 'en'));
+            if ($code === 'ar' || (int) ($sLang->rtl ?? 0) === 1) {
+                $map[(int) $sLang->id] = null;
+                continue;
+            }
             if ($code === 'en') {
                 $map[(int) $sLang->id] = (int) $targetDefaultLangId;
             } else {
@@ -1134,7 +1141,7 @@ class SeedTemplateCatalogForUser extends Command
             return $languageMap[$sourceLangId];
         }
 
-        return $targetDefaultLangId;
+        return null;
     }
 
     private function mapSerializedIds($serialized, array $idMap)
