@@ -379,7 +379,7 @@
         }
         $entWaRawMsg = !empty(trim((string) ($customSetting->enterprise_whatsapp_message ?? '')))
             ? trim($customSetting->enterprise_whatsapp_message)
-            : "Hi LaunchShop team, I want to enquire about the " . $entTitle . " Plan (Custom Architecture & Dedicated Support). Please share more details.";
+            : "Hi EcomBuilder team, I want to enquire about the " . $entTitle . " Plan (Custom Architecture & Dedicated Support). Please share more details.";
         $entHref = 'https://wa.me/' . $entWaDigits . '?text=' . rawurlencode($entWaRawMsg);
       @endphp
       <article class="ls-plan-card ls-plan-enterprise pricing-card-v2 card-enterprise package-enterprise">

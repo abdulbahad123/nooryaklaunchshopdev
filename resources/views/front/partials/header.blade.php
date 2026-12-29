@@ -1,7 +1,11 @@
 <!-- Header Start -->
 @php
+  $hdrReqHost = strtolower(request()->getHost());
+  $isLaunchShopHdrHost = in_array($hdrReqHost, ['launchshop.in', 'www.launchshop.in', 'localhost', '127.0.0.1'])
+      || str_ends_with($hdrReqHost, '.launchshop.in')
+      || str_starts_with($hdrReqHost, 'launchshop.');
   $legacyLsLogos = ['be75f2df4b53f461fbaaa90384cf9c7b7f339673.png', 'e2930b94145ac45e59bdeb2794673813aec3f781.png', 'c2df32a0b7cdb73d49d8fcc4cbc3350223a04dfb.png'];
-  $hdrLogoFile = (!empty($bs->logo) && !in_array($bs->logo, $legacyLsLogos, true) && file_exists(public_path('assets/front/img/' . $bs->logo))) ? $bs->logo : 'ecom_logo.png';
+  $hdrLogoFile = ($isLaunchShopHdrHost && !empty($bs->logo) && !in_array($bs->logo, $legacyLsLogos, true) && file_exists(public_path('assets/front/img/' . $bs->logo))) ? $bs->logo : 'ecom_logo.png';
   $hdrLogoSrc = asset('assets/front/img/' . $hdrLogoFile);
 @endphp
 <header class="header-area header-inner-page">

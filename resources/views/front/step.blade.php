@@ -543,7 +543,7 @@
                         @endif
                       </div>
                       @php
-                        $otpBrandTitle = !empty($agency->name) ? $agency->name : (!empty($bs->website_title) ? $bs->website_title : 'LaunchShop');
+                        $otpBrandTitle = !empty($agency->name) ? $agency->name : (!empty($bs->website_title) ? str_ireplace('LaunchShop', 'EcomBuilder', $bs->website_title) : 'EcomBuilder');
                         $defaultOtpNotice = __('Check Your Whatsapp and Email For Ecom Builder Verification | Otp Recieve From :brand', ['brand' => $otpBrandTitle]);
                         $resolvedOtpNotice = !empty($agency->otp_notice_text)
                             ? $agency->otp_notice_text
@@ -724,21 +724,15 @@
                       <span id="subdomain-label-text">{{ $hasSubdomain ? __('Create Your Subdomain') : __('Username') }}</span> *
                     </label>
                     <div class="subdomain-input-group" id="subdomain-input-group" style="border: 1px solid #cbd5e1; box-shadow: none;">
-                      <span class="domain-prefix" id="subdomain-prefix" style="padding: 12px 10px 12px 15px; font-size: 14px; background: #f8fafc; border-right: 1px solid #cbd5e1; color: #94a3b8; font-weight: 500; display: {{ $hasSubdomain ? 'flex' : 'none' }}; align-items: center;">https://</span>
-                      <input type="text" class="form-control" name="username" placeholder="{{ $hasSubdomain ? __('mystore') : __('Username') }}"
-                        value="{{ old('username') }}" required autocomplete="off" style="border: none !important; height: auto !important; padding: 12px 15px !important; font-size: 14px !important; flex-grow: 1; outline: none !important; box-shadow: none !important;">
                       @php
                         $reqHost = strtolower(request()->getHost());
                         $reqHost = preg_replace('/:\d+$/', '', $reqHost);
-                        $cleanWhitelabel = preg_replace('/^(launchshop|ecombuilder|ecom-builder|checkout|websitebuilder|website-builder|app|www)\./i', '', $reqHost);
-                        $cleanWhitelabel = preg_replace('/:\d+$/', '', $cleanWhitelabel);
-                        if ($cleanWhitelabel === 'in' || $cleanWhitelabel === 'com' || str_ends_with($reqHost, 'launchshop.in') || in_array($reqHost, ['launchshop.in', 'www.launchshop.in', 'localhost', '127.0.0.1'])) {
-                            $displayExt = 'launchshop.in';
-                        } else {
-                            $displayExt = (!empty($cleanWhitelabel) && !in_array($cleanWhitelabel, ['localhost', '127.0.0.1'])) ? $cleanWhitelabel : env('WEBSITE_HOST', 'launchshop.in');
-                        }
+                        $stepBaseHost = preg_replace('/^(launchshop|ecom-builder)\./i', 'ecombuilder.', $reqHost);
                       @endphp
-                      <span class="domain-ext" id="subdomain-ext" style="padding: 12px 15px; font-size: 14px; color: #475569; font-weight: 700; background: #f8fafc; border-left: 1px solid #cbd5e1; display: {{ $hasSubdomain ? 'flex' : 'none' }}; align-items: center;">.{{ $displayExt }}</span>
+                      <span class="domain-prefix" id="subdomain-prefix" style="padding: 12px 10px 12px 15px; font-size: 14px; background: #f8fafc; border-right: 1px solid #cbd5e1; color: #475569; font-weight: 600; display: {{ $hasSubdomain ? 'flex' : 'none' }}; align-items: center;">https://{{ $stepBaseHost }}/</span>
+                      <input type="text" class="form-control" name="username" placeholder="{{ $hasSubdomain ? __('mystore') : __('Username') }}"
+                        value="{{ old('username') }}" required autocomplete="off" style="border: none !important; height: auto !important; padding: 12px 15px !important; font-size: 14px !important; flex-grow: 1; outline: none !important; box-shadow: none !important;">
+                      <span class="domain-ext" id="subdomain-ext" style="display: none;"></span>
                     </div>
                     <div id="usernameAvailable" class="small mt-2" style="font-weight: 600; text-align: left;"></div>
                     @error('username')
@@ -1137,7 +1131,7 @@
               $('#otp-channel-label').text(@json(__('Enter OTP sent to your Whatsapp Number')) + ' *');
               var customNotice = response.notice_text || @json(!empty($agency->otp_notice_text) ? $agency->otp_notice_text : (!empty($agency->name) ? '' : (!empty($bs->otp_notice_text) ? $bs->otp_notice_text : '')));
               if (response.notice_image) { $('#otp-whatsapp-badge .whatsapp-badge-logo img').attr('src', response.notice_image); }
-              if (customNotice) { $('#otp-whatsapp-badge .badge-desc').text(customNotice); } else { $('#otp-whatsapp-badge .badge-desc').text(@json(__('Check Your Whatsapp and Email For Ecom Builder Verification | Otp Recieve From :brand', ['brand' => !empty($agency->name) ? $agency->name : (!empty($bs->website_title) ? $bs->website_title : 'LaunchShop')]))); }
+              if (customNotice) { $('#otp-whatsapp-badge .badge-desc').text(customNotice); } else { $('#otp-whatsapp-badge .badge-desc').text(@json(__('Check Your Whatsapp and Email For Ecom Builder Verification | Otp Recieve From :brand', ['brand' => !empty($agency->name) ? $agency->name : (!empty($bs->website_title) ? str_ireplace('LaunchShop', 'EcomBuilder', $bs->website_title) : 'EcomBuilder')]))); }
             }
             
             $btn.text(@json(__('Sent')));
@@ -1208,7 +1202,7 @@
               $('#otp-channel-label').text(@json(__('Enter OTP sent to your Whatsapp Number')) + ' *');
               var customNotice = response.notice_text || @json(!empty($agency->otp_notice_text) ? $agency->otp_notice_text : (!empty($agency->name) ? '' : (!empty($bs->otp_notice_text) ? $bs->otp_notice_text : '')));
               if (response.notice_image) { $('#otp-whatsapp-badge .whatsapp-badge-logo img').attr('src', response.notice_image); }
-              if (customNotice) { $('#otp-whatsapp-badge .badge-desc').text(customNotice); } else { $('#otp-whatsapp-badge .badge-desc').text(@json(__('Check Your Whatsapp and Email For Ecom Builder Verification | Otp Recieve From :brand', ['brand' => !empty($agency->name) ? $agency->name : (!empty($bs->website_title) ? $bs->website_title : 'LaunchShop')]))); }
+              if (customNotice) { $('#otp-whatsapp-badge .badge-desc').text(customNotice); } else { $('#otp-whatsapp-badge .badge-desc').text(@json(__('Check Your Whatsapp and Email For Ecom Builder Verification | Otp Recieve From :brand', ['brand' => !empty($agency->name) ? $agency->name : (!empty($bs->website_title) ? str_ireplace('LaunchShop', 'EcomBuilder', $bs->website_title) : 'EcomBuilder')]))); }
             }
             startOtpTimer();
           } else {

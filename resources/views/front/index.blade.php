@@ -1245,11 +1245,13 @@
               </div>
             </div>
             <div class="subdomain-check-container mt-3 mt-lg-0" style="display: flex; align-items: flex-start; gap: 12px; flex-grow: 1; justify-content: flex-end; flex-wrap: wrap;">
+              @php
+                $ebLandingHost = preg_replace('/^(launchshop|ecom-builder)\./i', 'ecombuilder.', strtolower(request()->getHost()));
+              @endphp
               <div class="subdomain-input-wrapper" style="display: flex; flex-direction: column; flex-grow: 1; max-width: 580px; width: 100%;">
                 <div class="subdomain-input-group" style="width: 100%; max-width: 100%;">
-                  <span class="domain-prefix">https://</span>
+                  <span class="domain-prefix">https://{{ $ebLandingHost }}/</span>
                   <input type="text" id="subdomain-input" placeholder="mystore" value="mystore">
-                  <span class="domain-ext">.launchshop.in</span>
                   <button type="button" id="btn-check-availability">
                     <span class="d-none d-md-inline">Check Availability</span>
                     <span class="d-inline d-md-none">Check</span>
@@ -1580,14 +1582,14 @@
           $('#subdomain-status')
             .removeClass('text-success text-info text-warning')
             .addClass('text-danger')
-            .html('<i class="fas fa-times-circle me-1" style="color: #ef4444;"></i> ' + inputVal + '.ecombuilder.in is already taken!')
+            .html('<i class="fas fa-times-circle me-1" style="color: #ef4444;"></i> {{ $ebLandingHost }}/' + inputVal + ' is already taken!')
             .fadeIn(200);
         } else {
           // Username is available
           $('#subdomain-status')
             .removeClass('text-danger text-info text-warning')
             .addClass('text-success')
-            .html('<i class="fas fa-check-circle me-1" style="color: #22c55e;"></i> ' + inputVal + '.ecombuilder.in is available!')
+            .html('<i class="fas fa-check-circle me-1" style="color: #22c55e;"></i> {{ $ebLandingHost }}/' + inputVal + ' is available!')
             .fadeIn(200);
         }
       }).fail(function() {

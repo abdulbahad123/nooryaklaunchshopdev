@@ -6,9 +6,13 @@
         <div class="col-lg-3 col-md-12">
           <div class="footer-widget" data-aos="fade-up" data-aos-delay="100">
             @php
+              $ftrReqHost = strtolower(request()->getHost());
+              $isLaunchShopFtrHost = in_array($ftrReqHost, ['launchshop.in', 'www.launchshop.in', 'localhost', '127.0.0.1'])
+                  || str_ends_with($ftrReqHost, '.launchshop.in')
+                  || str_starts_with($ftrReqHost, 'launchshop.');
               $legacyLsLogos = ['be75f2df4b53f461fbaaa90384cf9c7b7f339673.png', 'e2930b94145ac45e59bdeb2794673813aec3f781.png', 'c2df32a0b7cdb73d49d8fcc4cbc3350223a04dfb.png'];
               $ftrLogoFile = !empty($bs->footer_logo) ? $bs->footer_logo : (!empty($bs->logo) ? $bs->logo : null);
-              if (in_array($ftrLogoFile, $legacyLsLogos, true)) { $ftrLogoFile = 'ecom_logo.png'; }
+              if (!$isLaunchShopFtrHost || in_array($ftrLogoFile, $legacyLsLogos, true)) { $ftrLogoFile = 'ecom_logo.png'; }
               $ftrLogoImg = !empty($ftrLogoFile) && file_exists(public_path('assets/front/img/' . $ftrLogoFile))
                           ? asset('assets/front/img/' . $ftrLogoFile)
                           : asset('assets/front/img/ecom_logo.png');
@@ -90,20 +94,19 @@
                     $numbers[] = '6374913298';
                 }
 
-                $rawMails = !empty($be->contact_mails) ? explode(',', $be->contact_mails) : ['contact@launchshop.in', 'support@launchshop.in'];
+                $rawMails = !empty($be->contact_mails) ? explode(',', $be->contact_mails) : ['support@ecombuilder.in'];
                 $emails = [];
                 foreach ($rawMails as $m) {
                     $cleanedM = trim($m);
-                    if (!empty($cleanedM) && !in_array($cleanedM, $emails) && $cleanedM != 'suppot@launchshop.in') {
+                    $cleanedM = str_ireplace(['suppot@launchshop.in', 'support@launchshop.in', 'contact@launchshop.in', 'launchshop.in'], ['support@ecombuilder.in', 'support@ecombuilder.in', 'support@ecombuilder.in', 'ecombuilder.in'], $cleanedM);
+                    if (!empty($cleanedM) && !in_array($cleanedM, $emails)) {
                         $emails[] = $cleanedM;
                     }
                 }
-                if (!in_array('contact@launchshop.in', $emails)) {
-                    array_unshift($emails, 'contact@launchshop.in');
+                if (empty($emails)) {
+                    $emails[] = 'support@ecombuilder.in';
                 }
-                if (!in_array('support@launchshop.in', $emails)) {
-                    $emails[] = 'support@launchshop.in';
-                }
+                $displayContactEmail = implode(', ', $emails);
               @endphp
               <li>
                 <i class="fal fa-phone" style="transform: scaleX(-1); display: inline-block;"></i>
@@ -111,7 +114,7 @@
               </li>
               <li>
                 <i class="fal fa-envelope"></i>
-                <a href="mailto:{{ !empty($be->contact_mails) ? $be->contact_mails : 'contact@launchshop.in' }}">{{ !empty($be->contact_mails) ? $be->contact_mails : 'contact@launchshop.in' }}</a>
+                <a href="mailto:{{ $emails[0] }}">{{ $displayContactEmail }}</a>
               </li>
 
             </ul>
@@ -139,8 +142,12 @@
       <div class="container">
         <div class="copy-right-content">
           @if (($bs->copyright_section ?? 1) == 1)
+            @php
+              $ftrCopyrightRaw = $bs->copyright_text ?? 'EcomBuilder © 2026 All rights reserved.';
+              $ftrCopyrightClean = str_ireplace(['launchshop.in', 'launchshop'], ['EcomBuilder', 'EcomBuilder'], $ftrCopyrightRaw);
+            @endphp
             <span style="color: #ffffff !important; font-size: 14px; font-weight: 500;">
-              {!! html_entity_decode(replaceBaseUrl($bs->copyright_text ?? 'Copyright © Ecom Builder. All rights reserved.')) !!}
+              {!! html_entity_decode(replaceBaseUrl($ftrCopyrightClean)) !!}
             </span>
           @endif
         </div>

@@ -329,7 +329,7 @@
     $floatingWaActive = ($floatSec->floating_whatsapp_status ?? '1') !== '0';
     $rawWaNum = $floatSec->floating_whatsapp_number ?? ($bs->whatsapp_number ?? '917200770351');
     $cleanWaNum = preg_replace('/[^0-9]/', '', $rawWaNum);
-    $waHeader = ($floatSec->floating_whatsapp_header_title ?? null) ?: (($bs->whatsapp_header_title ?? null) ?: (($bs->website_title ?? 'LaunchShop') . ' Support'));
+    $waHeader = ($floatSec->floating_whatsapp_header_title ?? null) ?: (($bs->whatsapp_header_title ?? null) ?: (str_ireplace('LaunchShop', 'EcomBuilder', $bs->website_title ?? 'EcomBuilder') . ' Support'));
     $waOnlineStatus = $floatSec->floating_whatsapp_online_status ?? __('Online');
     $waWelcomeMsg = $floatSec->floating_whatsapp_welcome_msg ?? '👋 Welcome to ecom builder! How can we help you today?';
     
@@ -430,7 +430,7 @@
           <a href="{{ Route::has('front.pricing') ? route('front.pricing') : url('/') }}" class="wa-action-btn">
             Pricing plan
           </a>
-          <a href="https://api.whatsapp.com/send?phone={{ preg_replace('/[^0-9]/', '', $phoneNum) }}&text=Hi%2C%20I%20want%20to%20talk%20to%20the%20sales%20team%20about%20LaunchShop." target="_blank" class="wa-action-btn wa-talk-expert" style="border-color: #0d8c72; color: #0d8c72 !important;">
+          <a href="https://api.whatsapp.com/send?phone={{ preg_replace('/[^0-9]/', '', $phoneNum) }}&text=Hi%2C%20I%20want%20to%20talk%20to%20the%20sales%20team%20about%20EcomBuilder." target="_blank" class="wa-action-btn wa-talk-expert" style="border-color: #0d8c72; color: #0d8c72 !important;">
             talk to sales team
           @endif
           </a>
