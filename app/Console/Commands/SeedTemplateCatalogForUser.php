@@ -965,6 +965,9 @@ class SeedTemplateCatalogForUser extends Command
 
             if ($this->tableExists((new \App\Models\User\UserShippingCharge)->getTable())) {
                 foreach (\App\Models\User\UserShippingCharge::where('user_id', $templateUser->id)->get() as $sourceShipping) {
+                    if (preg_match('/\p{Arabic}/u', (string) ($sourceShipping->title ?? '') . ' ' . (string) ($sourceShipping->text ?? ''))) {
+                        continue;
+                    }
                     $targetLangId = $this->resolveTargetLangId($sourceShipping->language_id ?? null, $languageMap, $targetDefaultLangId);
                     if (is_null($targetLangId)) {
                         continue;

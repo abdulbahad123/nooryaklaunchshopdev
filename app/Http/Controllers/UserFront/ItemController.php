@@ -398,6 +398,16 @@ class ItemController extends Controller
         } else {
             $data['cart'] = null;
         }
+        $arabicShippingIds = UserShippingCharge::where('user_id', $user->id)
+            ->get(['id', 'title', 'text'])
+            ->filter(function ($s) {
+                return preg_match('/\p{Arabic}/u', (string) ($s->title ?? '') . ' ' . (string) ($s->text ?? ''));
+            })
+            ->pluck('id')
+            ->all();
+        if (!empty($arabicShippingIds)) {
+            UserShippingCharge::whereIn('id', $arabicShippingIds)->delete();
+        }
         $data['shippings'] = UserShippingCharge::where('user_id', $user->id)->where('language_id', $currentLanguage->id)->get();
         $data['offlines'] = UserOfflineGateway::where('user_id', $user->id)->get();
         $data['payment_gateways'] = UserPaymentGeteway::where('user_id', $user->id)->where('status', 1)->get();
@@ -469,6 +479,16 @@ class ItemController extends Controller
             $data['cart'] = Session::get('cart_' . $user->username);
         } else {
             $data['cart'] = null;
+        }
+        $arabicShippingIds = UserShippingCharge::where('user_id', $user->id)
+            ->get(['id', 'title', 'text'])
+            ->filter(function ($s) {
+                return preg_match('/\p{Arabic}/u', (string) ($s->title ?? '') . ' ' . (string) ($s->text ?? ''));
+            })
+            ->pluck('id')
+            ->all();
+        if (!empty($arabicShippingIds)) {
+            UserShippingCharge::whereIn('id', $arabicShippingIds)->delete();
         }
         $data['shippings'] = UserShippingCharge::where('user_id', $user->id)->where('language_id', $userCurrentLang->id)->get();
         $data['offlines'] = UserOfflineGateway::where('user_id', $user->id)->get();

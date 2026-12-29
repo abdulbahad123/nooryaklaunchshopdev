@@ -19,6 +19,18 @@ class ShopSettingController extends Controller
         $lang = Language::where('code', $request->language)->where('user_id', $user_id)->first();
         $lang_id = $lang->id;
 
+        // Permanently remove any seeded Arabic shipping methods from DB
+        $arabicShippingIds = UserShippingCharge::where('user_id', $user_id)
+            ->get(['id', 'title', 'text'])
+            ->filter(function ($s) {
+                return preg_match('/\p{Arabic}/u', (string) ($s->title ?? '') . ' ' . (string) ($s->text ?? ''));
+            })
+            ->pluck('id')
+            ->all();
+        if (!empty($arabicShippingIds)) {
+            UserShippingCharge::whereIn('id', $arabicShippingIds)->delete();
+        }
+
         $data['shippings'] = UserShippingCharge::where('user_id', $user_id)
             ->where('language_id', $lang_id)
             ->orderBy('id', 'DESC')
