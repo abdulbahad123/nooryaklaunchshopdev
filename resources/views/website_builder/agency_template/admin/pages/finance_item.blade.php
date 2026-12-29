@@ -32,6 +32,19 @@
                 <label class="form-label fw-bold small">Answer *</label>
                 <textarea name="item[a]" rows="3" class="form-control" required>{{ $item['a'] ?? '' }}</textarea>
             </div>
+        @elseif($kind === 'hero_slide')
+            <div class="col-12">
+                <label class="form-label fw-bold small">Slide Headline (2 lines supported) *</label>
+                <textarea name="item[title]" rows="2" class="form-control" required>{{ $item['title'] ?? '' }}</textarea>
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-bold small">Slide Subtitle</label>
+                <textarea name="item[subtitle]" rows="2" class="form-control">{{ $item['subtitle'] ?? '' }}</textarea>
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-bold small">Banner Image</label>
+                <input type="file" name="image_file" class="form-control" accept="image/*">
+            </div>
         @elseif($kind === 'impact_stat')
             <div class="col-md-4">
                 <label class="form-label fw-bold small">Value *</label>

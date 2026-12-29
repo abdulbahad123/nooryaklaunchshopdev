@@ -926,6 +926,7 @@ class AgencyAdminController extends Controller
                 ->with('error', 'Finance & Loans settings are only available for the Financia theme.');
         }
         $keyMap = [
+            'hero_slide'     => 'hero_slides',
             'loan_solution'  => 'loan_solutions',
             'why_item'       => 'why_choose_card_items',
             'emi_type'       => 'emi_loan_types',
@@ -955,6 +956,7 @@ class AgencyAdminController extends Controller
         }
         $setting = $this->getAgencySetting();
         $keyMap = [
+            'hero_slide'     => 'hero_slides',
             'loan_solution'  => 'loan_solutions',
             'why_item'       => 'why_choose_card_items',
             'emi_type'       => 'emi_loan_types',
@@ -1030,6 +1032,7 @@ class AgencyAdminController extends Controller
         }
         $setting = $this->getAgencySetting();
         $keyMap = [
+            'hero_slide'     => 'hero_slides',
             'loan_solution'  => 'loan_solutions',
             'why_item'       => 'why_choose_card_items',
             'emi_type'       => 'emi_loan_types',
