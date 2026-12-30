@@ -67,7 +67,18 @@
 <!-- 1. HERO BANNER SLIDER -->
 <section class="ss-hero-slider" id="ssHeroSlider">
     <style>
-        .ss-hero-slide { background-image: var(--ss-bg-mobile) !important; background-size: cover !important; background-position: center center !important; }
+        .ss-hero-slide { background-image: var(--ss-bg-mobile) !important; background-size: cover !important; background-position: center center !important; position: relative; }
+        @media (max-width: 767px) {
+            .ss-hero-slide::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                z-index: 1;
+                pointer-events: none;
+                background: linear-gradient(90deg, rgba(35, 11, 31, 0.92) 0%, rgba(35, 11, 31, 0.76) 56%, rgba(35, 11, 31, 0.08) 100%);
+            }
+            .ss-hero-inner { position: relative; z-index: 2; }
+        }
         @media (min-width: 768px) {
             .ss-hero-slide { background-image: var(--ss-bg-desktop) !important; }
         }
@@ -369,5 +380,21 @@ function ssTogglePkgReadMore(idx, btn) {
     const isClamped = el.classList.toggle('clamped');
     btn.textContent = isClamped ? 'Read More' : 'Show Less';
 }
+
+document.querySelectorAll('.ss-hero-highlights').forEach(function(bar) {
+    let paused = false;
+    bar.addEventListener('touchstart', function() { paused = true; }, { passive: true });
+    bar.addEventListener('touchend', function() { setTimeout(function() { paused = false; }, 3500); }, { passive: true });
+    setInterval(function() {
+        if (paused || window.innerWidth >= 768 || bar.scrollWidth <= bar.clientWidth + 4) return;
+        const item = bar.querySelector('.ss-hl-item');
+        const step = item ? item.offsetWidth + 8 : Math.round(bar.clientWidth * 0.5);
+        if (bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 8) {
+            bar.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+            bar.scrollBy({ left: step, behavior: 'smooth' });
+        }
+    }, 2800);
+});
 </script>
 @endsection

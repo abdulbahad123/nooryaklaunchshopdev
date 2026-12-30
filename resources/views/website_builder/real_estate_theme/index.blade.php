@@ -51,7 +51,18 @@
 <!-- 1. HERO BANNER SLIDER -->
 <section class="re-hero-slider" id="reHeroSlider">
     <style>
-        .re-hero-slide { background-image: var(--re-bg-mobile) !important; background-size: cover !important; background-position: center center !important; }
+        .re-hero-slide { background-image: var(--re-bg-mobile) !important; background-size: cover !important; background-position: center center !important; position: relative; }
+        @media (max-width: 767px) {
+            .re-hero-slide::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                z-index: 1;
+                pointer-events: none;
+                background: linear-gradient(90deg, rgba(11, 28, 52, 0.92) 0%, rgba(11, 28, 52, 0.78) 58%, rgba(11, 28, 52, 0.08) 100%);
+            }
+            .re-hero-inner { position: relative; z-index: 2; }
+        }
         @media (min-width: 768px) {
             .re-hero-slide { background-image: var(--re-bg-desktop) !important; }
         }
@@ -602,6 +613,21 @@ document.addEventListener('DOMContentLoaded', function() {
     } else {
         statEls.forEach(animateStat);
     }
+    document.querySelectorAll('.re-stats-bar').forEach(function(bar) {
+        let paused = false;
+        bar.addEventListener('touchstart', function() { paused = true; }, { passive: true });
+        bar.addEventListener('touchend', function() { setTimeout(function() { paused = false; }, 3500); }, { passive: true });
+        setInterval(function() {
+            if (paused || window.innerWidth >= 768 || bar.scrollWidth <= bar.clientWidth + 4) return;
+            const item = bar.querySelector('.re-stat-item');
+            const step = item ? item.offsetWidth : Math.round(bar.clientWidth * 0.5);
+            if (bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 8) {
+                bar.scrollTo({ left: 0, behavior: 'smooth' });
+            } else {
+                bar.scrollBy({ left: step, behavior: 'smooth' });
+            }
+        }, 2800);
+    });
 });
 </script>
 @endsection
@@ -777,6 +803,21 @@ document.addEventListener('DOMContentLoaded', function() {
     } else {
         statEls.forEach(animateStat);
     }
+    document.querySelectorAll('.re-stats-bar').forEach(function(bar) {
+        let paused = false;
+        bar.addEventListener('touchstart', function() { paused = true; }, { passive: true });
+        bar.addEventListener('touchend', function() { setTimeout(function() { paused = false; }, 3500); }, { passive: true });
+        setInterval(function() {
+            if (paused || window.innerWidth >= 768 || bar.scrollWidth <= bar.clientWidth + 4) return;
+            const item = bar.querySelector('.re-stat-item');
+            const step = item ? item.offsetWidth : Math.round(bar.clientWidth * 0.5);
+            if (bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 8) {
+                bar.scrollTo({ left: 0, behavior: 'smooth' });
+            } else {
+                bar.scrollBy({ left: step, behavior: 'smooth' });
+            }
+        }, 2800);
+    });
 });
 </script>
 @endpush

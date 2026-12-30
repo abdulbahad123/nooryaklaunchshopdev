@@ -1187,11 +1187,30 @@ body.re-body {
     transform: rotate(-4deg);
   }
   .re-stats-wrap { margin-top: -18px; }
-  .re-stats-bar { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 14px 10px; }
-  .re-stat-item { border-right: none; justify-content: flex-start; padding: 4px 6px; gap: 8px; }
-  .re-stat-icon { font-size: 20px; }
-  .re-stat-num { font-size: 18px; }
-  .re-stat-label { font-size: 10.5px; }
+  .re-stats-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 0;
+    padding: 12px 6px;
+  }
+  .re-stats-bar::-webkit-scrollbar { display: none; }
+  .re-stat-item {
+    flex: 0 0 50%;
+    min-width: 50%;
+    scroll-snap-align: start;
+    border-right: none;
+    justify-content: flex-start;
+    padding: 4px 8px;
+    gap: 8px;
+  }
+  .re-stat-item > div { min-width: 0; flex: 1; }
+  .re-stat-icon { font-size: 20px; flex-shrink: 0; }
+  .re-stat-num { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .re-stat-label { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .re-services-grid {
     display: flex;
     flex-wrap: nowrap;

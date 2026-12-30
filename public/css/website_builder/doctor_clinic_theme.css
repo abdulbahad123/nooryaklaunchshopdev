@@ -622,11 +622,21 @@ body.dc-body > main {
   .dc-hero-sub { font-size: 10px; line-height: 1.35; margin-bottom: 10px; }
   .dc-hero-btns { gap: 6px; margin-bottom: 10px; flex-wrap: nowrap; }
   .dc-hero-btns .dc-btn-primary, .dc-hero-btns .dc-btn-outline { font-size: 9.5px; padding: 5px 10px; gap: 4px; }
-  .dc-hero-stats { gap: 8px; }
-  .dc-hero-stat { gap: 5px; }
-  .dc-hero-stat-icon { width: 22px; height: 22px; font-size: 9.5px; border-radius: 6px; }
-  .dc-hero-stat strong { font-size: 11px; }
-  .dc-hero-stat small { font-size: 8px; }
+  .dc-hero-stats {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    gap: 8px;
+    max-width: 100%;
+  }
+  .dc-hero-stats::-webkit-scrollbar { display: none; }
+  .dc-hero-stat { flex: 0 0 50%; min-width: 50%; scroll-snap-align: start; gap: 5px; }
+  .dc-hero-stat > div { min-width: 0; flex: 1; }
+  .dc-hero-stat-icon { width: 22px; height: 22px; font-size: 9.5px; border-radius: 6px; flex-shrink: 0; }
+  .dc-hero-stat strong { font-size: 11px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dc-hero-stat small { font-size: 8.5px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dc-services-section { margin-top: -22px; border-top-left-radius: 50% 24px; border-top-right-radius: 50% 24px; padding-top: 28px; }
   .dc-highlights-col { border-left: none; padding-left: 0; border-top: 1px solid #E2E8F0; padding-top: 18px; }
   .dc-about-3col, .dc-testi-row { grid-template-columns: 1fr; }

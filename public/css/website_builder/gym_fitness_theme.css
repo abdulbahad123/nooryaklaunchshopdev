@@ -805,11 +805,21 @@ body.gf-body {
   .gf-hero-sub { font-size: 10px; line-height: 1.35; margin-bottom: 10px; }
   .gf-hero-btns { gap: 6px; margin-bottom: 10px; flex-wrap: nowrap; }
   .gf-hero-btns .gf-btn-lime, .gf-hero-btns .gf-btn-outline { font-size: 9.5px; padding: 5px 9px; gap: 4px; }
-  .gf-hero-stats { gap: 8px; }
-  .gf-hero-stat { gap: 5px; }
-  .gf-hero-stat-icon { width: 22px; height: 22px; font-size: 9.5px; border-radius: 6px; }
-  .gf-hero-stat strong { font-size: 11px; }
-  .gf-hero-stat small { font-size: 8px; }
+  .gf-hero-stats {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    gap: 8px;
+    max-width: 100%;
+  }
+  .gf-hero-stats::-webkit-scrollbar { display: none; }
+  .gf-hero-stat { flex: 0 0 50%; min-width: 50%; scroll-snap-align: start; gap: 5px; }
+  .gf-hero-stat > div { min-width: 0; flex: 1; }
+  .gf-hero-stat-icon { width: 22px; height: 22px; font-size: 9.5px; border-radius: 6px; flex-shrink: 0; }
+  .gf-hero-stat strong { font-size: 11px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gf-hero-stat small { font-size: 8.5px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gf-hero-arrow { width: 26px; height: 26px; font-size: 10px; }
   .gf-hero-arrow.prev { left: 4px; }
   .gf-hero-arrow.next { right: 4px; }

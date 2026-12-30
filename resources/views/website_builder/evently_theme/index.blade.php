@@ -338,6 +338,16 @@
     background-position: center center !important;
     background-size: cover !important;
   }
+  @media (max-width: 767px) {
+    .ev-hero-full::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(18, 12, 36, 0.92) 0%, rgba(18, 12, 36, 0.76) 58%, rgba(18, 12, 36, 0.12) 100%);
+    }
+  }
   @media (min-width: 768px) {
     .ev-hero-full { background-image: var(--ev-bg-desktop) !important; }
   }
