@@ -177,36 +177,75 @@
     border-radius: 16px;
     box-shadow: 0 12px 32px rgba(11, 36, 71, 0.08);
     border: 1px solid rgba(226, 232, 240, 0.9);
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    overflow: hidden;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
-  @media (min-width: 768px) {
-    .fin-stats-bar { grid-template-columns: repeat(4, 1fr); }
-  }
+  .fin-stats-bar::-webkit-scrollbar { display: none; }
   .fin-stat-item {
-    padding: 18px 14px;
+    flex: 0 0 50%;
+    min-width: 50%;
+    scroll-snap-align: start;
+    padding: 14px 10px;
     display: flex;
     align-items: center;
-    gap: 12px;
-    border-bottom: 1px solid #F1F5F9;
+    gap: 9px;
     border-right: 1px solid #F1F5F9;
   }
+  .fin-stat-item > div { min-width: 0; flex: 1; }
+  @media (min-width: 768px) {
+    .fin-stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      overflow: hidden;
+    }
+    .fin-stat-item {
+      flex: none;
+      min-width: 0;
+      padding: 18px 14px;
+      gap: 12px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+  }
   .fin-stat-item i {
-    width: 40px;
-    height: 40px;
-    border-radius: 11px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
     background: var(--fin-soft-blue);
     color: var(--fin-navy);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 17px;
+    font-size: 15px;
     flex-shrink: 0;
   }
+  @media (min-width: 768px) {
+    .fin-stat-item i { width: 40px; height: 40px; font-size: 17px; border-radius: 11px; }
+  }
   .fin-stat-item:nth-child(2) i { background: #FEF3C7; color: #D97706; }
-  .fin-stat-val { font-weight: 800; font-size: 14.5px; color: var(--fin-navy); line-height: 1.2; }
-  .fin-stat-lbl { font-size: 12.5px; color: var(--fin-muted); }
+  .fin-stat-val {
+    font-weight: 800;
+    font-size: 13.5px;
+    color: var(--fin-navy);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .fin-stat-lbl {
+    font-size: 11.5px;
+    color: var(--fin-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (min-width: 768px) {
+    .fin-stat-val { font-size: 14.5px; }
+    .fin-stat-lbl { font-size: 12.5px; }
+  }
 
   /* 3. About Financia + Why Choose Us Card */
   .fin-about-grid {
@@ -257,15 +296,22 @@
     flex-shrink: 0;
   }
 
-  /* 4. Existing Our Loan Solutions Grid */
+  /* 4. Existing Our Loan Solutions Grid (2 Columns on Mobile) */
   .fin-loans-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 18px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
     margin-bottom: 44px;
   }
-  @media (min-width: 576px) { .fin-loans-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 768px) { .fin-loans-grid { gap: 18px; } }
   @media (min-width: 992px) { .fin-loans-grid { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 575px) {
+    .fin-loan-card-grid .fin-loan-img { height: 115px; }
+    .fin-loan-card-grid .fin-loan-body { padding: 11px 9px; }
+    .fin-loan-card-grid h5 { font-size: 14px !important; }
+    .fin-loan-card-grid p { font-size: 11.5px !important; margin-bottom: 10px !important; }
+    .fin-loan-card-grid .fin-btn-navy { padding: 8px 10px; font-size: 12px; }
+  }
   .fin-loan-card-grid {
     background: #FFFFFF;
     border-radius: 16px;
@@ -362,17 +408,36 @@
   }
   .fin-emi-card {
     background-color: #092042;
-    background-size: cover;
-    background-position: right center;
+    background-size: 155px auto;
+    background-repeat: no-repeat;
+    background-position: top 8px right -8px;
     color: #FFFFFF;
     border-radius: 20px;
-    padding: 24px;
+    padding: 20px;
     position: relative;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     min-height: 295px;
+  }
+  .fin-emi-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(9, 32, 66, 0.94) 0%, rgba(9, 32, 66, 0.80) 56%, rgba(9, 32, 66, 0.25) 100%);
+    z-index: 1;
+    pointer-events: none;
+  }
+  @media (min-width: 768px) {
+    .fin-emi-card {
+      background-size: cover;
+      background-position: right center;
+      padding: 24px;
+    }
+    .fin-emi-card::before {
+      background: linear-gradient(90deg, rgba(9, 32, 66, 0.86) 0%, rgba(9, 32, 66, 0.45) 55%, rgba(9, 32, 66, 0.08) 100%);
+    }
   }
   .fin-emi-inner { position: relative; z-index: 2; max-width: 100%; }
   .fin-emi-tabs {
@@ -512,23 +577,46 @@
       align-items: start;
     }
   }
-  /* Mobile vertical connecting line between steps */
+  /* Mobile vertical connecting line between steps (animated glowing track + pulse) */
+  @keyframes finPulseDown {
+    0% { top: -14px; opacity: 0; }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
   .fin-step-connector {
     position: relative;
-    width: 3px;
-    height: 36px;
+    width: 4px;
+    height: 48px;
     margin: 4px auto;
-    background: #CBD5E1;
+    background: rgba(11, 36, 71, 0.14);
     border-radius: 999px;
-    overflow: hidden;
+    overflow: visible;
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+  .fin-step-connector::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 14px;
+    border-radius: 999px;
+    background: radial-gradient(circle, var(--fin-gold) 0%, rgba(244, 196, 78, 0) 75%);
+    box-shadow: 0 0 10px rgba(244, 196, 78, 0.9);
+    z-index: 3;
+    opacity: 0;
+  }
+  .fin-workflow-banner.is-visible .fin-step-connector::before {
+    animation: finPulseDown 1.7s ease-in-out infinite;
   }
   .fin-step-connector::after {
     content: '';
     position: absolute;
     inset: 0;
+    border-radius: 999px;
     background: linear-gradient(180deg, var(--fin-navy) 0%, var(--fin-gold) 100%);
     transform-origin: top center;
     transform: scaleY(0);
@@ -538,7 +626,26 @@
     transform: scaleY(1);
   }
   .fin-step-connector i {
-    display: none;
+    position: relative;
+    z-index: 4;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 1.5px solid var(--fin-gold);
+    color: var(--fin-navy);
+    font-size: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(11, 36, 71, 0.14);
+    transform: rotate(90deg) scale(0.6);
+    opacity: 0;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+  .fin-workflow-banner.is-visible .fin-step-connector i {
+    opacity: 1;
+    transform: rotate(90deg) scale(1);
   }
   /* Laptop horizontal connecting line + arrow */
   @media (min-width: 992px) {
@@ -548,6 +655,7 @@
       margin: 34px 0 0 0;
       overflow: visible;
     }
+    .fin-step-connector::before { display: none; }
     .fin-step-connector::after {
       background: linear-gradient(90deg, var(--fin-navy) 0%, var(--fin-gold) 100%);
       transform-origin: left center;
@@ -557,21 +665,12 @@
       transform: scaleX(1);
     }
     .fin-step-connector i {
-      display: inline-flex;
-      position: relative;
-      z-index: 2;
       width: 24px;
       height: 24px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      border: 1.5px solid #CBD5E1;
-      color: var(--fin-navy);
+      border-color: #CBD5E1;
       font-size: 11px;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
+      box-shadow: none;
       transform: scale(0.6);
-      transition: opacity 0.4s ease, transform 0.4s ease;
     }
     .fin-workflow-banner.is-visible .fin-step-connector i {
       opacity: 1;
@@ -700,21 +799,53 @@
     box-shadow: 0 8px 24px rgba(11,36,71,0.05);
   }
   .fin-insights-grid {
-    display: grid;
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
     gap: 12px;
     margin-top: 12px;
+    -webkit-overflow-scrolling: touch;
   }
-  @media (min-width: 576px) { .fin-insights-grid { grid-template-columns: repeat(2, 1fr); } }
+  .fin-insights-grid::-webkit-scrollbar { display: none; }
   .fin-blog-mini {
+    flex: 0 0 100%;
+    min-width: 100%;
+    scroll-snap-align: start;
     border: 1px solid #E2E8F0;
     border-radius: 12px;
     overflow: hidden;
     background: #F8FAFC;
     transition: transform 0.18s;
   }
+  @media (min-width: 576px) {
+    .fin-blog-mini { flex: 0 0 calc(50% - 6px); min-width: calc(50% - 6px); }
+  }
   .fin-blog-mini:hover { transform: translateY(-2px); }
-  .fin-blog-mini img { width: 100%; height: 105px; object-fit: cover; display: block; }
+  .fin-blog-mini img { width: 100%; height: 115px; object-fit: cover; display: block; }
+  .fin-cta-btn-row {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .fin-cta-btn-row .fin-btn-gold,
+  .fin-cta-btn-row .fin-btn-outline-white {
+    flex: 1;
+    justify-content: center;
+    white-space: nowrap;
+    padding: 10px 10px;
+    font-size: 12.5px;
+  }
+  @media (min-width: 576px) {
+    .fin-cta-btn-row .fin-btn-gold,
+    .fin-cta-btn-row .fin-btn-outline-white {
+      flex: 0 0 auto;
+      padding: 11px 18px;
+      font-size: 13.5px;
+    }
+  }
 
   /* 8. FAQ + Newsletter Bottom Row */
   .fin-bento-bot {
@@ -884,7 +1015,7 @@
 
 <!-- 2. Floating 4-Stat Trust Bar -->
 <div class="fin-wrap fin-stats-bar-wrap">
-  <div class="fin-stats-bar">
+  <div class="fin-stats-bar" id="finStatsBar">
     @foreach(array_slice($stats, 0, 4) as $st)
       @php
         $stIcon = $st['icon'] ?? 'fa-shield-halved';
@@ -1161,8 +1292,8 @@
         </div>
         <a href="{{ $blogsUrl }}" style="font-size:12.5px;font-weight:700;color:var(--fin-navy);">View All <i class="fa-solid fa-arrow-right"></i></a>
       </div>
-      <div class="fin-insights-grid">
-        @foreach(array_slice($blogs, 0, 2) as $bi => $blog)
+      <div class="fin-insights-grid" id="finInsightsTrack">
+        @foreach($blogs as $bi => $blog)
           <a href="{{ $blogBaseUrl . '/' . ($blog['id'] ?? ($bi + 1)) }}" class="fin-blog-mini">
             <img src="{{ resolveWebsiteBuilderImage($blog['image'] ?? 'assets/website_builder/Templates/Finance/loan_home.jpg') }}" alt="{{ $blog['title'] ?? 'Blog' }}">
             <div class="p-2">
@@ -1219,11 +1350,11 @@
         <span class="badge rounded-pill" style="background:rgba(255,255,255,0.12);color:#F8FAFC;font-weight:600;padding:7px 11px;"><i class="fa-solid fa-check me-1" style="color:var(--fin-gold);"></i> Free Eligibility Check</span>
         <span class="badge rounded-pill" style="background:rgba(255,255,255,0.12);color:#F8FAFC;font-weight:600;padding:7px 11px;"><i class="fa-solid fa-bolt me-1" style="color:var(--fin-gold);"></i> Quick Callback</span>
       </div>
-      <div class="d-flex flex-wrap gap-2">
-        <button type="button" class="fin-btn-gold" style="padding:11px 18px;font-size:13.5px;" onclick="openFinLoanModal('General Inquiry')">
+      <div class="fin-cta-btn-row">
+        <button type="button" class="fin-btn-gold" onclick="openFinLoanModal('General Inquiry')">
           Request a Callback <i class="fa-solid fa-arrow-right"></i>
         </button>
-        <a href="{{ $ctaContactUrl }}" class="fin-btn-outline-white" style="padding:10px 16px;font-size:13.5px;">
+        <a href="{{ $ctaContactUrl }}" class="fin-btn-outline-white">
           <i class="fa-solid fa-phone"></i> Contact Us
         </a>
       </div>
@@ -1363,6 +1494,32 @@
       });
     }, { threshold: 0.14, rootMargin: '0px 0px -30px 0px' });
     reveals.forEach(function(el) { obs.observe(el); });
+  })();
+
+  // Mobile auto-smooth slider for 4-Stat Trust Bar & Latest Insights
+  (function() {
+    function initAutoHScroll(el, stepSelector, intervalMs, mobileOnly) {
+      if (!el) return;
+      var paused = false;
+      el.addEventListener('touchstart', function() { paused = true; }, { passive: true });
+      el.addEventListener('touchend', function() { setTimeout(function() { paused = false; }, 3500); }, { passive: true });
+      el.addEventListener('mouseenter', function() { paused = true; });
+      el.addEventListener('mouseleave', function() { paused = false; });
+      setInterval(function() {
+        if (paused) return;
+        if (mobileOnly && window.innerWidth >= 768) return;
+        if (el.scrollWidth <= el.clientWidth + 4) return;
+        var item = el.querySelector(stepSelector);
+        var step = item ? item.offsetWidth + 12 : Math.round(el.clientWidth * 0.5);
+        if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 8) {
+          el.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          el.scrollBy({ left: step, behavior: 'smooth' });
+        }
+      }, intervalMs);
+    }
+    initAutoHScroll(document.getElementById('finStatsBar'), '.fin-stat-item', 2800, true);
+    initAutoHScroll(document.getElementById('finInsightsTrack'), '.fin-blog-mini', 3600, false);
   })();
 </script>
 @endsection

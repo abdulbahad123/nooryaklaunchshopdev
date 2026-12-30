@@ -818,7 +818,8 @@ body.gf-body {
   .gf-pricing-shell .gf-about-checks { align-items: center; margin: 10px 0 14px; }
   .gf-plans-3 { padding-top: 16px; gap: 12px; }
   .gf-about-3col, .gf-testi-row { grid-template-columns: 1fr; }
-  .gf-svc-card, .gf-trainer-card, .gf-class-card, .gf-plan-card, .gf-testi-card, .gf-blog-vcard { flex: 0 0 100%; min-width: 100%; }
+  .gf-svc-card { flex: 0 0 calc(50% - 8px); min-width: calc(50% - 8px); padding: 16px 10px; }
+  .gf-trainer-card, .gf-class-card, .gf-plan-card, .gf-testi-card, .gf-blog-vcard { flex: 0 0 100%; min-width: 100%; }
   .gf-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
   .gf-footer-grid > div:first-child { grid-column: 1 / -1; }
   .gf-footer { padding-bottom: 108px; }

@@ -630,7 +630,8 @@ body.dc-body > main {
   .dc-services-section { margin-top: -22px; border-top-left-radius: 50% 24px; border-top-right-radius: 50% 24px; padding-top: 28px; }
   .dc-highlights-col { border-left: none; padding-left: 0; border-top: 1px solid #E2E8F0; padding-top: 18px; }
   .dc-about-3col, .dc-testi-row { grid-template-columns: 1fr; }
-  .dc-svc-card, .dc-doctor-card, .dc-blog-card { flex: 0 0 100%; min-width: 100%; }
+  .dc-svc-card { flex: 0 0 calc(50% - 8px); min-width: calc(50% - 8px); padding: 18px 10px 14px; }
+  .dc-doctor-card, .dc-blog-card { flex: 0 0 100%; min-width: 100%; }
   .dc-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
   .dc-footer-grid > div:first-child { grid-column: 1 / -1; }
   .dc-footer { padding-bottom: 108px; }

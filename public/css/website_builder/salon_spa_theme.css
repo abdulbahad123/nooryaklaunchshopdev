@@ -930,8 +930,8 @@ h1, h2, h3, .ss-serif {
     scrollbar-width: none;
   }
   .ss-services-grid::-webkit-scrollbar { display: none; }
-  .ss-svc-card { flex: 0 0 100%; min-width: 100%; scroll-snap-align: start; }
-  .ss-svc-img { height: 185px; }
+  .ss-svc-card { flex: 0 0 calc(50% - 6px); min-width: calc(50% - 6px); scroll-snap-align: start; }
+  .ss-svc-img { height: 145px; }
   .ss-svc-body { padding: 10px 12px 12px; }
   .ss-packages-grid {
     display: grid;

@@ -555,7 +555,14 @@
     </div>
 
     @if($categoriesCount > 4)
-      <div class="d-flex gap-4 overflow-auto py-2 service-scroll-track" id="catSlider" style=" scrollbar-width: none; -ms-overflow-style: none;">
+      <style>
+        @media (max-width: 767px) {
+          #catSlider { gap: 12px !important; }
+          #catSlider .ev-cat-card-wrap { flex: 0 0 calc(50% - 6px) !important; max-width: calc(50% - 6px) !important; }
+          #catSlider .ev-cat-card { min-height: 240px; }
+        }
+      </style>
+      <div class="d-flex gap-3 gap-md-4 overflow-auto py-2 service-scroll-track" id="catSlider" style=" scrollbar-width: none; -ms-overflow-style: none;">
         @foreach($eventCategories as $cat)
           @php
             $catImg = $cat['image'] ?? '';
@@ -580,13 +587,13 @@
         @endforeach
       </div>
     @else
-      <div class="row g-4">
+      <div class="row g-3 g-md-4">
         @foreach($eventCategories as $cat)
           @php
             $catImg = $cat['image'] ?? '';
             $catImgUrl = str_starts_with($catImg, 'http') ? $catImg : asset(ltrim($catImg, '/'));
           @endphp
-          <div class="col-12 col-md-6 col-lg-3">
+          <div class="col-6 col-md-6 col-lg-3">
             <div class="ev-cat-card h-100" style="transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);" onmouseover="this.style.transform='translateY(-6px) scale(1.02)';" onmouseout="this.style.transform='none';">
               <img src="{{ $catImgUrl }}"
                    alt="{{ $cat['title'] ?? '' }}"

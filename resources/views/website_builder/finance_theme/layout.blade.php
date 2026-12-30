@@ -218,11 +218,18 @@
       max-width: 1200px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 28px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 16px;
+    }
+    @media (max-width: 639px) {
+      .fin-footer-grid > div:first-child,
+      .fin-footer-grid > div:nth-child(4),
+      .fin-footer-grid > div:nth-child(5) {
+        grid-column: 1 / -1;
+      }
     }
     @media (min-width: 640px) {
-      .fin-footer-grid { grid-template-columns: repeat(2, 1fr); }
+      .fin-footer-grid { grid-template-columns: repeat(2, 1fr); gap: 28px; }
     }
     @media (min-width: 992px) {
       .fin-footer-grid { grid-template-columns: 1.4fr 0.8fr 0.9fr 1.1fr 1.2fr; }
