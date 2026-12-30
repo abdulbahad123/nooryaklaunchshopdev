@@ -186,9 +186,18 @@
                     <img src="{{ $mSrc }}" alt="Main Preview" class="img-fluid rounded-3 mb-3 border" style="max-height:200px;width:100%;object-fit:cover;">
                 @endif
                 <div class="mb-3">
-                    <label class="form-label small fw-semibold">Upload {{ $isHeroSlide ? 'Banner Image' : 'Main Image' }}</label>
+                    <label class="form-label small fw-semibold">Upload {{ $isHeroSlide ? 'Laptop Banner Image' : 'Main Image' }}</label>
                     <input type="file" name="main_image_file" class="form-control" accept="image/*">
                 </div>
+                @if($isHeroSlide)
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Upload Mobile Banner Image</label>
+                    <input type="file" name="mobile_image_file" class="form-control" accept="image/*">
+                    @if(!empty($item['mobile_image']))
+                        <img src="{{ asset($item['mobile_image']) }}" alt="Mobile Preview" class="img-fluid rounded-3 mt-2 border" style="max-height:110px;width:100%;object-fit:cover;">
+                    @endif
+                </div>
+                @endif
                 <div class="mb-3">
                     <label class="form-label small fw-semibold">Or Image Path / URL</label>
                     <input type="text" name="item[image]" class="form-control form-control-sm" value="{{ $item['image'] ?? ($isHeroSlide ? 'assets/website_builder/Templates/Real_estate/herobanner_realestate.webp' : ($isLand ? 'assets/website_builder/Templates/Real_estate/land_plot_1.jpg' : 'assets/website_builder/Templates/Real_estate/property_villa.jpg')) }}">

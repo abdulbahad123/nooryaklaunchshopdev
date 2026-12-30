@@ -50,12 +50,17 @@
         <label class="form-label fw-semibold small">Hero Subtitle Paragraph</label>
         <textarea class="form-control" name="hero_subtitle" rows="2">{{ $agency->hero_subtitle ?? '' }}</textarea>
       </div>
-      <div class="col-md-6">
-        <label class="form-label fw-semibold small">Upload Hero Image File</label>
+      <div class="col-md-4">
+        <label class="form-label fw-semibold small">Upload Hero Image (Laptop)</label>
         <input type="file" class="form-control" name="hero_image_file" accept="image/*">
-        <div class="form-text small text-muted">Upload a photo/graphic (PNG, JPG, WebP) to display in the Hero section.</div>
+        <div class="form-text small text-muted">Upload a photo/graphic (PNG, JPG, WebP) for Desktop/Laptop Hero.</div>
       </div>
-      <div class="col-md-6">
+      <div class="col-md-4">
+        <label class="form-label fw-semibold small">Upload Mobile Hero Image</label>
+        <input type="file" class="form-control" name="hero_mobile_image_file" accept="image/*">
+        <div class="form-text small text-muted">Optional mobile-cropped banner for mobile view.</div>
+      </div>
+      <div class="col-md-4">
         <label class="form-label fw-semibold small">Or Hero Image Path / URL</label>
         <input type="text" class="form-control" name="hero_image" value="{{ $agency->hero_image ?? '' }}">
         @if(!empty($agency->hero_image))

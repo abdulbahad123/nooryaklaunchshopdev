@@ -319,7 +319,11 @@
   $defaultHero = asset('assets/website_builder/Templates/Evently/hero_banner.png');
   $heroImg = $evData->hero_image ?? '';
   $isDefault = empty($heroImg) || str_contains($heroImg, 'unsplash.com') || str_contains($heroImg, 'agency_template') || str_contains($heroImg, 'herobanner_right') || str_contains($heroImg, 'homepage_hero') || str_contains($heroImg, 'Digital_agency') || str_contains($heroImg, 'hero_banner.png') || str_contains($heroImg, 'Construction_agency') || str_contains($heroImg, 'Texigo_agency');
-  $heroSrc = !$isDefault ? (str_starts_with($heroImg, 'http') ? $heroImg : asset(ltrim($heroImg, '/'))) : $defaultHero;
+  $heroRel = !$isDefault ? ltrim($heroImg, '/') : 'assets/website_builder/Templates/Evently/hero_banner.png';
+  $heroSrc = !$isDefault ? (str_starts_with($heroImg, 'http') ? $heroImg : asset($heroRel)) : $defaultHero;
+  $customEvMobile = $evData->social_links['_custom_fields']['hero_mobile_image'] ?? null;
+  $heroMobileRel = \App\Models\WebsiteBuilder\WbAgencySetting::resolveMobileHeroImage($heroRel, $customEvMobile);
+  $heroMobileSrc = str_starts_with($heroMobileRel, 'http') ? $heroMobileRel : asset(ltrim($heroMobileRel, '/'));
 
   $heroBadge = !empty($evData->hero_badge) ? $evData->hero_badge : 'Make Every Moment Extraordinary';
   $heroTitle = !empty($evData->hero_title) ? $evData->hero_title : "Events That Bring\nPeople Together";
@@ -327,7 +331,18 @@
 @endphp
 
 <!-- ===== HERO SECTION (Full Cover Background Image End-to-End) ===== -->
-<section class="ev-hero-full" style="background: url('{{ $heroSrc }}') no-repeat center center / cover; min-height: 580px; position: relative;">
+<style>
+  .ev-hero-full {
+    background-image: var(--ev-bg-mobile) !important;
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+    background-size: cover !important;
+  }
+  @media (min-width: 768px) {
+    .ev-hero-full { background-image: var(--ev-bg-desktop) !important; }
+  }
+</style>
+<section class="ev-hero-full" style="--ev-bg-desktop: url('{{ $heroSrc }}'); --ev-bg-mobile: url('{{ $heroMobileSrc }}'); min-height: 580px; position: relative;">
   <div class="ev-hero-full-overlay"></div>
 
   <!-- Top Right Cursive Overlay -->

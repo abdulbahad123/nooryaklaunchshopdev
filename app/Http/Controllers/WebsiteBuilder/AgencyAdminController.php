@@ -384,6 +384,12 @@ class AgencyAdminController extends Controller
             $file->move(public_path('uploads/website_builder'), $fileName);
             $itemData['image'] = 'uploads/website_builder/' . $fileName;
         }
+        if ($request->hasFile('mobile_image_file') && $request->file('mobile_image_file')->isValid()) {
+            $mf = $request->file('mobile_image_file');
+            $mFileName = 're_' . $kind . '_mobile_' . time() . '_' . rand(100, 999) . '.' . $mf->getClientOriginalExtension();
+            $mf->move(public_path('uploads/website_builder'), $mFileName);
+            $itemData['mobile_image'] = 'uploads/website_builder/' . $mFileName;
+        }
 
         // Collect kept gallery slides + newly uploaded slider images (max 20)
         $galleryArr = [];
@@ -553,6 +559,16 @@ class AgencyAdminController extends Controller
                 $itemData['image'] = 'uploads/website_builder/' . $fname;
             }
         }
+        if ($request->hasFile('mobile_image_file')) {
+            $mf = $request->file('mobile_image_file');
+            if ($mf && $mf->isValid()) {
+                $dest = public_path('uploads/website_builder');
+                if (!file_exists($dest)) @mkdir($dest, 0775, true);
+                $mfname = 'ss_' . $kind . '_mobile_' . time() . '_' . rand(100, 999) . '.' . $mf->getClientOriginalExtension();
+                $mf->move($dest, $mfname);
+                $itemData['mobile_image'] = 'uploads/website_builder/' . $mfname;
+            }
+        }
 
         if ($index !== null && isset($list[$index])) {
             $list[$index] = $itemData;
@@ -693,6 +709,16 @@ class AgencyAdminController extends Controller
                 $itemData['image'] = 'uploads/website_builder/' . $fname;
             }
         }
+        if ($request->hasFile('mobile_image_file')) {
+            $mf = $request->file('mobile_image_file');
+            if ($mf && $mf->isValid()) {
+                $dest = public_path('uploads/website_builder');
+                if (!file_exists($dest)) @mkdir($dest, 0775, true);
+                $mfname = 'gf_' . $kind . '_mobile_' . time() . '_' . rand(100, 999) . '.' . $mf->getClientOriginalExtension();
+                $mf->move($dest, $mfname);
+                $itemData['mobile_image'] = 'uploads/website_builder/' . $mfname;
+            }
+        }
 
         if ($index !== null && isset($list[$index])) {
             $list[$index] = $itemData;
@@ -830,6 +856,16 @@ class AgencyAdminController extends Controller
                 $fname = 'dc_' . $kind . '_' . time() . '_' . rand(100, 999) . '.' . $f->getClientOriginalExtension();
                 $f->move($dest, $fname);
                 $itemData['image'] = 'uploads/website_builder/' . $fname;
+            }
+        }
+        if ($request->hasFile('mobile_image_file')) {
+            $mf = $request->file('mobile_image_file');
+            if ($mf && $mf->isValid()) {
+                $dest = public_path('uploads/website_builder');
+                if (!file_exists($dest)) @mkdir($dest, 0775, true);
+                $mfname = 'dc_' . $kind . '_mobile_' . time() . '_' . rand(100, 999) . '.' . $mf->getClientOriginalExtension();
+                $mf->move($dest, $mfname);
+                $itemData['mobile_image'] = 'uploads/website_builder/' . $mfname;
             }
         }
 
@@ -1559,6 +1595,17 @@ class AgencyAdminController extends Controller
             }
         } elseif ($request->has('hero_image') && !empty($request->input('hero_image'))) {
             $setting->hero_image = $request->input('hero_image');
+        }
+        if ($request->hasFile('hero_mobile_image_file')) {
+            $uploadedMob = $saveUploadedFile($request->file('hero_mobile_image_file'), 'hero_mobile');
+            if ($uploadedMob) {
+                $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
+                if (!isset($curSocial['_custom_fields']) || !is_array($curSocial['_custom_fields'])) {
+                    $curSocial['_custom_fields'] = [];
+                }
+                $curSocial['_custom_fields']['hero_mobile_image'] = $uploadedMob;
+                $setting->social_links = $curSocial;
+            }
         }
 
         // Handle About Hero Image File Upload

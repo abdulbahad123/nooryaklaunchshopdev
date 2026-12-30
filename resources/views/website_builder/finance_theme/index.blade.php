@@ -340,7 +340,7 @@
   }
   .fin-loans-scroll {
     display: flex;
-    gap: 18px;
+    gap: 12px;
     overflow-x: auto;
     scroll-snap-type: x proximity;
     scrollbar-width: none;
@@ -348,9 +348,11 @@
     padding: 6px 2px 14px;
     cursor: grab;
   }
+  @media (min-width: 768px) { .fin-loans-scroll { gap: 18px; } }
   .fin-loans-scroll::-webkit-scrollbar { display: none; }
   .fin-loan-card {
-    flex: 0 0 260px;
+    flex: 0 0 calc(50% - 6px);
+    min-width: calc(50% - 6px);
     scroll-snap-align: start;
     background: #FFFFFF;
     border-radius: 16px;
@@ -363,8 +365,17 @@
     color: inherit;
     text-decoration: none;
   }
+  @media (min-width: 768px) {
+    .fin-loan-card { flex: 0 0 260px; min-width: 260px; }
+  }
   @media (min-width: 992px) {
     .fin-loan-card { flex: 0 0 calc(25% - 14px); min-width: 265px; }
+  }
+  @media (max-width: 767px) {
+    .fin-loan-card .fin-loan-thumb { height: 112px; }
+    .fin-loan-card .fin-loan-body { padding: 11px 9px; }
+    .fin-loan-card h5 { font-size: 14px !important; }
+    .fin-loan-card p { font-size: 11.5px !important; }
   }
   .fin-loan-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(11, 36, 71, 0.12); }
   .fin-loan-thumb { position: relative; height: 155px; overflow: hidden; }
@@ -970,8 +981,10 @@
   <div class="fin-hero-bg-layer">
     @foreach($heroSlides as $sIdx => $slide)
       @php
-        $desktopBg = str_replace(' ', '%20', resolveWebsiteBuilderImage($slide['image'] ?? 'assets/website_builder/Templates/Finance/Blue Home Showcase Banner.png'));
-        $mobileImgRaw = !empty($slide['mobile_image']) ? $slide['mobile_image'] : (!empty($fd['hero_mobile_image']) ? $fd['hero_mobile_image'] : ($slide['image'] ?? 'assets/website_builder/Templates/Finance/Blue Home Showcase Banner.png'));
+        $desktopPath = $slide['image'] ?? 'assets/website_builder/Templates/Finance/Blue Home Showcase Banner.png';
+        $desktopBg = str_replace(' ', '%20', resolveWebsiteBuilderImage($desktopPath));
+        $customMob = !empty($slide['mobile_image']) ? $slide['mobile_image'] : ($fd['hero_mobile_image'] ?? null);
+        $mobileImgRaw = \App\Models\WebsiteBuilder\WbAgencySetting::resolveMobileHeroImage($desktopPath, $customMob);
         $mobileBg = str_replace(' ', '%20', resolveWebsiteBuilderImage($mobileImgRaw));
       @endphp
       <div class="fin-hero-bg-slide {{ $sIdx === 0 ? 'active' : '' }}"
@@ -1351,10 +1364,7 @@
         <span class="badge rounded-pill" style="background:rgba(255,255,255,0.12);color:#F8FAFC;font-weight:600;padding:7px 11px;"><i class="fa-solid fa-bolt me-1" style="color:var(--fin-gold);"></i> Quick Callback</span>
       </div>
       <div class="fin-cta-btn-row">
-        <button type="button" class="fin-btn-gold" onclick="openFinLoanModal('General Inquiry')">
-          Request a Callback <i class="fa-solid fa-arrow-right"></i>
-        </button>
-        <a href="{{ $ctaContactUrl }}" class="fin-btn-outline-white">
+        <a href="{{ $ctaContactUrl }}" class="fin-btn-gold">
           <i class="fa-solid fa-phone"></i> Contact Us
         </a>
       </div>

@@ -66,17 +66,25 @@
 
 <!-- 1. HERO BANNER SLIDER -->
 <section class="ss-hero-slider" id="ssHeroSlider">
+    <style>
+        .ss-hero-slide { background-image: var(--ss-bg-mobile) !important; background-size: cover !important; background-position: center center !important; }
+        @media (min-width: 768px) {
+            .ss-hero-slide { background-image: var(--ss-bg-desktop) !important; }
+        }
+    </style>
     <div class="ss-hero-track" id="ssHeroTrack">
         @foreach($heroSlides as $sIdx => $slide)
             @php
                 $sImgRaw = trim((string)($slide['image'] ?? $rawHeroImg));
                 $sImg = str_replace(' ', '%20', str_starts_with($sImgRaw, 'http') ? $sImgRaw : asset($sImgRaw));
+                $mImgRaw = \App\Models\WebsiteBuilder\WbAgencySetting::resolveMobileHeroImage($sImgRaw, $slide['mobile_image'] ?? null);
+                $mImg = str_replace(' ', '%20', str_starts_with($mImgRaw, 'http') ? $mImgRaw : asset(ltrim($mImgRaw, '/')));
                 $sTitle = trim((string)($slide['title'] ?? "Salon, Spa &\nBridal Studio"));
                 $sLines = preg_split("/\r\n|\n|\r/", $sTitle, 2);
                 $sLine1 = $sLines[0] ?? 'Salon, Spa &';
                 $sLine2 = $sLines[1] ?? '';
             @endphp
-            <div class="ss-hero-slide" style="background-image:url('{{ $sImg }}');">
+            <div class="ss-hero-slide" style="--ss-bg-desktop:url('{{ $sImg }}');--ss-bg-mobile:url('{{ $mImg }}');">
                 <div class="ss-container ss-hero-inner">
                     <div class="ss-hero-content">
                         <div class="ss-hero-eyebrow">{{ $slide['badge'] ?? 'Look Beautiful. Feel Relaxed. Say "I Do" in Style.' }}</div>

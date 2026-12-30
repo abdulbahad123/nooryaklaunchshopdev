@@ -30,15 +30,26 @@
 
 <!-- 1. HERO BANNER SLIDER -->
 <section class="gf-hero-wrap">
+    <style>
+        .gf-hero-slide { background-image: var(--gf-bg-mobile) !important; }
+        @media (max-width: 991px) {
+            .gf-hero-slide { background-size: cover !important; background-position: center center !important; }
+        }
+        @media (min-width: 768px) {
+            .gf-hero-slide { background-image: var(--gf-bg-desktop) !important; }
+        }
+    </style>
     <div class="gf-hero-slider" id="gfHeroSlider">
         @foreach($heroSlides as $sIdx => $slide)
             @php
                 $sImgRaw = trim((string)($slide['image'] ?? 'assets/website_builder/Templates/Gym_fitness/hero_fitness.jpg'));
                 $sImgUrl = str_replace(' ', '%20', str_starts_with($sImgRaw, 'http') ? $sImgRaw : asset(ltrim($sImgRaw, '/')));
+                $mImgRaw = \App\Models\WebsiteBuilder\WbAgencySetting::resolveMobileHeroImage($sImgRaw, $slide['mobile_image'] ?? null);
+                $mImgUrl = str_replace(' ', '%20', str_starts_with($mImgRaw, 'http') ? $mImgRaw : asset(ltrim($mImgRaw, '/')));
                 $rawTitle = (string)($slide['title'] ?? "Transform Your\nFitness Journey");
                 $titleLines = preg_split('/\r?\n/', $rawTitle, 2);
             @endphp
-            <div class="gf-hero-slide {{ $sIdx === 0 ? 'active' : '' }}" style="background-image:url('{{ $sImgUrl }}');">
+            <div class="gf-hero-slide {{ $sIdx === 0 ? 'active' : '' }}" style="--gf-bg-desktop:url('{{ $sImgUrl }}');--gf-bg-mobile:url('{{ $mImgUrl }}');">
                 <div class="gf-container gf-hero-inner">
                     <div class="gf-hero-content">
                         <div class="gf-hero-pill">

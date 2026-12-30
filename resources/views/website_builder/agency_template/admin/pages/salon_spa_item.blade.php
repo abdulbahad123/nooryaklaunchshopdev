@@ -105,8 +105,8 @@
                     </div>
                 @endif
 
-                <div class="col-md-12">
-                    <label class="form-label fw-semibold small">Upload Image</label>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Upload Image (Laptop)</label>
                     <input type="file" class="form-control" name="image_file" accept="image/*">
                     <input type="hidden" name="item[image]" value="{{ $item['image'] ?? '' }}">
                     @if($imgUrl)
@@ -115,6 +115,17 @@
                         </div>
                     @endif
                 </div>
+                @if($kind === 'hero_slide')
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Upload Mobile Banner Image</label>
+                    <input type="file" class="form-control" name="mobile_image_file" accept="image/*">
+                    @if(!empty($item['mobile_image']))
+                        <div class="mt-2">
+                            <img src="{{ asset($item['mobile_image']) }}" style="height:80px; border-radius:8px; object-fit:cover; border:1px solid #ddd;">
+                        </div>
+                    @endif
+                </div>
+                @endif
             </div>
 
             <div class="mt-4 d-flex gap-2">

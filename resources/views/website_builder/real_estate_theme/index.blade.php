@@ -50,17 +50,25 @@
 
 <!-- 1. HERO BANNER SLIDER -->
 <section class="re-hero-slider" id="reHeroSlider">
+    <style>
+        .re-hero-slide { background-image: var(--re-bg-mobile) !important; background-size: cover !important; background-position: center center !important; }
+        @media (min-width: 768px) {
+            .re-hero-slide { background-image: var(--re-bg-desktop) !important; }
+        }
+    </style>
     <div class="re-hero-track" id="reHeroTrack">
         @foreach($heroSlides as $sIdx => $slide)
             @php
                 $sImgRaw = trim((string)($slide['image'] ?? $rawHeroImg));
-                $sImg = str_starts_with($sImgRaw, 'http') ? $sImgRaw : asset($sImgRaw);
+                $sImg = str_replace(' ', '%20', str_starts_with($sImgRaw, 'http') ? $sImgRaw : asset($sImgRaw));
+                $mImgRaw = \App\Models\WebsiteBuilder\WbAgencySetting::resolveMobileHeroImage($sImgRaw, $slide['mobile_image'] ?? null);
+                $mImg = str_replace(' ', '%20', str_starts_with($mImgRaw, 'http') ? $mImgRaw : asset(ltrim($mImgRaw, '/')));
                 $sTitle = trim((string)($slide['title'] ?? $rawTitle));
                 $sLines = preg_split("/\r\n|\n|\r/", $sTitle, 2);
                 $sLine1 = $sLines[0] ?? 'Find Your';
                 $sLine2 = $sLines[1] ?? '';
             @endphp
-            <div class="re-hero re-hero-slide {{ $sIdx === 0 ? 'active' : '' }}" style="background-image:url('{{ $sImg }}');">
+            <div class="re-hero re-hero-slide {{ $sIdx === 0 ? 'active' : '' }}" style="--re-bg-desktop:url('{{ $sImg }}');--re-bg-mobile:url('{{ $mImg }}');">
                 <div class="re-container re-hero-inner">
                     <div class="re-hero-content">
                         <div class="re-hero-eyebrow">{{ $slide['badge'] ?? ($agency->hero_badge ?? 'Dream • Invest • Grow') }}</div>

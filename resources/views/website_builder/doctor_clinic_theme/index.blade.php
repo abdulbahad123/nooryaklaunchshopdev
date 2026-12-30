@@ -26,15 +26,26 @@
 
 <!-- 1. HERO BANNER SLIDER -->
 <section class="dc-hero-wrap">
+    <style>
+        .dc-hero-slide { background-image: var(--dc-bg-mobile) !important; }
+        @media (max-width: 991px) {
+            .dc-hero-slide { background-size: cover !important; background-position: center center !important; }
+        }
+        @media (min-width: 768px) {
+            .dc-hero-slide { background-image: var(--dc-bg-desktop) !important; }
+        }
+    </style>
     <div class="dc-hero-slider" id="dcHeroSlider">
         @foreach($heroSlides as $sIdx => $slide)
             @php
                 $sImgRaw = trim((string)($slide['image'] ?? 'assets/website_builder/Templates/Doctor_clinic/hero_banner.webp'));
                 $sImgUrl = str_replace(' ', '%20', str_starts_with($sImgRaw, 'http') ? $sImgRaw : asset(ltrim($sImgRaw, '/')));
+                $mImgRaw = \App\Models\WebsiteBuilder\WbAgencySetting::resolveMobileHeroImage($sImgRaw, $slide['mobile_image'] ?? null);
+                $mImgUrl = str_replace(' ', '%20', str_starts_with($mImgRaw, 'http') ? $mImgRaw : asset(ltrim($mImgRaw, '/')));
                 $rawTitle = (string)($slide['title'] ?? "Your Health\nOur Priority");
                 $titleLines = preg_split('/\r?\n/', $rawTitle, 2);
             @endphp
-            <div class="dc-hero-slide {{ $sIdx === 0 ? 'active' : '' }}" style="background-image:url('{{ $sImgUrl }}');">
+            <div class="dc-hero-slide {{ $sIdx === 0 ? 'active' : '' }}" style="--dc-bg-desktop:url('{{ $sImgUrl }}');--dc-bg-mobile:url('{{ $mImgUrl }}');">
                 <div class="dc-container dc-hero-inner">
                     <div class="dc-hero-content">
                         <div class="dc-hero-pill">

@@ -5626,4 +5626,31 @@ class WbAgencySetting extends Model
 
         return $this;
     }
+
+    /**
+     * Resolve the mobile hero banner image:
+     * 1. Use custom uploaded mobile image if present.
+     * 2. Else use pre-cropped mobile_<name>.jpg/.webp copy if present on disk.
+     * 3. Else fall back to desktop path.
+     */
+    public static function resolveMobileHeroImage(?string $desktopPath, ?string $customMobilePath = null): string
+    {
+        $custom = trim((string) $customMobilePath);
+        if ($custom !== '') {
+            return $custom;
+        }
+        $desktop = trim((string) $desktopPath);
+        if ($desktop !== '' && !str_starts_with($desktop, 'http://') && !str_starts_with($desktop, 'https://')) {
+            $rel = ltrim($desktop, '/');
+            $dir = pathinfo($rel, PATHINFO_DIRNAME);
+            $stem = pathinfo($rel, PATHINFO_FILENAME);
+            $ext = strtolower((string) pathinfo($rel, PATHINFO_EXTENSION));
+            $mobileExt = ($ext === 'webp') ? 'webp' : 'jpg';
+            $candidate = ($dir && $dir !== '.' ? $dir . '/' : '') . 'mobile_' . $stem . '.' . $mobileExt;
+            if (file_exists(public_path($candidate))) {
+                return $candidate;
+            }
+        }
+        return $desktop;
+    }
 }

@@ -436,11 +436,8 @@
           Fast digital approval &amp; expert guidance.
         </p>
         <div class="d-flex flex-wrap gap-2">
-          <button type="button" class="fin-btn-gold" style="padding:9px 15px;font-size:12.5px;" onclick="openFinLoanModal('Home Loan')">
-            Apply for a Loan <i class="fa-solid fa-arrow-right"></i>
-          </button>
-          <a href="{{ $contactUrl }}" class="btn btn-sm btn-outline-light" style="padding:8px 13px;font-size:12.5px;border-radius:8px;">
-            Contact Support
+          <a href="{{ $contactUrl }}" class="fin-btn-gold" style="padding:9px 15px;font-size:12.5px;">
+            Contact Support <i class="fa-solid fa-arrow-right"></i>
           </a>
         </div>
       </div>

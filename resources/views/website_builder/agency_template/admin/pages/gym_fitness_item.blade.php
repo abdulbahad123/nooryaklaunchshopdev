@@ -38,11 +38,18 @@
                 <label class="form-label fw-semibold small">Secondary Button Text</label>
                 <input type="text" class="form-control" name="item[secondary_btn_text]" value="{{ $item['secondary_btn_text'] ?? 'Watch Video' }}">
             </div>
-            <div class="col-md-6">
-                <label class="form-label fw-semibold small">Upload Banner Image</label>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Upload Banner Image (Laptop)</label>
                 <input type="file" class="form-control" name="image_file" accept="image/*">
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small">Upload Mobile Banner Image</label>
+                <input type="file" class="form-control" name="mobile_image_file" accept="image/*">
+                @if(!empty($item['mobile_image']))
+                    <img src="{{ asset($item['mobile_image']) }}" alt="Mobile Hero" class="mt-2 rounded" style="max-height:56px;">
+                @endif
+            </div>
+            <div class="col-md-4">
                 <label class="form-label fw-semibold small">Or Image Path / URL</label>
                 <input type="text" class="form-control" name="item[image]" value="{{ $item['image'] ?? '' }}">
             </div>
