@@ -990,6 +990,16 @@ class AgencyAdminController extends Controller
                 $itemData['image'] = 'uploads/website_builder/' . $fname;
             }
         }
+        if ($request->hasFile('mobile_image_file')) {
+            $mf = $request->file('mobile_image_file');
+            if ($mf && $mf->isValid()) {
+                $dest = public_path('uploads/website_builder');
+                if (!file_exists($dest)) @mkdir($dest, 0775, true);
+                $mfname = 'fin_' . $kind . '_mobile_' . time() . '_' . rand(100, 999) . '.' . $mf->getClientOriginalExtension();
+                $mf->move($dest, $mfname);
+                $itemData['mobile_image'] = 'uploads/website_builder/' . $mfname;
+            }
+        }
 
         if ($index !== null && isset($list[$index])) {
             $list[$index] = $itemData;
@@ -2052,7 +2062,7 @@ class AgencyAdminController extends Controller
                 unset($fdInput['hero_bullets_text']);
             }
             $mergedFd = array_merge($existingFd, $fdInput);
-            foreach (['finance_emi_image' => 'emi_image', 'finance_offer_image' => 'offer_image', 'finance_faq_image' => 'faq_image'] as $fileInput => $fdKey) {
+            foreach (['finance_emi_image' => 'emi_image', 'finance_offer_image' => 'offer_image', 'finance_faq_image' => 'faq_image', 'finance_hero_mobile_image' => 'hero_mobile_image'] as $fileInput => $fdKey) {
                 if ($request->hasFile($fileInput)) {
                     $file = $request->file($fileInput);
                     if ($file && $file->isValid()) {

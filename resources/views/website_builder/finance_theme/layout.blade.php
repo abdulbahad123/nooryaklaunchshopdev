@@ -423,15 +423,19 @@
       </div>
 
       <div>
-        <h5>{{ $fd['newsletter_title'] ?? 'Subscribe to our Newsletter' }}</h5>
-        <p style="font-size:12.5px;color:#94A3B8;margin-bottom:8px;">{{ $fd['newsletter_subtitle'] ?? 'Get the latest updates and offers.' }}</p>
-        <form onsubmit="finNewsletterSubmit(event, this)">
-          <div class="fin-footer-news-input">
-            <input type="email" name="email" placeholder="Your Email Address" required>
-            <button type="submit" aria-label="Subscribe"><i class="fa-solid fa-paper-plane"></i></button>
-          </div>
-          <div class="fin-news-msg small mt-2" style="color:var(--fin-gold);display:none;"></div>
-        </form>
+        <h5>Instant Loan Assistance</h5>
+        <p style="font-size:12.5px;color:#94A3B8;margin-bottom:10px;line-height:1.5;">
+          Mon – Sat: 9:00 AM – 7:00 PM<br>
+          Fast digital approval &amp; expert guidance.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="fin-btn-gold" style="padding:9px 15px;font-size:12.5px;" onclick="openFinLoanModal('Home Loan')">
+            Apply for a Loan <i class="fa-solid fa-arrow-right"></i>
+          </button>
+          <a href="{{ $contactUrl }}" class="btn btn-sm btn-outline-light" style="padding:8px 13px;font-size:12.5px;border-radius:8px;">
+            Contact Support
+          </a>
+        </div>
       </div>
     </div>
 

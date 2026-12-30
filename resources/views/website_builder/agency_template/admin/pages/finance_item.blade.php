@@ -41,9 +41,19 @@
                 <label class="form-label fw-bold small">Slide Subtitle</label>
                 <textarea name="item[subtitle]" rows="2" class="form-control">{{ $item['subtitle'] ?? '' }}</textarea>
             </div>
-            <div class="col-12">
-                <label class="form-label fw-bold small">Banner Image</label>
+            <div class="col-md-6">
+                <label class="form-label fw-bold small">Laptop / Desktop Banner Image</label>
                 <input type="file" name="image_file" class="form-control" accept="image/*">
+                @if(!empty($item['image']))
+                    <img src="{{ resolveWebsiteBuilderImage($item['image']) }}" alt="Desktop Banner" class="mt-2 rounded" style="max-height:70px;">
+                @endif
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold small">Mobile Banner Image (Optional)</label>
+                <input type="file" name="mobile_image_file" class="form-control" accept="image/*">
+                @if(!empty($item['mobile_image']))
+                    <img src="{{ resolveWebsiteBuilderImage($item['mobile_image']) }}" alt="Mobile Banner" class="mt-2 rounded" style="max-height:70px;">
+                @endif
             </div>
         @elseif($kind === 'impact_stat')
             <div class="col-md-4">

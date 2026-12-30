@@ -50,11 +50,18 @@
   .fin-hero-bg-slide {
     position: absolute;
     inset: 0;
+    background-image: var(--fin-bg-mobile);
     background-size: cover;
-    background-position: center right;
+    background-position: center center;
     opacity: 0;
     transform: scale(1.03);
     transition: opacity 0.8s ease, transform 1.2s ease;
+  }
+  @media (min-width: 768px) {
+    .fin-hero-bg-slide {
+      background-image: var(--fin-bg-desktop);
+      background-position: center right;
+    }
   }
   .fin-hero-bg-slide.active {
     opacity: 1;
@@ -480,38 +487,140 @@
     min-height: 260px;
   }
 
-  /* 6. 4th Reference Full-Width Simple Steps Banner */
+  /* 6. 4th Reference Full-Width Simple Steps Banner + Connecting Line Animations */
   .fin-workflow-banner {
     background: linear-gradient(180deg, #EAF2FD 0%, #F4F8FE 100%);
     border-radius: 20px;
     padding: 28px 20px;
     border: 1px solid #D9E6FA;
     margin-bottom: 24px;
+    overflow: hidden;
   }
   .fin-workflow-row {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 16px;
-    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
     align-items: center;
+    gap: 0;
+    margin-top: 24px;
+    position: relative;
   }
-  @media (min-width: 576px) { .fin-workflow-row { grid-template-columns: repeat(2, 1fr); } }
   @media (min-width: 992px) {
-    .fin-workflow-row { grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 10px; }
+    .fin-workflow-row {
+      display: grid;
+      grid-template-columns: 1fr 72px 1fr 72px 1fr 72px 1fr;
+      gap: 6px;
+      align-items: start;
+    }
   }
-  .fin-step-arrow {
+  /* Mobile vertical connecting line between steps */
+  .fin-step-connector {
+    position: relative;
+    width: 3px;
+    height: 36px;
+    margin: 4px auto;
+    background: #CBD5E1;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fin-step-connector::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--fin-navy) 0%, var(--fin-gold) 100%);
+    transform-origin: top center;
+    transform: scaleY(0);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fin-workflow-banner.is-visible .fin-step-connector::after {
+    transform: scaleY(1);
+  }
+  .fin-step-connector i {
     display: none;
-    color: #64748B;
-    font-size: 18px;
-    text-align: center;
   }
-  @media (min-width: 992px) { .fin-step-arrow { display: block; } }
+  /* Laptop horizontal connecting line + arrow */
+  @media (min-width: 992px) {
+    .fin-step-connector {
+      width: 100%;
+      height: 3px;
+      margin: 34px 0 0 0;
+      overflow: visible;
+    }
+    .fin-step-connector::after {
+      background: linear-gradient(90deg, var(--fin-navy) 0%, var(--fin-gold) 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+    .fin-workflow-banner.is-visible .fin-step-connector::after {
+      transform: scaleX(1);
+    }
+    .fin-step-connector i {
+      display: inline-flex;
+      position: relative;
+      z-index: 2;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      color: var(--fin-navy);
+      font-size: 11px;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .fin-workflow-banner.is-visible .fin-step-connector i {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  .fin-workflow-banner.is-visible .fin-step-connector.conn-1::after,
+  .fin-workflow-banner.is-visible .fin-step-connector.conn-1 i { transition-delay: 0.25s; }
+  .fin-workflow-banner.is-visible .fin-step-connector.conn-2::after,
+  .fin-workflow-banner.is-visible .fin-step-connector.conn-2 i { transition-delay: 0.55s; }
+  .fin-workflow-banner.is-visible .fin-step-connector.conn-3::after,
+  .fin-workflow-banner.is-visible .fin-step-connector.conn-3 i { transition-delay: 0.85s; }
+
   .fin-step-item {
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
     padding: 8px;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fin-workflow-banner.is-visible .fin-step-item {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .fin-workflow-banner.is-visible .fin-step-item.step-1 { transition-delay: 0.05s; }
+  .fin-workflow-banner.is-visible .fin-step-item.step-2 { transition-delay: 0.35s; }
+  .fin-workflow-banner.is-visible .fin-step-item.step-3 { transition-delay: 0.65s; }
+  .fin-workflow-banner.is-visible .fin-step-item.step-4 { transition-delay: 0.95s; }
+
+  /* Scroll-triggered reveal animation (hidden to visible on scroll) */
+  .fin-reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+  .fin-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fin-reveal, .fin-step-item, .fin-step-connector::after, .fin-step-connector i {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
   }
   .fin-step-head {
     display: flex;
@@ -680,7 +789,22 @@
 @section('content')
 @php
   $fd = $agency->finance_data ?? [];
-  $stats = $agency->stats_data ?? [];
+  $defaultTrustStats = [
+      ['icon' => 'fa-shield-halved', 'number' => 'Trusted by', 'label' => '5M+ Customers'],
+      ['icon' => 'fa-star', 'number' => '4.8/5', 'label' => 'Customer Rating'],
+      ['icon' => 'fa-handshake', 'number' => '15+ Years', 'label' => 'of Excellence'],
+      ['icon' => 'fa-landmark', 'number' => '100+ Branches', 'label' => 'Across India'],
+  ];
+  $rawStats = is_array($agency->stats_data ?? null) ? array_values($agency->stats_data) : [];
+  $stats = [];
+  for ($si = 0; $si < 4; $si++) {
+      $item = $rawStats[$si] ?? null;
+      if (is_array($item) && (!empty($item['number']) || !empty($item['label']))) {
+          $stats[] = $item;
+      } else {
+          $stats[] = $defaultTrustStats[$si];
+      }
+  }
   $loans = $fd['loan_solutions'] ?? [];
   $whyCardItems = $fd['why_choose_card_items'] ?? [];
   $emiLoanTypes = $fd['emi_loan_types'] ?? [
@@ -714,8 +838,13 @@
 <section class="fin-hero" id="finHeroSlider">
   <div class="fin-hero-bg-layer">
     @foreach($heroSlides as $sIdx => $slide)
+      @php
+        $desktopBg = str_replace(' ', '%20', resolveWebsiteBuilderImage($slide['image'] ?? 'assets/website_builder/Templates/Finance/Blue Home Showcase Banner.png'));
+        $mobileImgRaw = !empty($slide['mobile_image']) ? $slide['mobile_image'] : (!empty($fd['hero_mobile_image']) ? $fd['hero_mobile_image'] : ($slide['image'] ?? 'assets/website_builder/Templates/Finance/Blue Home Showcase Banner.png'));
+        $mobileBg = str_replace(' ', '%20', resolveWebsiteBuilderImage($mobileImgRaw));
+      @endphp
       <div class="fin-hero-bg-slide {{ $sIdx === 0 ? 'active' : '' }}"
-           style="background-image: url('{{ str_replace(' ', '%20', resolveWebsiteBuilderImage($slide['image'] ?? 'assets/website_builder/Templates/Finance/Blue Home Showcase Banner.png')) }}');"></div>
+           style="--fin-bg-desktop: url('{{ $desktopBg }}'); --fin-bg-mobile: url('{{ $mobileBg }}');"></div>
     @endforeach
   </div>
 
@@ -961,18 +1090,18 @@
 
 <!-- 6. 4th Reference Full-Width Simple Steps Banner -->
 <section class="fin-wrap" id="how-it-works">
-  <div class="fin-workflow-banner">
+  <div class="fin-workflow-banner fin-reveal">
     <div class="text-center">
       <h2 style="font-weight:800;font-size:clamp(21px,3vw,26px);color:var(--fin-navy);margin:0;">
-        Simple Steps to Get Your Loan
+        {{ $fd['workflow_title'] ?? 'Simple Steps to Get Your Loan' }}
       </h2>
     </div>
     <div class="fin-workflow-row">
       @foreach($workflowSteps as $idx => $step)
         @if($idx > 0)
-          <div class="fin-step-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+          <div class="fin-step-connector conn-{{ $idx }}"><i class="fa-solid fa-arrow-right"></i></div>
         @endif
-        <div class="fin-step-item">
+        <div class="fin-step-item step-{{ $idx + 1 }}">
           <div class="fin-step-head">
             <span class="fin-step-num">{{ $idx + 1 }}</span>
             <span class="fin-step-ico"><i class="fa-solid {{ $step['icon'] ?? 'fa-check' }}"></i></span>
@@ -985,7 +1114,7 @@
 </section>
 
 <!-- 7. Testimonials + Our Impact + Latest Insights -->
-<section class="fin-wrap">
+<section class="fin-wrap fin-reveal">
   <div class="fin-bento-mid">
     <div class="fin-testi-card">
       <div>
@@ -1047,8 +1176,8 @@
   </div>
 </section>
 
-<!-- 8. FAQ + Subscribe to Newsletter -->
-<section class="fin-wrap mb-4">
+<!-- 8. FAQ + Instant Financial Consultation CTA Card -->
+<section class="fin-wrap mb-4 fin-reveal">
   <div class="fin-bento-bot">
     <div class="fin-faq-card">
       <div>
@@ -1073,21 +1202,31 @@
       </div>
     </div>
 
+    @php
+      $ctaContactUrl = $isSubdomainView ? url('/contact') : route('website-builder.templates.finance.contact');
+    @endphp
     <div class="fin-news-banner">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span style="width:36px;height:36px;border-radius:10px;background:rgba(244,196,78,0.2);color:var(--fin-gold);display:inline-flex;align-items:center;justify-content:center;">
-          <i class="fa-solid fa-envelope-open-text"></i>
+        <span style="width:38px;height:38px;border-radius:10px;background:rgba(244,196,78,0.2);color:var(--fin-gold);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <i class="fa-solid fa-headset"></i>
         </span>
-        <h4 style="font-weight:800;font-size:21px;margin:0;">{{ $fd['newsletter_title'] ?? 'Subscribe to Our Newsletter' }}</h4>
+        <h4 style="font-weight:800;font-size:21px;margin:0;">{{ $fd['cta_card_title'] ?? 'Need Personalized Loan Advice?' }}</h4>
       </div>
-      <p style="font-size:13.5px;color:#CBD5E1;margin:0;">{{ $fd['newsletter_subtitle'] ?? 'Get the latest updates, offers and financial tips.' }}</p>
-      <form onsubmit="finNewsletterSubmit(event, this)">
-        <div class="fin-news-pill-form">
-          <input type="email" name="email" placeholder="Enter your email address" required>
-          <button type="submit" class="fin-btn-gold">{{ $fd['newsletter_btn_text'] ?? 'Subscribe' }} <i class="fa-solid fa-arrow-right"></i></button>
-        </div>
-        <div class="fin-news-msg small mt-2" style="color:var(--fin-gold);display:none;"></div>
-      </form>
+      <p style="font-size:13.5px;color:#CBD5E1;margin:0 0 14px 0;line-height:1.55;">
+        {{ $fd['cta_card_subtitle'] ?? 'Talk to our certified loan experts for instant eligibility checks, zero-fee guidance, and tailored EMI plans.' }}
+      </p>
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <span class="badge rounded-pill" style="background:rgba(255,255,255,0.12);color:#F8FAFC;font-weight:600;padding:7px 11px;"><i class="fa-solid fa-check me-1" style="color:var(--fin-gold);"></i> Free Eligibility Check</span>
+        <span class="badge rounded-pill" style="background:rgba(255,255,255,0.12);color:#F8FAFC;font-weight:600;padding:7px 11px;"><i class="fa-solid fa-bolt me-1" style="color:var(--fin-gold);"></i> Quick Callback</span>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="fin-btn-gold" style="padding:11px 18px;font-size:13.5px;" onclick="openFinLoanModal('General Inquiry')">
+          Request a Callback <i class="fa-solid fa-arrow-right"></i>
+        </button>
+        <a href="{{ $ctaContactUrl }}" class="fin-btn-outline-white" style="padding:10px 16px;font-size:13.5px;">
+          <i class="fa-solid fa-phone"></i> Contact Us
+        </a>
+      </div>
     </div>
   </div>
 </section>
@@ -1206,5 +1345,24 @@
     finTestiIdx = (finTestiIdx - 1 + finTestimonials.length) % finTestimonials.length;
     renderFinTesti();
   }
+
+  // Scroll-triggered reveal & workflow connecting line animation
+  (function() {
+    var reveals = document.querySelectorAll('.fin-reveal');
+    if (!reveals.length) return;
+    if (!('IntersectionObserver' in window)) {
+      reveals.forEach(function(el) { el.classList.add('is-visible'); });
+      return;
+    }
+    var obs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14, rootMargin: '0px 0px -30px 0px' });
+    reveals.forEach(function(el) { obs.observe(el); });
+  })();
 </script>
 @endsection
