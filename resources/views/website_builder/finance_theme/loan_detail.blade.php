@@ -7,52 +7,78 @@
   .ld-wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
   .ld-hero {
     position: relative;
-    background-color: #071936;
-    background-size: cover;
-    background-position: center right;
+    background: linear-gradient(135deg, #071A38 0%, #0E2B5C 60%, #153D7A 100%);
     color: #FFFFFF;
-    padding: 36px 0 68px;
+    padding: 24px 0 48px;
     overflow: hidden;
   }
-  .ld-hero::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgba(7,25,54,0.94) 0%, rgba(7,25,54,0.78) 52%, rgba(7,25,54,0.22) 100%);
+  @media (min-width: 768px) { .ld-hero { padding: 40px 0 68px; } }
+  .ld-hero-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
   }
-  .ld-hero-inner { position: relative; z-index: 2; max-width: 620px; }
   .ld-stat-bar {
-    margin-top: -32px;
+    margin-top: -28px;
     position: relative;
     z-index: 5;
     background: #FFFFFF;
     border-radius: 16px;
     box-shadow: 0 12px 30px rgba(11,36,71,0.09);
     border: 1px solid #E2E8F0;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    overflow: hidden;
-    margin-bottom: 32px;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 24px;
   }
-  @media (min-width: 768px) { .ld-stat-bar { grid-template-columns: repeat(4, 1fr); } }
+  .ld-stat-bar::-webkit-scrollbar { display: none; }
   .ld-stat-item {
-    padding: 16px;
+    flex: 0 0 50%;
+    min-width: 50%;
+    scroll-snap-align: start;
+    padding: 13px 10px;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 9px;
     border-right: 1px solid #F1F5F9;
-    border-bottom: 1px solid #F1F5F9;
+  }
+  .ld-stat-item > div { min-width: 0; flex: 1; }
+  .ld-stat-item > div > div {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (min-width: 768px) {
+    .ld-stat-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      overflow: hidden;
+      margin-bottom: 32px;
+    }
+    .ld-stat-item {
+      flex: none;
+      min-width: 0;
+      padding: 16px;
+      gap: 12px;
+      border-bottom: 1px solid #F1F5F9;
+    }
   }
   .ld-stat-item i {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     border-radius: 10px;
     background: #EBF3FE;
     color: var(--fin-navy);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 16px;
+    font-size: 15px;
+    flex-shrink: 0;
   }
   .ld-main-grid {
     display: grid;
@@ -60,8 +86,10 @@
     gap: 24px;
     margin-bottom: 36px;
   }
+  #ldApplyBox { order: -1; }
   @media (min-width: 992px) {
     .ld-main-grid { grid-template-columns: 1.45fr 0.85fr; align-items: start; }
+    #ldApplyBox { order: 0; }
   }
   .ld-form-card {
     background: #0B2447;
@@ -102,21 +130,21 @@
 @endphp
 
 <!-- Loan Hero -->
-<section class="ld-hero" style="background-image: url('{{ $loanBg }}');">
+<section class="ld-hero">
   <div class="ld-wrap">
     <div class="ld-hero-inner">
       <div class="small mb-2" style="color:#CBD5E1;">
         <a href="{{ $homeUrl }}" style="color:#CBD5E1;">Home</a> &rsaquo; <span style="color:#F4C44E;">{{ $loanTitle }}</span>
       </div>
       <span class="badge rounded-pill px-3 py-2 mb-2" style="background:var(--fin-gold);color:var(--fin-navy-dark);font-weight:700;">Dream. Plan. Achieve.</span>
-      <h1 style="font-size:clamp(28px,4.5vw,44px);font-weight:800;line-height:1.15;margin-bottom:10px;">
+      <h1 style="font-size:clamp(24px,4.5vw,44px);font-weight:800;line-height:1.15;margin-bottom:10px;">
         {{ $loanTitle }}<br>
         {{ $loanHeadline[0] ?? '' }} <span style="color:var(--fin-gold);">{{ $loanHeadline[1] ?? '' }}</span>
       </h1>
-      <p style="color:#E2E8F0;font-size:15px;margin-bottom:20px;">
+      <p style="color:#E2E8F0;font-size:14.5px;margin:0 auto 18px;max-width:580px;">
         Get affordable {{ strtolower($loanTitle) }} options with low interest rates, flexible tenure, and a seamless digital application process.
       </p>
-      <div class="d-flex flex-wrap gap-2">
+      <div class="d-flex flex-wrap gap-2 justify-content-center">
         <a href="#ldApplyBox" class="fin-btn-gold">Apply Now <i class="fa-solid fa-arrow-right"></i></a>
         <a href="#ldProcess" class="btn btn-outline-light rounded-3 px-3 py-2 fw-semibold"><i class="fa-regular fa-circle-play me-1"></i> Watch Process</a>
       </div>
@@ -126,7 +154,7 @@
 
 <!-- 4-Stat Loan Bar -->
 <div class="ld-wrap">
-  <div class="ld-stat-bar">
+  <div class="ld-stat-bar" id="ldStatBar">
     <div class="ld-stat-item">
       <i class="fa-solid {{ $loan['icon'] ?? 'fa-house' }}"></i>
       <div>
@@ -325,4 +353,26 @@
     </div>
   </div>
 </div>
+@endsection
+
+@section('scripts')
+<script>
+  (function() {
+    var bar = document.getElementById('ldStatBar');
+    if (!bar) return;
+    var paused = false;
+    bar.addEventListener('touchstart', function() { paused = true; }, { passive: true });
+    bar.addEventListener('touchend', function() { setTimeout(function() { paused = false; }, 3500); }, { passive: true });
+    setInterval(function() {
+      if (paused || window.innerWidth >= 768 || bar.scrollWidth <= bar.clientWidth + 4) return;
+      var item = bar.querySelector('.ld-stat-item');
+      var step = item ? item.offsetWidth : Math.round(bar.clientWidth * 0.5);
+      if (bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 8) {
+        bar.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        bar.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    }, 2800);
+  })();
+</script>
 @endsection
