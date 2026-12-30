@@ -37,7 +37,7 @@
   .fin-hero {
     position: relative;
     color: #FFFFFF;
-    min-height: 460px;
+    min-height: 340px;
     overflow: hidden;
     background: #071936;
   }
@@ -47,12 +47,25 @@
     inset: 0;
     z-index: 1;
   }
+  .fin-hero-bg-layer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(7, 25, 54, 0.94) 0%, rgba(7, 25, 54, 0.78) 54%, rgba(7, 25, 54, 0.08) 100%);
+  }
+  @media (min-width: 768px) {
+    .fin-hero-bg-layer::after {
+      background: linear-gradient(90deg, rgba(7, 25, 54, 0.78) 0%, rgba(7, 25, 54, 0.35) 55%, rgba(7, 25, 54, 0.0) 100%);
+    }
+  }
   .fin-hero-bg-slide {
     position: absolute;
     inset: 0;
     background-image: var(--fin-bg-mobile);
     background-size: cover;
-    background-position: center center;
+    background-position: center right;
     opacity: 0;
     transform: scale(1.03);
     transition: opacity 0.8s ease, transform 1.2s ease;
@@ -70,42 +83,62 @@
   .fin-hero-content-wrap {
     position: relative;
     z-index: 3;
-    padding: 64px 0 96px;
+    padding: 28px 0 58px;
   }
+  @media (min-width: 768px) { .fin-hero-content-wrap { padding: 64px 0 96px; } }
   @media (min-width: 992px) { .fin-hero-content-wrap { padding: 92px 0 120px; } }
-  .fin-hero-left { max-width: 600px; }
+  .fin-hero-left { max-width: 58%; }
+  @media (min-width: 768px) { .fin-hero-left { max-width: 600px; } }
   .fin-hero h1 {
-    font-size: clamp(30px, 5.2vw, 52px);
+    font-size: clamp(20px, 5.2vw, 52px);
     font-weight: 800;
     line-height: 1.12;
     letter-spacing: -0.02em;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
     color: #FFFFFF;
   }
   .fin-hero h1 .hl-gold { color: var(--fin-gold); }
   .fin-hero-sub {
-    font-size: 15.5px;
-    line-height: 1.6;
+    font-size: 11.5px;
+    line-height: 1.45;
     color: #E2E8F0;
     max-width: 520px;
-    margin-bottom: 18px;
+    margin-bottom: 12px;
+  }
+  @media (min-width: 768px) {
+    .fin-hero h1 { margin-bottom: 14px; }
+    .fin-hero-sub { font-size: 15.5px; line-height: 1.6; margin-bottom: 18px; }
   }
   .fin-hero-bullets {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px 18px;
-    margin-bottom: 24px;
+    gap: 5px 10px;
+    margin-bottom: 14px;
   }
   .fin-hero-bullets span {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    font-size: 13.5px;
+    gap: 5px;
+    font-size: 10.5px;
     font-weight: 600;
     color: #F8FAFC;
   }
-  .fin-hero-bullets i { color: var(--fin-gold); font-size: 15px; }
-  .fin-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .fin-hero-bullets i { color: var(--fin-gold); font-size: 12px; }
+  .fin-hero-actions { display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; }
+  @media (max-width: 767px) {
+    .fin-hero-actions .fin-btn-gold,
+    .fin-hero-actions .fin-btn-outline-white {
+      padding: 7px 11px !important;
+      font-size: 11px !important;
+      white-space: nowrap;
+    }
+  }
+  @media (min-width: 768px) {
+    .fin-hero-bullets { gap: 10px 18px; margin-bottom: 24px; }
+    .fin-hero-bullets span { font-size: 13.5px; gap: 7px; }
+    .fin-hero-bullets i { font-size: 15px; }
+    .fin-hero-actions { flex-wrap: wrap; gap: 12px; }
+  }
   .fin-btn-outline-white {
     border: 1.5px solid rgba(255,255,255,0.55);
     color: #FFFFFF;

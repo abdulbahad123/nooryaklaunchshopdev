@@ -1202,9 +1202,11 @@ body.re-body {
     padding-bottom: 6px;
   }
   .re-services-grid::-webkit-scrollbar { display: none; }
-  .re-service-card {
+  .re-services-grid .re-service-card,
+  .re-services-grid.re-services-slider .re-service-card {
     flex: 0 0 calc(50% - 5px);
     min-width: calc(50% - 5px);
+    padding: 16px 10px 14px;
     scroll-snap-align: start;
   }
   .re-panel-navy,

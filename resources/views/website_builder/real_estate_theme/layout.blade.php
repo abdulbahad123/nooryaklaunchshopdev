@@ -13,6 +13,9 @@
     $termsUrl = $sub ? route('website-builder.subdomain.policy', ['subdomain' => $sub, 'slug' => 'terms-conditions']) : route('website-builder.templates.real_estate.policy', ['slug' => 'terms-conditions']);
 
     $brandFull = trim((string) ($agency->site_title ?? 'EliteNest Real Estate'));
+    if ($brandFull === '' || in_array(strtolower($brandFull), ['financia', 'financia finance & loans', 'careplus', 'fitzone', 'glowstudio', 'evently'], true)) {
+        $brandFull = 'EliteNest Real Estate';
+    }
     $brandParts = preg_split('/\s+/', $brandFull, 2);
     $brandName = $brandParts[0] ?? 'EliteNest';
     $brandSub = $brandParts[1] ?? 'Real Estate';
