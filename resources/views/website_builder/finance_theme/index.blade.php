@@ -621,60 +621,33 @@
       align-items: start;
     }
   }
-  /* Mobile & Laptop always-animating connecting line between steps */
-  @keyframes finPulseDown {
-    0% { top: -10px; opacity: 0; }
-    20% { opacity: 1; }
-    80% { opacity: 1; }
-    100% { top: calc(100% - 4px); opacity: 0; }
-  }
-  @keyframes finPulseRight {
-    0% { left: -10px; opacity: 0; }
-    20% { opacity: 1; }
-    80% { opacity: 1; }
-    100% { left: calc(100% - 4px); opacity: 0; }
-  }
-  @keyframes finLineShimmer {
-    0% { background-position: 0% 0%; }
-    100% { background-position: 0% 200%; }
-  }
-  @keyframes finLineShimmerH {
-    0% { background-position: 0% 0%; }
-    100% { background-position: 200% 0%; }
-  }
+  /* Step-by-step hide-to-visible connecting line & element animation (no dot) */
   .fin-step-connector {
     position: relative;
     width: 4px;
-    height: 52px;
+    height: 48px;
     margin: 4px auto;
-    background: rgba(11, 36, 71, 0.12);
+    background: transparent;
     border-radius: 999px;
     overflow: visible;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  .fin-step-connector::before {
-    content: '';
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--fin-gold);
-    box-shadow: 0 0 12px rgba(244, 196, 78, 0.95);
-    z-index: 3;
-    animation: finPulseDown 1.6s ease-in-out infinite;
-  }
   .fin-step-connector::after {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: 999px;
-    background: linear-gradient(180deg, var(--fin-navy), var(--fin-gold), var(--fin-navy));
-    background-size: 100% 200%;
-    animation: finLineShimmer 2.2s linear infinite;
+    background: linear-gradient(180deg, var(--fin-navy) 0%, var(--fin-gold) 100%);
+    transform-origin: top center;
+    transform: scaleY(0);
+    opacity: 0;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  }
+  .fin-workflow-banner.is-visible .fin-step-connector::after {
+    transform: scaleY(1);
+    opacity: 1;
   }
   .fin-step-connector i {
     position: relative;
@@ -692,7 +665,13 @@
     align-items: center;
     justify-content: center;
     box-shadow: 0 4px 12px rgba(11, 36, 71, 0.16);
-    transform: rotate(90deg);
+    transform: rotate(90deg) scale(0.4);
+    opacity: 0;
+    transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fin-workflow-banner.is-visible .fin-step-connector i {
+    opacity: 1;
+    transform: rotate(90deg) scale(1);
   }
   /* Laptop horizontal connecting line + arrow */
   @media (min-width: 992px) {
@@ -702,31 +681,36 @@
       margin: 34px 0 0 0;
       overflow: visible;
     }
-    .fin-step-connector::before {
-      top: 50%;
-      left: 0;
-      transform: translateY(-50%);
-      animation: finPulseRight 1.8s ease-in-out infinite;
-    }
     .fin-step-connector::after {
-      background: linear-gradient(90deg, var(--fin-navy), var(--fin-gold), var(--fin-navy));
-      background-size: 200% 100%;
-      animation: finLineShimmerH 2.4s linear infinite;
+      background: linear-gradient(90deg, var(--fin-navy) 0%, var(--fin-gold) 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+    .fin-workflow-banner.is-visible .fin-step-connector::after {
+      transform: scaleX(1);
     }
     .fin-step-connector i {
       width: 26px;
       height: 26px;
       border-color: var(--fin-gold);
       font-size: 11px;
-      transform: none;
+      transform: scale(0.4);
+    }
+    .fin-workflow-banner.is-visible .fin-step-connector i {
+      opacity: 1;
+      transform: scale(1);
     }
   }
+  .fin-workflow-banner.is-visible .fin-step-item.step-1 { transition-delay: 0.05s; }
   .fin-workflow-banner.is-visible .fin-step-connector.conn-1::after,
-  .fin-workflow-banner.is-visible .fin-step-connector.conn-1 i { transition-delay: 0.25s; }
+  .fin-workflow-banner.is-visible .fin-step-connector.conn-1 i { transition-delay: 0.35s; }
+  .fin-workflow-banner.is-visible .fin-step-item.step-2 { transition-delay: 0.65s; }
   .fin-workflow-banner.is-visible .fin-step-connector.conn-2::after,
-  .fin-workflow-banner.is-visible .fin-step-connector.conn-2 i { transition-delay: 0.55s; }
+  .fin-workflow-banner.is-visible .fin-step-connector.conn-2 i { transition-delay: 0.95s; }
+  .fin-workflow-banner.is-visible .fin-step-item.step-3 { transition-delay: 1.25s; }
   .fin-workflow-banner.is-visible .fin-step-connector.conn-3::after,
-  .fin-workflow-banner.is-visible .fin-step-connector.conn-3 i { transition-delay: 0.85s; }
+  .fin-workflow-banner.is-visible .fin-step-connector.conn-3 i { transition-delay: 1.55s; }
+  .fin-workflow-banner.is-visible .fin-step-item.step-4 { transition-delay: 1.85s; }
 
   .fin-step-item {
     display: flex;
@@ -736,16 +720,12 @@
     padding: 8px;
     opacity: 0;
     transform: translateY(24px);
-    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .fin-workflow-banner.is-visible .fin-step-item {
     opacity: 1;
     transform: translateY(0);
   }
-  .fin-workflow-banner.is-visible .fin-step-item.step-1 { transition-delay: 0.05s; }
-  .fin-workflow-banner.is-visible .fin-step-item.step-2 { transition-delay: 0.35s; }
-  .fin-workflow-banner.is-visible .fin-step-item.step-3 { transition-delay: 0.65s; }
-  .fin-workflow-banner.is-visible .fin-step-item.step-4 { transition-delay: 0.95s; }
 
   /* Scroll-triggered reveal animation (hidden to visible on scroll) */
   .fin-reveal {
@@ -1174,7 +1154,7 @@
 <!-- 3. New Scrollable Financial Services Strip Below Hero (Auto + Manual Scroll, Clickable Cards, No Know More Button) -->
 <section class="fin-wrap fin-loans-scroll-wrap">
   <div class="text-center mb-3">
-    <div class="fin-eyebrow">{{ $agency->services_badge ?? 'Our Loan Solutions' }}</div>
+    <div class="fin-eyebrow">{{ $fd['services_strip_badge'] ?? 'Our Loan Services' }}</div>
     <h2 style="font-weight:800;font-size:clamp(24px,3.5vw,32px);color:var(--fin-navy);">
       Choose the Right Loan for Your Life Goals
     </h2>
@@ -1234,7 +1214,7 @@
 <!-- 5. Existing Our Loan Solutions Grid (Restored in Original Position) -->
 <section class="fin-wrap" id="loans">
   <div class="text-center mb-4">
-    <div class="fin-eyebrow">{{ $agency->services_badge ?? 'Our Loan Solutions' }}</div>
+    <div class="fin-eyebrow">{{ $fd['services_strip_badge'] ?? 'Our Loan Services' }}</div>
     <h2 style="font-weight:800;font-size:clamp(24px,3.5vw,32px);color:var(--fin-navy);">
       {{ $agency->services_title ?? 'Find the Perfect Loan for Your Needs' }}
     </h2>
