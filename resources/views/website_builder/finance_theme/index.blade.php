@@ -7,9 +7,9 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--fin-navy);
+    font-size: 15px;
+    font-weight: 800;
+    color: #D97706;
     margin-bottom: 8px;
   }
   .fin-eyebrow::before {
@@ -83,10 +83,10 @@
   .fin-hero-content-wrap {
     position: relative;
     z-index: 3;
-    padding: 28px 0 58px;
+    padding: 28px 18px 58px;
   }
-  @media (min-width: 768px) { .fin-hero-content-wrap { padding: 64px 0 96px; } }
-  @media (min-width: 992px) { .fin-hero-content-wrap { padding: 92px 0 120px; } }
+  @media (min-width: 768px) { .fin-hero-content-wrap { padding: 64px 20px 96px; } }
+  @media (min-width: 992px) { .fin-hero-content-wrap { padding: 92px 20px 120px; } }
   .fin-hero-left { max-width: 58%; }
   @media (min-width: 768px) { .fin-hero-left { max-width: 600px; } }
   .fin-hero h1 {
@@ -304,7 +304,7 @@
     padding: 22px;
     border: 1px solid #D3E4FA;
   }
-  .fin-why-box h4 { font-weight: 800; color: var(--fin-navy); font-size: 19px; margin-bottom: 14px; }
+  .fin-why-box h4 { font-weight: 800; color: #D97706; font-size: 21px; margin-bottom: 14px; }
   .fin-why-item {
     display: flex;
     align-items: center;
@@ -621,19 +621,33 @@
       align-items: start;
     }
   }
-  /* Mobile vertical connecting line between steps (animated glowing track + pulse) */
+  /* Mobile & Laptop always-animating connecting line between steps */
   @keyframes finPulseDown {
-    0% { top: -14px; opacity: 0; }
+    0% { top: -10px; opacity: 0; }
     20% { opacity: 1; }
     80% { opacity: 1; }
-    100% { top: 100%; opacity: 0; }
+    100% { top: calc(100% - 4px); opacity: 0; }
+  }
+  @keyframes finPulseRight {
+    0% { left: -10px; opacity: 0; }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { left: calc(100% - 4px); opacity: 0; }
+  }
+  @keyframes finLineShimmer {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 0% 200%; }
+  }
+  @keyframes finLineShimmerH {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 200% 0%; }
   }
   .fin-step-connector {
     position: relative;
     width: 4px;
-    height: 48px;
+    height: 52px;
     margin: 4px auto;
-    background: rgba(11, 36, 71, 0.14);
+    background: rgba(11, 36, 71, 0.12);
     border-radius: 999px;
     overflow: visible;
     display: flex;
@@ -645,80 +659,66 @@
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    width: 8px;
-    height: 14px;
-    border-radius: 999px;
-    background: radial-gradient(circle, var(--fin-gold) 0%, rgba(244, 196, 78, 0) 75%);
-    box-shadow: 0 0 10px rgba(244, 196, 78, 0.9);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--fin-gold);
+    box-shadow: 0 0 12px rgba(244, 196, 78, 0.95);
     z-index: 3;
-    opacity: 0;
-  }
-  .fin-workflow-banner.is-visible .fin-step-connector::before {
-    animation: finPulseDown 1.7s ease-in-out infinite;
+    animation: finPulseDown 1.6s ease-in-out infinite;
   }
   .fin-step-connector::after {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: 999px;
-    background: linear-gradient(180deg, var(--fin-navy) 0%, var(--fin-gold) 100%);
-    transform-origin: top center;
-    transform: scaleY(0);
-    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .fin-workflow-banner.is-visible .fin-step-connector::after {
-    transform: scaleY(1);
+    background: linear-gradient(180deg, var(--fin-navy), var(--fin-gold), var(--fin-navy));
+    background-size: 100% 200%;
+    animation: finLineShimmer 2.2s linear infinite;
   }
   .fin-step-connector i {
     position: relative;
     z-index: 4;
-    width: 22px;
-    height: 22px;
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    aspect-ratio: 1 / 1;
     border-radius: 50%;
     background: #FFFFFF;
-    border: 1.5px solid var(--fin-gold);
+    border: 2px solid var(--fin-gold);
     color: var(--fin-navy);
     font-size: 10px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 10px rgba(11, 36, 71, 0.14);
-    transform: rotate(90deg) scale(0.6);
-    opacity: 0;
-    transition: opacity 0.45s ease, transform 0.45s ease;
-  }
-  .fin-workflow-banner.is-visible .fin-step-connector i {
-    opacity: 1;
-    transform: rotate(90deg) scale(1);
+    box-shadow: 0 4px 12px rgba(11, 36, 71, 0.16);
+    transform: rotate(90deg);
   }
   /* Laptop horizontal connecting line + arrow */
   @media (min-width: 992px) {
     .fin-step-connector {
       width: 100%;
-      height: 3px;
+      height: 4px;
       margin: 34px 0 0 0;
       overflow: visible;
     }
-    .fin-step-connector::before { display: none; }
-    .fin-step-connector::after {
-      background: linear-gradient(90deg, var(--fin-navy) 0%, var(--fin-gold) 100%);
-      transform-origin: left center;
-      transform: scaleX(0);
+    .fin-step-connector::before {
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      animation: finPulseRight 1.8s ease-in-out infinite;
     }
-    .fin-workflow-banner.is-visible .fin-step-connector::after {
-      transform: scaleX(1);
+    .fin-step-connector::after {
+      background: linear-gradient(90deg, var(--fin-navy), var(--fin-gold), var(--fin-navy));
+      background-size: 200% 100%;
+      animation: finLineShimmerH 2.4s linear infinite;
     }
     .fin-step-connector i {
-      width: 24px;
-      height: 24px;
-      border-color: #CBD5E1;
+      width: 26px;
+      height: 26px;
+      border-color: var(--fin-gold);
       font-size: 11px;
-      box-shadow: none;
-      transform: scale(0.6);
-    }
-    .fin-workflow-banner.is-visible .fin-step-connector i {
-      opacity: 1;
-      transform: scale(1);
+      transform: none;
     }
   }
   .fin-workflow-banner.is-visible .fin-step-connector.conn-1::after,
@@ -916,15 +916,108 @@
     text-align: left;
     background: #F8FAFC;
     border: 1px solid #E2E8F0;
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 13px;
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 13.5px;
     font-weight: 700;
     color: var(--fin-navy);
     display: flex;
     justify-content: space-between;
     align-items: center;
     cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .fin-faq-btn:hover { border-color: #CBD5E1; background: #FFFFFF; }
+  .fin-faq-btn[aria-expanded="true"] {
+    background: #FFFFFF;
+    border-color: var(--fin-gold);
+    box-shadow: 0 6px 16px rgba(11, 36, 71, 0.06);
+  }
+  .fin-faq-btn i {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #EBF3FE;
+    color: var(--fin-navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+    transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+  }
+  .fin-faq-btn[aria-expanded="true"] i {
+    transform: rotate(180deg);
+    background: var(--fin-gold);
+    color: var(--fin-navy-dark);
+  }
+  /* Trusted Partners Bar */
+  .fin-partners-strip {
+    background: #FFFFFF;
+    border-radius: 18px;
+    border: 1px solid var(--fin-border);
+    box-shadow: 0 10px 28px rgba(11, 36, 71, 0.06);
+    display: grid;
+    grid-template-columns: 1fr;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  @media (min-width: 992px) {
+    .fin-partners-strip { grid-template-columns: 1.85fr 0.75fr; align-items: stretch; }
+  }
+  .fin-partners-left {
+    padding: 18px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 22px;
+  }
+  .fin-partners-logos {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 14px;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+  }
+  .fin-partners-logos::-webkit-scrollbar { display: none; }
+  .fin-partner-pill {
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    font-weight: 800;
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+    color: var(--fin-navy);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .fin-partners-trust {
+    background: linear-gradient(135deg, #071936 0%, #123468 100%);
+    color: #FFFFFF;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .fin-partners-trust-ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(244, 196, 78, 0.16);
+    border: 1px solid rgba(244, 196, 78, 0.45);
+    color: var(--fin-gold);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
   }
   .fin-news-banner {
     background: linear-gradient(135deg, #071936 0%, #163E7A 100%);
@@ -1353,19 +1446,42 @@
   </div>
 </section>
 
+<!-- 7b. Our Trusted Partners + Trust Badge Strip -->
+<section class="fin-wrap fin-reveal">
+  <div class="fin-partners-strip">
+    <div class="fin-partners-left">
+      <div style="font-weight:800;font-size:15px;color:#D97706;white-space:nowrap;">Our Trusted Partners</div>
+      <div class="fin-partners-logos">
+        <span class="fin-partner-pill"><i class="fa-solid fa-building-columns text-primary"></i> BAJAJ FINANCE</span>
+        <span class="fin-partner-pill"><i class="fa-solid fa-landmark text-danger"></i> HDFC BANK</span>
+        <span class="fin-partner-pill"><i class="fa-solid fa-shield-halved text-warning"></i> ICICI BANK</span>
+        <span class="fin-partner-pill"><i class="fa-solid fa-coins text-danger"></i> kotak</span>
+        <span class="fin-partner-pill"><i class="fa-solid fa-circle-dot text-info"></i> SBI</span>
+      </div>
+    </div>
+    <div class="fin-partners-trust">
+      <span class="fin-partners-trust-ico"><i class="fa-solid fa-shield-halved"></i></span>
+      <div>
+        <div style="font-weight:800;font-size:14px;color:#FFFFFF;">Secure. Reliable. Always.</div>
+        <div style="font-size:11.5px;color:#CBD5E1;">Your trust is our biggest asset.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- 8. FAQ + Instant Financial Consultation CTA Card -->
 <section class="fin-wrap mb-4 fin-reveal">
   <div class="fin-bento-bot">
     <div class="fin-faq-card">
       <div>
-        <h4 style="font-weight:800;font-size:20px;color:var(--fin-navy);margin-bottom:2px;">{{ $fd['faq_title'] ?? 'Frequently Asked Questions' }}</h4>
+        <h4 style="font-weight:800;font-size:20px;color:#D97706;margin-bottom:2px;">{{ $fd['faq_title'] ?? 'Frequently Asked Questions' }}</h4>
         <p style="font-size:12.5px;color:var(--fin-muted);margin-bottom:12px;">{{ $fd['faq_subtitle'] ?? 'Find answers to common queries' }}</p>
         <div class="d-flex flex-column gap-2" id="finFaqAcc">
           @foreach($faqs as $fi => $faq)
             <div>
-              <button type="button" class="fin-faq-btn" data-bs-toggle="collapse" data-bs-target="#finFaq{{ $fi }}">
+              <button type="button" class="fin-faq-btn" data-bs-toggle="collapse" data-bs-target="#finFaq{{ $fi }}" aria-expanded="{{ $fi === 0 ? 'true' : 'false' }}">
                 <span>{{ $faq['q'] ?? '' }}</span>
-                <i class="fa-solid fa-chevron-down ms-2" style="font-size:11px;"></i>
+                <i class="fa-solid fa-chevron-down ms-2"></i>
               </button>
               <div id="finFaq{{ $fi }}" class="collapse {{ $fi === 0 ? 'show' : '' }}" data-bs-parent="#finFaqAcc">
                 <div class="p-2 small text-muted">{{ $faq['a'] ?? '' }}</div>
