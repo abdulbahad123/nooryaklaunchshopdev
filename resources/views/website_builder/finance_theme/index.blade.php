@@ -946,23 +946,50 @@
     .fin-partners-strip { grid-template-columns: 1.85fr 0.75fr; align-items: stretch; }
   }
   .fin-partners-left {
-    padding: 18px 20px;
+    padding: 18px 16px;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 14px 22px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    overflow: hidden;
+  }
+  @media (min-width: 992px) {
+    .fin-partners-left {
+      padding: 18px 20px;
+      flex-direction: row;
+      align-items: center;
+      gap: 18px;
+    }
   }
   .fin-partners-logos {
     display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
-    gap: 14px;
+    gap: 12px;
     align-items: center;
+    width: 100%;
     flex: 1;
     min-width: 0;
   }
   .fin-partners-logos::-webkit-scrollbar { display: none; }
+  .fin-partners-track {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 12px;
+    align-items: center;
+    width: max-content;
+    animation: finPartnerSlide 18s linear infinite;
+  }
+  .fin-partners-logos:hover .fin-partners-track { animation-play-state: paused; }
+  @keyframes finPartnerSlide {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  @media (min-width: 992px) {
+    .fin-partners-track { animation: none; width: auto; }
+    .fin-partner-dup { display: none !important; }
+  }
   .fin-partner-pill {
     flex: 0 0 auto;
     padding: 8px 14px;
@@ -1427,23 +1454,49 @@
 </section>
 
 <!-- 7b. Our Trusted Partners + Trust Badge Strip -->
+@php
+  $partnersList = !empty($fd['trusted_partners']) && is_array($fd['trusted_partners']) ? $fd['trusted_partners'] : [
+      ['name' => 'BAJAJ FINANCE', 'icon' => 'fa-building-columns'],
+      ['name' => 'HDFC BANK', 'icon' => 'fa-landmark'],
+      ['name' => 'ICICI BANK', 'icon' => 'fa-shield-halved'],
+      ['name' => 'kotak', 'icon' => 'fa-coins'],
+      ['name' => 'SBI', 'icon' => 'fa-circle-dot'],
+  ];
+@endphp
 <section class="fin-wrap fin-reveal">
   <div class="fin-partners-strip">
     <div class="fin-partners-left">
-      <div style="font-weight:800;font-size:15px;color:#D97706;white-space:nowrap;">Our Trusted Partners</div>
+      <div style="font-weight:800;font-size:15px;color:#D97706;white-space:nowrap;">{{ $fd['partners_title'] ?? 'Our Trusted Partners' }}</div>
       <div class="fin-partners-logos">
-        <span class="fin-partner-pill"><i class="fa-solid fa-building-columns text-primary"></i> BAJAJ FINANCE</span>
-        <span class="fin-partner-pill"><i class="fa-solid fa-landmark text-danger"></i> HDFC BANK</span>
-        <span class="fin-partner-pill"><i class="fa-solid fa-shield-halved text-warning"></i> ICICI BANK</span>
-        <span class="fin-partner-pill"><i class="fa-solid fa-coins text-danger"></i> kotak</span>
-        <span class="fin-partner-pill"><i class="fa-solid fa-circle-dot text-info"></i> SBI</span>
+        <div class="fin-partners-track">
+          @foreach($partnersList as $pt)
+            <span class="fin-partner-pill">
+              @if(!empty($pt['image']))
+                <img src="{{ resolveWebsiteBuilderImage($pt['image']) }}" alt="{{ $pt['name'] ?? '' }}" style="height:20px;width:auto;object-fit:contain;">
+              @else
+                <i class="fa-solid {{ $pt['icon'] ?? 'fa-landmark' }}"></i>
+              @endif
+              {{ $pt['name'] ?? '' }}
+            </span>
+          @endforeach
+          @foreach($partnersList as $pt)
+            <span class="fin-partner-pill fin-partner-dup" aria-hidden="true">
+              @if(!empty($pt['image']))
+                <img src="{{ resolveWebsiteBuilderImage($pt['image']) }}" alt="" style="height:20px;width:auto;object-fit:contain;">
+              @else
+                <i class="fa-solid {{ $pt['icon'] ?? 'fa-landmark' }}"></i>
+              @endif
+              {{ $pt['name'] ?? '' }}
+            </span>
+          @endforeach
+        </div>
       </div>
     </div>
     <div class="fin-partners-trust">
       <span class="fin-partners-trust-ico"><i class="fa-solid fa-shield-halved"></i></span>
       <div>
-        <div style="font-weight:800;font-size:14px;color:#FFFFFF;">Secure. Reliable. Always.</div>
-        <div style="font-size:11.5px;color:#CBD5E1;">Your trust is our biggest asset.</div>
+        <div style="font-weight:800;font-size:14px;color:#FFFFFF;">{{ $fd['partners_trust_title'] ?? 'Secure. Reliable. Always.' }}</div>
+        <div style="font-size:11.5px;color:#CBD5E1;">{{ $fd['partners_trust_subtitle'] ?? 'Your trust is our biggest asset.' }}</div>
       </div>
     </div>
   </div>

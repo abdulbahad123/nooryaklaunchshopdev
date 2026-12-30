@@ -430,10 +430,9 @@
       </div>
 
       <div>
-        <h5>Instant Loan Assistance</h5>
+        <h5>{{ $fd['footer_assist_title'] ?? 'Instant Loan Assistance' }}</h5>
         <p style="font-size:12.5px;color:#94A3B8;margin-bottom:10px;line-height:1.5;">
-          Mon – Sat: 9:00 AM – 7:00 PM<br>
-          Fast digital approval &amp; expert guidance.
+          {!! nl2br(e($fd['footer_assist_hours'] ?? "Mon – Sat: 9:00 AM – 7:00 PM\nFast digital approval & expert guidance.")) !!}
         </p>
         <div class="d-flex flex-wrap gap-2">
           <a href="{{ $contactUrl }}" class="fin-btn-gold" style="padding:9px 15px;font-size:12.5px;">

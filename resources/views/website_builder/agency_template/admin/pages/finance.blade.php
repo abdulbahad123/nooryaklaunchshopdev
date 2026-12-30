@@ -12,8 +12,9 @@
         ['kind' => 'emi_type',       'title' => 'EMI Calculator Loan Types',      'addLabel' => '+ Add Loan Type',     'items' => $fd['emi_loan_types'] ?? []],
         ['kind' => 'growth_feature', 'title' => 'Your Growth Partner (6 Cards)',  'addLabel' => '+ Add Feature',       'items' => $fd['growth_features'] ?? []],
         ['kind' => 'workflow_step',  'title' => 'How It Works (4 Steps)',         'addLabel' => '+ Add Step',          'items' => $fd['workflow_steps'] ?? []],
-        ['kind' => 'impact_stat',    'title' => 'Our Impact Stats',               'addLabel' => '+ Add Stat',          'items' => $fd['impact_stats'] ?? []],
-        ['kind' => 'faq',            'title' => 'Frequently Asked Questions',     'addLabel' => '+ Add FAQ',           'items' => $fd['faqs'] ?? []],
+        ['kind' => 'impact_stat',     'title' => 'Our Impact Stats',               'addLabel' => '+ Add Stat',          'items' => $fd['impact_stats'] ?? []],
+        ['kind' => 'trusted_partner', 'title' => 'Our Trusted Partners',           'addLabel' => '+ Add Partner',       'items' => $fd['trusted_partners'] ?? []],
+        ['kind' => 'faq',             'title' => 'Frequently Asked Questions',     'addLabel' => '+ Add FAQ',           'items' => $fd['faqs'] ?? []],
     ];
 @endphp
 
@@ -153,6 +154,42 @@
             <label class="form-label small fw-bold">Consultation CTA Subtitle</label>
             <input type="text" name="finance_data[cta_card_subtitle]" class="form-control" value="{{ $fd['cta_card_subtitle'] ?? 'Talk to our certified loan experts for instant eligibility checks and tailored EMI plans.' }}">
         </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-bold">Top Loan Strip Eyebrow</label>
+            <input type="text" name="finance_data[services_strip_badge]" class="form-control" value="{{ $fd['services_strip_badge'] ?? 'Our Loan Services' }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-bold">Trusted Partners Title</label>
+            <input type="text" name="finance_data[partners_title]" class="form-control" value="{{ $fd['partners_title'] ?? 'Our Trusted Partners' }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-bold">Trust Shield Title</label>
+            <input type="text" name="finance_data[partners_trust_title]" class="form-control" value="{{ $fd['partners_trust_title'] ?? 'Secure. Reliable. Always.' }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-bold">Trust Shield Subtitle</label>
+            <input type="text" name="finance_data[partners_trust_subtitle]" class="form-control" value="{{ $fd['partners_trust_subtitle'] ?? 'Your trust is our biggest asset.' }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-bold">Footer Assistance Title</label>
+            <input type="text" name="finance_data[footer_assist_title]" class="form-control" value="{{ $fd['footer_assist_title'] ?? 'Instant Loan Assistance' }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-bold">Footer Assistance Hours (2 lines)</label>
+            <textarea name="finance_data[footer_assist_hours]" rows="2" class="form-control">{{ $fd['footer_assist_hours'] ?? "Mon – Sat: 9:00 AM – 7:00 PM\nFast digital approval & expert guidance." }}</textarea>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-bold">Loan Detail Eligibility Title</label>
+            <input type="text" name="finance_data[eligibility_title]" class="form-control" value="{{ $fd['eligibility_title'] ?? 'Eligibility Criteria' }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-bold">Loan Detail Bottom CTA Title</label>
+            <input type="text" name="finance_data[detail_cta_title]" class="form-control" value="{{ $fd['detail_cta_title'] ?? "Let's Build Your Dream Together!" }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-bold">Loan Detail Eligibility Items (one per line)</label>
+            <textarea name="finance_data[eligibility_items_text]" rows="3" class="form-control">{{ implode("\n", $fd['eligibility_items'] ?? []) }}</textarea>
+        </div>
     </div>
 
     <div class="text-end">
@@ -178,8 +215,8 @@
             <tbody>
                 @forelse($sec['items'] as $idx => $it)
                 <tr>
-                    <td class="fw-semibold">{{ $it['title'] ?? $it['label'] ?? $it['q'] ?? 'Item' }}</td>
-                    <td class="text-muted small">{{ $it['subtitle'] ?? (isset($it['rate']) ? $it['rate'] . '% p.a.' : ($it['value'] ?? $it['a'] ?? '')) }}</td>
+                    <td class="fw-semibold">{{ $it['title'] ?? $it['name'] ?? $it['label'] ?? $it['q'] ?? 'Item' }}</td>
+                    <td class="text-muted small">{{ $it['subtitle'] ?? (isset($it['rate']) ? $it['rate'] . '% p.a.' : ($it['value'] ?? $it['icon'] ?? $it['a'] ?? '')) }}</td>
                     <td class="text-end">
                         <a href="{{ route('website-builder.agency-admin.finance.item', ['kind' => $sec['kind'], 'index' => $idx]) }}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i> Edit</a>
                         <form action="{{ route('website-builder.agency-admin.finance.item.delete') }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this item?');">

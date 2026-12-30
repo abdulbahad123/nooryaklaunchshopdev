@@ -968,8 +968,9 @@ class AgencyAdminController extends Controller
             'emi_type'       => 'emi_loan_types',
             'growth_feature' => 'growth_features',
             'workflow_step'  => 'workflow_steps',
-            'impact_stat'    => 'impact_stats',
-            'faq'            => 'faqs',
+            'impact_stat'     => 'impact_stats',
+            'faq'             => 'faqs',
+            'trusted_partner' => 'trusted_partners',
         ];
         $rawKind = $request->query('kind', 'loan_solution');
         $kind = array_key_exists($rawKind, $keyMap) ? $rawKind : 'loan_solution';
@@ -998,8 +999,9 @@ class AgencyAdminController extends Controller
             'emi_type'       => 'emi_loan_types',
             'growth_feature' => 'growth_features',
             'workflow_step'  => 'workflow_steps',
-            'impact_stat'    => 'impact_stats',
-            'faq'            => 'faqs',
+            'impact_stat'     => 'impact_stats',
+            'faq'             => 'faqs',
+            'trusted_partner' => 'trusted_partners',
         ];
         $rawKind = $request->input('kind', 'loan_solution');
         $kind = array_key_exists($rawKind, $keyMap) ? $rawKind : 'loan_solution';
@@ -1084,8 +1086,9 @@ class AgencyAdminController extends Controller
             'emi_type'       => 'emi_loan_types',
             'growth_feature' => 'growth_features',
             'workflow_step'  => 'workflow_steps',
-            'impact_stat'    => 'impact_stats',
-            'faq'            => 'faqs',
+            'impact_stat'     => 'impact_stats',
+            'faq'             => 'faqs',
+            'trusted_partner' => 'trusted_partners',
         ];
         $rawKind = $request->input('kind', 'loan_solution');
         $kind = array_key_exists($rawKind, $keyMap) ? $rawKind : 'loan_solution';
@@ -2107,6 +2110,10 @@ class AgencyAdminController extends Controller
             if (isset($fdInput['hero_bullets_text'])) {
                 $fdInput['hero_bullets'] = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $fdInput['hero_bullets_text']))));
                 unset($fdInput['hero_bullets_text']);
+            }
+            if (isset($fdInput['eligibility_items_text'])) {
+                $fdInput['eligibility_items'] = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $fdInput['eligibility_items_text']))));
+                unset($fdInput['eligibility_items_text']);
             }
             $mergedFd = array_merge($existingFd, $fdInput);
             foreach (['finance_emi_image' => 'emi_image', 'finance_offer_image' => 'offer_image', 'finance_faq_image' => 'faq_image', 'finance_hero_mobile_image' => 'hero_mobile_image'] as $fileInput => $fdKey) {

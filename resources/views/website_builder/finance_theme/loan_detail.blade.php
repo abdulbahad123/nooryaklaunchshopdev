@@ -229,13 +229,12 @@
         </div>
         <div class="col-md-5">
           <div class="rounded-4 p-4 border h-100" style="background:linear-gradient(180deg,#E8F1FD,#DFECFC);">
-            <h5 class="fw-bold mb-1" style="color:var(--fin-navy);">Eligibility Criteria</h5>
-            <p class="small text-muted mb-3">Check if you're eligible!</p>
+            <h5 class="fw-bold mb-1" style="color:var(--fin-navy);">{{ $fd['eligibility_title'] ?? 'Eligibility Criteria' }}</h5>
+            <p class="small text-muted mb-3">{{ $fd['eligibility_subtitle'] ?? "Check if you're eligible!" }}</p>
             <ul class="list-unstyled small fw-semibold d-flex flex-column gap-2 mb-3" style="color:var(--fin-navy);">
-              <li><i class="fa-solid fa-check text-primary me-2"></i>Age: 21 – 65 Years</li>
-              <li><i class="fa-solid fa-check text-primary me-2"></i>Monthly Income: ₹15,000+</li>
-              <li><i class="fa-solid fa-check text-primary me-2"></i>Salaried / Self-Employed</li>
-              <li><i class="fa-solid fa-check text-primary me-2"></i>Good Credit Score</li>
+              @foreach(($fd['eligibility_items'] ?? ['Age: 21 – 65 Years', 'Monthly Income: ₹15,000+', 'Salaried / Self-Employed', 'Good Credit Score']) as $eligItem)
+                <li><i class="fa-solid fa-check text-primary me-2"></i>{{ $eligItem }}</li>
+              @endforeach
             </ul>
             <a href="#ldApplyBox" class="fin-btn-navy w-100">Check Eligibility <i class="fa-solid fa-arrow-right"></i></a>
           </div>
@@ -346,8 +345,8 @@
     </div>
     <div class="col-lg-4">
       <div class="rounded-4 p-4 h-100 d-flex flex-column justify-content-center" style="background:linear-gradient(135deg,#DBEAFE,#EFF6FF);border:1px solid #BFDBFE;">
-        <h4 class="fw-bold mb-2" style="color:var(--fin-navy);">Let's Build Your Dream Together!</h4>
-        <p class="small text-muted mb-3">Fast approvals, transparent rates, and dedicated guidance at every step.</p>
+        <h4 class="fw-bold mb-2" style="color:var(--fin-navy);">{{ $fd['detail_cta_title'] ?? "Let's Build Your Dream Together!" }}</h4>
+        <p class="small text-muted mb-3">{{ $fd['detail_cta_subtitle'] ?? 'Fast approvals, transparent rates, and dedicated guidance at every step.' }}</p>
         <a href="#ldApplyBox" class="fin-btn-gold align-self-start">Apply Now <i class="fa-solid fa-arrow-right"></i></a>
       </div>
     </div>

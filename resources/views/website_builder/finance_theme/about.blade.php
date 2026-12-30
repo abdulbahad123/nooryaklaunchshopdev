@@ -78,16 +78,52 @@
   </div>
 
   <!-- Our Trusted Partners + Trust Badge -->
+  @php
+    $partnersList = !empty($fd['trusted_partners']) && is_array($fd['trusted_partners']) ? $fd['trusted_partners'] : [
+        ['name' => 'BAJAJ FINANCE', 'icon' => 'fa-building-columns'],
+        ['name' => 'HDFC BANK', 'icon' => 'fa-landmark'],
+        ['name' => 'ICICI BANK', 'icon' => 'fa-shield-halved'],
+        ['name' => 'kotak', 'icon' => 'fa-coins'],
+        ['name' => 'SBI', 'icon' => 'fa-circle-dot'],
+    ];
+  @endphp
+  <style>
+    .about-partners-logos { overflow: hidden; width: 100%; }
+    .about-partners-track { display: flex; flex-wrap: nowrap; gap: 10px; width: max-content; animation: aboutPartnerSlide 18s linear infinite; }
+    .about-partners-logos:hover .about-partners-track { animation-play-state: paused; }
+    @keyframes aboutPartnerSlide { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    @media (min-width: 992px) {
+      .about-partners-track { animation: none; width: auto; flex-wrap: wrap; }
+      .about-partner-dup { display: none !important; }
+    }
+  </style>
   <div class="bg-white rounded-4 border shadow-sm overflow-hidden mt-4 d-grid" style="grid-template-columns:1fr;">
     <div class="row g-0 align-items-stretch">
-      <div class="col-lg-8 p-3 p-md-4 d-flex flex-wrap align-items-center gap-3">
-        <span style="font-weight:800;font-size:15px;color:#D97706;">Our Trusted Partners</span>
-        <div class="d-flex flex-wrap gap-2">
-          <span class="px-3 py-2 rounded-3 bg-light border fw-bold small" style="color:#0B2447;"><i class="fa-solid fa-building-columns text-primary me-1"></i> BAJAJ FINANCE</span>
-          <span class="px-3 py-2 rounded-3 bg-light border fw-bold small" style="color:#0B2447;"><i class="fa-solid fa-landmark text-danger me-1"></i> HDFC BANK</span>
-          <span class="px-3 py-2 rounded-3 bg-light border fw-bold small" style="color:#0B2447;"><i class="fa-solid fa-shield-halved text-warning me-1"></i> ICICI BANK</span>
-          <span class="px-3 py-2 rounded-3 bg-light border fw-bold small" style="color:#0B2447;"><i class="fa-solid fa-coins text-danger me-1"></i> kotak</span>
-          <span class="px-3 py-2 rounded-3 bg-light border fw-bold small" style="color:#0B2447;"><i class="fa-solid fa-circle-dot text-info me-1"></i> SBI</span>
+      <div class="col-lg-8 p-3 p-md-4 d-flex flex-column align-items-start gap-3">
+        <span style="font-weight:800;font-size:15px;color:#D97706;">{{ $fd['partners_title'] ?? 'Our Trusted Partners' }}</span>
+        <div class="about-partners-logos">
+          <div class="about-partners-track">
+            @foreach($partnersList as $pt)
+              <span class="px-3 py-2 rounded-3 bg-light border fw-bold small d-inline-flex align-items-center gap-2 text-nowrap" style="color:#0B2447;">
+                @if(!empty($pt['image']))
+                  <img src="{{ resolveWebsiteBuilderImage($pt['image']) }}" alt="{{ $pt['name'] ?? '' }}" style="height:20px;width:auto;object-fit:contain;">
+                @else
+                  <i class="fa-solid {{ $pt['icon'] ?? 'fa-landmark' }}"></i>
+                @endif
+                {{ $pt['name'] ?? '' }}
+              </span>
+            @endforeach
+            @foreach($partnersList as $pt)
+              <span class="px-3 py-2 rounded-3 bg-light border fw-bold small d-inline-flex align-items-center gap-2 text-nowrap about-partner-dup" aria-hidden="true" style="color:#0B2447;">
+                @if(!empty($pt['image']))
+                  <img src="{{ resolveWebsiteBuilderImage($pt['image']) }}" alt="" style="height:20px;width:auto;object-fit:contain;">
+                @else
+                  <i class="fa-solid {{ $pt['icon'] ?? 'fa-landmark' }}"></i>
+                @endif
+                {{ $pt['name'] ?? '' }}
+              </span>
+            @endforeach
+          </div>
         </div>
       </div>
       <div class="col-lg-4 p-3 p-md-4 text-white d-flex align-items-center gap-3" style="background:linear-gradient(135deg,#071936,#123468);">
@@ -95,8 +131,8 @@
           <i class="fa-solid fa-shield-halved"></i>
         </span>
         <div>
-          <div class="fw-bold" style="font-size:14px;">Secure. Reliable. Always.</div>
-          <div style="font-size:11.5px;color:#CBD5E1;">Your trust is our biggest asset.</div>
+          <div class="fw-bold" style="font-size:14px;">{{ $fd['partners_trust_title'] ?? 'Secure. Reliable. Always.' }}</div>
+          <div style="font-size:11.5px;color:#CBD5E1;">{{ $fd['partners_trust_subtitle'] ?? 'Your trust is our biggest asset.' }}</div>
         </div>
       </div>
     </div>

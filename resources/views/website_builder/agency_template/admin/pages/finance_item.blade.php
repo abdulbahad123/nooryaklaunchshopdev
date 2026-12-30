@@ -55,6 +55,22 @@
                     <img src="{{ resolveWebsiteBuilderImage($item['mobile_image']) }}" alt="Mobile Banner" class="mt-2 rounded" style="max-height:70px;">
                 @endif
             </div>
+        @elseif($kind === 'trusted_partner')
+            <div class="col-md-4">
+                <label class="form-label fw-bold small">Partner Name *</label>
+                <input type="text" name="item[name]" class="form-control" value="{{ $item['name'] ?? '' }}" required placeholder="e.g. HDFC BANK">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-bold small">FontAwesome Icon</label>
+                <input type="text" name="item[icon]" class="form-control" value="{{ $item['icon'] ?? 'fa-landmark' }}" placeholder="e.g. fa-landmark">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-bold small">Partner Logo Image (Optional)</label>
+                <input type="file" name="image_file" class="form-control" accept="image/*">
+                @if(!empty($item['image']))
+                    <img src="{{ resolveWebsiteBuilderImage($item['image']) }}" alt="Partner Logo" class="mt-2 rounded" style="max-height:44px;">
+                @endif
+            </div>
         @elseif($kind === 'impact_stat')
             <div class="col-md-4">
                 <label class="form-label fw-bold small">Value *</label>

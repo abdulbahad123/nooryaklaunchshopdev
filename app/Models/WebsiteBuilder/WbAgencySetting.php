@@ -5310,6 +5310,29 @@ class WbAgencySetting extends Model
             'newsletter_title' => 'Subscribe to Our Newsletter',
             'newsletter_subtitle' => 'Get the latest updates, offers and financial tips.',
             'newsletter_btn_text' => 'Subscribe',
+            'services_strip_badge' => 'Our Loan Services',
+            'partners_title' => 'Our Trusted Partners',
+            'partners_trust_title' => 'Secure. Reliable. Always.',
+            'partners_trust_subtitle' => 'Your trust is our biggest asset.',
+            'trusted_partners' => [
+                ['name' => 'BAJAJ FINANCE', 'icon' => 'fa-building-columns'],
+                ['name' => 'HDFC BANK', 'icon' => 'fa-landmark'],
+                ['name' => 'ICICI BANK', 'icon' => 'fa-shield-halved'],
+                ['name' => 'kotak', 'icon' => 'fa-coins'],
+                ['name' => 'SBI', 'icon' => 'fa-circle-dot'],
+            ],
+            'eligibility_title' => 'Eligibility Criteria',
+            'eligibility_subtitle' => 'Check if you\'re eligible!',
+            'eligibility_items' => [
+                'Age: 21 – 65 Years',
+                'Monthly Income: ₹15,000+',
+                'Salaried / Self-Employed',
+                'Good Credit Score',
+            ],
+            'detail_cta_title' => "Let's Build Your Dream Together!",
+            'detail_cta_subtitle' => 'Fast approvals, transparent rates, and dedicated guidance at every step.',
+            'footer_assist_title' => 'Instant Loan Assistance',
+            'footer_assist_hours' => "Mon – Sat: 9:00 AM – 7:00 PM\nFast digital approval & expert guidance.",
         ];
 
         $setting->testimonials_data = [
