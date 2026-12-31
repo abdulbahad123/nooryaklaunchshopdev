@@ -90,7 +90,17 @@
           $dec = json_decode($rawServices, true);
           $rawServices = is_string($dec) ? json_decode($dec, true) : $dec;
       }
-      $isFinanceTheme = ($agency->template ?? '') === 'finance';
+      $tmplSlug = strtolower(trim((string)($agency->template_type ?? session('demo_template', ''))));
+      if ((empty($tmplSlug) || $tmplSlug === 'digital_agency') && isset($customer) && $customer) {
+          $cpTmpl = \App\Models\WebsiteBuilder\WbTemplatePurchase::where(function($q) use ($customer) {
+              if (!empty($customer->id)) $q->where('customer_id', $customer->id);
+              if (!empty($customer->email)) $q->orWhere('customer_email', $customer->email);
+          })->latest()->first();
+          if ($cpTmpl && !empty($cpTmpl->template_slug)) {
+              $tmplSlug = strtolower(trim((string)$cpTmpl->template_slug));
+          }
+      }
+      $isFinanceTheme = in_array($tmplSlug, ['finance', 'financia', 'finance_theme', 'financial', 'loan', 'loans']) || str_contains($tmplSlug, 'financ');
       $hasAgencyDefaultsOnly = is_array($rawServices) && count($rawServices) > 0 && ($rawServices[0]['title'] ?? '') === 'Web Design & Development';
       if ($isFinanceTheme && (!is_array($rawServices) || count($rawServices) === 0 || $hasAgencyDefaultsOnly)) {
           $finData = \App\Models\WebsiteBuilder\WbAgencySetting::safeJsonDecodeArray($agency->finance_data ?? []);

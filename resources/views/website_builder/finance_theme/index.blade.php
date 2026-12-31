@@ -1063,7 +1063,14 @@
 
 @section('content')
 @php
-  $fd = $agency->finance_data ?? [];
+  $finDefaults = \App\Models\WebsiteBuilder\WbAgencySetting::createFinanceDefaultInstance()->finance_data;
+  $fdRaw = \App\Models\WebsiteBuilder\WbAgencySetting::safeJsonDecodeArray($agency->finance_data ?? []);
+  $fd = array_merge($finDefaults, $fdRaw);
+  foreach (['loan_solutions', 'why_choose_card_items', 'emi_loan_types', 'growth_features', 'workflow_steps', 'impact_stats', 'trusted_partners', 'faqs'] as $arrKey) {
+      if (empty($fd[$arrKey]) || !is_array($fd[$arrKey])) {
+          $fd[$arrKey] = $finDefaults[$arrKey] ?? [];
+      }
+  }
   $defaultTrustStats = [
       ['icon' => 'fa-shield-halved', 'number' => 'Trusted by', 'label' => '5M+ Customers'],
       ['icon' => 'fa-star', 'number' => '4.8/5', 'label' => 'Customer Rating'],

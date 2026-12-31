@@ -2104,7 +2104,13 @@ class AgencyAdminController extends Controller
             $setting->social_links = $curSocial;
         }
         if ($request->has('finance_data') || $request->has('finance_data_present')) {
+            $finDefaults = WbAgencySetting::createFinanceDefaultInstance()->finance_data;
             $existingFd = WbAgencySetting::safeJsonDecodeArray($setting->finance_data);
+            foreach ($finDefaults as $defKey => $defVal) {
+                if (!isset($existingFd[$defKey]) || (is_array($defVal) && (!is_array($existingFd[$defKey]) || count($existingFd[$defKey]) === 0))) {
+                    $existingFd[$defKey] = $defVal;
+                }
+            }
             $fdInput = $request->input('finance_data', []);
             if (!is_array($fdInput)) $fdInput = [];
             if (isset($fdInput['hero_bullets_text'])) {
