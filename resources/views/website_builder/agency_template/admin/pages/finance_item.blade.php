@@ -103,8 +103,24 @@
                     <input type="text" name="item[btn_text]" class="form-control" value="{{ $item['btn_text'] ?? 'Apply Now' }}">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label fw-bold small">Interest Rate (%)</label>
-                    <input type="text" name="item[rate]" class="form-control" value="{{ $item['rate'] ?? '9.5' }}">
+                    <label class="form-label fw-bold small">Interest Rate</label>
+                    <input type="text" name="item[rate]" class="form-control" value="{{ $item['rate'] ?? '8.75% p.a.' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small">Detail Page Hero Headline (2 lines supported)</label>
+                    <textarea name="item[headline]" rows="2" class="form-control" placeholder="e.g. Drive Your Dream Car&#10;With Easy EMIs">{{ $item['headline'] ?? '' }}</textarea>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold small">Max Loan Amount</label>
+                    <input type="text" name="item[max_amount]" class="form-control" value="{{ $item['max_amount'] ?? '₹1 Crore' }}" placeholder="e.g. ₹1 Crore">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold small">Loan Tenure</label>
+                    <input type="text" name="item[max_tenure]" class="form-control" value="{{ $item['max_tenure'] ?? 'Up to 7 Years' }}" placeholder="e.g. Up to 7 Years">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold small">Approval Time</label>
+                    <input type="text" name="item[approval_time]" class="form-control" value="{{ $item['approval_time'] ?? 'Within 12 Hours' }}" placeholder="e.g. Within 12 Hours">
                 </div>
                 <div class="col-12">
                     <label class="form-label fw-bold small">Card Image</label>

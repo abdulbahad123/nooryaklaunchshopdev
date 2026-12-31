@@ -1304,29 +1304,30 @@
         </div>
 
         <div class="fin-emi-controls">
+          @php
+            $emiAmounts = !empty($fd['emi_amounts']) && is_array($fd['emi_amounts']) ? $fd['emi_amounts'] : [100000, 300000, 500000, 1000000, 2500000, 5000000];
+            $emiTenures = !empty($fd['emi_tenures']) && is_array($fd['emi_tenures']) ? $fd['emi_tenures'] : [1, 2, 3, 5, 10, 15, 20];
+          @endphp
           <div>
             <div class="fin-emi-inputs">
               <div class="fin-emi-field">
                 <label>Loan Amount (₹)</label>
                 <select id="finEmiAmount" onchange="calcFinEmi()">
-                  <option value="100000">1,00,000</option>
-                  <option value="300000">3,00,000</option>
-                  <option value="500000" selected>5,00,000</option>
-                  <option value="1000000">10,00,000</option>
-                  <option value="2500000">25,00,000</option>
-                  <option value="5000000">50,00,000</option>
+                  @foreach($emiAmounts as $ai => $amt)
+                    <option value="{{ $amt }}" {{ ($amt == 500000 || ($ai === 0 && !in_array(500000, $emiAmounts))) ? 'selected' : '' }}>
+                      {{ number_format((int)$amt) }}
+                    </option>
+                  @endforeach
                 </select>
               </div>
               <div class="fin-emi-field">
                 <label>Loan Tenure (Years)</label>
                 <select id="finEmiTenure" onchange="calcFinEmi()">
-                  <option value="1">1 Year</option>
-                  <option value="2">2 Years</option>
-                  <option value="3">3 Years</option>
-                  <option value="5" selected>5 Years</option>
-                  <option value="10">10 Years</option>
-                  <option value="15">15 Years</option>
-                  <option value="20">20 Years</option>
+                  @foreach($emiTenures as $ti => $yr)
+                    <option value="{{ $yr }}" {{ ($yr == 5 || ($ti === 0 && !in_array(5, $emiTenures))) ? 'selected' : '' }}>
+                      {{ $yr }} {{ (int)$yr === 1 ? 'Year' : 'Years' }}
+                    </option>
+                  @endforeach
                 </select>
               </div>
             </div>

@@ -2131,6 +2131,14 @@ class AgencyAdminController extends Controller
                 $fdInput['eligibility_items'] = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $fdInput['eligibility_items_text']))));
                 unset($fdInput['eligibility_items_text']);
             }
+            if (isset($fdInput['emi_amounts_text'])) {
+                $fdInput['emi_amounts'] = array_values(array_filter(array_map(fn($v) => (int) preg_replace('/[^0-9]/', '', (string) $v), explode(',', (string) $fdInput['emi_amounts_text']))));
+                unset($fdInput['emi_amounts_text']);
+            }
+            if (isset($fdInput['emi_tenures_text'])) {
+                $fdInput['emi_tenures'] = array_values(array_filter(array_map(fn($v) => (int) preg_replace('/[^0-9]/', '', (string) $v), explode(',', (string) $fdInput['emi_tenures_text']))));
+                unset($fdInput['emi_tenures_text']);
+            }
             $mergedFd = array_merge($existingFd, $fdInput);
             foreach (['finance_emi_image' => 'emi_image', 'finance_offer_image' => 'offer_image', 'finance_faq_image' => 'faq_image', 'finance_hero_mobile_image' => 'hero_mobile_image'] as $fileInput => $fdKey) {
                 if ($request->hasFile($fileInput)) {

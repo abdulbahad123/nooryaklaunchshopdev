@@ -506,10 +506,15 @@
           Testimonials
           @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
         </a>
+        @php
+          $hidePortfolioForFinance = strtolower(trim((string)($currTmplSlug ?? $agency->template_type ?? ''))) === 'finance';
+        @endphp
+        @if(!$hidePortfolioForFinance)
         <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.portfolio') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.portfolio') ? 'active' : '' }}">
           Portfolio Page
           @if($wbIsLocked)<i class="fa-solid fa-lock text-danger ms-auto" style="font-size:10px;"></i>@endif
         </a>
+        @endif
         @if($isBlogAllowed)
         <a href="{{ $wbIsLocked ? 'javascript:void(0)' : route('website-builder.agency-admin.blogs') }}" class="sidebar-sub-link {{ $wbIsLocked ? 'wb-nav-locked' : '' }} {{ request()->routeIs('website-builder.agency-admin.blogs') ? 'active' : '' }}">
           Articles & Blogs

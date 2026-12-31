@@ -117,7 +117,14 @@
 
 @section('content')
 @php
-  $fd = $agency->finance_data ?? [];
+  $finDefaults = \App\Models\WebsiteBuilder\WbAgencySetting::createFinanceDefaultInstance()->finance_data;
+  $fdRaw = \App\Models\WebsiteBuilder\WbAgencySetting::safeJsonDecodeArray($agency->finance_data ?? []);
+  $fd = array_merge($finDefaults, $fdRaw);
+  foreach (['growth_features', 'workflow_steps', 'faqs'] as $arrKey) {
+      if (empty($fd[$arrKey]) || !is_array($fd[$arrKey])) {
+          $fd[$arrKey] = $finDefaults[$arrKey] ?? [];
+      }
+  }
   $loanTitle = $loan['title'] ?? 'Home Loan';
   $loanHeadline = preg_split('/\r\n|\r|\n/', trim((string)($loan['headline'] ?? "Turn Your Dream\nInto Reality")));
   $loanBg = str_replace(' ', '%20', resolveWebsiteBuilderImage($loan['image'] ?? 'assets/website_builder/Templates/Finance/loan_home.jpg'));
