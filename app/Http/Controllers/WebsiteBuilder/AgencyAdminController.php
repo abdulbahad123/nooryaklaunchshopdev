@@ -962,8 +962,9 @@ class AgencyAdminController extends Controller
                 ->with('error', 'Finance & Loans settings are only available for the Financia theme.');
         }
         $keyMap = [
-            'hero_slide'     => 'hero_slides',
-            'loan_solution'  => 'loan_solutions',
+            'hero_slide'        => 'hero_slides',
+            'hero_loan_service' => 'hero_loan_services',
+            'loan_solution'     => 'loan_solutions',
             'why_item'       => 'why_choose_card_items',
             'emi_type'       => 'emi_loan_types',
             'growth_feature' => 'growth_features',
@@ -979,7 +980,7 @@ class AgencyAdminController extends Controller
         $fd = WbAgencySetting::safeJsonDecodeArray($agency->finance_data);
         $defaults = WbAgencySetting::createFinanceDefaultInstance()->finance_data;
         $key = $keyMap[$kind];
-        $list = !empty($fd[$key]) ? $fd[$key] : ($defaults[$key] ?? []);
+        $list = !empty($fd[$key]) ? $fd[$key] : ($defaults[$key] ?? ($key === 'hero_loan_services' ? (!empty($fd['loan_solutions']) ? $fd['loan_solutions'] : ($defaults['loan_solutions'] ?? [])) : []));
         $item = ($index !== null && isset($list[$index])) ? $list[$index] : [];
         $customer = $this->getAuthenticatedCustomer();
         $liveUrl = $this->getLiveUrl($customer);
@@ -993,8 +994,9 @@ class AgencyAdminController extends Controller
         }
         $setting = $this->getAgencySetting();
         $keyMap = [
-            'hero_slide'     => 'hero_slides',
-            'loan_solution'  => 'loan_solutions',
+            'hero_slide'        => 'hero_slides',
+            'hero_loan_service' => 'hero_loan_services',
+            'loan_solution'     => 'loan_solutions',
             'why_item'       => 'why_choose_card_items',
             'emi_type'       => 'emi_loan_types',
             'growth_feature' => 'growth_features',
@@ -1010,7 +1012,7 @@ class AgencyAdminController extends Controller
         $fd = WbAgencySetting::safeJsonDecodeArray($setting->finance_data);
         $defaults = WbAgencySetting::createFinanceDefaultInstance()->finance_data;
         $key = $keyMap[$kind];
-        $list = !empty($fd[$key]) ? array_values($fd[$key]) : ($defaults[$key] ?? []);
+        $list = !empty($fd[$key]) ? array_values($fd[$key]) : ($defaults[$key] ?? ($key === 'hero_loan_services' ? (!empty($fd['loan_solutions']) ? array_values($fd['loan_solutions']) : ($defaults['loan_solutions'] ?? [])) : []));
 
         $itemData = $request->input('item', []);
         if (!is_array($itemData)) $itemData = [];
@@ -1084,8 +1086,9 @@ class AgencyAdminController extends Controller
         }
         $setting = $this->getAgencySetting();
         $keyMap = [
-            'hero_slide'     => 'hero_slides',
-            'loan_solution'  => 'loan_solutions',
+            'hero_slide'        => 'hero_slides',
+            'hero_loan_service' => 'hero_loan_services',
+            'loan_solution'     => 'loan_solutions',
             'why_item'       => 'why_choose_card_items',
             'emi_type'       => 'emi_loan_types',
             'growth_feature' => 'growth_features',
@@ -1101,7 +1104,7 @@ class AgencyAdminController extends Controller
         $fd = WbAgencySetting::safeJsonDecodeArray($setting->finance_data);
         $defaults = WbAgencySetting::createFinanceDefaultInstance()->finance_data;
         $key = $keyMap[$kind];
-        $list = !empty($fd[$key]) ? array_values($fd[$key]) : ($defaults[$key] ?? []);
+        $list = !empty($fd[$key]) ? array_values($fd[$key]) : ($defaults[$key] ?? ($key === 'hero_loan_services' ? (!empty($fd['loan_solutions']) ? array_values($fd['loan_solutions']) : ($defaults['loan_solutions'] ?? [])) : []));
         if (isset($list[$index])) {
             unset($list[$index]);
             $fd[$key] = array_values($list);

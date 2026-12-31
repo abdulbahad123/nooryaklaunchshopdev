@@ -6,8 +6,9 @@
     $defaults = \App\Models\WebsiteBuilder\WbAgencySetting::createFinanceDefaultInstance()->finance_data;
     $fd = array_merge($defaults, $fd);
     $sections = [
-        ['kind' => 'hero_slide',     'title' => 'Hero Banner Slider Slides',       'addLabel' => '+ Add Hero Slide',    'items' => $fd['hero_slides'] ?? []],
-        ['kind' => 'loan_solution',  'title' => 'Loan Solutions (4 Cards)',       'addLabel' => '+ Add Loan Solution', 'items' => $fd['loan_solutions'] ?? []],
+        ['kind' => 'hero_slide',        'title' => 'Hero Banner Slider Slides',                'addLabel' => '+ Add Hero Slide',     'items' => $fd['hero_slides'] ?? []],
+        ['kind' => 'hero_loan_service', 'title' => 'Hero Services Strip (Below Hero Banner)',  'addLabel' => '+ Add Hero Service',   'items' => !empty($fd['hero_loan_services']) ? $fd['hero_loan_services'] : ($fd['loan_solutions'] ?? [])],
+        ['kind' => 'loan_solution',     'title' => 'Loan Solutions Grid (With Apply Button)',  'addLabel' => '+ Add Loan Solution',  'items' => $fd['loan_solutions'] ?? []],
         ['kind' => 'why_item',       'title' => 'Why Choose Us? Card Items',      'addLabel' => '+ Add Item',          'items' => $fd['why_choose_card_items'] ?? []],
         ['kind' => 'emi_type',       'title' => 'EMI Calculator Loan Types',      'addLabel' => '+ Add Loan Type',     'items' => $fd['emi_loan_types'] ?? []],
         ['kind' => 'growth_feature', 'title' => 'Your Growth Partner (6 Cards)',  'addLabel' => '+ Add Feature',       'items' => $fd['growth_features'] ?? []],

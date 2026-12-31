@@ -1088,6 +1088,7 @@
       }
   }
   $loans = $fd['loan_solutions'] ?? [];
+  $heroServices = !empty($fd['hero_loan_services']) ? $fd['hero_loan_services'] : $loans;
   $whyCardItems = $fd['why_choose_card_items'] ?? [];
   $emiLoanTypes = $fd['emi_loan_types'] ?? [
       ['label' => 'Home Loan', 'rate' => 10.5],
@@ -1194,7 +1195,7 @@
     </h2>
   </div>
   <div class="fin-loans-scroll" id="finLoansScroll">
-    @foreach($loans as $loan)
+    @foreach($heroServices as $loan)
       @php
         $loanSlug = $loan['slug'] ?? \Illuminate\Support\Str::slug($loan['title'] ?? 'home-loan');
         $loanDetailUrl = route('website-builder.templates.finance.loan', ['slug' => $loanSlug]);
@@ -1245,29 +1246,38 @@
   </div>
 </section>
 
-<!-- 5. Apply Progress / Simple Steps to Get Your Loan (Distinct Section Below About) -->
-<section class="fin-wrap" id="how-it-works">
-  <div class="fin-workflow-banner fin-reveal">
-    <div class="text-center">
-      <div class="fin-eyebrow mb-1">{{ $fd['workflow_badge'] ?? 'Apply Progress' }}</div>
-      <h2 style="font-weight:800;font-size:clamp(22px,3.2vw,28px);color:var(--fin-navy);margin:0;">
-        {{ $fd['workflow_title'] ?? 'Simple Steps to Get Your Loan' }}
-      </h2>
-    </div>
-    <div class="fin-workflow-row">
-      @foreach($workflowSteps as $idx => $step)
-        @if($idx > 0)
-          <div class="fin-step-connector conn-{{ $idx }}"><i class="fa-solid fa-arrow-right"></i></div>
-        @endif
-        <div class="fin-step-item step-{{ $idx + 1 }}">
-          <div class="fin-step-head">
-            <span class="fin-step-num">{{ $idx + 1 }}</span>
-            <span class="fin-step-ico"><i class="fa-solid {{ $step['icon'] ?? 'fa-check' }}"></i></span>
-          </div>
-          <div style="font-size:13.5px;font-weight:700;color:var(--fin-navy);max-width:160px;">{{ $step['title'] ?? '' }}</div>
+<!-- 5. Our Loan Solutions Grid (With Apply Button, Isolated Input) -->
+<section class="fin-wrap" id="loans">
+  <div class="text-center mb-4">
+    <div class="fin-eyebrow">{{ $agency->services_badge ?? 'Our Loan Solutions' }}</div>
+    <h2 style="font-weight:800;font-size:clamp(24px,3.5vw,32px);color:var(--fin-navy);">
+      {{ $agency->services_title ?? 'Find the Perfect Loan for Your Needs' }}
+    </h2>
+  </div>
+  <div class="fin-loans-grid">
+    @foreach($loans as $loan)
+      @php
+        $loanSlug = $loan['slug'] ?? \Illuminate\Support\Str::slug($loan['title'] ?? 'home-loan');
+        $loanDetailUrl = route('website-builder.templates.finance.loan', ['slug' => $loanSlug]);
+      @endphp
+      <div class="fin-loan-card-grid">
+        <div class="fin-loan-thumb">
+          <span class="fin-loan-icon-badge"><i class="fa-solid {{ $loan['icon'] ?? 'fa-landmark' }}"></i></span>
+          <a href="{{ $loanDetailUrl }}">
+            <img src="{{ resolveWebsiteBuilderImage($loan['image'] ?? 'assets/website_builder/Templates/Finance/loan_home.jpg') }}" alt="{{ $loan['title'] ?? 'Loan' }}">
+          </a>
         </div>
-      @endforeach
-    </div>
+        <div class="fin-loan-body">
+          <div>
+            <h4>{{ $loan['title'] ?? 'Loan' }}</h4>
+            <p>{{ $loan['subtitle'] ?? '' }}</p>
+          </div>
+          <a href="{{ $loanDetailUrl }}" class="fin-btn-navy w-100">
+            {{ $loan['btn_text'] ?? 'Apply Now' }} <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    @endforeach
   </div>
 </section>
 
@@ -1359,6 +1369,31 @@
           {{ $fd['offer_btn_text'] ?? 'Apply Now' }} <i class="fa-solid fa-arrow-right"></i>
         </button>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. 4th Reference Full-Width Simple Steps Banner -->
+<section class="fin-wrap" id="how-it-works">
+  <div class="fin-workflow-banner fin-reveal">
+    <div class="text-center">
+      <h2 style="font-weight:800;font-size:clamp(21px,3vw,26px);color:var(--fin-navy);margin:0;">
+        {{ $fd['workflow_title'] ?? 'Simple Steps to Get Your Loan' }}
+      </h2>
+    </div>
+    <div class="fin-workflow-row">
+      @foreach($workflowSteps as $idx => $step)
+        @if($idx > 0)
+          <div class="fin-step-connector conn-{{ $idx }}"><i class="fa-solid fa-arrow-right"></i></div>
+        @endif
+        <div class="fin-step-item step-{{ $idx + 1 }}">
+          <div class="fin-step-head">
+            <span class="fin-step-num">{{ $idx + 1 }}</span>
+            <span class="fin-step-ico"><i class="fa-solid {{ $step['icon'] ?? 'fa-check' }}"></i></span>
+          </div>
+          <div style="font-size:13.5px;font-weight:700;color:var(--fin-navy);max-width:160px;">{{ $step['title'] ?? '' }}</div>
+        </div>
+      @endforeach
     </div>
   </div>
 </section>

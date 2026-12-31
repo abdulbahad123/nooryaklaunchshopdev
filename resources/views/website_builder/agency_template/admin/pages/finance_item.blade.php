@@ -93,7 +93,7 @@
                 <label class="form-label fw-bold small">FontAwesome Icon</label>
                 <input type="text" name="item[icon]" class="form-control" value="{{ $item['icon'] ?? 'fa-check' }}" placeholder="e.g. fa-house">
             </div>
-            @if($kind === 'loan_solution')
+            @if(in_array($kind, ['loan_solution', 'hero_loan_service']))
                 <div class="col-md-6">
                     <label class="form-label fw-bold small">Subtitle</label>
                     <input type="text" name="item[subtitle]" class="form-control" value="{{ $item['subtitle'] ?? '' }}">
