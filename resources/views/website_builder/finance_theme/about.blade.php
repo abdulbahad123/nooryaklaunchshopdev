@@ -62,14 +62,18 @@
   <div class="position-relative">
     <div class="d-flex gap-3 overflow-auto pb-2" id="aboutTestiTrack" style="scroll-snap-type:x mandatory;scrollbar-width:none;">
       @foreach($testimonials as $t)
+        @php
+          $tRating = max(1, min(5, (int)($t['rating'] ?? 5)));
+          $tImg = resolveWebsiteBuilderImage($t['image'] ?? ($t['avatar'] ?? ''), 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=300');
+        @endphp
         <div class="bg-white rounded-4 p-4 border shadow-sm d-flex align-items-center gap-3 flex-shrink-0" style="flex:0 0 calc(33.333% - 11px);min-width:290px;scroll-snap-align:start;">
-          <img src="{{ $t['avatar'] ?? 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=300' }}" alt="{{ $t['name'] ?? 'Customer' }}" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #F4C44E;flex-shrink:0;">
+          <img src="{{ $tImg }}" alt="{{ $t['name'] ?? 'Customer' }}" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #F4C44E;flex-shrink:0;">
           <div>
             <p class="small text-muted mb-2 fst-italic">"{{ $t['quote'] ?? $t['comment'] ?? '' }}"</p>
             <div class="fw-bold small" style="color:#0B2447;">{{ $t['name'] ?? '' }}</div>
             <div class="d-flex align-items-center gap-2 flex-wrap">
               <span class="text-muted" style="font-size:11.5px;">{{ $t['role'] ?? '' }}</span>
-              <span style="color:#F4C44E;font-size:12px;">★★★★★</span>
+              <span style="color:#F4C44E;font-size:12px;">{{ str_repeat('★', $tRating) . str_repeat('☆', 5 - $tRating) }}</span>
             </div>
           </div>
         </div>
@@ -106,21 +110,21 @@
             @foreach($partnersList as $pt)
               <span class="px-3 py-2 rounded-3 bg-light border fw-bold small d-inline-flex align-items-center gap-2 text-nowrap" style="color:#0B2447;">
                 @if(!empty($pt['image']))
-                  <img src="{{ resolveWebsiteBuilderImage($pt['image']) }}" alt="{{ $pt['name'] ?? '' }}" style="height:20px;width:auto;object-fit:contain;">
+                  <img src="{{ resolveWebsiteBuilderImage($pt['image']) }}" alt="{{ $pt['name'] ?? '' }}" style="height:26px;width:auto;max-width:120px;object-fit:contain;">
                 @else
                   <i class="fa-solid {{ $pt['icon'] ?? 'fa-landmark' }}"></i>
+                  {{ $pt['name'] ?? '' }}
                 @endif
-                {{ $pt['name'] ?? '' }}
               </span>
             @endforeach
             @foreach($partnersList as $pt)
               <span class="px-3 py-2 rounded-3 bg-light border fw-bold small d-inline-flex align-items-center gap-2 text-nowrap about-partner-dup" aria-hidden="true" style="color:#0B2447;">
                 @if(!empty($pt['image']))
-                  <img src="{{ resolveWebsiteBuilderImage($pt['image']) }}" alt="" style="height:20px;width:auto;object-fit:contain;">
+                  <img src="{{ resolveWebsiteBuilderImage($pt['image']) }}" alt="" style="height:26px;width:auto;max-width:120px;object-fit:contain;">
                 @else
                   <i class="fa-solid {{ $pt['icon'] ?? 'fa-landmark' }}"></i>
+                  {{ $pt['name'] ?? '' }}
                 @endif
-                {{ $pt['name'] ?? '' }}
               </span>
             @endforeach
           </div>

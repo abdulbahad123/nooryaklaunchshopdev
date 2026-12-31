@@ -1407,15 +1407,19 @@
         <h4 style="font-weight:800;font-size:20px;margin-bottom:2px;">Real People. Real Success.</h4>
         <p style="font-size:12.5px;color:#CBD5E1;margin-bottom:16px;">Hear from our happy customers</p>
       </div>
-      @php $firstTesti = $testimonials[0] ?? null; @endphp
+      @php
+        $firstTesti = $testimonials[0] ?? null;
+        $firstRating = $firstTesti ? max(1, min(5, (int)($firstTesti['rating'] ?? 5))) : 5;
+        $firstAvatar = $firstTesti ? resolveWebsiteBuilderImage($firstTesti['image'] ?? ($firstTesti['avatar'] ?? ''), 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=300') : '';
+      @endphp
       <div id="finTestiBox" class="d-flex align-items-center gap-3">
         @if($firstTesti)
-          <img id="finTestiAvatar" src="{{ $firstTesti['avatar'] ?? 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=300' }}" alt="Customer" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--fin-gold);flex-shrink:0;">
+          <img id="finTestiAvatar" src="{{ $firstAvatar }}" alt="Customer" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--fin-gold);flex-shrink:0;">
           <div>
             <p id="finTestiQuote" style="font-size:13px;line-height:1.5;font-style:italic;margin-bottom:8px;">"{{ $firstTesti['quote'] ?? $firstTesti['comment'] ?? '' }}"</p>
             <div id="finTestiName" style="font-weight:700;font-size:13.5px;">{{ $firstTesti['name'] ?? '' }}</div>
             <div id="finTestiRole" style="font-size:11.5px;color:#CBD5E1;">{{ $firstTesti['role'] ?? '' }}</div>
-            <div style="color:var(--fin-gold);font-size:12px;margin-top:4px;">★★★★★</div>
+            <div id="finTestiStars" style="color:var(--fin-gold);font-size:12px;margin-top:4px;">{{ str_repeat('★', $firstRating) . str_repeat('☆', 5 - $firstRating) }}</div>
           </div>
         @endif
       </div>
@@ -1481,21 +1485,21 @@
           @foreach($partnersList as $pt)
             <span class="fin-partner-pill">
               @if(!empty($pt['image']))
-                <img src="{{ resolveWebsiteBuilderImage($pt['image']) }}" alt="{{ $pt['name'] ?? '' }}" style="height:20px;width:auto;object-fit:contain;">
+                <img src="{{ resolveWebsiteBuilderImage($pt['image']) }}" alt="{{ $pt['name'] ?? '' }}" style="height:26px;width:auto;max-width:120px;object-fit:contain;">
               @else
                 <i class="fa-solid {{ $pt['icon'] ?? 'fa-landmark' }}"></i>
+                {{ $pt['name'] ?? '' }}
               @endif
-              {{ $pt['name'] ?? '' }}
             </span>
           @endforeach
           @foreach($partnersList as $pt)
             <span class="fin-partner-pill fin-partner-dup" aria-hidden="true">
               @if(!empty($pt['image']))
-                <img src="{{ resolveWebsiteBuilderImage($pt['image']) }}" alt="" style="height:20px;width:auto;object-fit:contain;">
+                <img src="{{ resolveWebsiteBuilderImage($pt['image']) }}" alt="" style="height:26px;width:auto;max-width:120px;object-fit:contain;">
               @else
                 <i class="fa-solid {{ $pt['icon'] ?? 'fa-landmark' }}"></i>
+                {{ $pt['name'] ?? '' }}
               @endif
-              {{ $pt['name'] ?? '' }}
             </span>
           @endforeach
         </div>
@@ -1662,10 +1666,20 @@
     var qt = document.getElementById('finTestiQuote');
     var nm = document.getElementById('finTestiName');
     var rl = document.getElementById('finTestiRole');
-    if (av && t.avatar) av.src = t.avatar;
+    var av = document.getElementById('finTestiAvatar');
+    var qt = document.getElementById('finTestiQuote');
+    var nm = document.getElementById('finTestiName');
+    var rl = document.getElementById('finTestiRole');
+    var st = document.getElementById('finTestiStars');
+    var imgSrc = t.image || t.avatar || '';
+    if (av && imgSrc) av.src = imgSrc.startsWith('http') ? imgSrc : ('/' + imgSrc.replace(/^\/+/, ''));
     if (qt) qt.textContent = '"' + (t.quote || t.comment || '') + '"';
     if (nm) nm.textContent = t.name || '';
     if (rl) rl.textContent = t.role || '';
+    if (st) {
+      var r = Math.max(1, Math.min(5, parseInt(t.rating || 5, 10)));
+      st.textContent = '★'.repeat(r) + '☆'.repeat(5 - r);
+    }
   }
   function nextFinTesti() {
     if (!finTestimonials.length) return;

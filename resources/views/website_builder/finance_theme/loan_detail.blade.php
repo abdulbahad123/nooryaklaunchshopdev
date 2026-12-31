@@ -329,13 +329,14 @@
   <!-- Bottom Row: Customer Quote + FAQs + CTA -->
   <div class="row g-3 mb-4">
     @if($firstTesti)
+      @php $ftRating = max(1, min(5, (int)($firstTesti['rating'] ?? 5))); @endphp
       <div class="col-lg-4">
         <div class="rounded-4 p-4 text-white h-100" style="background:linear-gradient(155deg,#081D3D,#123468);">
           <h5 class="fw-bold mb-3">What Our Customers Say</h5>
           <p class="small fst-italic mb-3">"{{ $firstTesti['quote'] ?? $firstTesti['comment'] ?? '' }}"</p>
           <div class="fw-bold small">{{ $firstTesti['name'] ?? '' }}</div>
           <div class="small text-white-50">{{ $firstTesti['role'] ?? '' }}</div>
-          <div class="text-warning small mt-1">★★★★★</div>
+          <div class="text-warning small mt-1">{{ str_repeat('★', $ftRating) . str_repeat('☆', 5 - $ftRating) }}</div>
         </div>
       </div>
     @endif
