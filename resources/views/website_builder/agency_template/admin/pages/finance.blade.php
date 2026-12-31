@@ -84,30 +84,6 @@
         </div>
     </div>
 
-    <h6 class="fw-bold text-primary mb-3">4-Counter Trust Bar (Below Hero)</h6>
-    @php
-        $defaultTrustStats = \App\Models\WebsiteBuilder\WbAgencySetting::createFinanceDefaultInstance()->stats_data;
-        $curStats = is_array($agency->stats_data ?? null) ? array_values($agency->stats_data) : [];
-        for ($si = 0; $si < 4; $si++) {
-            if (empty($curStats[$si]) || (empty($curStats[$si]['number']) && empty($curStats[$si]['label']))) {
-                $curStats[$si] = $defaultTrustStats[$si] ?? ['icon' => 'fa-shield-halved', 'number' => '', 'label' => ''];
-            }
-        }
-    @endphp
-    <input type="hidden" name="stats_data_present" value="1">
-    <div class="row g-3 mb-4">
-        @for($si = 0; $si < 4; $si++)
-            <div class="col-md-6 col-lg-3">
-                <div class="border rounded-3 p-2 bg-light">
-                    <div class="small fw-bold text-muted mb-1">Counter #{{ $si + 1 }}</div>
-                    <input type="text" name="stats_data[{{ $si }}][number]" class="form-control form-control-sm mb-1" value="{{ $curStats[$si]['number'] ?? '' }}" placeholder="Value (e.g. 5M+)">
-                    <input type="text" name="stats_data[{{ $si }}][label]" class="form-control form-control-sm mb-1" value="{{ $curStats[$si]['label'] ?? '' }}" placeholder="Label (e.g. Happy Customers)">
-                    <input type="text" name="stats_data[{{ $si }}][icon]" class="form-control form-control-sm" value="{{ $curStats[$si]['icon'] ?? 'fa-shield-halved' }}" placeholder="FA Icon (e.g. fa-star)">
-                </div>
-            </div>
-        @endfor
-    </div>
-
     <h6 class="fw-bold text-primary mb-3">EMI Calculator, Special Offer, Workflow &amp; Consultation Card</h6>
     <div class="row g-3 mb-4">
         <div class="col-md-4">

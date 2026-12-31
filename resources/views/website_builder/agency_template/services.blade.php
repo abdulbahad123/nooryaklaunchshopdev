@@ -85,13 +85,26 @@
       $dec = json_decode($rawServices, true);
       $rawServices = is_string($dec) ? json_decode($dec, true) : $dec;
   }
-  $services = (is_array($rawServices) && count($rawServices) > 0)
-    ? $rawServices
-    : [
-        ['title' => 'Web Design & Development', 'desc' => 'Custom responsive websites engineered for high speed, conversion, and brand growth.', 'icon' => 'fa-laptop-code', 'image' => 'assets/website_builder/wb_card_agency.png'],
-        ['title' => 'UI/UX Mobile App Design', 'desc' => 'User-centric mobile app designs with intuitive UX journeys and sleek modern UI aesthetics.', 'icon' => 'fa-mobile-screen-button', 'image' => 'assets/website_builder/wb_card_startup.png'],
-        ['title' => 'Brand Identity & Strategy', 'desc' => 'Cohesive brand identity, logo design, style guides, and positioning strategy for startups.', 'icon' => 'fa-bullhorn', 'image' => 'assets/website_builder/wb_card_portfolio.png'],
-      ];
+  $isFinanceTheme = ($agency->template ?? '') === 'finance';
+  $hasAgencyDefaultsOnly = is_array($rawServices) && count($rawServices) > 0 && ($rawServices[0]['title'] ?? '') === 'Web Design & Development';
+  if ($isFinanceTheme && (!is_array($rawServices) || count($rawServices) === 0 || $hasAgencyDefaultsOnly)) {
+      $finData = \App\Models\WebsiteBuilder\WbAgencySetting::safeJsonDecodeArray($agency->finance_data ?? []);
+      $finLoans = !empty($finData['loan_solutions']) ? $finData['loan_solutions'] : (\App\Models\WebsiteBuilder\WbAgencySetting::createFinanceDefaultInstance()->finance_data['loan_solutions'] ?? []);
+      $services = collect($finLoans)->map(fn($l) => [
+          'title' => $l['title'] ?? 'Loan Service',
+          'desc' => $l['subtitle'] ?? ($l['desc'] ?? ''),
+          'icon' => $l['icon'] ?? 'fa-landmark',
+          'image' => $l['image'] ?? 'assets/website_builder/Templates/Finance/loan_home.jpg',
+      ])->values()->all();
+  } else {
+      $services = (is_array($rawServices) && count($rawServices) > 0)
+        ? $rawServices
+        : [
+            ['title' => 'Web Design & Development', 'desc' => 'Custom responsive websites engineered for high speed, conversion, and brand growth.', 'icon' => 'fa-laptop-code', 'image' => 'assets/website_builder/wb_card_agency.png'],
+            ['title' => 'UI/UX Mobile App Design', 'desc' => 'User-centric mobile app designs with intuitive UX journeys and sleek modern UI aesthetics.', 'icon' => 'fa-mobile-screen-button', 'image' => 'assets/website_builder/wb_card_startup.png'],
+            ['title' => 'Brand Identity & Strategy', 'desc' => 'Cohesive brand identity, logo design, style guides, and positioning strategy for startups.', 'icon' => 'fa-bullhorn', 'image' => 'assets/website_builder/wb_card_portfolio.png'],
+          ];
+  }
 @endphp
 
 <!-- ===== HERO BANNER SECTION ===== -->
