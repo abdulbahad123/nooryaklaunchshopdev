@@ -5143,13 +5143,14 @@ class WbAgencySetting extends Model
         $setting->secondary_color = '#F4C44E';
         $setting->accent_color = '#19376D';
 
+        $setting->hero_badge = 'Trusted Financial Partner';
         $setting->hero_title = "Your Financial\nGoals, Our Priority";
         $setting->hero_subtitle = 'Get the right loan, at the right time, with the best rates. Plan. Borrow. Grow.';
         $setting->hero_image = 'assets/website_builder/Templates/Finance/Blue Home Showcase Banner.png';
-        $setting->hero_primary_btn_text = 'Apply for a Loan';
-        $setting->hero_primary_btn_url = '#apply-loan';
-        $setting->hero_secondary_btn_text = 'Watch Video';
-        $setting->hero_secondary_btn_url = '#how-it-works';
+        $setting->primary_btn_text = 'Apply for a Loan';
+        $setting->primary_btn_url = '#apply-loan';
+        $setting->secondary_btn_text = 'Watch Video';
+        $setting->secondary_btn_url = '#how-it-works';
 
         $setting->about_badge = 'About Financia';
         $setting->about_title = 'Building a Stronger Financial Future Together';

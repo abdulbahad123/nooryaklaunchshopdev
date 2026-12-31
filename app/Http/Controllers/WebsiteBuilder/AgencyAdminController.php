@@ -1054,6 +1054,10 @@ class AgencyAdminController extends Controller
         $curSocial['_custom_fields']['finance_data'] = $fd;
         $setting->social_links = $curSocial;
 
+        if ($setting->primary_btn_text === null) $setting->primary_btn_text = 'Apply for a Loan';
+        if ($setting->secondary_btn_text === null) $setting->secondary_btn_text = 'Watch Video';
+        if ($setting->hero_badge === null) $setting->hero_badge = 'Trusted Financial Partner';
+
         try {
             $setting->save();
         } catch (\Throwable $e) {
@@ -1105,6 +1109,9 @@ class AgencyAdminController extends Controller
             $curSocial = WbAgencySetting::safeJsonDecodeArray($setting->getAttribute('social_links'));
             $curSocial['_custom_fields']['finance_data'] = $fd;
             $setting->social_links = $curSocial;
+            if ($setting->primary_btn_text === null) $setting->primary_btn_text = 'Apply for a Loan';
+            if ($setting->secondary_btn_text === null) $setting->secondary_btn_text = 'Watch Video';
+            if ($setting->hero_badge === null) $setting->hero_badge = 'Trusted Financial Partner';
             $setting->save();
             try {
                 $dbCols = \Illuminate\Support\Facades\Schema::getColumnListing('wb_agency_settings');
