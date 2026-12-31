@@ -110,21 +110,41 @@
                     <label class="form-label fw-bold small">Detail Page Hero Headline (2 lines supported)</label>
                     <textarea name="item[headline]" rows="2" class="form-control" placeholder="e.g. Drive Your Dream Car&#10;With Easy EMIs">{{ $item['headline'] ?? '' }}</textarea>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small">Detail Page Hero Subtitle</label>
+                    <textarea name="item[hero_subtitle]" rows="2" class="form-control" placeholder="Get affordable loan options with low interest rates, flexible tenure, and a seamless digital application process.">{{ $item['hero_subtitle'] ?? '' }}</textarea>
+                </div>
+                <div class="col-md-3">
                     <label class="form-label fw-bold small">Max Loan Amount</label>
                     <input type="text" name="item[max_amount]" class="form-control" value="{{ $item['max_amount'] ?? '₹1 Crore' }}" placeholder="e.g. ₹1 Crore">
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-3">
                     <label class="form-label fw-bold small">Loan Tenure</label>
                     <input type="text" name="item[max_tenure]" class="form-control" value="{{ $item['max_tenure'] ?? 'Up to 7 Years' }}" placeholder="e.g. Up to 7 Years">
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-3">
                     <label class="form-label fw-bold small">Approval Time</label>
                     <input type="text" name="item[approval_time]" class="form-control" value="{{ $item['approval_time'] ?? 'Within 12 Hours' }}" placeholder="e.g. Within 12 Hours">
                 </div>
-                <div class="col-12">
+                <div class="col-md-3">
                     <label class="form-label fw-bold small">Card Image</label>
                     <input type="file" name="image_file" class="form-control" accept="image/*">
+                </div>
+                <div class="col-12 mt-2">
+                    <hr class="my-1">
+                    <div class="small fw-bold text-primary">Detail Page — About Loan Container</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small">About Section Title</label>
+                    <input type="text" name="item[about_title]" class="form-control" value="{{ $item['about_title'] ?? 'Build Your Future With Confidence' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small">About Bullet Points (one per line)</label>
+                    <textarea name="item[about_bullets_text]" rows="3" class="form-control" placeholder="Low Interest Rates&#10;Flexible Repayment Options&#10;Minimal Documentation&#10;Quick &amp; Easy Process">{{ !empty($item['about_bullets']) && is_array($item['about_bullets']) ? implode("\n", $item['about_bullets']) : "Low Interest Rates\nFlexible Repayment Options\nMinimal Documentation\nQuick & Easy Process" }}</textarea>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-bold small">About Section Description</label>
+                    <textarea name="item[about_desc]" rows="2" class="form-control" placeholder="Helps you achieve your goals with easy EMIs, competitive interest rates, and transparent terms.">{{ $item['about_desc'] ?? '' }}</textarea>
                 </div>
             @endif
         @endif

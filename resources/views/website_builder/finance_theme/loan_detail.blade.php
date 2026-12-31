@@ -149,7 +149,7 @@
         {{ $loanHeadline[0] ?? '' }} <span style="color:var(--fin-gold);">{{ $loanHeadline[1] ?? '' }}</span>
       </h1>
       <p style="color:#E2E8F0;font-size:14.5px;margin:0 auto 18px;max-width:580px;">
-        Get affordable {{ strtolower($loanTitle) }} options with low interest rates, flexible tenure, and a seamless digital application process.
+        {{ !empty($loan['hero_subtitle']) ? $loan['hero_subtitle'] : 'Get affordable ' . strtolower($loanTitle) . ' options with low interest rates, flexible tenure, and a seamless digital application process.' }}
       </p>
       <div class="d-flex flex-wrap gap-2 justify-content-center">
         <a href="#ldApplyBox" class="fin-btn-gold">Apply Now <i class="fa-solid fa-arrow-right"></i></a>
@@ -202,15 +202,19 @@
         <div class="row g-3 align-items-center">
           <div class="col-md-7">
             <div class="small fw-bold" style="color:#D97706;">About {{ $loanTitle }}</div>
-            <h3 class="fw-bold mb-2" style="color:var(--fin-navy);">Build Your Future With Confidence</h3>
+            <h3 class="fw-bold mb-2" style="color:var(--fin-navy);">{{ !empty($loan['about_title']) ? $loan['about_title'] : 'Build Your Future With Confidence' }}</h3>
             <p class="text-muted small mb-3">
-              A {{ strtolower($loanTitle) }} from {{ $agency->site_title ?? 'Financia' }} helps you achieve your goals with easy EMIs, competitive interest rates, and transparent terms.
+              {{ !empty($loan['about_desc']) ? $loan['about_desc'] : 'A ' . strtolower($loanTitle) . ' from ' . ($agency->site_title ?? 'Financia') . ' helps you achieve your goals with easy EMIs, competitive interest rates, and transparent terms.' }}
             </p>
+            @php
+              $aboutBullets = (!empty($loan['about_bullets']) && is_array($loan['about_bullets']))
+                ? $loan['about_bullets']
+                : ['Low Interest Rates', 'Flexible Repayment Options', 'Minimal Documentation', 'Quick & Easy Process'];
+            @endphp
             <div class="d-flex flex-column gap-2 small fw-semibold" style="color:var(--fin-navy);">
-              <span><i class="fa-solid fa-circle-check text-warning me-2"></i>Low Interest Rates</span>
-              <span><i class="fa-solid fa-circle-check text-warning me-2"></i>Flexible Repayment Options</span>
-              <span><i class="fa-solid fa-circle-check text-warning me-2"></i>Minimal Documentation</span>
-              <span><i class="fa-solid fa-circle-check text-warning me-2"></i>Quick &amp; Easy Process</span>
+              @foreach($aboutBullets as $ab)
+                <span><i class="fa-solid fa-circle-check text-warning me-2"></i>{{ $ab }}</span>
+              @endforeach
             </div>
           </div>
           <div class="col-md-5">

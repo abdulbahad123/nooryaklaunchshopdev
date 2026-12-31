@@ -545,6 +545,10 @@ class AgencyAdminController extends Controller
 
         $itemData = $request->input('item', []);
         if (!is_array($itemData)) $itemData = [];
+        if (isset($itemData['about_bullets_text'])) {
+            $itemData['about_bullets'] = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $itemData['about_bullets_text']))));
+            unset($itemData['about_bullets_text']);
+        }
         if ($index !== null && isset($list[$index]) && is_array($list[$index])) {
             $itemData = array_merge($list[$index], $itemData);
         }
@@ -692,6 +696,10 @@ class AgencyAdminController extends Controller
 
         $itemData = $request->input('item', []);
         if (!is_array($itemData)) $itemData = [];
+        if (isset($itemData['about_bullets_text'])) {
+            $itemData['about_bullets'] = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $itemData['about_bullets_text']))));
+            unset($itemData['about_bullets_text']);
+        }
         if ($kind === 'plan') {
             $itemData['is_popular'] = !empty($itemData['is_popular']);
         }
@@ -844,6 +852,10 @@ class AgencyAdminController extends Controller
 
         $itemData = $request->input('item', []);
         if (!is_array($itemData)) $itemData = [];
+        if (isset($itemData['about_bullets_text'])) {
+            $itemData['about_bullets'] = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $itemData['about_bullets_text']))));
+            unset($itemData['about_bullets_text']);
+        }
         if ($index !== null && isset($list[$index]) && is_array($list[$index])) {
             $itemData = array_merge($list[$index], $itemData);
         }
@@ -1016,6 +1028,10 @@ class AgencyAdminController extends Controller
 
         $itemData = $request->input('item', []);
         if (!is_array($itemData)) $itemData = [];
+        if (isset($itemData['about_bullets_text'])) {
+            $itemData['about_bullets'] = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $itemData['about_bullets_text']))));
+            unset($itemData['about_bullets_text']);
+        }
         if ($index !== null && isset($list[$index]) && is_array($list[$index])) {
             $itemData = array_merge($list[$index], $itemData);
         }
