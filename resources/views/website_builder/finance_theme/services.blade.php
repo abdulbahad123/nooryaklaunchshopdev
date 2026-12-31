@@ -4,8 +4,9 @@
 
 @section('content')
 @php
-  $fd = $agency->finance_data ?? [];
-  $loans = $fd['loan_solutions'] ?? [];
+  $finDefaults = \App\Models\WebsiteBuilder\WbAgencySetting::createFinanceDefaultInstance()->finance_data;
+  $fd = \App\Models\WebsiteBuilder\WbAgencySetting::safeJsonDecodeArray($agency->finance_data ?? []);
+  $loans = !empty($fd['loan_solutions']) ? $fd['loan_solutions'] : ($finDefaults['loan_solutions'] ?? []);
 @endphp
 <section style="background:linear-gradient(135deg,#071936,#133362);color:#fff;padding:48px 16px;">
   <div class="container" style="max-width:1160px;">
@@ -18,17 +19,25 @@
 <section class="container py-5" style="max-width:1160px;">
   <div class="row g-4">
     @foreach($loans as $loan)
+      @php
+        $loanSlug = $loan['slug'] ?? \Illuminate\Support\Str::slug($loan['title'] ?? 'home-loan');
+        $loanDetailUrl = !empty($subdomain)
+            ? url('/loan/' . $loanSlug)
+            : route('website-builder.templates.finance.loan', ['slug' => $loanSlug]);
+      @endphp
       <div class="col-sm-6 col-lg-3">
         <div class="card h-100 border rounded-4 overflow-hidden shadow-sm">
-          <img src="{{ resolveWebsiteBuilderImage($loan['image'] ?? 'assets/website_builder/Templates/Finance/loan_home.jpg') }}" class="card-img-top" style="height:175px;object-fit:cover;" alt="{{ $loan['title'] ?? 'Loan' }}">
+          <a href="{{ $loanDetailUrl }}">
+            <img src="{{ resolveWebsiteBuilderImage($loan['image'] ?? 'assets/website_builder/Templates/Finance/loan_home.jpg') }}" class="card-img-top" style="height:175px;object-fit:cover;" alt="{{ $loan['title'] ?? 'Loan' }}">
+          </a>
           <div class="card-body d-flex flex-column justify-content-between text-center p-4">
             <div>
               <h5 class="fw-bold" style="color:#0B2447;">{{ $loan['title'] ?? 'Loan' }}</h5>
               <p class="text-muted small">{{ $loan['subtitle'] ?? '' }}</p>
             </div>
-            <button type="button" class="fin-btn-navy w-100" onclick="openFinLoanModal('{{ addslashes($loan['title'] ?? 'Home Loan') }}')">
+            <a href="{{ $loanDetailUrl }}" class="fin-btn-navy w-100">
               {{ $loan['btn_text'] ?? 'Apply Now' }} <i class="fa-solid fa-arrow-right"></i>
-            </button>
+            </a>
           </div>
         </div>
       </div>
