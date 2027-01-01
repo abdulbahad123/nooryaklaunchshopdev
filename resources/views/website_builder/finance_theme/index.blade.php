@@ -371,6 +371,39 @@
     position: relative;
     margin-bottom: 44px;
   }
+  .fin-loans-slider-stage {
+    position: relative;
+  }
+  .fin-loans-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(11, 36, 71, 0.14);
+    background: #FFFFFF;
+    color: var(--fin-navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(11, 36, 71, 0.14);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+  }
+  .fin-loans-nav-btn:hover {
+    background: var(--fin-navy);
+    color: #FFFFFF;
+    transform: translateY(-50%) scale(1.06);
+  }
+  .fin-loans-nav-btn.prev { left: -14px; }
+  .fin-loans-nav-btn.next { right: -14px; }
+  @media (max-width: 767px) {
+    .fin-loans-nav-btn { width: 34px; height: 34px; font-size: 13px; }
+    .fin-loans-nav-btn.prev { left: -4px; }
+    .fin-loans-nav-btn.next { right: -4px; }
+  }
   .fin-loans-scroll {
     display: flex;
     gap: 12px;
@@ -380,6 +413,20 @@
     -ms-overflow-style: none;
     padding: 6px 2px 14px;
     cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .fin-loans-scroll.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+  }
+  .fin-hero {
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .fin-hero.is-dragging {
+    cursor: grabbing;
   }
   @media (min-width: 768px) { .fin-loans-scroll { gap: 18px; } }
   .fin-loans-scroll::-webkit-scrollbar { display: none; }
@@ -1088,7 +1135,66 @@
       }
   }
   $loans = $fd['loan_solutions'] ?? [];
-  $heroServices = !empty($fd['hero_loan_services']) ? $fd['hero_loan_services'] : $loans;
+  $extraDefaultLoans = [
+      [
+          'slug' => 'education-loan',
+          'title' => 'Education Loan',
+          'subtitle' => 'Fund higher studies in India or abroad',
+          'icon' => 'fa-graduation-cap',
+          'image' => 'assets/website_builder/Templates/Finance/about_building.jpg',
+          'btn_text' => 'Apply Now',
+          'rate' => '8.25% p.a.',
+          'max_tenure' => 'Up to 15 Years',
+          'max_amount' => '₹1.5 Crore',
+          'approval_time' => 'Within 48 Hours',
+      ],
+      [
+          'slug' => 'gold-loan',
+          'title' => 'Gold Loan',
+          'subtitle' => 'Quick cash with minimal paperwork',
+          'icon' => 'fa-coins',
+          'image' => 'assets/website_builder/Templates/Finance/offer_money_bag.jpg',
+          'btn_text' => 'Apply Now',
+          'rate' => '7.90% p.a.',
+          'max_tenure' => 'Up to 3 Years',
+          'max_amount' => '₹50 Lakhs',
+          'approval_time' => 'Within 30 Mins',
+      ],
+      [
+          'slug' => 'property-loan',
+          'title' => 'Loan Against Property',
+          'subtitle' => 'High-value secured loans at low rates',
+          'icon' => 'fa-building',
+          'image' => 'assets/website_builder/Templates/Finance/Modern Villa Blue Gradient Banner.png',
+          'btn_text' => 'Apply Now',
+          'rate' => '8.95% p.a.',
+          'max_tenure' => 'Up to 20 Years',
+          'max_amount' => '₹10 Crore',
+          'approval_time' => 'Within 72 Hours',
+      ],
+      [
+          'slug' => 'two-wheeler-loan',
+          'title' => 'Two-Wheeler Loan',
+          'subtitle' => 'Instant approval with low down payment',
+          'icon' => 'fa-motorcycle',
+          'image' => 'assets/website_builder/Templates/Finance/loan_car.png',
+          'btn_text' => 'Apply Now',
+          'rate' => '9.99% p.a.',
+          'max_tenure' => 'Up to 5 Years',
+          'max_amount' => '₹5 Lakhs',
+          'approval_time' => 'Instant Approval',
+      ],
+  ];
+  $heroServices = !empty($fd['hero_loan_services']) ? array_values($fd['hero_loan_services']) : array_values($loans);
+  $existingHeroSlugs = array_map(function($item) {
+      return strtolower(trim($item['slug'] ?? \Illuminate\Support\Str::slug($item['title'] ?? '')));
+  }, $heroServices);
+  foreach ($extraDefaultLoans as $extraLoan) {
+      if (count($heroServices) >= 8) break;
+      if (!in_array(strtolower($extraLoan['slug']), $existingHeroSlugs, true)) {
+          $heroServices[] = $extraLoan;
+      }
+  }
   $whyCardItems = $fd['why_choose_card_items'] ?? [];
   $emiLoanTypes = $fd['emi_loan_types'] ?? [
       ['label' => 'Home Loan', 'rate' => 10.5],
@@ -1195,23 +1301,31 @@
       Choose the Right Loan for Your Life Goals
     </h2>
   </div>
-  <div class="fin-loans-scroll" id="finLoansScroll">
-    @foreach($heroServices as $loan)
-      @php
-        $loanSlug = $loan['slug'] ?? \Illuminate\Support\Str::slug($loan['title'] ?? 'home-loan');
-        $loanDetailUrl = route('website-builder.templates.finance.loan', ['slug' => $loanSlug]);
-      @endphp
-      <a href="{{ $loanDetailUrl }}" class="fin-loan-card">
-        <div class="fin-loan-thumb">
-          <span class="fin-loan-icon-badge"><i class="fa-solid {{ $loan['icon'] ?? 'fa-landmark' }}"></i></span>
-          <img src="{{ resolveWebsiteBuilderImage($loan['image'] ?? 'assets/website_builder/Templates/Finance/loan_home.jpg') }}" alt="{{ $loan['title'] ?? 'Loan' }}">
-        </div>
-        <div class="fin-loan-body">
-          <h4>{{ $loan['title'] ?? 'Loan' }}</h4>
-          <p>{{ $loan['subtitle'] ?? '' }}</p>
-        </div>
-      </a>
-    @endforeach
+  <div class="fin-loans-slider-stage">
+    <button type="button" class="fin-loans-nav-btn prev" aria-label="Previous loan solutions" onclick="scrollFinLoans(-1)">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+    <div class="fin-loans-scroll" id="finLoansScroll">
+      @foreach($heroServices as $loan)
+        @php
+          $loanSlug = $loan['slug'] ?? \Illuminate\Support\Str::slug($loan['title'] ?? 'home-loan');
+          $loanDetailUrl = route('website-builder.templates.finance.loan', ['slug' => $loanSlug]);
+        @endphp
+        <a href="{{ $loanDetailUrl }}" class="fin-loan-card" draggable="false">
+          <div class="fin-loan-thumb">
+            <span class="fin-loan-icon-badge"><i class="fa-solid {{ $loan['icon'] ?? 'fa-landmark' }}"></i></span>
+            <img src="{{ resolveWebsiteBuilderImage($loan['image'] ?? 'assets/website_builder/Templates/Finance/loan_home.jpg') }}" alt="{{ $loan['title'] ?? 'Loan' }}" draggable="false">
+          </div>
+          <div class="fin-loan-body">
+            <h4>{{ $loan['title'] ?? 'Loan' }}</h4>
+            <p>{{ $loan['subtitle'] ?? '' }}</p>
+          </div>
+        </a>
+      @endforeach
+    </div>
+    <button type="button" class="fin-loans-nav-btn next" aria-label="Next loan solutions" onclick="scrollFinLoans(1)">
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>
   </div>
 </section>
 
@@ -1614,21 +1728,112 @@
     var slider = document.getElementById('finHeroSlider');
     if (!slider) return;
     var startX = 0;
+    var isDragging = false;
+    var wheelLocked = false;
+
+    // Touch swipe
     slider.addEventListener('touchstart', function(e) { startX = e.touches[0].clientX; }, { passive: true });
     slider.addEventListener('touchend', function(e) {
       var diff = e.changedTouches[0].clientX - startX;
       if (Math.abs(diff) > 40) moveFinHero(diff < 0 ? 1 : -1);
     }, { passive: true });
+
+    // Mouse drag
+    slider.addEventListener('mousedown', function(e) {
+      if (e.target.closest('a, button, input, select, textarea')) return;
+      isDragging = true;
+      startX = e.clientX;
+      slider.classList.add('is-dragging');
+    });
+    window.addEventListener('mouseup', function(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      slider.classList.remove('is-dragging');
+      var diff = e.clientX - startX;
+      if (Math.abs(diff) > 45) moveFinHero(diff < 0 ? 1 : -1);
+    });
+    slider.addEventListener('mouseleave', function() {
+      if (!isDragging) return;
+      isDragging = false;
+      slider.classList.remove('is-dragging');
+    });
+
+    // Mouse wheel (horizontal or vertical notch inside hero)
+    slider.addEventListener('wheel', function(e) {
+      var delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(delta) < 18 || wheelLocked || finHeroSlides.length <= 1) return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) {
+        e.preventDefault();
+      }
+      wheelLocked = true;
+      moveFinHero(delta > 0 ? 1 : -1);
+      setTimeout(function() { wheelLocked = false; }, 650);
+    }, { passive: false });
   })();
+
+  window.scrollFinLoans = function(dir) {
+    var box = document.getElementById('finLoansScroll');
+    if (!box) return;
+    var step = Math.max(260, Math.round(box.clientWidth * 0.72));
+    if (dir > 0 && box.scrollLeft + box.clientWidth >= box.scrollWidth - 8) {
+      box.scrollTo({ left: 0, behavior: 'smooth' });
+    } else if (dir < 0 && box.scrollLeft <= 8) {
+      box.scrollTo({ left: box.scrollWidth, behavior: 'smooth' });
+    } else {
+      box.scrollBy({ left: dir * step, behavior: 'smooth' });
+    }
+  };
 
   (function() {
     var box = document.getElementById('finLoansScroll');
     if (!box) return;
     var paused = false;
+    var isDown = false;
+    var dragStartX = 0;
+    var dragStartScroll = 0;
+    var moved = false;
+
     box.addEventListener('mouseenter', function() { paused = true; });
-    box.addEventListener('mouseleave', function() { paused = false; });
+    box.addEventListener('mouseleave', function() {
+      paused = false;
+      isDown = false;
+      box.classList.remove('is-dragging');
+    });
     box.addEventListener('touchstart', function() { paused = true; }, { passive: true });
     box.addEventListener('touchend', function() { setTimeout(function() { paused = false; }, 2000); }, { passive: true });
+
+    box.addEventListener('mousedown', function(e) {
+      isDown = true;
+      moved = false;
+      paused = true;
+      dragStartX = e.pageX - box.offsetLeft;
+      dragStartScroll = box.scrollLeft;
+      box.classList.add('is-dragging');
+    });
+    window.addEventListener('mouseup', function() {
+      if (!isDown) return;
+      isDown = false;
+      box.classList.remove('is-dragging');
+      setTimeout(function() { paused = false; }, 1200);
+    });
+    box.addEventListener('mousemove', function(e) {
+      if (!isDown) return;
+      var x = e.pageX - box.offsetLeft;
+      var walk = (x - dragStartX) * 1.4;
+      if (Math.abs(x - dragStartX) > 6) moved = true;
+      if (moved) {
+        e.preventDefault();
+        box.scrollLeft = dragStartScroll - walk;
+      }
+    });
+    box.addEventListener('click', function(e) {
+      if (moved) {
+        e.preventDefault();
+        e.stopPropagation();
+        moved = false;
+      }
+    }, true);
+
     setInterval(function() {
       if (paused || box.scrollWidth <= box.clientWidth) return;
       if (box.scrollLeft + box.clientWidth >= box.scrollWidth - 4) {
