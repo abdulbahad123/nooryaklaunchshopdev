@@ -1428,8 +1428,11 @@ class AgencyAdminController extends Controller
     public function inquiriesPage(Request $request)
     {
         $inquiries = [];
+        $agency = $this->getAgencySetting();
         $customer = $this->getAuthenticatedCustomer();
+        $liveUrl = $this->getLiveUrl($customer);
         try {
+            WbAgencyInquiry::ensureTableExists();
             if (Schema::hasTable('wb_agency_inquiries')) {
                 $query = WbAgencyInquiry::query();
                 if ($customer && !session('wb_demo_admin')) {
@@ -1460,7 +1463,7 @@ class AgencyAdminController extends Controller
             // handle fallback
         }
 
-        return view('website_builder.agency_template.admin.inquiries', compact('inquiries'));
+        return view('website_builder.agency_template.admin.inquiries', compact('inquiries', 'agency', 'customer', 'liveUrl'));
     }
 
     public function deleteInquiry($id)

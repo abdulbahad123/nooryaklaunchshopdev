@@ -2445,6 +2445,18 @@ class FrontendController extends Controller
         $formattedMessage = "Loan Type: {$validated['loan_type']}\nAmount: {$amount}\nTenure: {$tenure}" . ($notes ? "\nNotes: {$notes}" : '');
 
         try {
+            \App\Models\WebsiteBuilder\WbAgencyInquiry::ensureTableExists();
+            if (\Illuminate\Support\Facades\Schema::hasTable('wb_agency_inquiries')) {
+                \App\Models\WebsiteBuilder\WbAgencyInquiry::create([
+                    'customer_id' => $customer ? $customer->id : ($agencySetting->customer_id ?? null),
+                    'name'        => $validated['name'],
+                    'email'       => $validated['email'],
+                    'phone'       => $phone,
+                    'subject'     => $subject,
+                    'message'     => $formattedMessage,
+                    'is_read'     => false,
+                ]);
+            }
             if (\Illuminate\Support\Facades\Schema::hasTable('wb_inquiries')) {
                 \App\Models\WebsiteBuilder\WbInquiry::create([
                     'customer_id' => $customer ? $customer->id : ($agencySetting->customer_id ?? null),
