@@ -2,6 +2,11 @@
   $fd = $agency->finance_data ?? [];
   $siteName = $agency->site_title ?? 'Financia';
   $tagline = $fd['logo_tagline'] ?? 'Grow Together';
+  $finLogoType = $agency->logo_type ?? 'image';
+  $finLogoRaw = !empty($agency->site_logo) ? $agency->site_logo : (!empty($agency->header_logo) ? $agency->header_logo : '');
+  $finFooterLogoRaw = !empty($agency->footer_logo) ? $agency->footer_logo : $finLogoRaw;
+  $finLogoSrc = ($finLogoType !== 'text' && !empty($finLogoRaw)) ? resolveWebsiteBuilderImage($finLogoRaw) : '';
+  $finFooterLogoSrc = ($finLogoType !== 'text' && !empty($finFooterLogoRaw)) ? resolveWebsiteBuilderImage($finFooterLogoRaw) : '';
   $primary = '#0B2447';
   $accent = '#F4C44E';
   $phone = $agency->phone ?? '1800-123-4567';
@@ -303,8 +308,8 @@
   <header class="fin-header">
     <div class="fin-header-inner">
       <a href="{{ $homeUrl }}" class="fin-logo">
-        @if(!empty($agency->header_logo))
-          <img src="{{ resolveWebsiteBuilderImage($agency->header_logo) }}" alt="{{ $siteName }}" style="height:38px;width:auto;">
+        @if(!empty($finLogoSrc))
+          <img src="{{ $finLogoSrc }}" alt="{{ $siteName }}" style="height:40px;max-width:190px;width:auto;object-fit:contain;">
         @else
           <span class="fin-logo-mark"><i class="fa-solid fa-chart-line"></i></span>
           <span>
@@ -345,8 +350,12 @@
   <div class="offcanvas offcanvas-end" tabindex="-1" id="finMobileNav">
     <div class="offcanvas-header border-bottom">
       <div class="d-flex align-items-center gap-2">
-        <span class="fin-logo-mark"><i class="fa-solid fa-chart-line"></i></span>
-        <strong style="color:var(--fin-navy);font-size:18px;">{{ $siteName }}</strong>
+        @if(!empty($finLogoSrc))
+          <img src="{{ $finLogoSrc }}" alt="{{ $siteName }}" style="height:34px;max-width:160px;width:auto;object-fit:contain;">
+        @else
+          <span class="fin-logo-mark"><i class="fa-solid fa-chart-line"></i></span>
+          <strong style="color:var(--fin-navy);font-size:18px;">{{ $siteName }}</strong>
+        @endif
       </div>
       <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
     </div>
@@ -383,11 +392,15 @@
     <div class="fin-footer-grid">
       <div>
         <div class="d-flex align-items-center gap-2 mb-3">
-          <span class="fin-logo-mark" style="background:rgba(255,255,255,0.12);"><i class="fa-solid fa-chart-line"></i></span>
-          <div>
-            <div style="color:#fff;font-weight:800;font-size:18px;line-height:1.1;">{{ $siteName }}</div>
-            <div style="color:#94A3B8;font-size:11px;">{{ $tagline }}</div>
-          </div>
+          @if(!empty($finFooterLogoSrc))
+            <img src="{{ $finFooterLogoSrc }}" alt="{{ $siteName }}" style="height:40px;max-width:190px;width:auto;object-fit:contain;">
+          @else
+            <span class="fin-logo-mark" style="background:rgba(255,255,255,0.12);"><i class="fa-solid fa-chart-line"></i></span>
+            <div>
+              <div style="color:#fff;font-weight:800;font-size:18px;line-height:1.1;">{{ $siteName }}</div>
+              <div style="color:#94A3B8;font-size:11px;">{{ $tagline }}</div>
+            </div>
+          @endif
         </div>
         <p style="font-size:13px;line-height:1.65;color:#CBD5E1;">{{ $agency->footer_about ?? 'Your trusted financial partner for a brighter and more secure future.' }}</p>
         <div class="fin-social-row">
