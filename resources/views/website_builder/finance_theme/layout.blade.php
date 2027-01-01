@@ -12,15 +12,16 @@
   $phone = $agency->phone ?? '1800-123-4567';
   $email = $agency->email ?? 'support@financia.com';
   $address = $agency->address ?? '123 Finance Avenue, New Delhi, 110001';
-  $isSubdomainView = !empty($subdomain);
+  $isCustomDom = request()->attributes->get('is_wb_agency_custom_domain') || request()->attributes->get('wb_custom_domain_resolved');
+  $baseSub = !empty($subdomain) ? $subdomain : null;
 
-  $homeUrl = $isSubdomainView ? url('/') : route('website-builder.templates.finance');
-  $aboutUrl = $isSubdomainView ? url('/about') : route('website-builder.templates.finance.about');
-  $servicesUrl = $isSubdomainView ? url('/services') : route('website-builder.templates.finance.services');
-  $portfolioUrl = $isSubdomainView ? url('/portfolio') : route('website-builder.templates.finance.portfolio');
-  $blogsUrl = $isSubdomainView ? url('/blogs') : route('website-builder.templates.finance.blogs');
-  $contactUrl = $isSubdomainView ? url('/contact') : route('website-builder.templates.finance.contact');
-  $policyBase = $isSubdomainView ? url('/policy') : url('/templates/finance/policy');
+  $homeUrl      = $isCustomDom ? url('/') : ($baseSub ? route('website-builder.subdomain.site', ['subdomain' => $baseSub]) : route('website-builder.templates.finance'));
+  $aboutUrl     = $isCustomDom ? url('/about') : ($baseSub ? route('website-builder.subdomain.about', ['subdomain' => $baseSub]) : route('website-builder.templates.finance.about'));
+  $servicesUrl  = $isCustomDom ? url('/services') : ($baseSub ? route('website-builder.subdomain.services', ['subdomain' => $baseSub]) : route('website-builder.templates.finance.services'));
+  $portfolioUrl = $isCustomDom ? url('/portfolio') : ($baseSub ? route('website-builder.subdomain.portfolio', ['subdomain' => $baseSub]) : route('website-builder.templates.finance.portfolio'));
+  $blogsUrl     = $isCustomDom ? url('/blogs') : ($baseSub ? route('website-builder.subdomain.blogs', ['subdomain' => $baseSub]) : route('website-builder.templates.finance.blogs'));
+  $contactUrl   = $isCustomDom ? url('/contact') : ($baseSub ? route('website-builder.subdomain.contact', ['subdomain' => $baseSub]) : route('website-builder.templates.finance.contact'));
+  $policyBase   = $isCustomDom ? url('/policy') : ($baseSub ? url('/website-builder/' . $baseSub . '/policy') : url('/templates/finance/policy'));
   $applyLoanAction = route('website-builder.templates.finance.apply_loan');
   $loanSolutions = $fd['loan_solutions'] ?? [];
 @endphp

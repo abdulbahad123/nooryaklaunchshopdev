@@ -128,7 +128,9 @@
   $loanTitle = $loan['title'] ?? 'Home Loan';
   $loanHeadline = preg_split('/\r\n|\r|\n/', trim((string)($loan['headline'] ?? "Turn Your Dream\nInto Reality")));
   $loanBg = str_replace(' ', '%20', resolveWebsiteBuilderImage($loan['image'] ?? 'assets/website_builder/Templates/Finance/loan_home.jpg'));
-  $homeUrl = !empty($subdomain) ? url('/') : route('website-builder.templates.finance');
+  $isCustomDom = request()->attributes->get('is_wb_agency_custom_domain') || request()->attributes->get('wb_custom_domain_resolved');
+  $baseSub = !empty($subdomain) ? $subdomain : null;
+  $homeUrl = $isCustomDom ? url('/') : ($baseSub ? route('website-builder.subdomain.site', ['subdomain' => $baseSub]) : route('website-builder.templates.finance'));
   $growthFeatures = $fd['growth_features'] ?? [];
   $workflowSteps = $fd['workflow_steps'] ?? [];
   $faqs = $fd['faqs'] ?? [];

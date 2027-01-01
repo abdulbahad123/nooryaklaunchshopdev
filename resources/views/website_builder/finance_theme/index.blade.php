@@ -1101,10 +1101,11 @@
   $testimonials = $agency->testimonials_data ?? [];
   $blogs = $agency->blogs_data ?? [];
   $faqs = $fd['faqs'] ?? [];
-  $isSubdomainView = !empty($subdomain);
-  $blogsUrl = $isSubdomainView ? url('/blogs') : route('website-builder.templates.finance.blogs');
-  $aboutUrl = $isSubdomainView ? url('/about') : route('website-builder.templates.finance.about');
-  $blogBaseUrl = $isSubdomainView ? url('/blog') : url('/templates/finance/blog');
+  $isCustomDom = request()->attributes->get('is_wb_agency_custom_domain') || request()->attributes->get('wb_custom_domain_resolved');
+  $baseSub = !empty($subdomain) ? $subdomain : null;
+  $blogsUrl = $isCustomDom ? url('/blogs') : ($baseSub ? route('website-builder.subdomain.blogs', ['subdomain' => $baseSub]) : route('website-builder.templates.finance.blogs'));
+  $aboutUrl = $isCustomDom ? url('/about') : ($baseSub ? route('website-builder.subdomain.about', ['subdomain' => $baseSub]) : route('website-builder.templates.finance.about'));
+  $blogBaseUrl = $isCustomDom ? url('/blog') : ($baseSub ? url('/website-builder/' . $baseSub . '/blog') : url('/templates/finance/blog'));
 
   $heroSlides = !empty($fd['hero_slides']) && is_array($fd['hero_slides']) ? array_values($fd['hero_slides']) : [
       ['title' => $agency->hero_title ?? "Your Financial\nGoals, Our Priority", 'subtitle' => $agency->hero_subtitle ?? '', 'image' => 'assets/website_builder/Templates/Finance/Blue Home Showcase Banner.png'],
@@ -1542,7 +1543,7 @@
     </div>
 
     @php
-      $ctaContactUrl = $isSubdomainView ? url('/contact') : route('website-builder.templates.finance.contact');
+      $ctaContactUrl = $isCustomDom ? url('/contact') : ($baseSub ? route('website-builder.subdomain.contact', ['subdomain' => $baseSub]) : route('website-builder.templates.finance.contact'));
     @endphp
     <div class="fin-news-banner">
       <div class="d-flex align-items-center gap-2 mb-2">

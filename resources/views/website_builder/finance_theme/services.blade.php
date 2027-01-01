@@ -21,7 +21,8 @@
     @foreach($loans as $loan)
       @php
         $loanSlug = $loan['slug'] ?? \Illuminate\Support\Str::slug($loan['title'] ?? 'home-loan');
-        $loanDetailUrl = !empty($subdomain)
+        $isCustomDom = request()->attributes->get('is_wb_agency_custom_domain') || request()->attributes->get('wb_custom_domain_resolved');
+        $loanDetailUrl = $isCustomDom
             ? url('/loan/' . $loanSlug)
             : route('website-builder.templates.finance.loan', ['slug' => $loanSlug]);
       @endphp

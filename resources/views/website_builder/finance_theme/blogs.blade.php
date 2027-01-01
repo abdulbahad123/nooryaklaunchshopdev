@@ -5,7 +5,9 @@
 @section('content')
 @php
   $blogs = $agency->blogs_data ?? [];
-  $blogBaseUrl = !empty($subdomain) ? url('/blog') : url('/templates/finance/blog');
+  $isCustomDom = request()->attributes->get('is_wb_agency_custom_domain') || request()->attributes->get('wb_custom_domain_resolved');
+  $baseSub = !empty($subdomain) ? $subdomain : null;
+  $blogBaseUrl = $isCustomDom ? url('/blog') : ($baseSub ? url('/website-builder/' . $baseSub . '/blog') : url('/templates/finance/blog'));
 @endphp
 <section style="background:linear-gradient(135deg,#071936,#133362);color:#fff;padding:48px 16px;">
   <div class="container" style="max-width:1160px;">
