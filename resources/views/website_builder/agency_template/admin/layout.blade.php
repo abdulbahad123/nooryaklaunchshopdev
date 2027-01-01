@@ -321,6 +321,11 @@
             <span><i class="fa-solid fa-stethoscope me-1 text-warning"></i> CarePlus Medical &amp; Clinic</span>
             @if($activeDemoTmpl === 'doctor_clinic')<i class="fa-solid fa-check text-warning"></i>@endif
           </a>
+          <a href="{{ route('website-builder.demo-admin', ['template' => 'finance']) }}" 
+             class="badge text-decoration-none p-2 text-start d-flex align-items-center justify-content-between {{ $activeDemoTmpl === 'finance' ? 'text-white fw-bold' : 'bg-dark text-white-50' }}" style="font-size: 11.5px; font-weight: 600; {{ $activeDemoTmpl === 'finance' ? 'background: #0B2447 !important; border: 1px solid #F4C44E;' : '' }}">
+            <span><i class="fa-solid fa-coins me-1 text-warning"></i> Financia Finance &amp; Loans</span>
+            @if($activeDemoTmpl === 'finance')<i class="fa-solid fa-check text-warning"></i>@endif
+          </a>
         </div>
       </div>
     @endif    @php

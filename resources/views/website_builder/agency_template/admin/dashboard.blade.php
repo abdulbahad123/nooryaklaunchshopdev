@@ -66,7 +66,7 @@
           <div class="small text-muted fw-bold text-uppercase mb-1" style="font-size: 11px;">Active Services</div>
           <h2 class="fw-extrabold text-slate-900 mb-0">6</h2>
         </div>
-        <div class="p-3 rounded-circle text-emerald" style="background: #ECFDF5; color: #10B981;"><i class="fa-solid fa-grid-2 fs-4"></i></div>
+        <div class="rounded-circle text-emerald flex-shrink-0 d-flex align-items-center justify-content-center" style="width:52px;height:52px;background:#ECFDF5;color:#10B981;"><i class="fa-solid fa-layer-group fs-4"></i></div>
       </div>
     </div>
   </div>
